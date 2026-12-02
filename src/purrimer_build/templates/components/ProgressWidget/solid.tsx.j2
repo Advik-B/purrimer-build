@@ -1,0 +1,72 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Widget, type WidgetFrameProps } from "./Widget";
+
+export type ProgressWidgetProps = WidgetFrameProps & {
+  value?: number;
+  max?: number;
+  label?: string;
+  caption?: string;
+  valueText?: string;
+  display?: {{ c.spec.props.display["values"] | map("tojson") | join(" | ") }};
+};
+
+// The ring is drawn in a 72px box and scaled to its size; the 8px stroke scales with it.
+const BOX = 72;
+const STROKE = 8;
+const R = (BOX - STROKE) / 2;
+const CIRC = 2 * Math.PI * R;
+
+export function ProgressWidget(props: ProgressWidgetProps): JSX.Element {
+  const frame = omit(props, "value", "max", "label", "caption", "valueText", "display", "class");
+  const display = () => props.display ?? "ring";
+  const max = () => props.max || 100;
+  const fraction = () => Math.max(0, Math.min(1, (props.value ?? 0) / max()));
+  const shown = () => props.valueText || `${Math.round(fraction() * 100)}%`;
+  const meter = () => ({
+    role: "progressbar" as const,
+    "aria-valuemin": 0,
+    "aria-valuemax": max(),
+    "aria-valuenow": props.value ?? 0,
+    "aria-valuetext": shown(),
+    "aria-label": props.label || undefined,
+  });
+  return (
+    <Widget
+      {...frame}
+      class={["pm-progress-widget", `pm-progress-widget--${display()}`, props.class].filter(Boolean).join(" ")}
+    >
+      <Show when={display() === "ring"}>
+        <span class="pm-progress-widget__ring" {...meter()}>
+          <svg viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
+            <circle class="pm-progress-widget__track" cx={BOX / 2} cy={BOX / 2} r={R} fill="none" stroke-width={STROKE} />
+            <circle
+              class="pm-progress-widget__arc"
+              cx={BOX / 2}
+              cy={BOX / 2}
+              r={R}
+              fill="none"
+              stroke-width={STROKE}
+              stroke-linecap="round"
+              stroke-dasharray={CIRC.toFixed(2)}
+              stroke-dashoffset={(CIRC * (1 - fraction())).toFixed(2)}
+            />
+          </svg>
+          <span class="pm-progress-widget__center" aria-hidden="true">{shown()}</span>
+        </span>
+      </Show>
+      <span class="pm-progress-widget__text">
+        <Show when={display() === "bar"}><span class="pm-progress-widget__big">{shown()}</span></Show>
+        <Show when={props.label}><span class="pm-progress-widget__label">{props.label}</span></Show>
+        <Show when={props.caption}><span class="pm-progress-widget__caption">{props.caption}</span></Show>
+      </span>
+      <Show when={display() === "bar"}>
+        <span class="pm-progress-widget__bar" {...meter()}>
+          <span class="pm-progress-widget__fill" style={ { width: `${fraction() * 100}%` } } />
+        </span>
+      </Show>
+    </Widget>
+  );
+}

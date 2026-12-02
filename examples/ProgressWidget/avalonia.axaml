@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Spacing="16">
+    <StackPanel Orientation="Horizontal" Spacing="22">
+      <pm:ProgressWidget Title="Backup" IconName="database" Value="64" Label="Photos" IsInteractive="True" />
+      <pm:ProgressWidget Tone="accent" Title="Reading" IconName="repo" Value="182" Max="240" ValueText="76%"
+                         Label="58 pages left" IsInteractive="True" />
+    </StackPanel>
+    <pm:ProgressWidget Size="medium" Title="Release 2.4" IconName="package" Value="7" Max="9" ValueText="7/9"
+                       Label="Tasks done" Caption="Two reviews left before Friday." IsInteractive="True" />
+    <pm:ProgressWidget Size="medium" Display="bar" Title="Storage" IconName="database" Value="38" Max="50"
+                       ValueText="38 GB" Label="of 50 GB used" Caption="Photos take the most space." IsInteractive="True" />
+  </StackPanel>
+</UserControl>

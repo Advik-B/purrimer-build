@@ -1,0 +1,41 @@
+name = "ProgressWidget"
+group = "Widgets"
+order = 73
+summary = "A widget for how far along something is: a ring or a bar with a label."
+
+[props.value]
+type = "float"
+default = 0
+doc = "How far along, from 0 to max."
+
+[props.max]
+type = "float"
+default = 100
+doc = "The value that means done."
+
+[props.label]
+type = "string"
+default = ""
+doc = "What is progressing; read together with the value."
+
+[props.caption]
+type = "string"
+default = ""
+doc = "A muted line under the label."
+
+[props.valueText]
+type = "string"
+default = ""
+doc = "The value as shown, such as 7/9; the percentage when empty. Keep it to four characters in a ring."
+
+[props.display]
+type = "enum"
+default = "ring"
+doc = "ring sits beside the text in medium and large; bar shows the value large with a bar along the bottom."
+values = ["ring", "bar"]
+
+# Ring box per widget size, in px; the stroke is 8px in every size.
+[rings]
+small = 64
+medium = 72
+large = 120

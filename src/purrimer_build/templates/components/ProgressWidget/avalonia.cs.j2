@@ -1,0 +1,260 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace {{ ns }};
+
+// How far along something is: a ring (Display="ring") or the value large over a bar (Display="bar"), with a label and
+// caption. ValueText is shown in place of the percentage; keep it to four characters in a ring. Once it is on screen a
+// new Value fills the arc or bar over duration-sleepy-long; with reduced motion it jumps. Takes every Widget property.
+public class ProgressWidget : Widget
+{
+    public static readonly StyledProperty<double> ValueProperty =
+        AvaloniaProperty.Register<ProgressWidget, double>(nameof(Value));
+
+    public static readonly StyledProperty<double> MaxProperty =
+        AvaloniaProperty.Register<ProgressWidget, double>(nameof(Max), 100);
+
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<ProgressWidget, string?>(nameof(Label));
+
+    public static readonly StyledProperty<string?> CaptionProperty =
+        AvaloniaProperty.Register<ProgressWidget, string?>(nameof(Caption));
+
+    public static readonly StyledProperty<string?> ValueTextProperty =
+        AvaloniaProperty.Register<ProgressWidget, string?>(nameof(ValueText));
+
+    public static readonly StyledProperty<string> DisplayProperty =
+        AvaloniaProperty.Register<ProgressWidget, string>(nameof(Display), "ring");
+
+    // The drawn fraction, which follows Value through a transition.
+    public static readonly StyledProperty<double> FillProperty =
+        AvaloniaProperty.Register<ProgressWidget, double>(nameof(Fill));
+
+    private static readonly Dictionary<string, double> Rings = new() { {% for size, n in c.spec.rings.items() %}["{{ size }}"] = {{ n }}{{ ", " if not loop.last }}{% endfor %} };
+
+    private bool _shown;
+    private DispatcherTimer? _timer;
+    private Action? _tick;
+
+    static ProgressWidget()
+    {
+        AffectsRender<ProgressWidget>(LabelProperty, CaptionProperty, ValueTextProperty, DisplayProperty);
+    }
+
+    public ProgressWidget()
+    {
+        Content = new WidgetBody(this);
+        AttachedToVisualTree += (_, _) => _shown = true;
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _shown = false;
+            _timer?.Stop();
+        };
+    }
+
+    protected override Type StyleKeyOverride => typeof(Widget);
+
+    public double Value
+    {
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
+    }
+
+    public double Max
+    {
+        get => GetValue(MaxProperty);
+        set => SetValue(MaxProperty, value);
+    }
+
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public string? Caption
+    {
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
+
+    public string? ValueText
+    {
+        get => GetValue(ValueTextProperty);
+        set => SetValue(ValueTextProperty, value);
+    }
+
+    // ring or bar.
+    public string Display
+    {
+        get => GetValue(DisplayProperty);
+        set => SetValue(DisplayProperty, value);
+    }
+
+    public double Fill
+    {
+        get => GetValue(FillProperty);
+        private set => SetValue(FillProperty, value);
+    }
+
+    public double Fraction => Math.Clamp(Value / (Max == 0 ? 100 : Max), 0, 1);
+
+    public string ShownText => string.IsNullOrEmpty(ValueText) ? $"{Math.Round(Fraction * 100)}%" : ValueText;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == MaxProperty)
+            FillTo(Fraction);
+        if (change.Property == ValueProperty || change.Property == MaxProperty || change.Property == ValueTextProperty || change.Property == LabelProperty)
+            AutomationProperties.SetHelpText(this, $"{Label} {ShownText}".Trim());
+        if (change.Property == FillProperty)
+            InvalidateBody();
+        else if (change.Property == LabelProperty || change.Property == CaptionProperty || change.Property == ValueTextProperty || change.Property == DisplayProperty)
+            InvalidateBody();
+    }
+
+    // Eases Fill to the new fraction on easing-sleepy-enter; off screen, with reduced motion or while loops are
+    // paused it jumps.
+    private void FillTo(double target)
+    {
+        _timer?.Stop();
+        if (!_shown || PurrimerMotion.Reduced(this) || PurrimerMotion.PauseLoops)
+        {
+            Fill = target;
+            return;
+        }
+        var from = Fill;
+        var duration = this.TryFindResource("PmDurationSleepyLong", out var d) && d is TimeSpan span ? span.TotalMilliseconds : 900;
+        var start = DateTime.UtcNow;
+        var timer = _timer;
+        if (timer == null)
+        {
+            timer = _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+            timer.Tick += (_, _) => _tick?.Invoke();
+        }
+        _tick = () =>
+        {
+            var p = Math.Clamp((DateTime.UtcNow - start).TotalMilliseconds / duration, 0, 1);
+            Fill = from + (target - from) * PurrimerMotionCatalog.Ease("easing-sleepy-enter", p);
+            if (p >= 1)
+                timer.Stop();
+        };
+        timer.Start();
+    }
+
+    protected internal override void RenderBody(DrawingContext context, Rect rect)
+    {
+        if (Display == "bar")
+        {
+            RenderBar(context, rect);
+            return;
+        }
+        var box = Rings.GetValueOrDefault(Size, Rings["medium"]);
+        if (Size == "small")
+        {
+            var ring = new Rect(rect.Left, rect.Top, box, box);
+            RenderRing(context, ring);
+            RenderText(context, new Rect(rect.Left, ring.Bottom + 8, rect.Width, Math.Max(0, rect.Bottom - ring.Bottom - 8)), true);
+            return;
+        }
+        var r = new Rect(rect.Left, rect.Center.Y - box / 2, box, box);
+        RenderRing(context, r);
+        RenderText(context, new Rect(r.Right + 16, rect.Top, Math.Max(0, rect.Right - r.Right - 16), rect.Height), false);
+    }
+
+    private List<(FormattedText Text, double Height)> TextLines(double width)
+    {
+        var lines = new List<(FormattedText, double)>();
+        if (!string.IsNullOrEmpty(Label))
+            lines.Add((Text(Label, "PmFontSans", 14, FontWeight.SemiBold, Ink(), maxWidth: width), 20));
+        if (!string.IsNullOrEmpty(Caption))
+        {
+            var caption = Text(Caption, "PmFontSans", 12, FontWeight.Normal, Ink("PmFgColorMuted"));
+            caption.MaxTextWidth = Math.Max(1, width);
+            caption.LineHeight = 16;
+            lines.Add((caption, caption.Height));
+        }
+        return lines;
+    }
+
+    private void RenderText(DrawingContext context, Rect rect, bool top)
+    {
+        var lines = TextLines(rect.Width);
+        var height = 0.0;
+        foreach (var line in lines)
+            height += line.Height;
+        var y = top ? rect.Top : rect.Center.Y - height / 2;
+        foreach (var (text, h) in lines)
+        {
+            DrawLine(context, text, rect.Left, y, h);
+            y += h;
+        }
+    }
+
+    // Drawn like the web's 72px ring scaled to its box, so the stroke scales with it.
+    private void RenderRing(DrawingContext context, Rect rect)
+    {
+        var stroke = 8 * rect.Width / 72;
+        var radius = (rect.Width - stroke) / 2;
+        var c = rect.Center;
+        IBrush track = Brush("PmControlTrackBgColorRest");
+        if (IsAccent && Brush("PmFgColorOnEmphasis") is ISolidColorBrush on)
+            track = new SolidColorBrush(on.Color, 0.3 * on.Opacity);
+        context.DrawEllipse(null, new Pen(track, stroke), c, radius, radius);
+        var fill = Math.Clamp(Fill, 0, 1);
+        if (fill > 0)
+        {
+            var pen = new Pen(Ink("PmBgColorAccentEmphasis"), stroke, lineCap: PenLineCap.Round);
+            var geometry = new StreamGeometry();
+            using (var g = geometry.Open())
+            {
+                Point At(double turn) =>
+                    new(c.X + radius * Math.Sin(turn * 2 * Math.PI), c.Y - radius * Math.Cos(turn * 2 * Math.PI));
+                g.BeginFigure(At(0), false);
+                // Arcs of at most half a turn, so a full ring still draws.
+                var done = 0.0;
+                while (done < fill - 1e-9)
+                {
+                    var next = Math.Min(fill, done + 0.5);
+                    g.ArcTo(At(next), new global::Avalonia.Size(radius, radius), 0, false, SweepDirection.Clockwise);
+                    done = next;
+                }
+                g.EndFigure(false);
+            }
+            context.DrawGeometry(null, pen, geometry);
+        }
+        var text = Text(ShownText, "PmFontNumeric", Size == "large" ? 20 : 16, FontWeight.Medium, Ink(), figures: true);
+        context.DrawText(text, new Point(c.X - text.WidthIncludingTrailingWhitespace / 2, c.Y - text.Height / 2));
+    }
+
+    private void RenderBar(DrawingContext context, Rect rect)
+    {
+        var bar = new Rect(rect.Left, rect.Bottom - 8, rect.Width, 8);
+        var lines = TextLines(rect.Width);
+        var height = 40.0;
+        foreach (var line in lines)
+            height += line.Height;
+        var y = bar.Top - 8 - height;
+        DrawLine(context, Text(ShownText, "PmFontNumeric", 32, FontWeight.Medium, Ink(), figures: true), rect.Left, y, 40);
+        y += 40;
+        foreach (var (text, h) in lines)
+        {
+            DrawLine(context, text, rect.Left, y, h);
+            y += h;
+        }
+        var track = new RoundedRect(bar, 4);
+        context.DrawRectangle(Brush(IsAccent ? "PmBgColorAccentMuted" : "PmControlTrackBgColorRest"), null, track);
+        var width = bar.Width * Math.Clamp(Fill, 0, 1);
+        if (width > 0)
+            using (context.PushClip(track))
+                context.DrawRectangle(Ink("PmBgColorAccentEmphasis"), null, new RoundedRect(new Rect(bar.X, bar.Y, width, bar.Height), 4));
+    }
+}
