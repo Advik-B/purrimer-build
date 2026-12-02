@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.summary">
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="StackPanel.summary > TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="LineHeight" Value="20" />
+    </Style>
+    <Style Selector="StackPanel.summary > TextBlock.headline">
+      <Setter Property="FontFamily" Value="{StaticResource PmFontHeading}" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LineHeight" Value="24" />
+    </Style>
+    <Style Selector="StackPanel.summary > TextBlock.detail">
+      <Setter Property="Foreground" Value="{DynamicResource PmFgColorMuted}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="16">
+    <StackPanel Orientation="Horizontal" Spacing="22">
+      <pm:Widget Title="Next up" IconName="calendar" IsInteractive="True">
+        <StackPanel Classes="summary">
+          <TextBlock Classes="headline" Text="Design review" />
+          <TextBlock Classes="detail" Text="14:30 · Room 2" />
+        </StackPanel>
+      </pm:Widget>
+      <pm:Widget Tone="tinted" Title="Streak" IconName="star" IsInteractive="True">
+        <StackPanel Classes="summary">
+          <TextBlock Classes="headline" Text="Nine days" />
+          <TextBlock Classes="detail" Text="Keep it going tonight." />
+        </StackPanel>
+      </pm:Widget>
+    </StackPanel>
+    <pm:Widget Size="medium" Title="Purrimer" IconName="repo" HeaderTrailing="Updated 9:41" IsInteractive="True">
+      <StackPanel Classes="summary">
+        <TextBlock Classes="headline" Text="3 reviews wait on you" />
+        <TextBlock Classes="detail" Text="The oldest has waited two hours." />
+      </StackPanel>
+    </pm:Widget>
+  </StackPanel>
+</UserControl>
