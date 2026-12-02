@@ -1,0 +1,72 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  import type { Snippet } from "svelte";
+
+  export type WidgetSize = {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+  export type WidgetTone = {{ c.spec.props.tone["values"] | map("tojson") | join(" | ") }};
+
+  // The surface's own props, shared by every widget built on it.
+  export type WidgetProps = {
+    size?: WidgetSize;
+    title?: string;
+    icon?: string;
+    headerTrailing?: string;
+    footer?: string;
+    tone?: WidgetTone;
+    fluid?: boolean;
+    // Makes the whole widget one link; onclick instead makes it one button.
+    href?: string;
+    onclick?: () => void;
+    ariaLabel?: string;
+    class?: string;
+  };
+</script>
+
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+
+  let {
+    size = "small",
+    title = "",
+    icon = "",
+    headerTrailing = "",
+    footer = "",
+    tone = "default",
+    fluid = false,
+    href = "",
+    onclick,
+    ariaLabel = "",
+    class: className = "",
+    children,
+  }: WidgetProps & { children?: Snippet } = $props();
+
+  const classes = $derived([
+    "pm-widget",
+    size !== "small" && `pm-widget--${size}`,
+    tone !== "default" && `pm-widget--${tone}`,
+    fluid && "pm-widget--fluid",
+    (href || onclick) && "pm-widget--interactive",
+    className,
+  ]);
+</script>
+
+{#snippet inner()}
+  {#if title || icon || headerTrailing}
+    <span class="pm-widget__head">
+      {#if icon}<span class="pm-widget__icon"><Icon name={icon} /></span>{/if}
+      {#if title}<span class="pm-widget__title">{title}</span>{/if}
+      {#if headerTrailing}<span class="pm-widget__trailing">{headerTrailing}</span>{/if}
+    </span>
+  {/if}
+  <span class="pm-widget__body">{@render children?.()}</span>
+  {#if footer}<span class="pm-widget__foot">{footer}</span>{/if}
+{/snippet}
+
+{#if href}
+  <a class={classes} {href} aria-label={ariaLabel || undefined}>{@render inner()}</a>
+{:else if onclick}
+  <button type="button" class={classes} {onclick} aria-label={ariaLabel || undefined}>{@render inner()}</button>
+{:else}
+  <div class={classes} role={ariaLabel ? "group" : undefined} aria-label={ariaLabel || undefined}>{@render inner()}</div>
+{/if}

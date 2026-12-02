@@ -1,0 +1,72 @@
+// {{ note }}
+// {{ c.summary }}
+import { Match, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+
+export type WidgetSize = {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+export type WidgetTone = {{ c.spec.props.tone["values"] | map("tojson") | join(" | ") }};
+
+// The surface's own props, shared by every widget built on it.
+export type WidgetFrameProps = {
+  size?: WidgetSize;
+  title?: string;
+  icon?: string;
+  headerTrailing?: string;
+  footer?: string;
+  tone?: WidgetTone;
+  fluid?: boolean;
+  // Makes the whole widget one link; onClick instead makes it one button.
+  href?: string;
+  onClick?: () => void;
+  ariaLabel?: string;
+  class?: string;
+};
+
+export type WidgetProps = WidgetFrameProps & { children?: JSX.Element };
+
+export function Widget(props: WidgetProps): JSX.Element {
+  const size = () => props.size ?? "small";
+  const tone = () => props.tone ?? "default";
+  const classes = () => [
+    "pm-widget",
+    size() !== "small" && `pm-widget--${size()}`,
+    tone() !== "default" && `pm-widget--${tone()}`,
+    props.fluid && "pm-widget--fluid",
+    (props.href || props.onClick) && "pm-widget--interactive",
+    props.class,
+  ];
+  const inner = () => (
+    <>
+      <Show when={props.title || props.icon || props.headerTrailing}>
+        <span class="pm-widget__head">
+          <Show when={props.icon}>
+            <span class="pm-widget__icon"><Icon name={props.icon!} /></span>
+          </Show>
+          <Show when={props.title}><span class="pm-widget__title">{props.title}</span></Show>
+          <Show when={props.headerTrailing}><span class="pm-widget__trailing">{props.headerTrailing}</span></Show>
+        </span>
+      </Show>
+      <span class="pm-widget__body">{props.children}</span>
+      <Show when={props.footer}><span class="pm-widget__foot">{props.footer}</span></Show>
+    </>
+  );
+  return (
+    <Switch
+      fallback={
+        <div class={classes()} role={props.ariaLabel ? "group" : undefined} aria-label={props.ariaLabel || undefined}>
+          {inner()}
+        </div>
+      }
+    >
+      <Match when={props.href}>
+        <a class={classes()} href={props.href} aria-label={props.ariaLabel || undefined}>{inner()}</a>
+      </Match>
+      <Match when={props.onClick}>
+        <button type="button" class={classes()} onClick={() => props.onClick?.()} aria-label={props.ariaLabel || undefined}>
+          {inner()}
+        </button>
+      </Match>
+    </Switch>
+  );
+}

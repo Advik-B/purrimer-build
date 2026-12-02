@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Spacing="16">
+    <pm:ActionsWidget AutomationProperties.Name="Notes shortcuts">
+      <pm:ActionsWidget.Actions>
+        <pm:WidgetAction IconName="plus" Label="New note" />
+        <pm:WidgetAction IconName="search" Label="Search" />
+        <pm:WidgetAction IconName="image" Label="Photo" />
+        <pm:WidgetAction IconName="bell" Label="Reminder" />
+      </pm:ActionsWidget.Actions>
+    </pm:ActionsWidget>
+    <pm:ActionsWidget Size="medium" Tone="tinted" Title="Notes" IconName="pencil">
+      <pm:ActionsWidget.Actions>
+        <pm:WidgetAction IconName="plus" Label="New note" />
+        <pm:WidgetAction IconName="search" Label="Search" />
+        <pm:WidgetAction IconName="image" Label="Photo" />
+        <pm:WidgetAction IconName="bell" Label="Reminder" />
+      </pm:ActionsWidget.Actions>
+    </pm:ActionsWidget>
+  </StackPanel>
+</UserControl>

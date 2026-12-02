@@ -1,0 +1,197 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// One tile of an ActionsWidget: a 24px Octicon and a one- or two-word label, verb first.
+public class WidgetAction
+{
+    public string IconName { get; set; } = "";
+    public string Label { get; set; } = "";
+}
+
+public class WidgetActionEventArgs : RoutedEventArgs
+{
+    public WidgetActionEventArgs(RoutedEvent routedEvent, int index, WidgetAction action) : base(routedEvent)
+    {
+        Index = index;
+        Action = action;
+    }
+
+    public int Index { get; }
+    public WidgetAction Action { get; }
+}
+
+// Shortcuts: a 2 by 2 grid of icon-only tiles in small, one row of four labelled tiles in medium and two rows in
+// large. Each tile is its own button and raises Triggered; the surface is not a button. Takes every Widget property
+// except IsInteractive; do not use Tone="accent".
+public class ActionsWidget : Widget
+{
+    public static readonly RoutedEvent<WidgetActionEventArgs> TriggeredEvent =
+        RoutedEvent.Register<ActionsWidget, WidgetActionEventArgs>(nameof(Triggered), RoutingStrategies.Bubble);
+
+    private static readonly Dictionary<string, int> Slots = new() { {% for size, n in c.spec.slots.items() %}["{{ size }}"] = {{ n }}{{ ", " if not loop.last }}{% endfor %} };
+
+    private readonly Grid _grid = new() { ColumnSpacing = 8, RowSpacing = 8 };
+
+    public ActionsWidget()
+    {
+        Content = _grid;
+        Actions.CollectionChanged += (_, _) => Rebuild();
+    }
+
+    protected override Type StyleKeyOverride => typeof(Widget);
+
+    public AvaloniaList<WidgetAction> Actions { get; } = new();
+
+    public event EventHandler<WidgetActionEventArgs>? Triggered
+    {
+        add => AddHandler(TriggeredEvent, value);
+        remove => RemoveHandler(TriggeredEvent, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SizeProperty)
+            Rebuild();
+        else if (change.Property == ToneProperty)
+            foreach (var tile in _grid.Children.OfType<WidgetTile>())
+                tile.InvalidateVisual();
+    }
+
+    private void Rebuild()
+    {
+        _grid.Children.Clear();
+        _grid.ColumnDefinitions.Clear();
+        _grid.RowDefinitions.Clear();
+        var shown = Actions.Take(Slots.GetValueOrDefault(Size, 4)).ToList();
+        var columns = Size == "small" ? 2 : 4;
+        var rows = Math.Max(1, (shown.Count + columns - 1) / columns);
+        for (var c = 0; c < columns; c++)
+            _grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        for (var r = 0; r < rows; r++)
+            _grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
+        for (var i = 0; i < shown.Count; i++)
+        {
+            var index = i;
+            var tile = new WidgetTile(this, shown[i], Size == "small");
+            tile.Click += (_, _) => RaiseEvent(new WidgetActionEventArgs(TriggeredEvent, index, shown[index]));
+            Grid.SetColumn(tile, i % columns);
+            Grid.SetRow(tile, i / columns);
+            _grid.Children.Add(tile);
+        }
+    }
+}
+
+// A squircle tile at least 44px tall, drawn by Purrimer: muted fill, the Octicon in the accent colour and the label
+// under it.
+public class WidgetTile : Control
+{
+    private readonly ActionsWidget _owner;
+    private readonly WidgetAction _action;
+    private readonly bool _iconOnly;
+    private bool _hover;
+    private bool _down;
+
+    public WidgetTile(ActionsWidget owner, WidgetAction action, bool iconOnly)
+    {
+        _owner = owner;
+        _action = action;
+        _iconOnly = iconOnly;
+        Focusable = true;
+        Cursor = new Cursor(StandardCursorType.Hand);
+        MinHeight = {{ px("touch-target-min") | num }};
+        AutomationProperties.SetName(this, action.Label);
+    }
+
+    public event EventHandler? Click;
+
+    protected override void OnPointerEntered(PointerEventArgs e)
+    {
+        base.OnPointerEntered(e);
+        _hover = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        _hover = false;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        e.Handled = true;
+        _down = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (!_down)
+            return;
+        _down = false;
+        InvalidateVisual();
+        if (new Rect(Bounds.Size).Contains(e.GetPosition(this)))
+            Click?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key == Key.Enter || e.Key == Key.Space)
+        {
+            e.Handled = true;
+            Click?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        InvalidateVisual();
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        InvalidateVisual();
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var rect = new Rect(Bounds.Size);
+        var radius = {{ px("borderRadius-medium") | num }};
+        var key = _down ? "PmControlTransparentBgColorSelected"
+            : _owner.Tone == "tinted" ? "PmBgColorDefault"
+            : _hover ? "PmButtonDefaultBgColorHover" : "PmBgColorMuted";
+        context.DrawRectangle(_owner.Brush(key), null, new RoundedRect(rect, radius));
+        var content = _iconOnly ? 24 : 24 + 4 + 16;
+        var top = rect.Center.Y - content / 2.0;
+        _owner.DrawIcon(context, _action.IconName, new Rect(rect.Center.X - 12, top, 24, 24), _owner.Brush("PmFgColorAccent"));
+        if (!_iconOnly)
+        {
+            var label = _owner.Text(_action.Label, "PmFontSans", 12, FontWeight.SemiBold, _owner.Brush("PmFgColorDefault"),
+                maxWidth: rect.Width - 8);
+            Widget.DrawLine(context, label, rect.Center.X - label.WidthIncludingTrailingWhitespace / 2, top + 28, 16);
+        }
+        if (IsFocused)
+            context.DrawRectangle(null, new Pen(_owner.Brush("PmFocusOutlineColor"), 2), new RoundedRect(rect.Deflate(1), radius));
+    }
+}

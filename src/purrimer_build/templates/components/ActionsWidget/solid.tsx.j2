@@ -1,0 +1,51 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import { Widget, type WidgetFrameProps } from "./Widget";
+
+export type WidgetAction = { icon: string; label: string; href?: string; onClick?: () => void };
+
+export type ActionsWidgetProps = Omit<WidgetFrameProps, "href" | "onClick"> & { actions?: WidgetAction[] };
+
+const SLOTS = { {% for size, n in c.spec.slots.items() %}{{ size }}: {{ n }}{{ ", " if not loop.last }}{% endfor %} };
+
+export function ActionsWidget(props: ActionsWidgetProps): JSX.Element {
+  const frame = omit(props, "actions", "size", "class");
+  const size = () => props.size ?? "small";
+  const iconOnly = () => size() === "small";
+  const tile = (action: WidgetAction) => (
+    <>
+      <Icon name={action.icon} size={24} />
+      <Show when={!iconOnly()}><span class="pm-actions-widget__label">{action.label}</span></Show>
+    </>
+  );
+  return (
+    <Widget {...frame} size={size()} class={["pm-actions-widget", props.class].filter(Boolean).join(" ")}>
+      <span class="pm-actions-widget__grid">
+        <For each={(props.actions ?? []).slice(0, SLOTS[size()])}>
+          {(action) => (
+            <Show
+              when={action.href}
+              fallback={
+                <button
+                  type="button"
+                  class="pm-actions-widget__tile"
+                  onClick={() => action.onClick?.()}
+                  aria-label={iconOnly() ? action.label : undefined}
+                >
+                  {tile(action)}
+                </button>
+              }
+            >
+              <a class="pm-actions-widget__tile" href={action.href} aria-label={iconOnly() ? action.label : undefined}>
+                {tile(action)}
+              </a>
+            </Show>
+          )}
+        </For>
+      </span>
+    </Widget>
+  );
+}

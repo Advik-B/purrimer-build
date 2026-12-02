@@ -1,0 +1,64 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Widget, { type WidgetProps } from "./Widget.svelte";
+
+  // The ring is drawn in a 72px box and scaled to its size; the 8px stroke scales with it.
+  const BOX = 72;
+  const STROKE = 8;
+  const R = (BOX - STROKE) / 2;
+  const CIRC = 2 * Math.PI * R;
+
+  let {
+    value = 0,
+    max = 100,
+    label = "",
+    caption = "",
+    valueText = "",
+    display = "ring",
+    class: className = "",
+    ...frame
+  }: WidgetProps & {
+    value?: number;
+    max?: number;
+    label?: string;
+    caption?: string;
+    valueText?: string;
+    display?: {{ c.spec.props.display["values"] | map("tojson") | join(" | ") }};
+  } = $props();
+
+  const fraction = $derived(Math.max(0, Math.min(1, value / (max || 100))));
+  const shown = $derived(valueText || `${Math.round(fraction * 100)}%`);
+</script>
+
+<Widget {...frame} class={["pm-progress-widget", `pm-progress-widget--${display}`, className].filter(Boolean).join(" ")}>
+  {#if display === "ring"}
+    <span class="pm-progress-widget__ring" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={shown} aria-label={label || undefined}>
+      <svg viewBox="0 0 {BOX} {BOX}" aria-hidden="true">
+        <circle class="pm-progress-widget__track" cx={BOX / 2} cy={BOX / 2} r={R} fill="none" stroke-width={STROKE} />
+        <circle
+          class="pm-progress-widget__arc"
+          cx={BOX / 2}
+          cy={BOX / 2}
+          r={R}
+          fill="none"
+          stroke-width={STROKE}
+          stroke-linecap="round"
+          stroke-dasharray={CIRC.toFixed(2)}
+          stroke-dashoffset={(CIRC * (1 - fraction)).toFixed(2)}
+        />
+      </svg>
+      <span class="pm-progress-widget__center" aria-hidden="true">{shown}</span>
+    </span>
+  {/if}
+  <span class="pm-progress-widget__text">
+    {#if display === "bar"}<span class="pm-progress-widget__big">{shown}</span>{/if}
+    {#if label}<span class="pm-progress-widget__label">{label}</span>{/if}
+    {#if caption}<span class="pm-progress-widget__caption">{caption}</span>{/if}
+  </span>
+  {#if display === "bar"}
+    <span class="pm-progress-widget__bar" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={shown} aria-label={label || undefined}>
+      <span class="pm-progress-widget__fill" style:width="{fraction * 100}%"></span>
+    </span>
+  {/if}
+</Widget>

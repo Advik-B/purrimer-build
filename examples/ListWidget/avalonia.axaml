@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Spacing="16">
+    <pm:ListWidget Title="Today" IconName="checklist" IsInteractive="True">
+      <pm:ListWidget.Items>
+        <pm:ListWidgetItem Label="Review squircle tabs" Meta="10:00" Leading="git-pull-request" />
+        <pm:ListWidgetItem Label="Pair with Mia" Meta="14:30" Leading="people" />
+        <pm:ListWidgetItem Label="Ship Mocha widgets" Meta="17:00" Leading="package" />
+        <pm:ListWidgetItem Label="Write release note" Meta="18:00" Leading="pencil" />
+        <pm:ListWidgetItem Label="Water the plants" Meta="19:00" Leading="sun" />
+      </pm:ListWidget.Items>
+    </pm:ListWidget>
+    <StackPanel Orientation="Horizontal" Spacing="22">
+      <pm:ListWidget Size="small" Title="Errands" IconName="list-unordered" IsInteractive="True">
+        <pm:ListWidget.Items>
+          <pm:ListWidgetItem Label="Cat food" IsDone="True" />
+          <pm:ListWidgetItem Label="Train pass" />
+          <pm:ListWidgetItem Label="Post office" />
+        </pm:ListWidget.Items>
+      </pm:ListWidget>
+      <pm:ListWidget Size="small" Title="Inbox" IconName="bell" EmptyText="All caught up." IsInteractive="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

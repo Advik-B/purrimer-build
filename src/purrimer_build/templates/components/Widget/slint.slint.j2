@@ -1,0 +1,113 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+
+// Children go in the body, between the header and the footer; they fill it, so lay them out with a layout. size is
+// small (158 by 158), medium (338 by 158) or large (338 by 354); tone is default, tinted or accent, and ink() gives
+// content its colour in an accent widget. With interactive the whole widget is one button: it lifts on hover, presses
+// to 98% while held and calls clicked(). icon is path commands, such as PurrimerIcons.calendar-16. Set reduce for
+// reduced motion: Slint cannot see a MotionScope.
+export component Widget inherits Rectangle {
+    in property <string> size: "small";
+    in property <string> title;
+    in property <string> icon;
+    in property <string> header-trailing;
+    in property <string> footer;
+    in property <string> tone: "default";
+    // Fills the width it is given at the size's aspect ratio.
+    in property <bool> fluid;
+    in property <bool> interactive;
+    in property <bool> reduce;
+    in property <string> accessible-name;
+    callback clicked();
+    out property <length> base-width: root.size == "small" ? {{ "widget-small-size" | tok }} : {{ "widget-medium-width" | tok }};
+    out property <length> base-height: root.size == "large" ? {{ "widget-large-height" | tok }} : {{ "widget-small-size" | tok }};
+    out property <bool> has-head: root.title != "" || root.icon != "" || root.header-trailing != "";
+    out property <bool> accent: root.tone == "accent";
+    out property <length> body-width: body.width;
+    out property <length> body-height: body.height;
+    property <bool> lifted: root.interactive && touch.has-hover;
+
+    // A text or icon colour for the content: in an accent widget every one of them is the on-emphasis colour.
+    public pure function ink(color: brush) -> brush {
+        return root.accent ? {{ "fgColor-onEmphasis" | tok }} : color;
+    }
+
+    min-width: root.fluid ? 0px : root.base-width;
+    max-width: root.fluid ? 100000px : root.base-width;
+    preferred-width: root.base-width;
+    horizontal-stretch: root.fluid ? 1 : 0;
+    height: root.fluid ? self.width * root.base-height / root.base-width : root.base-height;
+    border-radius: {{ "borderRadius-xlarge" | tok }};
+    background: root.accent ? {{ "bgColor-accent-emphasis" | tok }} : root.tone == "tinted" ? {{ "bgColor-accent-muted" | tok }} : {{ "bgColor-default" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: root.tone == "default" ? {{ "borderColor-default" | tok }} : self.background;
+    drop-shadow-offset-y: root.lifted ? {{ "shadow-resting-medium" | tok }}.offset-y : {{ "shadow-resting-small" | tok }}.offset-y;
+    drop-shadow-blur: root.lifted ? {{ "shadow-resting-medium" | tok }}.blur : {{ "shadow-resting-small" | tok }}.blur;
+    drop-shadow-color: root.lifted ? {{ "shadow-resting-medium" | tok }}.color : {{ "shadow-resting-small" | tok }}.color;
+    transform-scale: root.interactive && touch.pressed && !root.reduce && !PurrimerMotion.pause-loops ? 0.98 : 1;
+    animate transform-scale { duration: {{ "duration-fast" | tok }}; easing: {{ slint_easing("easing-standard") }}; }
+    accessible-role: groupbox;
+    accessible-label: root.accessible-name != "" ? root.accessible-name : root.title;
+    accessible-action-default => { if (root.interactive) { root.clicked(); } }
+
+    touch := TouchArea {
+        enabled: root.interactive;
+        mouse-cursor: root.interactive ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    if root.has-head: Rectangle {
+        x: {{ "widget-padding" | tok }};
+        y: {{ "widget-padding" | tok }};
+        width: root.width - 2 * {{ "widget-padding" | tok }};
+        height: 16px;
+        HorizontalLayout {
+            spacing: 6px;
+            if root.icon != "": Icon {
+                path: root.icon;
+                color: root.ink({{ "fgColor-accent" | tok }});
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: root.title;
+                vertical-alignment: center;
+                overflow: elide;
+                font-family: {{ "text-mobile-navLabel" | tok }}.font-family;
+                font-size: 12px;
+                font-weight: 600;
+                color: root.ink({{ "fgColor-muted" | tok }});
+            }
+            if root.header-trailing != "": Text {
+                text: root.header-trailing;
+                vertical-alignment: center;
+                font-family: {{ "text-caption" | tok }}.font-family;
+                font-size: 12px;
+                color: root.ink({{ "fgColor-muted" | tok }});
+            }
+        }
+    }
+
+    body := Rectangle {
+        x: {{ "widget-padding" | tok }};
+        y: {{ "widget-padding" | tok }} + (root.has-head ? 24px : 0px);
+        width: root.width - 2 * {{ "widget-padding" | tok }};
+        height: root.height - self.y - {{ "widget-padding" | tok }} - (root.footer != "" ? 24px : 0px);
+        @children
+    }
+
+    if root.footer != "": Text {
+        x: {{ "widget-padding" | tok }};
+        y: root.height - {{ "widget-padding" | tok }} - 16px;
+        width: root.width - 2 * {{ "widget-padding" | tok }};
+        height: 16px;
+        text: root.footer;
+        vertical-alignment: center;
+        overflow: elide;
+        font-family: {{ "text-caption" | tok }}.font-family;
+        font-size: 12px;
+        color: root.ink({{ "fgColor-muted" | tok }});
+    }
+}

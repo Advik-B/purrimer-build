@@ -1,0 +1,23 @@
+name = "ActionsWidget"
+group = "Widgets"
+order = 74
+summary = "A widget of shortcuts: up to four squircle tiles, eight in large, that each open one action in the app."
+web_exports = ["type WidgetAction"]
+slint_exports = ["ActionsWidget", "WidgetAction"]
+
+[props.actions]
+type = "list"
+default = []
+doc = "Tiles: { icon, label, href?, onClick? }. Small shows icons only and uses the label as the accessible name; labels are one or two words, verb first."
+
+[props.size]
+type = "enum"
+default = "small"
+doc = "small is a 2 by 2 grid, medium one row of four with labels, large two rows of four."
+values = ["small", "medium", "large"]
+
+# Each tile is its own link, so the surface takes no href or click handler.
+[slots]
+small = 4
+medium = 4
+large = 8
