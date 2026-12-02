@@ -1,0 +1,84 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// A short list: three rows in small and medium, seven in large (or maxItems), with "2 more" at the end of the header
+// when rows are cut. The whole widget opens the list; rows are not separate buttons. Takes every Widget property and
+// defaults to medium.
+Widget {
+    id: root
+    // [{ label, meta?, leading?, done? }]; done strikes the label through and shows a check-circle.
+    property var items: []
+    property int maxItems: 0
+    property string emptyText: "{{ c.spec.props.emptyText.default }}"
+    readonly property var rowsFor: {{ c.spec.rows | tojson }}
+    readonly property var shown: items.slice(0, maxItems > 0 ? maxItems : rowsFor[size] || 3)
+    readonly property int rowPad: size === "small" ? 5 : size === "large" ? 8 : 6
+
+    size: "medium"
+    headerTrailing: items.length > shown.length ? (items.length - shown.length) + " more" : ""
+    Accessible.description: shown.length ? shown.map(it => it.done ? it.label + ", done" : it.label).join("; ") : emptyText
+
+    Text {
+        visible: root.shown.length === 0
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width
+        elide: Text.ElideRight
+        text: root.emptyText
+        font: {{ "text-body-medium" | tok }}
+        color: root.ink({{ "fgColor-muted" | tok }})
+    }
+
+    Column {
+        width: parent.width
+        Repeater {
+            model: root.shown
+            Item {
+                id: row
+                required property int index
+                required property var modelData
+                readonly property string lead: modelData.leading || (modelData.done ? "check-circle" : "")
+                width: parent.width
+                height: 20 + 2 * root.rowPad + (index > 0 ? 1 : 0)
+                Rectangle {
+                    visible: row.index > 0 && root.tone === "default"
+                    width: parent.width
+                    height: 1
+                    color: {{ "borderColor-muted" | tok }}
+                }
+                Icon {
+                    id: leadIcon
+                    visible: row.lead !== ""
+                    y: parent.height - root.rowPad - 18
+                    name: row.lead
+                    color: row.modelData.done ? {{ "fgColor-success" | tok }} : root.ink({{ "fgColor-muted" | tok }})
+                }
+                Text {
+                    id: meta
+                    visible: !!row.modelData.meta
+                    x: parent.width - width
+                    y: parent.height - root.rowPad - 20
+                    height: 20
+                    verticalAlignment: Text.AlignVCenter
+                    text: row.modelData.meta || ""
+                    font: Qt.font({ family: {{ "text-caption" | tok }}.family, pixelSize: 12, weight: 400, features: { "tnum": 1 } })
+                    color: root.ink({{ "fgColor-muted" | tok }})
+                }
+                Text {
+                    x: leadIcon.visible ? 24 : 0
+                    y: parent.height - root.rowPad - 20
+                    width: (meta.visible ? meta.x - 8 : parent.width) - x
+                    height: 20
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    text: row.modelData.label
+                    font.family: {{ "text-body-medium" | tok }}.family
+                    font.pixelSize: 14
+                    font.strikeout: !!row.modelData.done
+                    color: row.modelData.done ? {{ "fgColor-muted" | tok }} : root.ink({{ "fgColor-default" | tok }})
+                }
+            }
+        }
+    }
+}

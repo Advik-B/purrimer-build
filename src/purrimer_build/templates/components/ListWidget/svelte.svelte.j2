@@ -1,0 +1,48 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type ListWidgetItem = { label: string; meta?: string; leading?: string; done?: boolean };
+</script>
+
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import Widget, { type WidgetProps } from "./Widget.svelte";
+
+  const ROWS = { {% for size, n in c.spec.rows.items() %}{{ size }}: {{ n }}{{ ", " if not loop.last }}{% endfor %} };
+
+  let {
+    items = [],
+    maxItems = 0,
+    emptyText = "{{ c.spec.props.emptyText.default }}",
+    size = "medium",
+    headerTrailing = "",
+    class: className = "",
+    ...frame
+  }: WidgetProps & { items?: ListWidgetItem[]; maxItems?: number; emptyText?: string } = $props();
+
+  const shown = $derived(items.slice(0, maxItems || ROWS[size]));
+  const more = $derived(items.length - shown.length);
+</script>
+
+<Widget
+  {...frame}
+  {size}
+  headerTrailing={headerTrailing || (more > 0 ? `${more} more` : "")}
+  class={["pm-list-widget", className].filter(Boolean).join(" ")}
+>
+  {#if shown.length}
+    <ul class="pm-list-widget__list">
+      {#each shown as item}
+        {@const lead = item.leading || (item.done ? "check-circle" : "")}
+        <li class={["pm-list-widget__row", item.done && "pm-list-widget__row--done"]}>
+          {#if lead}<span class="pm-list-widget__lead"><Icon name={lead} /></span>{/if}
+          <span class="pm-list-widget__label">{item.label}</span>
+          {#if item.done}<span class="pm-list-widget__sr">, done</span>{/if}
+          {#if item.meta}<span class="pm-list-widget__meta">{item.meta}</span>{/if}
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <span class="pm-list-widget__empty">{emptyText}</span>
+  {/if}
+</Widget>
