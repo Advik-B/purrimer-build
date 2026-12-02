@@ -1,0 +1,76 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import { Widget, type WidgetFrameProps } from "./Widget";
+
+export type StatDelta = {
+  value: string;
+  trend?: {{ c.spec.trends | list | map("tojson") | join(" | ") }};
+  // Overrides the colour picked from the trend, for when down is good.
+  tone?: {{ c.spec.delta_tones | list | map("tojson") | join(" | ") }};
+};
+
+export type StatWidgetProps = WidgetFrameProps & {
+  value: string;
+  label?: string;
+  unit?: string;
+  delta?: StatDelta;
+  sparkline?: number[];
+  caption?: string;
+};
+
+const TRENDS = {
+{% for name, t in c.spec.trends.items() %}
+  {{ name }}: { icon: "{{ t.icon }}", tone: "{{ t.tone }}" },
+{% endfor %}
+} as const;
+
+export function StatWidget(props: StatWidgetProps): JSX.Element {
+  const frame = omit(props, "value", "label", "unit", "delta", "sparkline", "caption", "class");
+  const trend = () => TRENDS[props.delta?.trend ?? "flat"] ?? TRENDS.flat;
+  // The line spans a 100 by 32 box that stretches to the space; the stroke keeps its 2px width.
+  const points = () => {
+    const data = props.sparkline ?? [];
+    if (data.length < 2) return "";
+    const min = Math.min(...data);
+    const span = Math.max(...data) - min || 1;
+    return data
+      .map((v, i) => `${((i / (data.length - 1)) * 100).toFixed(2)},${(30 - ((v - min) / span) * 28).toFixed(2)}`)
+      .join(" ");
+  };
+  return (
+    <Widget {...frame} class={["pm-stat-widget", props.class].filter(Boolean).join(" ")}>
+      <Show when={props.label}><span class="pm-stat-widget__label">{props.label}</span></Show>
+      <span class="pm-stat-widget__value">
+        {props.value}
+        <Show when={props.unit}><span class="pm-stat-widget__unit">{props.unit}</span></Show>
+      </span>
+      <Show when={props.delta}>
+        {(delta) => (
+          <span class={["pm-stat-widget__delta", `pm-stat-widget__delta--${delta().tone ?? trend().tone}`]}>
+            <Icon name={trend().icon} />
+            <span>{delta().value}</span>
+          </span>
+        )}
+      </Show>
+      <Show when={points()}>
+        <span class="pm-stat-widget__spark">
+          <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+            <polyline
+              points={points()}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+        </span>
+      </Show>
+      <Show when={props.caption}><span class="pm-stat-widget__caption">{props.caption}</span></Show>
+    </Widget>
+  );
+}

@@ -1,0 +1,207 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// One figure: a label, the number in JetBrains Mono with an optional unit, a change and a sparkline along the bottom.
+// The change is DeltaValue with DeltaTrend (up, down or flat) and DeltaTone to override its colour, for when down is
+// good. Sparkline takes five or more numbers separated by spaces or commas. Takes every Widget property.
+public class StatWidget : Widget
+{
+    public static readonly StyledProperty<string?> ValueProperty =
+        AvaloniaProperty.Register<StatWidget, string?>(nameof(Value));
+
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<StatWidget, string?>(nameof(Label));
+
+    public static readonly StyledProperty<string?> UnitProperty =
+        AvaloniaProperty.Register<StatWidget, string?>(nameof(Unit));
+
+    public static readonly StyledProperty<string?> DeltaValueProperty =
+        AvaloniaProperty.Register<StatWidget, string?>(nameof(DeltaValue));
+
+    public static readonly StyledProperty<string> DeltaTrendProperty =
+        AvaloniaProperty.Register<StatWidget, string>(nameof(DeltaTrend), "flat");
+
+    public static readonly StyledProperty<string?> DeltaToneProperty =
+        AvaloniaProperty.Register<StatWidget, string?>(nameof(DeltaTone));
+
+    public static readonly StyledProperty<string?> SparklineProperty =
+        AvaloniaProperty.Register<StatWidget, string?>(nameof(Sparkline));
+
+    public static readonly StyledProperty<string?> CaptionProperty =
+        AvaloniaProperty.Register<StatWidget, string?>(nameof(Caption));
+
+    private static readonly Dictionary<string, (string Icon, string Tone)> Trends = new()
+    {
+{% for name, t in c.spec.trends.items() %}
+        ["{{ name }}"] = ("{{ t.icon }}", "{{ t.tone }}"),
+{% endfor %}
+    };
+
+    private static readonly Dictionary<string, string> DeltaColors = new()
+    {
+{% for tone, color in c.spec.delta_tones.items() %}
+        ["{{ tone }}"] = "Pm{{ color | pascal }}",
+{% endfor %}
+    };
+
+    static StatWidget()
+    {
+        AffectsRender<StatWidget>(ValueProperty, LabelProperty, UnitProperty, DeltaValueProperty, DeltaTrendProperty,
+            DeltaToneProperty, SparklineProperty, CaptionProperty);
+    }
+
+    public StatWidget()
+    {
+        Content = new WidgetBody(this);
+    }
+
+    protected override Type StyleKeyOverride => typeof(Widget);
+
+    // The figure, preformatted, such as "8,204".
+    public string? Value
+    {
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
+    }
+
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public string? Unit
+    {
+        get => GetValue(UnitProperty);
+        set => SetValue(UnitProperty, value);
+    }
+
+    public string? DeltaValue
+    {
+        get => GetValue(DeltaValueProperty);
+        set => SetValue(DeltaValueProperty, value);
+    }
+
+    public string DeltaTrend
+    {
+        get => GetValue(DeltaTrendProperty);
+        set => SetValue(DeltaTrendProperty, value);
+    }
+
+    // success, danger, attention or neutral; empty takes the trend's.
+    public string? DeltaTone
+    {
+        get => GetValue(DeltaToneProperty);
+        set => SetValue(DeltaToneProperty, value);
+    }
+
+    public string? Sparkline
+    {
+        get => GetValue(SparklineProperty);
+        set => SetValue(SparklineProperty, value);
+    }
+
+    public string? Caption
+    {
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == LabelProperty || change.Property == UnitProperty ||
+            change.Property == DeltaValueProperty || change.Property == CaptionProperty)
+        {
+            InvalidateBody();
+            AutomationProperties.SetHelpText(this,
+                string.Join(" ", new[] { Value + Unit, DeltaValue, Caption }.Where(s => !string.IsNullOrEmpty(s))));
+        }
+        else if (change.Property == SparklineProperty || change.Property == DeltaTrendProperty || change.Property == DeltaToneProperty)
+        {
+            InvalidateBody();
+        }
+    }
+
+    private List<double> Points() =>
+        (Sparkline ?? "").Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToList();
+
+    protected internal override void RenderBody(DrawingContext context, Rect rect)
+    {
+        var large = Size == "large";
+        var y = rect.Top;
+        if (!string.IsNullOrEmpty(Label))
+        {
+            DrawLine(context, Text(Label, "PmFontSans", 12, FontWeight.SemiBold, Ink("PmFgColorMuted"), maxWidth: rect.Width), rect.Left, y, 16);
+            y += 16 + 4;
+        }
+        var line = large ? 48 : 40;
+        var figure = Text(Value ?? "", "PmFontNumeric", large ? 40 : 32, FontWeight.Medium, Ink(), figures: true);
+        var baseline = y + (line - figure.Height) / 2 + figure.Baseline;
+        context.DrawText(figure, new Point(rect.Left, baseline - figure.Baseline));
+        if (!string.IsNullOrEmpty(Unit))
+        {
+            var unit = Text(Unit, "PmFontSans", 14, FontWeight.SemiBold, Ink("PmFgColorMuted"));
+            context.DrawText(unit, new Point(rect.Left + figure.WidthIncludingTrailingWhitespace + 4, baseline - unit.Baseline));
+        }
+        y += line;
+        if (!string.IsNullOrEmpty(DeltaValue))
+        {
+            y += 4;
+            var trend = Trends.TryGetValue(DeltaTrend, out var t) ? t : Trends["flat"];
+            var tone = string.IsNullOrEmpty(DeltaTone) ? trend.Tone : DeltaTone;
+            var brush = Ink(DeltaColors.TryGetValue(tone, out var key) ? key : DeltaColors["neutral"]);
+            DrawIcon(context, trend.Icon, new Rect(rect.Left, y + 2, 12, 12), brush);
+            DrawLine(context, Text(DeltaValue, "PmFontSans", 12, FontWeight.SemiBold, brush, figures: true), rect.Left + 16, y, 16);
+            y += 16;
+        }
+        // The sparkline, then the caption, sit at the bottom; like the web's auto margin, they follow the figure
+        // instead when there is no room left.
+        var points = Points();
+        var spark = points.Count >= 2 ? (large ? 96 : 32) : 0;
+        var tail = (spark > 0 ? spark + 4 : 0) + (string.IsNullOrEmpty(Caption) ? 0 : 20);
+        y = Math.Max(y + 4, rect.Bottom + 4 - tail);
+        if (spark > 0)
+        {
+            DrawSpark(context, points, new Rect(rect.Left, y, rect.Width, spark));
+            y += spark + 4;
+        }
+        if (!string.IsNullOrEmpty(Caption))
+            DrawLine(context, Text(Caption, "PmFontSans", 12, FontWeight.Normal, Ink("PmFgColorMuted"), maxWidth: rect.Width), rect.Left, y, 16);
+    }
+
+    // The line spans a 100 by 32 box stretched to the space, as on the web; the stroke stays 2px.
+    private void DrawSpark(DrawingContext context, List<double> data, Rect rect)
+    {
+        var low = data.Min();
+        var span = data.Max() - low;
+        if (span == 0)
+            span = 1;
+        var geometry = new StreamGeometry();
+        using (var g = geometry.Open())
+        {
+            for (var i = 0; i < data.Count; i++)
+            {
+                var p = new Point(rect.Left + (double)i / (data.Count - 1) * rect.Width,
+                    rect.Top + (30 - (data[i] - low) / span * 28) / 32 * rect.Height);
+                if (i == 0)
+                    g.BeginFigure(p, false);
+                else
+                    g.LineTo(p);
+            }
+            g.EndFigure(false);
+        }
+        var pen = new Pen(Ink("PmFgColorAccent"), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        context.DrawGeometry(null, pen, geometry);
+    }
+}
