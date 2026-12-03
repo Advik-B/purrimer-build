@@ -1,0 +1,52 @@
+import { ToolButton, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 12px;
+    alignment: start;
+    HorizontalLayout {
+        spacing: 4px;
+        alignment: start;
+        ToolButton { label: "Save"; icon: PurrimerIcons.download-24; icon-box: 24; button-style: "textUnderIcon"; clicked => { debug("saved"); } }
+        ToolButton {
+            label: "Share";
+            icon: PurrimerIcons.upload-24;
+            icon-box: 24;
+            button-style: "textUnderIcon";
+            popup-mode: "delayed";
+            menu: [{ label: "Copy link" }, { label: "Email" }, { label: "Export as PDF" }];
+        }
+        ToolButton { label: "Image"; icon: PurrimerIcons.image-24; icon-box: 24; button-style: "textUnderIcon"; enabled: false; }
+    }
+    HorizontalLayout {
+        spacing: 4px;
+        alignment: start;
+        ToolButton { label: "Bold"; icon: PurrimerIcons.bold-16; checkable: true; checked: true; }
+        ToolButton { label: "Italic"; icon: PurrimerIcons.italic-16; checkable: true; }
+        ToolButton { label: "Code"; icon: PurrimerIcons.code-16; checkable: true; }
+        ToolButton { label: "Back"; arrow: "left"; }
+        ToolButton { label: "Forward"; arrow: "right"; }
+        ToolButton {
+            label: "Insert";
+            icon: PurrimerIcons.plus-16;
+            button-style: "textBesideIcon";
+            auto-raise: false;
+            popup-mode: "instant";
+            menu: [{ label: "Table" }, { label: "Image" }, { label: "Link" }];
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        ToolButton {
+            label: "Paste";
+            icon: PurrimerIcons.paste-16;
+            button-style: "textBesideIcon";
+            open-on-start: true;
+            menu: [
+                { label: "Paste", trailing-text: "Ctrl+V" },
+                { label: "Paste as plain text", trailing-text: "Ctrl+Shift+V" },
+                { label: "Paste from history" },
+            ];
+            menu-triggered(index) => { debug("picked", index); }
+        }
+    }
+}

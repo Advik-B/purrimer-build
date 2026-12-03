@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Spacing="12">
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <pm:ToolButton Label="Save" IconName="download" ButtonStyle="textUnderIcon" />
+      <pm:ToolButton Label="Share" IconName="upload" ButtonStyle="textUnderIcon" PopupMode="delayed">
+        <pm:ActionListItem Label="Copy link" />
+        <pm:ActionListItem Label="Email" />
+        <pm:ActionListItem Label="Export as PDF" />
+      </pm:ToolButton>
+      <pm:ToolButton Label="Image" IconName="image" ButtonStyle="textUnderIcon" IsEnabled="False" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <pm:ToolButton Label="Bold" IconName="bold" IsCheckable="True" IsChecked="True" />
+      <pm:ToolButton Label="Italic" IconName="italic" IsCheckable="True" />
+      <pm:ToolButton Label="Code" IconName="code" IsCheckable="True" />
+      <pm:ToolButton Label="Back" Arrow="left" />
+      <pm:ToolButton Label="Forward" Arrow="right" />
+      <pm:ToolButton Label="Insert" IconName="plus" ButtonStyle="textBesideIcon" AutoRaise="False" PopupMode="instant">
+        <pm:ActionListItem Label="Table" />
+        <pm:ActionListItem Label="Image" />
+        <pm:ActionListItem Label="Link" />
+      </pm:ToolButton>
+    </StackPanel>
+    <pm:ToolButton Label="Paste" IconName="paste" ButtonStyle="textBesideIcon" IsOpen="True">
+      <pm:ActionListItem Label="Paste" TrailingText="Ctrl+V" />
+      <pm:ActionListItem Label="Paste as plain text" TrailingText="Ctrl+Shift+V" />
+      <pm:ActionListItem Label="Paste from history" />
+    </pm:ToolButton>
+  </StackPanel>
+</UserControl>

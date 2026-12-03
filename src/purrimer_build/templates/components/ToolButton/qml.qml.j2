@@ -1,0 +1,316 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Effects
+import QtQuick.Templates as T
+import "PmMotion.js" as PmMotion
+
+Item {
+    id: root
+    property string label
+    property string icon
+    // iconOnly, textOnly, textBesideIcon or textUnderIcon; empty picks iconOnly with an icon or arrow, else textOnly.
+    property string buttonStyle: ""
+    property string size: "medium"
+    property bool checkable: false
+    property bool checked: false
+    property bool autoRaise: true
+    // none, up, down, left or right: a triangle in place of the icon.
+    property string arrow: "none"
+    // Menu rows in ActionList's shape.
+    property var menu: []
+    // menuButton (a split arrow), instant (any press) or delayed (a press held for 600ms).
+    property string popupMode: "menuButton"
+    property string toolTip
+    property alias open: popup.visible
+    signal clicked()
+    signal toggled(bool checked)
+    signal menuTriggered(int index, var item)
+
+    readonly property string style: buttonStyle !== "" ? buttonStyle : (icon !== "" || arrow !== "none" ? "iconOnly" : "textOnly")
+    readonly property bool hasMenu: menu.length > 0
+    readonly property bool split: hasMenu && popupMode === "menuButton"
+    readonly property bool indicator: hasMenu && popupMode !== "menuButton"
+    readonly property bool under: style === "textUnderIcon"
+    readonly property real controlHeight: size === "small" ? {{ "control-small-size" | tok }} : size === "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }}
+    readonly property real radius: {{ "borderRadius-medium" | tok }}
+    // How long a press must be held before a delayed menu opens.
+    readonly property int holdMs: 600
+
+    implicitWidth: main.implicitWidth + (split ? arrowButton.width - (autoRaise ? 0 : 1) : 0)
+    implicitHeight: main.implicitHeight
+    Accessible.ignored: true
+
+    function openMenu() {
+        if (root.hasMenu && root.enabled) popup.open()
+    }
+
+    function fill(zoneHovered, zonePressed, isChecked) {
+        if (!root.enabled) return root.autoRaise ? "transparent" : {{ "bgColor-disabled" | tok }}
+        if (isChecked) return {{ "bgColor-accent-muted" | tok }}
+        if (!root.autoRaise) return zonePressed ? {{ "button-default-bgColor-active" | tok }} : zoneHovered ? {{ "button-default-bgColor-hover" | tok }} : {{ "button-default-bgColor-rest" | tok }}
+        return zonePressed ? {{ "control-transparent-bgColor-selected" | tok }} : zoneHovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+    }
+
+    // The half of a split button keeps its outer corners; the edge where the halves meet is square.
+    component Zone: Item {
+        id: zone
+        property color color
+        property color borderColor: "transparent"
+        property bool roundLeft: true
+        property bool roundRight: true
+        Rectangle {
+            anchors.fill: parent
+            radius: root.radius
+            color: zone.color
+            border.width: root.autoRaise ? 0 : {{ "borderWidth-thin" | tok }}
+            border.color: zone.borderColor
+            Behavior on color { ColorAnimation { duration: {{ "duration-fast" | tok }} } }
+        }
+        Rectangle {
+            visible: !zone.roundLeft
+            width: root.radius
+            height: parent.height
+            color: zone.color
+            border.width: root.autoRaise ? 0 : {{ "borderWidth-thin" | tok }}
+            border.color: zone.borderColor
+            Rectangle { x: 1; y: 1; width: parent.width; height: parent.height - 2; color: zone.color; visible: !root.autoRaise }
+        }
+        Rectangle {
+            visible: !zone.roundRight
+            x: parent.width - width
+            width: root.radius
+            height: parent.height
+            color: zone.color
+            border.width: root.autoRaise ? 0 : {{ "borderWidth-thin" | tok }}
+            border.color: zone.borderColor
+            Rectangle { x: -1; y: 1; width: parent.width; height: parent.height - 2; color: zone.color; visible: !root.autoRaise }
+        }
+    }
+
+    T.AbstractButton {
+        id: main
+        property bool heldOpen: false
+        readonly property color ink: !enabled ? {{ "fgColor-disabled" | tok }} : checked ? {{ "fgColor-accent" | tok }} : {{ "fgColor-default" | tok }}
+        readonly property color iconInk: !enabled || checked ? ink : hovered ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+        readonly property var motionControls: PmMotion.controls(Purrimer.effectiveKind(root, ""))
+        enabled: root.enabled
+        checkable: root.checkable && !(root.hasMenu && root.popupMode === "instant")
+        checked: root.checked
+        text: root.label
+        hoverEnabled: true
+        focusPolicy: Qt.StrongFocus
+        implicitHeight: root.under ? Math.max(52, 6 + 24 + 2 + 16 + 6) : root.controlHeight
+        implicitWidth: root.under ? Math.max(implicitHeight - 52 + root.controlHeight, column.implicitWidth + 20)
+                     : root.style === "iconOnly" ? root.controlHeight + (root.indicator ? 14 : 0)
+                     : Math.max(root.controlHeight, row.implicitWidth + 16)
+        Accessible.role: Accessible.Button
+        Accessible.name: root.label
+        Accessible.description: root.toolTip
+        Accessible.checkable: checkable
+        Accessible.checked: checked
+        scale: down && enabled ? motionControls.press : 1
+        Behavior on scale {
+            NumberAnimation {
+                duration: main.motionControls.pressDur
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: PmMotion.curve(main.motionControls.pressEase)
+            }
+        }
+
+        onToggled: {
+            root.checked = checked
+            root.toggled(checked)
+        }
+        onPressed: {
+            heldOpen = false
+            if (root.hasMenu && root.popupMode === "delayed") holdTimer.start()
+        }
+        onReleased: holdTimer.stop()
+        onCanceled: holdTimer.stop()
+        onClicked: {
+            if (heldOpen) {
+                heldOpen = false
+                return
+            }
+            if (root.hasMenu && root.popupMode === "instant") {
+                if (popup.visible) popup.close(); else root.openMenu()
+                return
+            }
+            root.clicked()
+        }
+        Keys.onDownPressed: root.openMenu()
+
+        Timer {
+            id: holdTimer
+            interval: root.holdMs
+            onTriggered: {
+                // The held press opens the menu instead of clicking.
+                main.heldOpen = true
+                root.openMenu()
+            }
+        }
+
+        background: Zone {
+            implicitHeight: root.controlHeight
+            roundRight: !root.split
+            color: root.fill(main.hovered, main.down || (popup.visible && !root.split), main.checked)
+            borderColor: !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "button-default-borderColor-rest" | tok }}
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -4
+                radius: root.radius + 4
+                color: "transparent"
+                border.width: {{ "borderWidth-thick" | tok }}
+                border.color: {{ "focus-outlineColor" | tok }}
+                visible: main.visualFocus && !popup.visible
+            }
+        }
+
+        contentItem: Item {
+            Row {
+                id: row
+                visible: !root.under
+                anchors.centerIn: parent
+                spacing: 6
+                Icon {
+                    name: root.arrow !== "none" ? "triangle-" + root.arrow : root.icon
+                    color: main.iconInk
+                    visible: root.arrow !== "none" || (root.style !== "textOnly" && root.icon !== "")
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    visible: root.style !== "iconOnly"
+                    text: root.label
+                    color: main.ink
+                    font.family: {{ "text-body-medium" | tok }}.family
+                    font.pixelSize: root.size === "small" ? 12 : 14
+                    font.weight: Font.DemiBold
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Icon {
+                    visible: root.indicator
+                    name: "triangle-down"
+                    size: 12
+                    color: main.iconInk
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            Column {
+                id: column
+                visible: root.under
+                anchors.centerIn: parent
+                spacing: 2
+                Icon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: root.arrow !== "none" ? "triangle-" + root.arrow : root.icon
+                    size: root.arrow !== "none" ? 16 : 24
+                    color: main.iconInk
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.label
+                    color: main.ink
+                    font.family: {{ "text-body-medium" | tok }}.family
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    lineHeight: 16
+                    lineHeightMode: Text.FixedHeight
+                }
+            }
+            Icon {
+                visible: root.under && root.indicator
+                x: parent.width - width + main.rightPadding - 2
+                y: parent.height - height + main.bottomPadding - 2
+                name: "triangle-down"
+                size: 12
+                color: main.iconInk
+            }
+        }
+        padding: 0
+    }
+
+    T.AbstractButton {
+        id: arrowButton
+        visible: root.split
+        enabled: root.enabled
+        x: main.width - (root.autoRaise ? 0 : 1)
+        width: 20
+        height: root.controlHeight
+        hoverEnabled: true
+        focusPolicy: Qt.NoFocus
+        Accessible.name: root.label + " options"
+        onClicked: if (popup.visible) popup.close(); else root.openMenu()
+        background: Zone {
+            roundLeft: false
+            color: root.fill(arrowButton.hovered, arrowButton.down || popup.visible, false)
+            borderColor: !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "button-default-borderColor-rest" | tok }}
+        }
+        contentItem: Item {
+            Icon {
+                anchors.centerIn: parent
+                name: "triangle-down"
+                size: 12
+                color: !root.enabled ? {{ "fgColor-disabled" | tok }} : arrowButton.hovered ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+            }
+        }
+    }
+
+    // The menu fits its widest row, as the web menu does.
+    FontMetrics { id: labelMetrics; font.family: {{ "text-body-medium" | tok }}.family; font.pixelSize: 14 }
+    FontMetrics { id: trailingMetrics; font.family: {{ "text-body-medium" | tok }}.family; font.pixelSize: 12 }
+    readonly property real menuWidth: {
+        let widest = 0
+        for (const item of root.menu) {
+            if (item.divider || item.group) continue
+            let w = labelMetrics.advanceWidth(item.label || "")
+            if (item.leadingIcon || (item.selected !== undefined && item.selected !== null)) w += 24
+            if (item.trailingIcon) w += 24
+            else if (item.trailingText) w += 8 + trailingMetrics.advanceWidth(item.trailingText)
+            widest = Math.max(widest, w)
+        }
+        return Math.min(400, Math.max(200, Math.ceil(widest) + 34))
+    }
+
+    T.Popup {
+        id: popup
+        property real lift: 0
+        y: main.height + 4 - lift
+        width: root.menuWidth
+        height: list.implicitHeight + 2
+        padding: 1
+        closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
+        onAboutToShow: list.forceActiveFocus()
+        onClosed: main.forceActiveFocus()
+
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: {{ "duration-base" | tok }}; easing.type: Easing.BezierSpline; easing.bezierCurve: {{ "easing-standard" | tok }} }
+            NumberAnimation { property: "lift"; from: Purrimer.motionReduced(root) ? 0 : 4; to: 0; duration: {{ "duration-base" | tok }}; easing.type: Easing.BezierSpline; easing.bezierCurve: {{ "easing-standard" | tok }} }
+        }
+
+        background: Rectangle {
+            radius: {{ "borderRadius-large" | tok }}
+            color: {{ "overlay-bgColor" | tok }}
+            border.width: {{ "borderWidth-thin" | tok }}
+            border.color: {{ "borderColor-default" | tok }}
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: {{ "overlay-backdrop-bgColor" | tok }}
+                shadowVerticalOffset: 6
+                shadowBlur: 0.6
+            }
+        }
+
+        contentItem: ActionList {
+            id: list
+            width: popup.width - 2
+            items: root.menu
+            onTriggered: (index, item) => {
+                root.menuTriggered(index, item)
+                popup.close()
+            }
+        }
+    }
+}

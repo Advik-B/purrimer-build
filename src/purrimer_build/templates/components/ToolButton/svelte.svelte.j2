@@ -1,0 +1,167 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import ActionList, { type ActionListItem } from "./ActionList.svelte";
+  import Icon from "./Icon.svelte";
+
+  let {
+    label = "",
+    icon = "",
+    buttonStyle,
+    size = "medium",
+    checkable = false,
+    checked = $bindable(false),
+    autoRaise = true,
+    arrow = "none",
+    menu = [],
+    popupMode = "menuButton",
+    toolTip = "",
+    disabled = false,
+    open = $bindable(false),
+    onclick,
+    ontoggle,
+    onmenuselect,
+  }: {
+    label?: string;
+    icon?: string;
+    buttonStyle?: {{ c.spec.props.buttonStyle["values"] | map("tojson") | join(" | ") }};
+    size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+    checkable?: boolean;
+    checked?: boolean;
+    autoRaise?: boolean;
+    arrow?: {{ c.spec.props.arrow["values"] | map("tojson") | join(" | ") }};
+    menu?: ActionListItem[];
+    popupMode?: {{ c.spec.props.popupMode["values"] | map("tojson") | join(" | ") }};
+    toolTip?: string;
+    disabled?: boolean;
+    open?: boolean;
+    onclick?: () => void;
+    ontoggle?: (checked: boolean) => void;
+    onmenuselect?: (item: ActionListItem, index: number) => void;
+  } = $props();
+
+  // How long a press must be held before a delayed menu opens.
+  const HOLD_MS = 600;
+
+  let root: HTMLSpanElement;
+  let main: HTMLButtonElement;
+  let hold: ReturnType<typeof setTimeout> | undefined;
+  let heldOpen = false;
+
+  const style = $derived(buttonStyle ?? (icon || arrow !== "none" ? "iconOnly" : "textOnly"));
+  const hasMenu = $derived(menu.length > 0);
+  const split = $derived(hasMenu && popupMode === "menuButton");
+  const menuItems = $derived(menu.map((item) => (item.divider || item.group ? item : { role: item.selected != null ? "menuitemcheckbox" : "menuitem", ...item })));
+  const buttonClass = $derived([
+    "pm-tool-button__button",
+    style === "iconOnly" && "pm-tool-button__button--icon-only",
+    style === "textUnderIcon" && "pm-tool-button__button--under",
+    !autoRaise && "pm-tool-button__button--raised",
+    size !== "medium" && `pm-tool-button__button--${size}`,
+  ]);
+
+  $effect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!root.contains(e.target as Node)) open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        open = false;
+        main.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  });
+
+  function trigger() {
+    if (checkable) {
+      checked = !checked;
+      ontoggle?.(checked);
+    }
+    onclick?.();
+  }
+
+  function onMainClick() {
+    if (hasMenu && popupMode === "instant") {
+      open = !open;
+      return;
+    }
+    if (heldOpen) {
+      heldOpen = false;
+      return;
+    }
+    trigger();
+  }
+
+  function onPointerDown() {
+    if (!hasMenu || popupMode !== "delayed" || disabled) return;
+    hold = setTimeout(() => {
+      heldOpen = true;
+      open = true;
+    }, HOLD_MS);
+  }
+
+  function onPointerUp() {
+    clearTimeout(hold);
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (hasMenu && popupMode !== "menuButton" && e.key === "ArrowDown") {
+      e.preventDefault();
+      open = true;
+    }
+  }
+</script>
+
+<span class={["pm-tool-button", split && "pm-tool-button--split"]} bind:this={root}>
+  <button
+    bind:this={main}
+    type="button"
+    class={[...buttonClass, checkable && checked && "pm-tool-button__button--checked", open && !split && "pm-tool-button__button--open"]}
+    aria-pressed={checkable ? checked : undefined}
+    aria-haspopup={hasMenu && !split ? "menu" : undefined}
+    aria-expanded={hasMenu && !split ? open : undefined}
+    aria-label={style === "iconOnly" ? label : undefined}
+    title={toolTip || undefined}
+    {disabled}
+    onclick={onMainClick}
+    onpointerdown={onPointerDown}
+    onpointerup={onPointerUp}
+    onpointerleave={onPointerUp}
+    onkeydown={onKeyDown}
+  >
+    {#if arrow !== "none"}<Icon name={`triangle-${arrow}`} />{:else if style !== "textOnly" && icon}<Icon name={icon} size={style === "textUnderIcon" ? 24 : 16} />{/if}
+    {#if style !== "iconOnly"}<span>{label}</span>{/if}
+    {#if hasMenu && !split}<span class="pm-tool-button__indicator" aria-hidden="true"><Icon name="triangle-down" /></span>{/if}
+  </button>
+  {#if split}
+    <button
+      type="button"
+      class={["pm-tool-button__button", "pm-tool-button__button--arrow", !autoRaise && "pm-tool-button__button--raised", size !== "medium" && `pm-tool-button__button--${size}`, open && "pm-tool-button__button--open"]}
+      aria-label={`${label} options`}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      {disabled}
+      onclick={() => (open = !open)}
+    ><Icon name="triangle-down" /></button>
+  {/if}
+  {#if open && hasMenu}
+    <div class="pm-tool-button__menu">
+      <ActionList
+        role="menu"
+        items={menuItems}
+        onselect={(item, i) => {
+          onmenuselect?.(item, i);
+          open = false;
+          main.focus();
+        }}
+      />
+    </div>
+  {/if}
+</span>

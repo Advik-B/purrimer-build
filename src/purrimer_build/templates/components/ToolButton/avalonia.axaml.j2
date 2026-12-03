@@ -1,0 +1,160 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+{% set r = px("borderRadius-medium") | num %}
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <!-- One half of a ToolButton: the whole button, or the action or the arrow of a split button. -->
+  <ControlTheme x:Key="PmToolButtonZone" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-medium" | tok }}" />
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Height" Value="{{ "control-medium-size" | tok }}" />
+    <Setter Property="MinWidth" Value="{{ "control-medium-size" | tok }}" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Button">
+        <!-- In a playful scope the button presses to 95% and pops back; sleepy keeps the calm chrome. -->
+        <Panel pm:PurrimerControlMotion.Role="press">
+          <Border Name="focusRing" Margin="-4" IsVisible="False" IsHitTestVisible="False"
+                  BorderThickness="2" BorderBrush="{{ "focus-outlineColor" | tok }}"
+                  CornerRadius="{{ "borderRadius-large" | tok }}" />
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="{{ "duration-fast" | tok }}" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^">
+      <Setter Property="pm:ToolButtonAssist.GlyphBrush" Value="{{ "fgColor-muted" | tok }}" />
+    </Style>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
+    </Style>
+    <Style Selector="^:pointerover">
+      <Setter Property="pm:ToolButtonAssist.GlyphBrush" Value="{{ "fgColor-default" | tok }}" />
+    </Style>
+    <Style Selector="^:pressed, ^.open">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-selected" | tok }}" />
+    </Style>
+    <Style Selector="^.iconOnly">
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="^.small">
+      <Setter Property="Height" Value="{{ "control-small-size" | tok }}" />
+      <Setter Property="MinWidth" Value="{{ "control-small-size" | tok }}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="^.large">
+      <Setter Property="Height" Value="{{ "control-large-size" | tok }}" />
+      <Setter Property="MinWidth" Value="{{ "control-large-size" | tok }}" />
+    </Style>
+    <Style Selector="^.under">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="MinHeight" Value="52" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="^.raised">
+      <Setter Property="Background" Value="{{ "button-default-bgColor-rest" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "button-default-borderColor-rest" | tok }}" />
+    </Style>
+    <Style Selector="^.raised:pointerover">
+      <Setter Property="Background" Value="{{ "button-default-bgColor-hover" | tok }}" />
+    </Style>
+    <Style Selector="^.raised:pressed, ^.raised.open">
+      <Setter Property="Background" Value="{{ "button-default-bgColor-active" | tok }}" />
+    </Style>
+    <Style Selector="^.checked, ^.checked:pointerover">
+      <Setter Property="Background" Value="{{ "bgColor-accent-muted" | tok }}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{{ "fgColor-accent" | tok }}" />
+    </Style>
+    <Style Selector="^.checked, ^.checked:pointerover">
+      <Setter Property="pm:ToolButtonAssist.GlyphBrush" Value="{{ "fgColor-accent" | tok }}" />
+    </Style>
+    <Style Selector="^.splitMain">
+      <Setter Property="CornerRadius" Value="{{ r }},0,0,{{ r }}" />
+    </Style>
+    <Style Selector="^.splitArrow">
+      <Setter Property="CornerRadius" Value="0,{{ r }},{{ r }},0" />
+      <Setter Property="Width" Value="20" />
+      <Setter Property="MinWidth" Value="20" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^.raised:disabled">
+      <Setter Property="Background" Value="{{ "bgColor-disabled" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "bgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="pm:ToolButtonAssist.GlyphBrush" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#focusRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type pm:ToolButton}" TargetType="pm:ToolButton">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:ToolButton">
+        <Panel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+            <Button Name="PART_Main" Theme="{StaticResource PmToolButtonZone}" IsEnabled="{TemplateBinding IsEnabled}">
+              <Panel>
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{TemplateBinding IsBeside}">
+                  <pm:Icon Foreground="{Binding $parent[Button].(pm:ToolButtonAssist.GlyphBrush)}" IconName="{TemplateBinding Glyph}" VerticalAlignment="Center"
+                           IsVisible="{TemplateBinding Glyph, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Text="{TemplateBinding Label}" VerticalAlignment="Center" IsVisible="{TemplateBinding ShowsText}" />
+                  <pm:Icon Foreground="{Binding $parent[Button].(pm:ToolButtonAssist.GlyphBrush)}" IconName="triangle-down" Size="12" Margin="-2,0,0,0" VerticalAlignment="Center"
+                           IsVisible="{TemplateBinding ShowsBesideIndicator}" />
+                </StackPanel>
+                <StackPanel Spacing="2" IsVisible="{TemplateBinding IsUnder}">
+                  <pm:Icon Foreground="{Binding $parent[Button].(pm:ToolButtonAssist.GlyphBrush)}" IconName="{TemplateBinding Glyph}" Size="{TemplateBinding GlyphSize}" HorizontalAlignment="Center" />
+                  <TextBlock Text="{TemplateBinding Label}" LineHeight="16" HorizontalAlignment="Center" />
+                </StackPanel>
+                <pm:Icon Foreground="{Binding $parent[Button].(pm:ToolButtonAssist.GlyphBrush)}" IconName="triangle-down" Size="12" Margin="0,0,-8,-4" HorizontalAlignment="Right"
+                         VerticalAlignment="Bottom" IsVisible="{TemplateBinding ShowsUnderIndicator}" />
+              </Panel>
+            </Button>
+            <Button Name="PART_Arrow" Theme="{StaticResource PmToolButtonZone}" IsEnabled="{TemplateBinding IsEnabled}"
+                    IsVisible="{TemplateBinding IsSplit}" Focusable="False" VerticalAlignment="Top">
+              <pm:Icon Foreground="{Binding $parent[Button].(pm:ToolButtonAssist.GlyphBrush)}" IconName="triangle-down" Size="12" />
+            </Button>
+          </StackPanel>
+          <Popup Name="PART_Popup" IsLightDismissEnabled="True" ShouldUseOverlayLayer="True"
+                 Placement="BottomEdgeAlignedLeft" VerticalOffset="4">
+            <Border Margin="0,0,24,24" MinWidth="200" MaxWidth="400" Background="{{ "overlay-bgColor" | tok }}"
+                    BorderBrush="{{ "borderColor-default" | tok }}" BorderThickness="{{ "borderWidth-thin" | tokx("Thickness") }}"
+                    CornerRadius="{{ "borderRadius-large" | tok }}" BoxShadow="{{ "shadow-floating-small" | tok }}" ClipToBounds="True">
+              <pm:ActionList Name="PART_List" FontWeight="Normal" />
+            </Border>
+          </Popup>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

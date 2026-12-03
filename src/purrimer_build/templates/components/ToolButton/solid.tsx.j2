@@ -1,0 +1,186 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, createEffect, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ActionList, type ActionListItem } from "./ActionList";
+import { Icon } from "./Icon";
+
+export type ToolButtonProps = {
+  label?: string;
+  icon?: string;
+  buttonStyle?: {{ c.spec.props.buttonStyle["values"] | map("tojson") | join(" | ") }};
+  size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+  checkable?: boolean;
+  checked?: boolean;
+  autoRaise?: boolean;
+  arrow?: {{ c.spec.props.arrow["values"] | map("tojson") | join(" | ") }};
+  menu?: ActionListItem[];
+  popupMode?: {{ c.spec.props.popupMode["values"] | map("tojson") | join(" | ") }};
+  toolTip?: string;
+  disabled?: boolean;
+  open?: boolean;
+  onClick?: () => void;
+  onToggle?: (checked: boolean) => void;
+  onMenuSelect?: (item: ActionListItem, index: number) => void;
+};
+
+// How long a press must be held before a delayed menu opens.
+const HOLD_MS = 600;
+
+export function ToolButton(props: ToolButtonProps): JSX.Element {
+  const [checked, setChecked] = createSignal(() => props.checked ?? false);
+  const [open, setOpen] = createSignal(() => props.open ?? false);
+  let root!: HTMLSpanElement;
+  let main!: HTMLButtonElement;
+  let hold: ReturnType<typeof setTimeout> | undefined;
+  let heldOpen = false;
+
+  const arrow = () => props.arrow ?? "none";
+  const style = () => props.buttonStyle ?? (props.icon || arrow() !== "none" ? "iconOnly" : "textOnly");
+  const size = () => props.size ?? "medium";
+  const raised = () => props.autoRaise === false;
+  const mode = () => props.popupMode ?? "menuButton";
+  const hasMenu = () => (props.menu ?? []).length > 0;
+  const split = () => hasMenu() && mode() === "menuButton";
+  const menuItems = () =>
+    (props.menu ?? []).map((item): ActionListItem =>
+      item.divider || item.group ? item : { role: item.selected != null ? "menuitemcheckbox" : "menuitem", ...item },
+    );
+
+  createEffect(open, (isOpen) => {
+    if (!isOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!root.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        main.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  });
+
+  const trigger = () => {
+    if (props.checkable) {
+      const next = !checked();
+      setChecked(next);
+      props.onToggle?.(next);
+    }
+    props.onClick?.();
+  };
+
+  const onMainClick = () => {
+    if (hasMenu() && mode() === "instant") {
+      setOpen(!open());
+      return;
+    }
+    if (heldOpen) {
+      heldOpen = false;
+      return;
+    }
+    trigger();
+  };
+
+  const onPointerDown = () => {
+    if (!hasMenu() || mode() !== "delayed" || props.disabled) return;
+    hold = setTimeout(() => {
+      heldOpen = true;
+      setOpen(true);
+    }, HOLD_MS);
+  };
+
+  const onPointerUp = () => clearTimeout(hold);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (hasMenu() && mode() !== "menuButton" && e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+    }
+  };
+
+  return (
+    <span class={["pm-tool-button", split() && "pm-tool-button--split"]} ref={root}>
+      <button
+        ref={main}
+        type="button"
+        class={[
+          "pm-tool-button__button",
+          style() === "iconOnly" && "pm-tool-button__button--icon-only",
+          style() === "textUnderIcon" && "pm-tool-button__button--under",
+          raised() && "pm-tool-button__button--raised",
+          size() !== "medium" && `pm-tool-button__button--${size()}`,
+          props.checkable && checked() && "pm-tool-button__button--checked",
+          open() && !split() && "pm-tool-button__button--open",
+        ]}
+        aria-pressed={props.checkable ? (checked() ? "true" : "false") : undefined}
+        aria-haspopup={hasMenu() && !split() ? "menu" : undefined}
+        aria-expanded={hasMenu() && !split() ? (open() ? "true" : "false") : undefined}
+        aria-label={style() === "iconOnly" ? props.label : undefined}
+        title={props.toolTip || undefined}
+        disabled={props.disabled}
+        onClick={onMainClick}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerLeave={onPointerUp}
+        onKeyDown={onKeyDown}
+      >
+        <Show
+          when={arrow() !== "none"}
+          fallback={
+            <Show when={style() !== "textOnly" && props.icon}>
+              {(name) => <Icon name={name()} size={style() === "textUnderIcon" ? 24 : 16} />}
+            </Show>
+          }
+        >
+          <Icon name={`triangle-${arrow()}`} />
+        </Show>
+        <Show when={style() !== "iconOnly"}>
+          <span>{props.label}</span>
+        </Show>
+        <Show when={hasMenu() && !split()}>
+          <span class="pm-tool-button__indicator" aria-hidden="true">
+            <Icon name="triangle-down" />
+          </span>
+        </Show>
+      </button>
+      <Show when={split()}>
+        <button
+          type="button"
+          class={[
+            "pm-tool-button__button",
+            "pm-tool-button__button--arrow",
+            raised() && "pm-tool-button__button--raised",
+            size() !== "medium" && `pm-tool-button__button--${size()}`,
+            open() && "pm-tool-button__button--open",
+          ]}
+          aria-label={`${props.label ?? ""} options`}
+          aria-haspopup="menu"
+          aria-expanded={open() ? "true" : "false"}
+          disabled={props.disabled}
+          onClick={() => setOpen(!open())}
+        >
+          <Icon name="triangle-down" />
+        </button>
+      </Show>
+      <Show when={open() && hasMenu()}>
+        <div class="pm-tool-button__menu">
+          <ActionList
+            role="menu"
+            items={menuItems()}
+            onSelect={(item, i) => {
+              props.onMenuSelect?.(item, i);
+              setOpen(false);
+              main.focus();
+            }}
+          />
+        </div>
+      </Show>
+    </span>
+  );
+}

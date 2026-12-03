@@ -1,0 +1,347 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Metadata;
+using Avalonia.Threading;
+
+namespace {{ ns }};
+
+// The icon colour of a ToolButton half, set by its theme per state; it differs from the text colour.
+public static class ToolButtonAssist
+{
+    public static readonly AttachedProperty<IBrush?> GlyphBrushProperty =
+        AvaloniaProperty.RegisterAttached<Button, IBrush?>("GlyphBrush", typeof(ToolButtonAssist));
+
+    public static IBrush? GetGlyphBrush(Button element) => element.GetValue(GlyphBrushProperty);
+    public static void SetGlyphBrush(Button element, IBrush? value) => element.SetValue(GlyphBrushProperty, value);
+}
+
+// A compact toolbar button. It can be checkable, and with ActionListItem children it opens them as a menu from a
+// split arrow (menuButton), on any press (instant) or on a press held for 600ms (delayed). Down opens the menu from
+// the keyboard. Set ToolTip.Tip for a tooltip.
+[TemplatePart("PART_Main", typeof(Button))]
+[TemplatePart("PART_Arrow", typeof(Button))]
+[TemplatePart("PART_Popup", typeof(Popup))]
+[TemplatePart("PART_List", typeof(ActionList))]
+[PseudoClasses(":checked", ":open")]
+public class ToolButton : TemplatedControl
+{
+    // How long a press must be held before a delayed menu opens.
+    private static readonly TimeSpan HoldTime = TimeSpan.FromMilliseconds(600);
+
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<ToolButton, string?>(nameof(Label));
+
+    public static readonly StyledProperty<string?> IconNameProperty =
+        AvaloniaProperty.Register<ToolButton, string?>(nameof(IconName));
+
+    public static readonly StyledProperty<string> ButtonStyleProperty =
+        AvaloniaProperty.Register<ToolButton, string>(nameof(ButtonStyle), "");
+
+    public static readonly StyledProperty<string> SizeProperty =
+        AvaloniaProperty.Register<ToolButton, string>(nameof(Size), "medium");
+
+    public static readonly StyledProperty<bool> IsCheckableProperty =
+        AvaloniaProperty.Register<ToolButton, bool>(nameof(IsCheckable));
+
+    public static readonly StyledProperty<bool> IsCheckedProperty =
+        AvaloniaProperty.Register<ToolButton, bool>(nameof(IsChecked), defaultBindingMode: global::Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<bool> AutoRaiseProperty =
+        AvaloniaProperty.Register<ToolButton, bool>(nameof(AutoRaise), true);
+
+    public static readonly StyledProperty<string> ArrowProperty =
+        AvaloniaProperty.Register<ToolButton, string>(nameof(Arrow), "none");
+
+    public static readonly StyledProperty<string> PopupModeProperty =
+        AvaloniaProperty.Register<ToolButton, string>(nameof(PopupMode), "menuButton");
+
+    public static readonly StyledProperty<bool> IsOpenProperty =
+        AvaloniaProperty.Register<ToolButton, bool>(nameof(IsOpen));
+
+    public static readonly DirectProperty<ToolButton, string?> GlyphProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, string?>(nameof(Glyph), o => o.Glyph);
+
+    public static readonly DirectProperty<ToolButton, double> GlyphSizeProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, double>(nameof(GlyphSize), o => o.GlyphSize);
+
+    public static readonly DirectProperty<ToolButton, bool> ShowsTextProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, bool>(nameof(ShowsText), o => o.ShowsText);
+
+    public static readonly DirectProperty<ToolButton, bool> ShowsBesideIndicatorProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, bool>(nameof(ShowsBesideIndicator), o => o.ShowsBesideIndicator);
+
+    public static readonly DirectProperty<ToolButton, bool> ShowsUnderIndicatorProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, bool>(nameof(ShowsUnderIndicator), o => o.ShowsUnderIndicator);
+
+    public static readonly DirectProperty<ToolButton, bool> IsBesideProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, bool>(nameof(IsBeside), o => o.IsBeside);
+
+    public static readonly DirectProperty<ToolButton, bool> IsSplitProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, bool>(nameof(IsSplit), o => o.IsSplit);
+
+    public static readonly DirectProperty<ToolButton, bool> IsUnderProperty =
+        AvaloniaProperty.RegisterDirect<ToolButton, bool>(nameof(IsUnder), o => o.IsUnder);
+
+    public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
+        RoutedEvent.Register<ToolButton, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
+
+    public static readonly RoutedEvent<RoutedEventArgs> PickedEvent =
+        RoutedEvent.Register<ToolButton, RoutedEventArgs>(nameof(Picked), RoutingStrategies.Bubble);
+
+    private string? _glyph;
+    private double _glyphSize = 16;
+    private bool _showsText;
+    private bool _showsBesideIndicator;
+    private bool _showsUnderIndicator;
+    private bool _isBeside = true;
+    private bool _isSplit;
+    private bool _isUnder;
+    private bool _heldOpen;
+    private Button? _main;
+    private Button? _arrow;
+    private Popup? _popup;
+    private readonly DispatcherTimer _hold;
+
+    public ToolButton()
+    {
+        _hold = new DispatcherTimer { Interval = HoldTime };
+        _hold.Tick += OnHold;
+        Items.CollectionChanged += (_, _) => UpdateShape();
+        AddHandler(ActionList.TriggeredEvent, OnTriggered);
+        UpdateShape();
+    }
+
+    // Menu rows in ActionList's shape: ActionListItem, ActionListGroup and ActionListDivider.
+    [Content]
+    public AvaloniaList<Control> Items { get; } = new();
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public string? IconName { get => GetValue(IconNameProperty); set => SetValue(IconNameProperty, value); }
+
+    // iconOnly, textOnly, textBesideIcon or textUnderIcon; empty picks iconOnly with an icon or arrow, else textOnly.
+    public string ButtonStyle { get => GetValue(ButtonStyleProperty); set => SetValue(ButtonStyleProperty, value); }
+
+    // small, medium or large
+    public string Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+    public bool IsCheckable { get => GetValue(IsCheckableProperty); set => SetValue(IsCheckableProperty, value); }
+    public bool IsChecked { get => GetValue(IsCheckedProperty); set => SetValue(IsCheckedProperty, value); }
+    public bool AutoRaise { get => GetValue(AutoRaiseProperty); set => SetValue(AutoRaiseProperty, value); }
+
+    // none, up, down, left or right: a triangle in place of the icon.
+    public string Arrow { get => GetValue(ArrowProperty); set => SetValue(ArrowProperty, value); }
+
+    // menuButton, instant or delayed
+    public string PopupMode { get => GetValue(PopupModeProperty); set => SetValue(PopupModeProperty, value); }
+    public bool IsOpen { get => GetValue(IsOpenProperty); set => SetValue(IsOpenProperty, value); }
+
+    public string? Glyph { get => _glyph; private set => SetAndRaise(GlyphProperty, ref _glyph, value); }
+    public double GlyphSize { get => _glyphSize; private set => SetAndRaise(GlyphSizeProperty, ref _glyphSize, value); }
+    public bool ShowsText { get => _showsText; private set => SetAndRaise(ShowsTextProperty, ref _showsText, value); }
+    public bool ShowsBesideIndicator { get => _showsBesideIndicator; private set => SetAndRaise(ShowsBesideIndicatorProperty, ref _showsBesideIndicator, value); }
+    public bool ShowsUnderIndicator { get => _showsUnderIndicator; private set => SetAndRaise(ShowsUnderIndicatorProperty, ref _showsUnderIndicator, value); }
+    public bool IsBeside { get => _isBeside; private set => SetAndRaise(IsBesideProperty, ref _isBeside, value); }
+    public bool IsSplit { get => _isSplit; private set => SetAndRaise(IsSplitProperty, ref _isSplit, value); }
+    public bool IsUnder { get => _isUnder; private set => SetAndRaise(IsUnderProperty, ref _isUnder, value); }
+
+    public event EventHandler<RoutedEventArgs>? Click
+    {
+        add => AddHandler(ClickEvent, value);
+        remove => RemoveHandler(ClickEvent, value);
+    }
+
+    // Raised with the picked ActionListItem as the source.
+    public event EventHandler<RoutedEventArgs>? Picked
+    {
+        add => AddHandler(PickedEvent, value);
+        remove => RemoveHandler(PickedEvent, value);
+    }
+
+    private bool HasMenu => Items.Count > 0;
+
+    private string ShownStyle => !string.IsNullOrEmpty(ButtonStyle) ? ButtonStyle
+        : !string.IsNullOrEmpty(IconName) || Arrow != "none" ? "iconOnly" : "textOnly";
+
+    private void UpdateShape()
+    {
+        var style = ShownStyle;
+        IsUnder = style == "textUnderIcon";
+        IsSplit = HasMenu && PopupMode == "menuButton";
+        IsBeside = !IsUnder;
+        ShowsBesideIndicator = !IsUnder && HasMenu && PopupMode != "menuButton";
+        ShowsUnderIndicator = IsUnder && HasMenu && PopupMode != "menuButton";
+        ShowsText = style != "iconOnly";
+        Glyph = Arrow != "none" ? "triangle-" + Arrow : style != "textOnly" ? IconName : null;
+        GlyphSize = IsUnder && Arrow == "none" ? 24 : 16;
+        UpdateParts();
+    }
+
+    private void UpdateParts()
+    {
+        foreach (var part in new[] { _main, _arrow })
+        {
+            if (part == null)
+                continue;
+            part.Classes.Set("raised", !AutoRaise);
+            part.Classes.Set("small", Size == "small");
+            part.Classes.Set("large", Size == "large");
+        }
+        if (_main != null)
+        {
+            _main.Classes.Set("iconOnly", ShownStyle == "iconOnly");
+            _main.Classes.Set("under", IsUnder);
+            _main.Classes.Set("checked", IsChecked);
+            _main.Classes.Set("splitMain", IsSplit);
+            _main.Classes.Set("open", IsOpen && !IsSplit);
+            AutomationProperties.SetName(_main, Label);
+        }
+        if (_arrow != null)
+        {
+            _arrow.Classes.Set("splitArrow", true);
+            _arrow.Classes.Set("open", IsOpen);
+            _arrow.Margin = new Thickness(AutoRaise ? 0 : -1, 0, 0, 0);
+            AutomationProperties.SetName(_arrow, (Label ?? "") + " options");
+        }
+        PseudoClasses.Set(":checked", IsChecked);
+        PseudoClasses.Set(":open", IsOpen);
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        if (_main != null)
+        {
+            _main.Click -= OnMainClick;
+            _main.RemoveHandler(PointerPressedEvent, OnMainPressed);
+            _main.RemoveHandler(PointerReleasedEvent, OnMainReleased);
+            _main.KeyDown -= OnMainKeyDown;
+        }
+        if (_arrow != null)
+            _arrow.Click -= OnArrowClick;
+        if (_popup != null)
+            _popup.Closed -= OnPopupClosed;
+        base.OnApplyTemplate(e);
+        _main = e.NameScope.Find<Button>("PART_Main");
+        _arrow = e.NameScope.Find<Button>("PART_Arrow");
+        _popup = e.NameScope.Find<Popup>("PART_Popup");
+        if (_main != null)
+        {
+            _main.Click += OnMainClick;
+            _main.AddHandler(PointerPressedEvent, OnMainPressed, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
+            _main.AddHandler(PointerReleasedEvent, OnMainReleased, RoutingStrategies.Bubble, true);
+            _main.KeyDown += OnMainKeyDown;
+        }
+        if (_arrow != null)
+            _arrow.Click += OnArrowClick;
+        if (_popup != null)
+        {
+            _popup.PlacementTarget = _main;
+            _popup.Closed += OnPopupClosed;
+            if (IsLoaded)
+                _popup.IsOpen = IsOpen && HasMenu;
+        }
+        var list = e.NameScope.Find<ActionList>("PART_List");
+        if (list != null)
+            list.ItemsSource = Items;
+        UpdateParts();
+    }
+
+    // A popup needs the window's overlay layer, which exists once the control is loaded.
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        if (_popup != null)
+            _popup.IsOpen = IsOpen && HasMenu;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IconNameProperty || change.Property == ButtonStyleProperty || change.Property == ArrowProperty
+            || change.Property == PopupModeProperty)
+            UpdateShape();
+        else if (change.Property == SizeProperty || change.Property == AutoRaiseProperty || change.Property == IsCheckedProperty
+                 || change.Property == LabelProperty)
+            UpdateParts();
+        else if (change.Property == IsOpenProperty)
+        {
+            UpdateParts();
+            if (_popup != null && IsLoaded)
+                _popup.IsOpen = IsOpen && HasMenu;
+        }
+    }
+
+    private void OnMainPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _heldOpen = false;
+        if (HasMenu && PopupMode == "delayed" && e.GetCurrentPoint(_main).Properties.IsLeftButtonPressed)
+            _hold.Start();
+    }
+
+    private void OnMainReleased(object? sender, PointerReleasedEventArgs e) => _hold.Stop();
+
+    private void OnHold(object? sender, EventArgs e)
+    {
+        // The held press opens the menu instead of clicking.
+        _hold.Stop();
+        _heldOpen = true;
+        IsOpen = true;
+    }
+
+    private void OnMainClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (_heldOpen)
+        {
+            _heldOpen = false;
+            return;
+        }
+        if (HasMenu && PopupMode == "instant")
+        {
+            IsOpen = !IsOpen;
+            return;
+        }
+        if (IsCheckable)
+            SetCurrentValue(IsCheckedProperty, !IsChecked);
+        RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+    }
+
+    private void OnArrowClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        IsOpen = !IsOpen;
+    }
+
+    private void OnMainKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Down && HasMenu)
+        {
+            IsOpen = true;
+            e.Handled = true;
+        }
+    }
+
+    private void OnPopupClosed(object? sender, EventArgs e)
+    {
+        if (!IsOpen)
+            return;
+        IsOpen = false;
+        _main?.Focus();
+    }
+
+    private void OnTriggered(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        RaiseEvent(new RoutedEventArgs(PickedEvent, e.Source));
+        IsOpen = false;
+        _main?.Focus();
+    }
+}

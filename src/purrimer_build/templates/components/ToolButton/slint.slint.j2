@@ -1,0 +1,298 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { ActionList, ActionListEntry } from "action-list.slint";
+import { PmMotionCatalog, PmMotionControls, PmTween } from "../motion.slint";
+
+// One half of the button: the whole button, or the action or the arrow of a split button. A split edge is square.
+component Zone inherits Rectangle {
+    in property <bool> raised;
+    in property <bool> square-left;
+    in property <bool> square-right;
+    in property <brush> fill;
+    in property <brush> edge;
+    property <length> r: {{ "borderRadius-medium" | tok }};
+    background: root.fill;
+    border-radius: root.r;
+    border-top-left-radius: root.square-left ? 0px : root.r;
+    border-bottom-left-radius: root.square-left ? 0px : root.r;
+    border-top-right-radius: root.square-right ? 0px : root.r;
+    border-bottom-right-radius: root.square-right ? 0px : root.r;
+    border-width: root.raised ? {{ "borderWidth-thin" | tok }} : 0px;
+    border-color: root.edge;
+    animate background { duration: {{ "duration-fast" | tok }}; }
+}
+
+export component ToolButton inherits Rectangle {
+    in property <string> label;
+    // Path commands, such as PurrimerIcons.bold-16; icon-box is 24 for the -24 set.
+    in property <string> icon;
+    in property <float> icon-box: 16;
+    // iconOnly, textOnly, textBesideIcon or textUnderIcon; empty picks iconOnly with an icon or arrow, else textOnly.
+    in property <string> button-style: "";
+    in property <string> size: "medium";
+    in property <bool> checkable;
+    in-out property <bool> checked;
+    in property <bool> auto-raise: true;
+    // none, up, down, left or right: a triangle in place of the icon.
+    in property <string> arrow: "none";
+    in property <[ActionListEntry]> menu;
+    // menuButton (a split arrow), instant (any press) or delayed (a press held for 600ms).
+    in property <string> popup-mode: "menuButton";
+    in property <string> tool-tip;
+    // Slint cannot measure the rows of a menu, so its width is set here.
+    in property <length> menu-width: 240px;
+    in property <bool> enabled: true;
+    // Opens the menu once the component is shown.
+    in property <bool> open-on-start;
+    callback clicked();
+    callback toggled(bool);
+    callback menu-triggered(int);
+    // sleepy or playful; empty follows PurrimerMotion.playful. Slint cannot see a MotionScope, so set it by hand.
+    in property <string> kind: "";
+    in property <bool> reduce: false;
+    property <PmMotionControls> motion: PmMotionCatalog.controls(PmMotionCatalog.kind-index(root.kind, root.reduce));
+
+    property <string> shown-style: root.button-style != "" ? root.button-style : (root.icon != "" || root.arrow != "none" ? "iconOnly" : "textOnly");
+    property <bool> has-menu: root.menu.length > 0;
+    property <bool> split: root.has-menu && root.popup-mode == "menuButton";
+    property <bool> indicator: root.has-menu && root.popup-mode != "menuButton";
+    property <bool> under: root.shown-style == "textUnderIcon";
+    property <bool> raised: !root.auto-raise;
+    property <length> control-height: root.size == "small" ? {{ "control-small-size" | tok }} : root.size == "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
+    property <string> glyph: root.arrow == "up" ? PurrimerIcons.triangle-up-16 : root.arrow == "down" ? PurrimerIcons.triangle-down-16
+        : root.arrow == "left" ? PurrimerIcons.triangle-left-16 : root.arrow == "right" ? PurrimerIcons.triangle-right-16
+        : root.shown-style != "textOnly" ? root.icon : "";
+    property <float> glyph-box: root.arrow != "none" ? 16 : root.icon-box;
+    property <bool> main-hovered: main-touch.has-hover;
+    property <bool> main-down: main-touch.pressed && !root.held-open;
+    property <bool> held-open;
+    property <length> main-width: root.under ? max(52px, under-label.preferred-width + 20px)
+        : root.shown-style == "iconOnly" ? root.control-height + (root.indicator ? 14px : 0px)
+        : max(root.control-height, beside.preferred-width + 16px);
+    property <brush> ink: !root.enabled ? {{ "fgColor-disabled" | tok }} : root.checked ? {{ "fgColor-accent" | tok }} : {{ "fgColor-default" | tok }};
+    property <brush> icon-ink: !root.enabled || root.checked ? root.ink : root.main-hovered ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+
+    pure function fill(hovered: bool, down: bool, on: bool) -> brush {
+        if (!root.enabled) {
+            return root.raised ? {{ "bgColor-disabled" | tok }} : transparent;
+        }
+        if (on) {
+            return {{ "bgColor-accent-muted" | tok }};
+        }
+        if (root.raised) {
+            return down ? {{ "button-default-bgColor-active" | tok }} : hovered ? {{ "button-default-bgColor-hover" | tok }} : {{ "button-default-bgColor-rest" | tok }};
+        }
+        return down ? {{ "control-transparent-bgColor-selected" | tok }} : hovered ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+    }
+
+    function show-menu() {
+        if (root.has-menu && root.enabled) {
+            popup.show();
+        }
+    }
+
+    function trigger() {
+        if (root.has-menu && root.popup-mode == "instant") {
+            root.show-menu();
+            return;
+        }
+        if (root.checkable) {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+        root.clicked();
+    }
+
+    width: root.main-width + (root.split ? 20px - (root.raised ? 1px : 0px) : 0px);
+    height: root.under ? 52px : root.control-height;
+    background: transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-description: root.tool-tip;
+    accessible-enabled: root.enabled;
+    accessible-checkable: root.checkable;
+    accessible-checked: root.checked;
+    accessible-action-default => { root.trigger(); }
+    init => {
+        if (root.open-on-start) {
+            root.show-menu();
+        }
+    }
+
+    // In a playful scope it presses to 95% and pops back; sleepy keeps the calm chrome.
+    press := PmTween {
+        target: root.main-down && root.enabled ? root.motion.press : 1;
+        length: root.motion.press-dur;
+        easing: root.motion.press-ease;
+    }
+
+    main := Zone {
+        x: 0;
+        y: 0;
+        width: root.main-width;
+        height: parent.height;
+        raised: root.raised;
+        square-right: root.split;
+        fill: root.fill(root.main-hovered, root.main-down, root.checked);
+        edge: !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "button-default-borderColor-rest" | tok }};
+        transform-scale-x: press.value;
+        transform-scale-y: press.value;
+
+        HorizontalLayout {
+            visible: !root.under;
+            alignment: center;
+            spacing: 6px;
+            beside := HorizontalLayout {
+                spacing: 6px;
+                if root.glyph != "": Icon { path: root.glyph; box: root.glyph-box; color: root.icon-ink; y: (parent.height - self.height) / 2; }
+                if root.shown-style != "iconOnly": Text {
+                    text: root.label;
+                    color: root.ink;
+                    font-family: {{ "text-body-medium" | tok }}.font-family;
+                    font-size: root.size == "small" ? 12px : 14px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                if root.indicator: Icon { path: PurrimerIcons.triangle-down-16; size: 12px; color: root.icon-ink; y: (parent.height - self.height) / 2; }
+            }
+        }
+
+        VerticalLayout {
+            visible: root.under;
+            alignment: center;
+            spacing: 2px;
+            HorizontalLayout {
+                alignment: center;
+                Icon { path: root.under ? root.glyph : ""; box: root.glyph-box; size: root.arrow != "none" ? 16px : 24px; color: root.icon-ink; }
+            }
+            under-label := Text {
+                text: root.label;
+                color: root.ink;
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 12px;
+                font-weight: 600;
+                height: 16px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        if root.under && root.indicator: Icon {
+            x: parent.width - 14px;
+            y: parent.height - 14px;
+            path: PurrimerIcons.triangle-down-16;
+            size: 12px;
+            color: root.icon-ink;
+        }
+
+        main-touch := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && root.has-menu && root.popup-mode == "delayed") {
+                    root.held-open = false;
+                    hold.running = true;
+                }
+                if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                    hold.running = false;
+                }
+            }
+            clicked => {
+                if (root.held-open) {
+                    root.held-open = false;
+                    return;
+                }
+                root.trigger();
+            }
+        }
+    }
+
+    // The held press opens the menu instead of clicking.
+    hold := Timer {
+        interval: 600ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            root.held-open = true;
+            root.show-menu();
+        }
+    }
+
+    if root.split: Zone {
+        x: root.main-width - (root.raised ? 1px : 0px);
+        y: 0;
+        width: 20px;
+        height: root.control-height;
+        raised: root.raised;
+        square-left: true;
+        fill: root.fill(arrow-touch.has-hover, arrow-touch.pressed, false);
+        edge: !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "button-default-borderColor-rest" | tok }};
+        Icon {
+            path: PurrimerIcons.triangle-down-16;
+            size: 12px;
+            color: !root.enabled ? {{ "fgColor-disabled" | tok }} : arrow-touch.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+        }
+        arrow-touch := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            clicked => { root.show-menu(); }
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") {
+                root.trigger();
+                return accept;
+            }
+            if (event.text == Key.DownArrow && root.has-menu) {
+                root.show-menu();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    if focus.has-focus: Rectangle {
+        x: -4px;
+        y: -4px;
+        width: root.main-width + 8px;
+        height: parent.height + 8px;
+        border-radius: {{ "borderRadius-medium" | tok }} + 4px;
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+    }
+
+    popup := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: clamp(root.menu-width, 200px, 400px);
+        height: list.preferred-height + 2px;
+        close-policy: close-on-click-outside;
+
+        Rectangle {
+            border-radius: {{ "borderRadius-large" | tok }};
+            background: {{ "overlay-bgColor" | tok }};
+            border-width: {{ "borderWidth-thin" | tok }};
+            border-color: {{ "borderColor-default" | tok }};
+            drop-shadow-offset-y: {{ "shadow-floating-small" | tok }}.offset-y;
+            drop-shadow-blur: {{ "shadow-floating-small" | tok }}.blur;
+            drop-shadow-color: {{ "shadow-floating-small" | tok }}.color;
+        }
+
+        list := ActionList {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            items: root.menu;
+            triggered(index) => {
+                root.menu-triggered(index);
+                popup.close();
+            }
+        }
+    }
+}

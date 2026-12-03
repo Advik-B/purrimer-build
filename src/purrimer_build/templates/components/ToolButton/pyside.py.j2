@@ -1,0 +1,393 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QEvent, QObject, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QAbstractButton, QApplication, QSizePolicy, QWidget
+
+from ..icons import paint_icon
+from ..motion import ControlPress, motion_reduced
+from ..theme import theme
+from .action_list import ActionDivider, ActionGroup, ActionItem, ActionList
+
+STYLES = ("iconOnly", "textOnly", "textBesideIcon", "textUnderIcon")
+SIZES = ("small", "medium", "large")
+MODES = ("menuButton", "instant", "delayed")
+ARROWS = ("none", "up", "down", "left", "right")
+HEIGHTS = {"small": {{ px("control-small-size") | int }}, "medium": {{ px("control-medium-size") | int }}, "large": {{ px("control-large-size") | int }}}
+RADIUS = {{ px("borderRadius-medium") | num }}
+MENU_RADIUS = {{ px("borderRadius-large") | num }}
+ARROW_W = 20
+UNDER_MIN_H = 52
+# How long a press must be held before a delayed menu opens.
+HOLD_MS = 600
+
+
+def _rounded(rect: QRectF, left: float, right: float) -> QPainterPath:
+    """A rect with its own radius on the left and right corners, for the halves of a split button."""
+    path = QPainterPath()
+    x, y, w, h = rect.x(), rect.y(), rect.width(), rect.height()
+    path.moveTo(x + left, y)
+    path.lineTo(x + w - right, y)
+    if right:
+        path.arcTo(QRectF(x + w - 2 * right, y, 2 * right, 2 * right), 90, -90)
+    path.lineTo(x + w, y + h - right)
+    if right:
+        path.arcTo(QRectF(x + w - 2 * right, y + h - 2 * right, 2 * right, 2 * right), 0, -90)
+    path.lineTo(x + left, y + h)
+    if left:
+        path.arcTo(QRectF(x, y + h - 2 * left, 2 * left, 2 * left), 270, -90)
+    path.lineTo(x, y + left)
+    if left:
+        path.arcTo(QRectF(x, y, 2 * left, 2 * left), 180, -90)
+    path.closeSubpath()
+    return path
+
+
+class _MenuPopup(QWidget):
+    """The open menu: an overlay card under the button, drawn inside the window."""
+
+    def __init__(self, button: ToolButton, window: QWidget) -> None:
+        super().__init__(window)
+        self._button = button
+        self.list = ActionList(button.menu(), self)
+        self.list.triggered.connect(button._picked)
+        self.list.installEventFilter(self)
+        hint = self.list.sizeHint()
+        width = round(min(400, max(200, hint.width() + 2)))
+        self.list.setGeometry(1, 1, width - 2, hint.height())
+        self.resize(width, hint.height() + 2)
+        theme.apply_shadow(self, {{ "shadow-floating-small" | tok }})
+        self._target = button.mapTo(window, QPoint(0, button.height() + 4))
+        self._anim = QPropertyAnimation(self, b"pos", self)
+        self._anim.setDuration(theme.duration({{ "duration-base" | tok }}))
+        self._anim.setEasingCurve(theme.easing({{ "easing-standard" | tok }}))
+
+    def pop(self) -> None:
+        self.show()
+        self.raise_()
+        if motion_reduced(self._button):
+            self.move(self._target)
+        else:
+            self._anim.setStartValue(self._target - QPoint(0, 4))
+            self._anim.setEndValue(self._target)
+            self._anim.start()
+        self.list.setFocus(Qt.FocusReason.PopupFocusReason)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is self.list and event.type() == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Escape:
+            self._button.close_menu()
+            return True
+        return super().eventFilter(watched, event)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1))
+        painter.setBrush(theme.color({{ "overlay-bgColor" | tok }}))
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), MENU_RADIUS, MENU_RADIUS)
+
+
+class ToolButton(QAbstractButton):
+    """A compact toolbar button. It can be checkable, and with a menu it opens it from a split arrow (menuButton),
+    on any press (instant) or on a press held for 600ms (delayed). Down opens the menu from the keyboard. In a playful
+    scope it presses to 95% and pops back."""
+
+    menu_triggered = Signal(int)
+
+    def __init__(self, label: str = "", icon: str | None = None, button_style: str | None = None,
+                 size: str = "medium", checkable: bool = False, checked: bool = False, auto_raise: bool = True,
+                 arrow: str = "none", menu: list[ActionItem | ActionGroup | ActionDivider] | None = None,
+                 popup_mode: str = "menuButton", tool_tip: str = "", open: bool = False,
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        if size not in SIZES:
+            raise ValueError(f"size must be one of {SIZES}")
+        if popup_mode not in MODES:
+            raise ValueError(f"popup_mode must be one of {MODES}")
+        if arrow not in ARROWS:
+            raise ValueError(f"arrow must be one of {ARROWS}")
+        style = button_style or ("iconOnly" if icon or arrow != "none" else "textOnly")
+        if style not in STYLES:
+            raise ValueError(f"button_style must be one of {STYLES}")
+        self._label = label
+        self._icon = icon
+        self._style = style
+        self._size = size
+        self._raised = not auto_raise
+        self._arrow = arrow
+        self._menu = list(menu or [])
+        self._mode = popup_mode
+        self._popup: _MenuPopup | None = None
+        self._hover: str | None = None
+        self._held_open = False
+        self._want_open = open
+        self._hold = QTimer(self)
+        self._hold.setSingleShot(True)
+        self._hold.setInterval(HOLD_MS)
+        self._hold.timeout.connect(self._hold_fired)
+        self.setText(label)
+        self.setCheckable(checkable)
+        self.setChecked(checked)
+        if tool_tip:
+            self.setToolTip(tool_tip)
+        self.setAccessibleName(label)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setMouseTracking(True)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self._press = ControlPress(self)
+        theme.changed.connect(self.update)
+
+    def menu(self) -> list[ActionItem | ActionGroup | ActionDivider]:
+        return self._menu
+
+    def set_menu(self, items: list[ActionItem | ActionGroup | ActionDivider]) -> None:
+        self._menu = list(items)
+        self.updateGeometry()
+        self.update()
+
+    def is_open(self) -> bool:
+        return self._popup is not None
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if self._want_open:
+            self._want_open = False
+            QTimer.singleShot(0, self.open_menu)
+
+    def _has_menu(self) -> bool:
+        return bool(self._menu)
+
+    def _split(self) -> bool:
+        return self._has_menu() and self._mode == "menuButton"
+
+    def _indicator(self) -> bool:
+        return self._has_menu() and self._mode != "menuButton"
+
+    def _font(self) -> QFont:
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setWeight(QFont.Weight.DemiBold)
+        if self._size == "small" or self._style == "textUnderIcon":
+            font.setPixelSize(12)
+        return font
+
+    def _icon_size(self) -> int:
+        return 24 if self._style == "textUnderIcon" and self._arrow == "none" else 16
+
+    def _main_size(self) -> QSize:
+        h = HEIGHTS[self._size]
+        text_w = QFontMetrics(self._font()).horizontalAdvance(self._label) if self._style != "iconOnly" else 0
+        shows_icon = self._arrow != "none" or (self._style != "textOnly" and bool(self._icon))
+        indicator = 10 if self._indicator() else 0
+        if self._style == "textUnderIcon":
+            width = max(text_w, self._icon_size()) + 20
+            return QSize(max(h, width), max(UNDER_MIN_H, 6 + self._icon_size() + 2 + 16 + 6))
+        if self._style == "iconOnly":
+            return QSize(h + (indicator + 4 if indicator else 0), h)
+        parts = [w for w in ((16 if shows_icon else 0), text_w, indicator) if w]
+        width = sum(parts) + 6 * (len(parts) - 1) - (2 if indicator else 0) + 16
+        return QSize(max(h, width), h)
+
+    def sizeHint(self) -> QSize:
+        main = self._main_size()
+        if self._split():
+            return QSize(main.width() + ARROW_W - (1 if self._raised else 0), main.height())
+        return main
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
+    def _main_rect(self) -> QRectF:
+        main = self._main_size()
+        return QRectF(0, 0, main.width(), main.height())
+
+    def _arrow_rect(self) -> QRectF:
+        main = self._main_size()
+        x = main.width() - (1 if self._raised else 0)
+        h = HEIGHTS[self._size]
+        return QRectF(x, 0, ARROW_W, h)
+
+    def hitButton(self, pos: QPoint) -> bool:
+        return self._main_rect().contains(pos.toPointF()) and (not self._split() or not self._arrow_rect().contains(pos.toPointF()))
+
+    def _zone(self, pos) -> str | None:
+        if self._split() and self._arrow_rect().contains(pos):
+            return "arrow"
+        if self._main_rect().contains(pos):
+            return "main"
+        return None
+
+    def mouseMoveEvent(self, event) -> None:
+        zone = self._zone(event.position())
+        if zone != self._hover:
+            self._hover = zone
+            self.update()
+        super().mouseMoveEvent(event)
+
+    def enterEvent(self, event) -> None:
+        self._hover = self._zone(event.position())
+        self.update()
+
+    def leaveEvent(self, event) -> None:
+        self._hover = None
+        self.update()
+
+    def mousePressEvent(self, event) -> None:
+        zone = self._zone(event.position())
+        instant = self._has_menu() and self._mode == "instant" and zone == "main"
+        if event.button() == Qt.MouseButton.LeftButton and (zone == "arrow" or instant):
+            # The arrow, or the whole button in instant mode, opens the menu instead of clicking.
+            self.close_menu() if self.is_open() else self.open_menu()
+            event.accept()
+            return
+        super().mousePressEvent(event)
+        if self._has_menu() and self._mode == "delayed" and self.isDown():
+            self._held_open = False
+            self._hold.start()
+
+    def mouseReleaseEvent(self, event) -> None:
+        self._hold.stop()
+        super().mouseReleaseEvent(event)
+
+    def _hold_fired(self) -> None:
+        # The held press opens the menu instead of clicking, so the release must not trigger the action.
+        self._held_open = True
+        self.setDown(False)
+        self.open_menu()
+
+    def keyPressEvent(self, event) -> None:
+        opens = event.key() == Qt.Key.Key_Down or (
+            self._mode == "instant" and event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter))
+        if self._has_menu() and opens:
+            self.open_menu()
+            return
+        super().keyPressEvent(event)
+
+    def open_menu(self) -> None:
+        if self._popup is not None or not self._has_menu() or not self.isVisible():
+            return
+        self._popup = _MenuPopup(self, self.window())
+        self._popup.pop()
+        QApplication.instance().installEventFilter(self)
+        self.update()
+
+    def close_menu(self) -> None:
+        if self._popup is None:
+            return
+        QApplication.instance().removeEventFilter(self)
+        self._popup.deleteLater()
+        self._popup = None
+        self.setFocus(Qt.FocusReason.PopupFocusReason)
+        self.update()
+
+    def _picked(self, index: int) -> None:
+        self.menu_triggered.emit(index)
+        self.close_menu()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.MouseButtonPress and self._popup is not None:
+            point = event.globalPosition().toPoint()
+            inside_popup = self._popup.rect().contains(self._popup.mapFromGlobal(point))
+            inside_self = self.rect().contains(self.mapFromGlobal(point))
+            if not inside_popup and not inside_self:
+                self.close_menu()
+        return super().eventFilter(watched, event)
+
+    def _fill(self, zone: str) -> tuple[QColor | None, QColor | None]:
+        hovered = self._hover == zone
+        pressed = (zone == "main" and self.isDown()) or (self.is_open() and (zone == "arrow" or not self._split()))
+        if not self.isEnabled():
+            if self._raised:
+                return theme.color({{ "bgColor-disabled" | tok }}), theme.color({{ "bgColor-disabled" | tok }})
+            return None, None
+        if zone == "main" and self.isChecked():
+            return theme.color({{ "bgColor-accent-muted" | tok }}), None
+        if self._raised:
+            fill = {{ "button-default-bgColor-active" | tok }} if pressed else {{ "button-default-bgColor-hover" | tok }} if hovered else {{ "button-default-bgColor-rest" | tok }}
+            return theme.color(fill), theme.color({{ "button-default-borderColor-rest" | tok }})
+        if pressed:
+            return theme.color({{ "control-transparent-bgColor-selected" | tok }}), None
+        if hovered:
+            return theme.color({{ "control-transparent-bgColor-hover" | tok }}), None
+        return None, None
+
+    def _paint_zone(self, painter: QPainter, rect: QRectF, zone: str) -> None:
+        fill, border = self._fill(zone)
+        if fill is None and border is None:
+            return
+        left = 0 if zone == "arrow" else RADIUS
+        right = 0 if zone == "main" and self._split() else RADIUS
+        path = _rounded(rect.adjusted(0.5, 0.5, -0.5, -0.5), left - 0.5 if left else 0, right - 0.5 if right else 0)
+        painter.setPen(QPen(border, 1) if border is not None else Qt.PenStyle.NoPen)
+        painter.setBrush(fill if fill is not None else Qt.BrushStyle.NoBrush)
+        painter.drawPath(path)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        main = self._main_rect()
+        self._paint_zone(painter, main, "main")
+        if self._split():
+            self._paint_zone(painter, self._arrow_rect(), "arrow")
+
+        enabled = self.isEnabled()
+        checked = self.isChecked()
+        hovered = self._hover == "main"
+        if not enabled:
+            ink = icon_ink = theme.color({{ "fgColor-disabled" | tok }})
+        elif checked:
+            ink = icon_ink = theme.color({{ "fgColor-accent" | tok }})
+        else:
+            ink = theme.color({{ "fgColor-default" | tok }})
+            icon_ink = theme.color({{ "fgColor-default" | tok }} if hovered else {{ "fgColor-muted" | tok }})
+
+        font = self._font()
+        painter.setFont(font)
+        metrics = QFontMetrics(font)
+        icon_name = f"triangle-{self._arrow}" if self._arrow != "none" else (self._icon if self._style != "textOnly" else None)
+        text = self._label if self._style != "iconOnly" else ""
+        text_w = metrics.horizontalAdvance(text)
+        size = self._icon_size()
+        if self._style == "textUnderIcon":
+            top = (main.height() - (size + 2 + 16)) / 2
+            if icon_name:
+                paint_icon(painter, QRectF((main.width() - size) / 2, top, size, size), icon_name, icon_ink)
+            painter.setPen(ink)
+            painter.drawText(QRectF(0, top + size + 2, main.width(), 16), Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, text)
+            if self._indicator():
+                paint_icon(painter, QRectF(main.width() - 14, main.height() - 14, 12, 12), "triangle-down", icon_ink)
+        else:
+            parts = []
+            if icon_name:
+                parts.append(("icon", 16))
+            if text:
+                parts.append(("text", text_w))
+            if self._indicator():
+                parts.append(("indicator", 12))
+            content = sum(w for _, w in parts) + 6 * (len(parts) - 1) - (2 if self._indicator() and len(parts) > 1 else 0)
+            x = (main.width() - content) / 2
+            for kind, w in parts:
+                if kind == "indicator" and len(parts) > 1:
+                    x -= 2
+                if kind == "icon":
+                    paint_icon(painter, QRectF(x, (main.height() - 16) / 2, 16, 16), icon_name, icon_ink)
+                elif kind == "text":
+                    painter.setPen(ink)
+                    painter.drawText(QRectF(x, 0, w + 1, main.height()), Qt.AlignmentFlag.AlignVCenter, text)
+                else:
+                    paint_icon(painter, QRectF(x, (main.height() - 12) / 2, 12, 12), "triangle-down", icon_ink)
+                x += w + 6
+
+        if self._split():
+            arrow = self._arrow_rect()
+            arrow_ink = theme.color({{ "fgColor-disabled" | tok }} if not enabled else {{ "fgColor-default" | tok }} if self._hover == "arrow" else {{ "fgColor-muted" | tok }})
+            paint_icon(painter, QRectF(arrow.center().x() - 6, arrow.center().y() - 6, 12, 12), "triangle-down", arrow_ink)
+
+        if self.hasFocus() and self._popup is None:
+            painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(main.adjusted(1, 1, -1, -1), RADIUS - 1, RADIUS - 1)

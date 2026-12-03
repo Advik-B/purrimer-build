@@ -1,0 +1,68 @@
+name = "ToolButton"
+group = "Desktop inputs"
+order = 110
+summary = "A compact toolbar button that can be checkable and can open a menu, as a split arrow, at once or on hold."
+
+[props.label]
+type = "string"
+default = ""
+doc = "The text, and the accessible name when only the icon shows."
+
+[props.icon]
+type = "icon"
+default = ""
+doc = "Octicon; 24px under the text with textUnderIcon, 16px otherwise."
+
+[props.buttonStyle]
+type = "enum"
+default = "iconOnly"
+doc = "What shows: the icon, the text, or both side by side or stacked. Without an icon it is textOnly."
+values = ["iconOnly", "textOnly", "textBesideIcon", "textUnderIcon"]
+
+[props.size]
+type = "enum"
+default = "medium"
+doc = "Height: 28, 32 or 40px."
+values = ["small", "medium", "large"]
+
+[props.checkable]
+type = "bool"
+default = false
+doc = "Toggles on each press; checked buttons take the accent fill."
+
+[props.checked]
+type = "bool"
+default = false
+doc = "Checked state of a checkable button."
+
+[props.autoRaise]
+type = "bool"
+default = true
+doc = "Flat until hovered; false gives the raised Button look."
+
+[props.arrow]
+type = "enum"
+default = "none"
+doc = "Draws a triangle in place of the icon, like Qt's arrowType."
+values = ["none", "up", "down", "left", "right"]
+
+[props.menu]
+type = "list"
+default = []
+doc = "Menu rows in ActionList's shape."
+
+[props.popupMode]
+type = "enum"
+default = "menuButton"
+doc = "How the menu opens: a split arrow beside the button, any press, or a press held for 600ms."
+values = ["menuButton", "instant", "delayed"]
+
+[props.toolTip]
+type = "string"
+default = ""
+doc = "Tooltip text."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the button and ignores presses."
