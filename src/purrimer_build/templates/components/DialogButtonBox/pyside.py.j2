@@ -1,0 +1,135 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QBoxLayout, QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
+
+from ..motion import in_touch_scope
+from .button import Button
+
+# Qt's standard buttons, with Purrimer's sentence-case labels and their roles.
+STANDARD = {{ c.spec.standard | py }}
+# The left group (help, reset), then the right group in reading order, so the accepting button lands last.
+ORDER = {{ c.spec.layout.roles | py }}
+LEFT = ("help", "reset")
+TOUCH_HEIGHT = {{ px("touch-target-min") | int }}
+
+
+@dataclass
+class DialogButton:
+    """A custom button: name identifies it in signals; an empty label or role comes from the standard button of the
+    same name, else the name and "action"."""
+
+    name: str
+    label: str = ""
+    role: str = ""
+    variant: str = ""
+    disabled: bool = False
+
+
+def resolve(spec: str | DialogButton) -> DialogButton:
+    b = DialogButton(spec) if isinstance(spec, str) else spec
+    label, role = STANDARD.get(b.name, (b.name, "action"))
+    return DialogButton(b.name, b.label or label, b.role or role, b.variant, b.disabled)
+
+
+class DialogButtonBox(QWidget):
+    """Lays out a dialog's buttons by role in Purrimer's order: help and reset on the left, then destructive, no,
+    reject, apply, yes and accept on the right, so the accepting button is always last. The first accept or yes
+    button is primary unless default_button names another. Inside a touch scope the buttons stack full width at
+    44px in the same order."""
+
+    clicked = Signal(str, str)
+    accepted = Signal(str)
+    rejected = Signal(str)
+
+    def __init__(self, buttons: list[str | DialogButton] | None = None, default_button: str = "",
+                 orientation: str = "horizontal", center_buttons: bool = False, size: str = "medium",
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._specs = list(buttons) if buttons is not None else ["ok", "cancel"]
+        self._default = default_button
+        self._orientation = orientation
+        self._center = center_buttons
+        self._size = size
+        self._touch: bool | None = None
+        self._buttons: dict[str, Button] = {}
+        self._outer: QBoxLayout = QHBoxLayout(self)
+        self._outer.setContentsMargins(0, 0, 0, 0)
+        self._rebuild()
+
+    def button(self, name: str) -> Button | None:
+        return self._buttons.get(name)
+
+    def set_buttons(self, buttons: list[str | DialogButton]) -> None:
+        self._specs = list(buttons)
+        self._rebuild()
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if in_touch_scope(self) != self._touch:
+            self._rebuild()
+
+    def _rebuild(self) -> None:
+        touch = in_touch_scope(self)
+        self._touch = touch
+        while self._outer.count():
+            item = self._outer.takeAt(0)
+            if item.layout() is not None:
+                while item.layout().count():
+                    child = item.layout().takeAt(0)
+                    if child.widget() is not None:
+                        child.widget().deleteLater()
+            elif item.widget() is not None:
+                item.widget().deleteLater()
+        self._buttons.clear()
+
+        vertical = touch or self._orientation == "vertical"
+        self._outer.setDirection(QBoxLayout.Direction.TopToBottom if vertical else QBoxLayout.Direction.LeftToRight)
+        self._outer.setSpacing(8)
+        resolved = [resolve(s) for s in self._specs]
+        primary = self._default or next((b.name for b in resolved if b.role in ("accept", "yes")), "")
+        ordered = sorted(resolved, key=lambda b: ORDER.index(b.role) if b.role in ORDER else ORDER.index("action"))
+        left = [b for b in ordered if b.role in LEFT]
+        right = [b for b in ordered if b.role not in LEFT]
+
+        def group(items: list[DialogButton]) -> QBoxLayout:
+            box = QVBoxLayout() if vertical else QHBoxLayout()
+            box.setSpacing(8)
+            box.setContentsMargins(0, 0, 0, 0)
+            for b in items:
+                variant = b.variant or ("primary" if b.name == primary else "danger" if b.role == "destructive" else "default")
+                widget = Button(b.label, variant, size="medium" if touch else self._size)
+                widget.setEnabled(not b.disabled)
+                if vertical:
+                    widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+                if touch:
+                    # The theme's stylesheet sizes buttons by padding and min-height, so the touch size overrides both.
+                    widget.setStyleSheet(f"min-height: {TOUCH_HEIGHT - 2 - 16}px; padding: 8px 16px; font-size: 16px;")
+                widget.clicked.connect(lambda _=False, b=b: self._pressed(b))
+                self._buttons[b.name] = widget
+                box.addWidget(widget)
+            return box
+
+        if not vertical and self._center:
+            self._outer.addStretch()
+        if left:
+            self._outer.addLayout(group(left))
+        if not vertical and not self._center:
+            self._outer.addStretch()
+        self._outer.addLayout(group(right))
+        if not vertical and self._center:
+            self._outer.addStretch()
+        self._outer.setAlignment(Qt.AlignmentFlag.AlignVCenter if not vertical else Qt.AlignmentFlag.AlignTop)
+
+    def _pressed(self, b: DialogButton) -> None:
+        self.clicked.emit(b.name, b.role)
+        if b.role in ("accept", "yes"):
+            self.accepted.emit(b.name)
+        if b.role in ("reject", "no"):
+            self.rejected.emit(b.name)

@@ -1,0 +1,135 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Button } from "button.slint";
+
+// A button by Qt's standard name, such as "ok" or "restoreDefaults", with an empty label and role; or a custom one
+// with a label and a role ({{ c.spec.layout.roles | join(", ") }}).
+export struct DialogButton {
+    name: string,
+    label: string,
+    role: string,
+    variant: string,
+    disabled: bool,
+}
+
+{% set max_buttons = 12 %}
+// Help and reset sit on the left; destructive, no, reject, apply, yes and accept on the right in that order, so the
+// accepting button is always last. The first accept or yes button among the first {{ max_buttons }} is primary unless
+// default-button names another. Slint cannot look at a component's ancestors, so set touch-scope inside a MobileScreen
+// or another touch scope: the buttons then stack full width at 44px in the same order. Up to {{ max_buttons }} buttons are laid out.
+export component DialogButtonBox inherits Rectangle {
+    in property <[DialogButton]> buttons: [{ name: "ok" }, { name: "cancel" }];
+    in property <string> default-button;
+    in property <string> orientation: "horizontal";
+    in property <bool> center-buttons;
+    in property <string> size: "medium";
+    in property <bool> touch-scope;
+    callback clicked(string, string);
+    callback accepted(string);
+    callback rejected(string);
+
+    property <bool> vertical: root.touch-scope || root.orientation == "vertical";
+
+    pure function std-label(name: string) -> string {
+        return {% for name, pair in c.spec.standard.items() %}name == {{ name | tojson }} ? {{ pair[0] | tojson }} : {% endfor %}name;
+    }
+
+    pure function std-role(name: string) -> string {
+        return {% for name, pair in c.spec.standard.items() %}name == {{ name | tojson }} ? {{ pair[1] | tojson }} : {% endfor %}"action";
+    }
+
+    pure function label-of(b: DialogButton) -> string {
+        return b.label != "" ? b.label : root.std-label(b.name);
+    }
+
+    pure function role-of(b: DialogButton) -> string {
+        return b.role != "" ? b.role : root.std-role(b.name);
+    }
+
+    pure function accepting(i: int) -> bool {
+        return i < root.buttons.length && (root.role-of(root.buttons[i]) == "accept" || root.role-of(root.buttons[i]) == "yes");
+    }
+
+    property <string> primary: root.default-button != "" ? root.default-button
+{% for i in range(max_buttons) %}
+        : root.accepting({{ i }}) ? root.buttons[{{ i }}].name
+{% endfor %}
+        : "";
+
+    pure function variant-of(b: DialogButton) -> string {
+        return b.variant != "" ? b.variant : b.name == root.primary ? "primary" : root.role-of(b) == "destructive" ? "danger" : "default";
+    }
+
+    function press(b: DialogButton) {
+        root.clicked(b.name, root.role-of(b));
+        if (root.role-of(b) == "accept" || root.role-of(b) == "yes") {
+            root.accepted(b.name);
+        }
+        if (root.role-of(b) == "reject" || root.role-of(b) == "no") {
+            root.rejected(b.name);
+        }
+    }
+
+    // The layouts below are conditional, so the box's own height is worked out from the buttons.
+    property <length> button-height: root.touch-scope ? {{ "touch-target-min" | tok }} : root.size == "small" ? {{ "control-small-size" | tok }} : root.size == "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
+    property <int> count: min(root.buttons.length, {{ max_buttons }});
+    min-height: root.vertical ? root.count * root.button-height + max(0, root.count - 1) * 8px : root.button-height;
+    preferred-height: self.min-height;
+    background: transparent;
+    accessible-role: groupbox;
+
+    // Slint cannot sort an array, so each button's place is worked out from its role's rank: help and reset first,
+    // then destructive, no, reject, apply, action, yes and accept, keeping the given order within a role.
+    pure function rank(i: int) -> int {
+        return {% for role in c.spec.layout.roles %}root.role-of(root.buttons[i]) == {{ role | tojson }} ? {{ loop.index0 }} : {% endfor %}{{ c.spec.layout.roles.index("action") }};
+    }
+
+    pure function before(j: int, i: int) -> bool {
+        return j < root.buttons.length && (root.rank(j) < root.rank(i) || (root.rank(j) == root.rank(i) && j < i));
+    }
+
+    pure function place(i: int) -> int {
+        return {% for j in range(max_buttons) %}(root.before({{ j }}, i) ? 1 : 0){{ " + " if not loop.last }}{% endfor %};
+    }
+
+    pure function at(k: int) -> int {
+        return {% for i in range(max_buttons) %}{{ i }} < root.buttons.length && root.place({{ i }}) == k ? {{ i }} : {% endfor %}0;
+    }
+
+    property <int> left-count: {% for i in range(max_buttons) %}({{ i }} < root.buttons.length && root.rank({{ i }}) < 2 ? 1 : 0){{ " + " if not loop.last }}{% endfor %};
+    property <int> right-count: root.count - root.left-count;
+
+{% macro row(count, offset, vertical) %}
+            for k in root.{{ count }}: Button {
+                property <DialogButton> b: root.buttons[root.at({{ offset }}k)];
+                text: root.label-of(self.b);
+                variant: root.variant-of(self.b);
+                size: root.touch-scope ? "medium" : root.size;
+                enabled: !self.b.disabled;
+{% if vertical %}
+                min-height: root.touch-scope ? {{ "touch-target-min" | tok }} : self.preferred-height;
+{% endif %}
+                clicked => { root.press(self.b); }
+            }
+{% endmacro %}
+    if root.vertical: VerticalLayout {
+        spacing: 8px;
+        alignment: start;
+{{ row("left-count", "", true) }}
+{{ row("right-count", "root.left-count + ", true) }}
+    }
+
+    if !root.vertical: HorizontalLayout {
+        spacing: 8px;
+        alignment: root.center-buttons ? center : space-between;
+        HorizontalLayout {
+            spacing: 8px;
+{{ row("left-count", "", false) }}
+        }
+        HorizontalLayout {
+            spacing: 8px;
+{{ row("right-count", "root.left-count + ", false) }}
+        }
+    }
+}

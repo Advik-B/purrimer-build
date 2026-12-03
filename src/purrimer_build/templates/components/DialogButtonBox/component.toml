@@ -1,0 +1,56 @@
+name = "DialogButtonBox"
+group = "Desktop inputs"
+order = 112
+summary = "Lays out a dialog's buttons by role in Purrimer's order, with the accepting button last and primary."
+
+[props.buttons]
+type = "list"
+default = ["ok", "cancel"]
+doc = "Qt's standard names (ok, open, save, saveAll, cancel, close, discard, apply, reset, restoreDefaults, help, yes, yesToAll, no, noToAll, abort, retry, ignore) or custom { name, label, role, variant, disabled }."
+
+[props.defaultButton]
+type = "string"
+default = ""
+doc = "Name of the primary button; empty picks the first accept or yes button."
+
+[props.orientation]
+type = "enum"
+default = "horizontal"
+doc = "Row, or a column of full-width buttons."
+values = ["horizontal", "vertical"]
+
+[props.centerButtons]
+type = "bool"
+default = false
+doc = "Centres the buttons instead of pushing them to the ends."
+
+[props.size]
+type = "enum"
+default = "medium"
+doc = "Button height: 28, 32 or 40px. Inside a touch scope the buttons stack full width at 44px."
+values = ["small", "medium", "large"]
+
+# Qt's standard buttons with Purrimer's sentence-case labels and their roles; every target is generated from this.
+[standard]
+ok = ["OK", "accept"]
+open = ["Open", "accept"]
+save = ["Save", "accept"]
+saveAll = ["Save all", "accept"]
+retry = ["Retry", "accept"]
+ignore = ["Ignore", "accept"]
+cancel = ["Cancel", "reject"]
+close = ["Close", "reject"]
+abort = ["Abort", "reject"]
+discard = ["Discard", "destructive"]
+apply = ["Apply", "apply"]
+reset = ["Reset", "reset"]
+restoreDefaults = ["Restore defaults", "reset"]
+help = ["Help", "help"]
+yes = ["Yes", "yes"]
+yesToAll = ["Yes to all", "yes"]
+no = ["No", "no"]
+noToAll = ["No to all", "no"]
+
+# The left group (help, reset), then the right group in reading order, so the accepting button lands last.
+[layout]
+roles = ["help", "reset", "destructive", "no", "reject", "apply", "action", "yes", "accept"]

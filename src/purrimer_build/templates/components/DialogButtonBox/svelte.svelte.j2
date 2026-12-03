@@ -1,0 +1,89 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type DialogButtonRole = {{ c.spec.layout.roles | map("tojson") | join(" | ") }};
+  export type DialogButton = {
+    name: string;
+    label?: string;
+    role?: DialogButtonRole;
+    variant?: "default" | "primary" | "danger" | "invisible";
+    disabled?: boolean;
+    onclick?: () => void;
+  };
+
+  const STANDARD: Record<string, [string, DialogButtonRole]> = {{ c.spec.standard | tojson }};
+  const ORDER: DialogButtonRole[] = {{ c.spec.layout.roles | tojson }};
+</script>
+
+<script lang="ts">
+  import Button from "./Button.svelte";
+
+  let {
+    buttons = ["ok", "cancel"],
+    defaultButton = "",
+    orientation = "horizontal",
+    centerButtons = false,
+    size = "medium",
+    submit = false,
+    ariaLabel = "",
+    onclicked,
+    onaccepted,
+    onrejected,
+  }: {
+    buttons?: (string | DialogButton)[];
+    defaultButton?: string;
+    orientation?: {{ c.spec.props.orientation["values"] | map("tojson") | join(" | ") }};
+    centerButtons?: boolean;
+    size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+    submit?: boolean;
+    ariaLabel?: string;
+    onclicked?: (name: string, role: DialogButtonRole) => void;
+    onaccepted?: (name: string) => void;
+    onrejected?: (name: string) => void;
+  } = $props();
+
+  type Resolved = DialogButton & { label: string; role: DialogButtonRole };
+
+  function resolve(b: string | DialogButton): Resolved {
+    const spec = typeof b === "string" ? { name: b } : b;
+    const std = STANDARD[spec.name];
+    return { ...spec, label: spec.label ?? std?.[0] ?? spec.name, role: spec.role ?? std?.[1] ?? "action" };
+  }
+
+  const resolved = $derived(buttons.map(resolve));
+  const primary = $derived(defaultButton || resolved.find((b) => b.role === "accept" || b.role === "yes")?.name || "");
+  const sorted = $derived([...resolved].sort((a, b) => ORDER.indexOf(a.role) - ORDER.indexOf(b.role)));
+  const left = $derived(sorted.filter((b) => b.role === "help" || b.role === "reset"));
+  const right = $derived(sorted.filter((b) => b.role !== "help" && b.role !== "reset"));
+
+  function press(b: Resolved) {
+    b.onclick?.();
+    onclicked?.(b.name, b.role);
+    if (b.role === "accept" || b.role === "yes") onaccepted?.(b.name);
+    if (b.role === "reject" || b.role === "no") onrejected?.(b.name);
+  }
+</script>
+
+{#snippet group(list: Resolved[], main: boolean)}
+  <div class={["pm-dialog-button-box__group", main && "pm-dialog-button-box__main"]}>
+    {#each list as b (b.name)}
+      <Button
+        label={b.label}
+        variant={b.variant ?? (b.name === primary ? "primary" : b.role === "destructive" ? "danger" : "default")}
+        {size}
+        disabled={b.disabled}
+        type={b.name === primary && submit ? "submit" : "button"}
+        onclick={() => press(b)}
+      />
+    {/each}
+  </div>
+{/snippet}
+
+<div
+  role="group"
+  aria-label={ariaLabel || undefined}
+  class={["pm-dialog-button-box", orientation === "vertical" && "pm-dialog-button-box--vertical", centerButtons && "pm-dialog-button-box--center"]}
+>
+  {#if left.length}{@render group(left, false)}{/if}
+  {@render group(right, true)}
+</div>

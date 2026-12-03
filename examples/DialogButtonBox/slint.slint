@@ -1,0 +1,17 @@
+import { DialogButtonBox } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 16px;
+    alignment: start;
+    DialogButtonBox {
+        buttons: [{ name: "ok" }, { name: "cancel" }];
+        accepted(name) => { debug("accepted"); }
+    }
+    DialogButtonBox { buttons: [{ name: "ok" }, { name: "apply" }, { name: "reset" }, { name: "help" }]; }
+    DialogButtonBox {
+        buttons: [{ name: "save" }, { name: "discard" }, { name: "cancel" }];
+        clicked(name, role) => { debug(name, role); }
+    }
+    // In a touch scope the same buttons stack full width, the accepting one last.
+    DialogButtonBox { buttons: [{ name: "save" }, { name: "discard" }, { name: "cancel" }]; touch-scope: true; }
+}

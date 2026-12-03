@@ -1,0 +1,86 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Button } from "./Button";
+
+export type DialogButtonRole = {{ c.spec.layout.roles | map("tojson") | join(" | ") }};
+export type DialogButton = {
+  name: string;
+  label?: string;
+  role?: DialogButtonRole;
+  variant?: "default" | "primary" | "danger" | "invisible";
+  disabled?: boolean;
+  onClick?: () => void;
+};
+
+const STANDARD: Record<string, [string, DialogButtonRole]> = {{ c.spec.standard | tojson }};
+const ORDER: DialogButtonRole[] = {{ c.spec.layout.roles | tojson }};
+
+type Resolved = DialogButton & { label: string; role: DialogButtonRole };
+
+function resolve(b: string | DialogButton): Resolved {
+  const spec = typeof b === "string" ? { name: b } : b;
+  const std = STANDARD[spec.name];
+  return { ...spec, label: spec.label ?? std?.[0] ?? spec.name, role: spec.role ?? std?.[1] ?? "action" };
+}
+
+export type DialogButtonBoxProps = {
+  buttons?: (string | DialogButton)[];
+  defaultButton?: string;
+  orientation?: {{ c.spec.props.orientation["values"] | map("tojson") | join(" | ") }};
+  centerButtons?: boolean;
+  size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+  submit?: boolean;
+  ariaLabel?: string;
+  onClicked?: (name: string, role: DialogButtonRole) => void;
+  onAccepted?: (name: string) => void;
+  onRejected?: (name: string) => void;
+};
+
+export function DialogButtonBox(props: DialogButtonBoxProps): JSX.Element {
+  const resolved = () => (props.buttons ?? ["ok", "cancel"]).map(resolve);
+  const primary = () => props.defaultButton || resolved().find((b) => b.role === "accept" || b.role === "yes")?.name || "";
+  const sorted = () => [...resolved()].sort((a, b) => ORDER.indexOf(a.role) - ORDER.indexOf(b.role));
+  const left = () => sorted().filter((b) => b.role === "help" || b.role === "reset");
+  const right = () => sorted().filter((b) => b.role !== "help" && b.role !== "reset");
+
+  const press = (b: Resolved) => {
+    b.onClick?.();
+    props.onClicked?.(b.name, b.role);
+    if (b.role === "accept" || b.role === "yes") props.onAccepted?.(b.name);
+    if (b.role === "reject" || b.role === "no") props.onRejected?.(b.name);
+  };
+
+  const group = (list: Resolved[], main: boolean) => (
+    <div class={["pm-dialog-button-box__group", main && "pm-dialog-button-box__main"]}>
+      <For each={list}>
+        {(b) => (
+          <Button
+            label={b.label}
+            variant={b.variant ?? (b.name === primary() ? "primary" : b.role === "destructive" ? "danger" : "default")}
+            size={props.size ?? "medium"}
+            disabled={b.disabled}
+            type={b.name === primary() && props.submit ? "submit" : "button"}
+            onClick={() => press(b)}
+          />
+        )}
+      </For>
+    </div>
+  );
+
+  return (
+    <div
+      role="group"
+      aria-label={props.ariaLabel || undefined}
+      class={[
+        "pm-dialog-button-box",
+        props.orientation === "vertical" && "pm-dialog-button-box--vertical",
+        props.centerButtons && "pm-dialog-button-box--center",
+      ]}
+    >
+      <Show when={left().length}>{group(left(), false)}</Show>
+      {group(right(), true)}
+    </div>
+  );
+}

@@ -1,0 +1,13 @@
+.pm-dialog-button-box { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; }
+.pm-dialog-button-box__group { display: flex; flex-wrap: wrap; gap: 8px; }
+.pm-dialog-button-box__main { margin-left: auto; }
+.pm-dialog-button-box--center { justify-content: center; }
+.pm-dialog-button-box--center .pm-dialog-button-box__main { margin-left: 0; }
+.pm-dialog-button-box--vertical,
+.pm-dialog-button-box--vertical .pm-dialog-button-box__group { flex-direction: column; align-items: stretch; }
+.pm-dialog-button-box--vertical .pm-dialog-button-box__main { margin-left: 0; }
+/* On a phone the buttons stack full width in the same order, so the accepting button is last, nearest the thumb. */
+[data-density="touch"] .pm-dialog-button-box,
+[data-density="touch"] .pm-dialog-button-box .pm-dialog-button-box__group { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+[data-density="touch"] .pm-dialog-button-box .pm-dialog-button-box__main { margin-left: 0; }
+[data-density="touch"] .pm-dialog-button-box .pm-button { width: 100%; height: {{ "touch-target-min" | tok }}; }

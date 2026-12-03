@@ -1,0 +1,227 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Metadata;
+
+namespace {{ ns }};
+
+// A custom DialogButtonBox button. An empty Label or Role comes from the standard button of the same Key, else the
+// key and "action".
+public class DialogButton
+{
+    public string Key { get; set; } = "";
+    public string? Label { get; set; }
+    public string? Role { get; set; }
+    public string? Variant { get; set; }
+    public bool IsEnabled { get; set; } = true;
+}
+
+public class DialogButtonEventArgs : RoutedEventArgs
+{
+    public DialogButtonEventArgs(RoutedEvent routedEvent, string key, string role) : base(routedEvent)
+    {
+        Key = key;
+        Role = role;
+    }
+
+    public string Key { get; }
+    public string Role { get; }
+}
+
+// Lays out a dialog's buttons by role: help and reset on the left, then destructive, no, reject, apply, yes and
+// accept on the right, so the accepting button is always last. Buttons takes Qt's standard names ("cancel,ok");
+// DialogButton children add custom ones. Inside a touch scope (pm:PurrimerTouch.Scope) the buttons stack full width
+// at 44px in the same order.
+[TemplatePart("PART_Host", typeof(DockPanel))]
+public class DialogButtonBox : TemplatedControl
+{
+    private static readonly Dictionary<string, (string Label, string Role)> Standard = new()
+    {
+{% for name, pair in c.spec.standard.items() %}
+        ["{{ name }}"] = ("{{ pair[0] }}", "{{ pair[1] }}"),
+{% endfor %}
+    };
+
+    private static readonly string[] Order = { {% for role in c.spec.layout.roles %}"{{ role }}"{{ ", " if not loop.last }}{% endfor %} };
+
+    public static readonly StyledProperty<string> ButtonsProperty =
+        AvaloniaProperty.Register<DialogButtonBox, string>(nameof(Buttons), "ok,cancel");
+
+    public static readonly StyledProperty<string?> DefaultButtonProperty =
+        AvaloniaProperty.Register<DialogButtonBox, string?>(nameof(DefaultButton));
+
+    public static readonly StyledProperty<Orientation> OrientationProperty =
+        AvaloniaProperty.Register<DialogButtonBox, Orientation>(nameof(Orientation), Orientation.Horizontal);
+
+    public static readonly StyledProperty<bool> CenterButtonsProperty =
+        AvaloniaProperty.Register<DialogButtonBox, bool>(nameof(CenterButtons));
+
+    public static readonly StyledProperty<string> SizeProperty =
+        AvaloniaProperty.Register<DialogButtonBox, string>(nameof(Size), "medium");
+
+    public static readonly RoutedEvent<DialogButtonEventArgs> ClickedEvent =
+        RoutedEvent.Register<DialogButtonBox, DialogButtonEventArgs>(nameof(Clicked), RoutingStrategies.Bubble);
+
+    public static readonly RoutedEvent<DialogButtonEventArgs> AcceptedEvent =
+        RoutedEvent.Register<DialogButtonBox, DialogButtonEventArgs>(nameof(Accepted), RoutingStrategies.Bubble);
+
+    public static readonly RoutedEvent<DialogButtonEventArgs> RejectedEvent =
+        RoutedEvent.Register<DialogButtonBox, DialogButtonEventArgs>(nameof(Rejected), RoutingStrategies.Bubble);
+
+    private DockPanel? _host;
+    private readonly Dictionary<string, Button> _buttons = new();
+
+    public DialogButtonBox()
+    {
+        Custom.CollectionChanged += (_, _) => Rebuild();
+    }
+
+    // Comma-separated standard names, such as "help,cancel,ok".
+    public string Buttons { get => GetValue(ButtonsProperty); set => SetValue(ButtonsProperty, value); }
+    public string? DefaultButton { get => GetValue(DefaultButtonProperty); set => SetValue(DefaultButtonProperty, value); }
+    public Orientation Orientation { get => GetValue(OrientationProperty); set => SetValue(OrientationProperty, value); }
+    public bool CenterButtons { get => GetValue(CenterButtonsProperty); set => SetValue(CenterButtonsProperty, value); }
+
+    // small, medium or large
+    public string Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+
+    [Content]
+    public AvaloniaList<DialogButton> Custom { get; } = new();
+
+    public event EventHandler<DialogButtonEventArgs>? Clicked
+    {
+        add => AddHandler(ClickedEvent, value);
+        remove => RemoveHandler(ClickedEvent, value);
+    }
+
+    public event EventHandler<DialogButtonEventArgs>? Accepted
+    {
+        add => AddHandler(AcceptedEvent, value);
+        remove => RemoveHandler(AcceptedEvent, value);
+    }
+
+    public event EventHandler<DialogButtonEventArgs>? Rejected
+    {
+        add => AddHandler(RejectedEvent, value);
+        remove => RemoveHandler(RejectedEvent, value);
+    }
+
+    public Button? ButtonFor(string key) => _buttons.TryGetValue(key, out var b) ? b : null;
+
+    private static DialogButton Resolve(DialogButton b)
+    {
+        var std = Standard.TryGetValue(b.Key, out var s) ? s : (b.Key, "action");
+        return new DialogButton
+        {
+            Key = b.Key,
+            Label = string.IsNullOrEmpty(b.Label) ? std.Item1 : b.Label,
+            Role = string.IsNullOrEmpty(b.Role) ? std.Item2 : b.Role,
+            Variant = b.Variant,
+            IsEnabled = b.IsEnabled,
+        };
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _host = e.NameScope.Find<DockPanel>("PART_Host");
+        Rebuild();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ButtonsProperty || change.Property == DefaultButtonProperty || change.Property == OrientationProperty
+            || change.Property == CenterButtonsProperty || change.Property == SizeProperty || change.Property == PurrimerTouch.ScopeProperty)
+            Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        if (_host == null)
+            return;
+        _host.Children.Clear();
+        _buttons.Clear();
+        var touch = PurrimerTouch.GetScope(this);
+        var vertical = touch || Orientation == Orientation.Vertical;
+        var specs = Buttons.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(k => new DialogButton { Key = k })
+            .Concat(Custom)
+            .Select(Resolve)
+            .ToList();
+        var primary = !string.IsNullOrEmpty(DefaultButton) ? DefaultButton
+            : specs.FirstOrDefault(b => b.Role is "accept" or "yes")?.Key;
+        int Rank(DialogButton b) => Array.IndexOf(Order, b.Role) is var i and >= 0 ? i : Array.IndexOf(Order, "action");
+        var sorted = specs.Select((b, i) => (b, i)).OrderBy(t => Rank(t.b)).ThenBy(t => t.i).Select(t => t.b).ToList();
+        var left = sorted.Where(b => b.Role is "help" or "reset").ToList();
+        var right = sorted.Where(b => b.Role is not ("help" or "reset")).ToList();
+
+        StackPanel Group(List<DialogButton> list)
+        {
+            var panel = new StackPanel { Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal, Spacing = 8 };
+            foreach (var spec in list)
+            {
+                var b = spec;
+                var button = new Button { Content = b.Label, IsEnabled = b.IsEnabled };
+                var variant = !string.IsNullOrEmpty(b.Variant) ? b.Variant
+                    : b.Key == primary ? "primary" : b.Role == "destructive" ? "danger" : "default";
+                if (variant != "default")
+                    button.Classes.Add(variant);
+                if (!touch && Size != "medium")
+                    button.Classes.Add(Size);
+                if (vertical)
+                    button.HorizontalAlignment = HorizontalAlignment.Stretch;
+                if (touch)
+                    button.Height = {{ px("touch-target-min") | num }};
+                button.Click += (_, args) =>
+                {
+                    args.Handled = true;
+                    RaiseEvent(new DialogButtonEventArgs(ClickedEvent, b.Key, b.Role!));
+                    if (b.Role is "accept" or "yes")
+                        RaiseEvent(new DialogButtonEventArgs(AcceptedEvent, b.Key, b.Role));
+                    if (b.Role is "reject" or "no")
+                        RaiseEvent(new DialogButtonEventArgs(RejectedEvent, b.Key, b.Role));
+                };
+                _buttons[b.Key] = button;
+                panel.Children.Add(button);
+            }
+            return panel;
+        }
+
+        var leftPanel = Group(left);
+        var rightPanel = Group(right);
+        if (vertical)
+        {
+            var column = new StackPanel { Spacing = 8 };
+            if (left.Count > 0)
+                column.Children.Add(leftPanel);
+            column.Children.Add(rightPanel);
+            DockPanel.SetDock(column, Dock.Top);
+            _host.Children.Add(column);
+        }
+        else if (CenterButtons)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center };
+            if (left.Count > 0)
+                row.Children.Add(leftPanel);
+            row.Children.Add(rightPanel);
+            _host.Children.Add(row);
+        }
+        else
+        {
+            DockPanel.SetDock(leftPanel, Dock.Left);
+            _host.Children.Add(leftPanel);
+            rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
+            _host.Children.Add(rightPanel);
+        }
+    }
+}

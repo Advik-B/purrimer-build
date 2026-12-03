@@ -1,0 +1,86 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// Help and reset sit on the left; destructive, no, reject, apply, yes and accept on the right in that order, so the
+// accepting button is always last. Inside a touch scope (an ancestor with pmTouchScope: true, such as MobileScreen)
+// the buttons stack full width at 44px in the same order.
+Item {
+    id: root
+    // Qt's standard names, or { name, label?, role?, variant?, disabled? }.
+    property var buttons: ["ok", "cancel"]
+    property string defaultButton
+    property string orientation: "horizontal"
+    property bool centerButtons: false
+    property string size: "medium"
+    // Found from the ancestors when the box is placed; set it to force the touch design on or off.
+    property bool touchScope: false
+    signal clicked(string name, string role)
+    signal accepted(string name)
+    signal rejected(string name)
+
+    readonly property var standard: {{ c.spec.standard | tojson }}
+    readonly property var order: {{ c.spec.layout.roles | tojson }}
+    readonly property var resolved: buttons.map(spec => {
+        const b = typeof spec === "string" ? { name: spec } : spec
+        const std = standard[b.name] || [b.name, "action"]
+        return { name: b.name, label: b.label || std[0], role: b.role || std[1], variant: b.variant || "", disabled: !!b.disabled }
+    })
+    readonly property string primary: defaultButton !== "" ? defaultButton
+        : (resolved.find(b => b.role === "accept" || b.role === "yes") || { name: "" }).name
+    readonly property var sorted: resolved.slice().sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role))
+    readonly property var leftButtons: sorted.filter(b => b.role === "help" || b.role === "reset")
+    readonly property var rightButtons: sorted.filter(b => b.role !== "help" && b.role !== "reset")
+    readonly property bool vertical: touchScope || orientation === "vertical"
+
+    // Stacked buttons fill the width, so a vertical box takes its width from its parent.
+    implicitWidth: vertical ? 200 : leftGroup.implicitWidth + (leftButtons.length ? 8 : 0) + rightGroup.implicitWidth
+    implicitHeight: vertical ? leftGroup.implicitHeight + (leftButtons.length ? 8 : 0) + rightGroup.implicitHeight
+                  : Math.max(leftGroup.implicitHeight, rightGroup.implicitHeight)
+    Accessible.role: Accessible.Grouping
+
+    Component.onCompleted: touchScope = Purrimer.inTouchScope(root)
+    onParentChanged: touchScope = Purrimer.inTouchScope(root)
+
+    function press(b) {
+        root.clicked(b.name, b.role)
+        if (b.role === "accept" || b.role === "yes") root.accepted(b.name)
+        if (b.role === "reject" || b.role === "no") root.rejected(b.name)
+    }
+
+    component Group: Grid {
+        id: group
+        property var list: []
+        columns: root.vertical ? 1 : Math.max(1, list.length)
+        spacing: 8
+        Repeater {
+            model: group.list
+            Button {
+                required property var modelData
+                text: modelData.label
+                variant: modelData.variant !== "" ? modelData.variant : modelData.name === root.primary ? "primary" : modelData.role === "destructive" ? "danger" : "default"
+                size: root.touchScope ? "medium" : root.size
+                enabled: !modelData.disabled
+                width: root.vertical ? root.width : implicitWidth
+                height: root.touchScope ? {{ "touch-target-min" | tok }} : implicitHeight
+                onClicked: root.press(modelData)
+            }
+        }
+    }
+
+    Group {
+        id: leftGroup
+        list: root.leftButtons
+        visible: root.leftButtons.length > 0
+        x: root.vertical ? 0 : root.centerButtons ? (root.width - root.implicitWidth) / 2 : 0
+        y: root.vertical ? 0 : (root.height - height) / 2
+    }
+
+    Group {
+        id: rightGroup
+        list: root.rightButtons
+        x: root.vertical ? 0 : root.centerButtons ? leftGroup.x + (root.leftButtons.length ? leftGroup.width + 8 : 0) : root.width - width
+        y: root.vertical ? (root.leftButtons.length ? leftGroup.height + 8 : 0) : (root.height - height) / 2
+    }
+}
