@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Spacing="12">
+    <pm:LCDNumber Value="12:45" DigitCount="4" Label="Time" />
+    <pm:LCDNumber NumericValue="255" Mode="hex" DigitCount="4" SegmentStyle="outline" Label="Register" />
+    <pm:LCDNumber NumericValue="-42.5" DigitCount="5" SegmentStyle="flat" Height="32" Label="Offset" />
+  </StackPanel>
+</UserControl>

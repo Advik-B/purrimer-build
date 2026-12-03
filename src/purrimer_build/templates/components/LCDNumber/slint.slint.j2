@@ -1,0 +1,119 @@
+// {{ note }}
+// {{ c.summary }}
+{% set geo = c.spec.geometry %}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+
+// One cell: a character (0 to 9, A to F and the letters in the table), with dot for a decimal point after it; or
+// a colon, which is a narrow cell of its own.
+export struct LcdCell {
+    ch: string,
+    dot: bool,
+    colon: bool,
+}
+
+{% set max_cells = 16 %}
+// A seven-segment readout: a sunken well with lit segments in the accent colour and faint unlit ones, slanted 6
+// degrees. Slint cannot split strings or format numbers, so the value is a list of cells, such as
+// [{ ch: "1" }, { ch: "2" }, { colon: true }, { ch: "4" }, { ch: "5" }]. Shorter values are right-aligned; more
+// than digit-count digits (or than {{ max_cells }} cells) show dashes.
+export component LCDNumber inherits Rectangle {
+    in property <[LcdCell]> cells;
+    in property <int> digit-count: {{ c.spec.props.digitCount.default }};
+    // filled, outline or flat
+    in property <string> segment-style: "filled";
+    in property <bool> small-decimal-point: true;
+    in property <string> label;
+    callback overflow();
+
+    property <float> unit: (root.height - 16px) / 100px;
+    property <int> digits: {% for i in range(max_cells) %}({{ i }} < root.cells.length && !root.cells[{{ i }}].colon ? 1 : 0){{ " + " if not loop.last }}{% endfor %};
+    property <int> colons: min(root.cells.length, {{ max_cells }}) - root.digits;
+    property <bool> over: root.digits > root.digit-count || root.cells.length > {{ max_cells }};
+    property <int> pad: root.over ? root.digit-count : max(0, root.digit-count - root.digits);
+    property <float> units: root.digit-count * {{ geo.cell }} + (root.over ? 0 : root.colons * {{ geo.colon }});
+    property <brush> on: {{ "fgColor-accent" | tok }};
+    property <brush> off: {{ "borderColor-muted" | tok }};
+
+    pure function known(ch: string) -> bool {
+        return {% for ch in geo.lit %}ch == {{ ch | tojson }}{{ " || " if not loop.last }}{% endfor %};
+    }
+
+{% for seg in "abcdefg" %}
+    pure function seg-{{ seg }}(ch: string) -> bool {
+        return {% for ch, lit in geo.lit.items() if seg in lit %}ch == {{ ch | tojson }} || {% endfor %}{{ "!root.known(ch)" if seg == "g" else "false" }};
+    }
+
+{% endfor %}
+    height: {{ c.spec.props.height.default }}px;
+    width: (root.units + 4) * root.unit * 1px + 26px;
+    border-radius: {{ "borderRadius-medium" | tok }};
+    background: {{ "bgColor-inset" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: {{ "borderColor-default" | tok }};
+    accessible-role: text;
+    accessible-label: root.label;
+    changed over => {
+        if (root.over) {
+            root.overflow();
+        }
+    }
+
+{% macro digit(ch, dot) %}
+            for seg in [
+{% for seg in "abcdefg" %}
+                { on: root.seg-{{ seg }}({{ ch }}), path: {{ geo.slanted[seg] | tojson }} },
+{% endfor %}
+            ]: Path {
+                x: -12px * root.unit;
+                width: 80px * root.unit;
+                height: 100px * root.unit;
+                viewbox-x: -12;
+                viewbox-width: 80;
+                viewbox-height: 100;
+                commands: seg.path;
+                visible: seg.on || root.segment-style != "flat";
+                fill: seg.on ? (root.segment-style == "outline" ? transparent : root.on) : root.off;
+                stroke: seg.on && root.segment-style == "outline" ? root.on : transparent;
+                stroke-width: seg.on && root.segment-style == "outline" ? 2px * root.unit : 0px;
+            }
+            Rectangle {
+                x: ({{ geo.dot[0] }} - {{ (geo.dot[1] * geo.tan) | round(3) }} - {{ geo.dot[2] }}) * root.unit * 1px;
+                y: ({{ geo.dot[1] }} - {{ geo.dot[2] }}) * root.unit * 1px;
+                width: {{ 2 * geo.dot[2] }} * root.unit * 1px;
+                height: self.width;
+                border-radius: self.width / 2;
+                visible: {{ dot }} || (root.small-decimal-point && root.segment-style != "flat");
+                background: {{ dot }} ? root.on : root.off;
+            }
+{% endmacro %}
+    // The cells, from the viewBox's -4 origin and the 10-unit shift; each shape below is already slanted.
+    HorizontalLayout {
+        x: 13px + {{ 4 + geo.shift }}px * root.unit;
+        y: 8px;
+        height: 100px * root.unit;
+        spacing: 0px;
+        alignment: start;
+        for i in root.pad: Rectangle {
+            width: {{ geo.cell }}px * root.unit;
+{{ digit('root.over ? "-" : " "', "false") }}
+        }
+        for cell in root.over ? [] : root.cells: Rectangle {
+            width: (cell.colon ? {{ geo.colon }} : {{ geo.cell }}) * 1px * root.unit;
+            if cell.colon: Rectangle {
+{% for d in geo.colon_dots %}
+                Rectangle {
+                    x: ({{ d[0] }} - {{ (d[1] * geo.tan) | round(3) }} - {{ d[2] }}) * root.unit * 1px;
+                    y: ({{ d[1] }} - {{ d[2] }}) * root.unit * 1px;
+                    width: {{ 2 * d[2] }} * root.unit * 1px;
+                    height: self.width;
+                    border-radius: self.width / 2;
+                    background: root.on;
+                }
+{% endfor %}
+            }
+            if !cell.colon: Rectangle {
+{{ digit("cell.ch", "cell.dot") }}
+            }
+        }
+    }
+}

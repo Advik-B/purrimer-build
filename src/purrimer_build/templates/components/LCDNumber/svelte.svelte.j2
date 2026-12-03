@@ -1,0 +1,106 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+{% set geo = c.spec.geometry %}
+<script lang="ts" module>
+  // Seven-segment geometry on a 100-unit grid, shared with every other target.
+  const SHAPES: Record<string, number[][]> = {{ geo.shapes | tojson }};
+  const LIT: Record<string, string> = {{ geo.lit | tojson }};
+  const points = (p: number[][]) => p.map((q) => q.join(",")).join(" ");
+  export const LCD_SHAPES = Object.fromEntries(Object.entries(SHAPES).map(([k, v]) => [k, points(v)]));
+
+  export type LcdCell = { colon?: boolean; ch?: string; dot?: boolean };
+
+  // Splits a value into cells: "." joins the cell before it, ":" is a narrow cell, and too many digits show dashes.
+  export function lcdCells(value: number | string, digits: number, mode: string): { text: string; cells: LcdCell[]; overflow: boolean } {
+    let text: string;
+    if (typeof value === "number") {
+      const base = mode === "hex" ? 16 : mode === "oct" ? 8 : mode === "bin" ? 2 : 10;
+      text = base === 10 ? String(value) : Math.round(value).toString(base);
+    } else {
+      text = value;
+    }
+    text = text.toUpperCase();
+    let cells: LcdCell[] = [];
+    for (const ch of text) {
+      if (ch === "." && cells.length && !cells[cells.length - 1].colon) cells[cells.length - 1].dot = true;
+      else if (ch === ":") cells.push({ colon: true });
+      else cells.push({ ch });
+    }
+    const count = () => cells.filter((cell) => !cell.colon).length;
+    const overflow = count() > digits;
+    if (overflow) cells = Array.from({ length: digits }, () => ({ ch: "-" }));
+    while (count() < digits) cells.unshift({ ch: " " });
+    return { text, cells, overflow };
+  }
+
+  export function lcdLit(ch: string | undefined): string {
+    return LIT[ch ?? " "] ?? "g";
+  }
+</script>
+
+<script lang="ts">
+  let {
+    value = "",
+    digitCount = {{ c.spec.props.digitCount.default }},
+    mode = "dec",
+    segmentStyle = "filled",
+    smallDecimalPoint = true,
+    height = {{ c.spec.props.height.default }},
+    ariaLabel = "",
+    onoverflow,
+  }: {
+    value?: number | string;
+    digitCount?: number;
+    mode?: {{ c.spec.props.mode["values"] | map("tojson") | join(" | ") }};
+    segmentStyle?: {{ c.spec.props.segmentStyle["values"] | map("tojson") | join(" | ") }};
+    smallDecimalPoint?: boolean;
+    height?: number;
+    ariaLabel?: string;
+    onoverflow?: () => void;
+  } = $props();
+
+  const model = $derived(lcdCells(value, digitCount, mode));
+  const layout = $derived.by(() => {
+    let x = 0;
+    return model.cells.map((cell) => {
+      const at = x;
+      x += cell.colon ? {{ geo.colon }} : {{ geo.cell }};
+      return { cell, at, end: x };
+    });
+  });
+  const width = $derived(layout.length ? layout[layout.length - 1].end : 0);
+  const svgHeight = $derived(height - 16);
+
+  $effect(() => {
+    if (model.overflow) onoverflow?.();
+  });
+</script>
+
+<div class="pm-lcd" role="img" aria-label={ariaLabel ? `${ariaLabel}: ${model.text}` : model.text} style="height: {height}px">
+  <svg viewBox="-4 0 {width + 4} 100" height={svgHeight} width={((width + 4) / 100) * svgHeight} aria-hidden="true" focusable="false">
+    <g transform="skewX(-{{ geo.skew }}) translate({{ geo.shift }} 0)">
+      {#each layout as { cell, at }}
+        <g transform="translate({at} 0)">
+          {#if cell.colon}
+{% for d in geo.colon_dots %}
+            <circle cx="{{ d[0] }}" cy="{{ d[1] }}" r="{{ d[2] }}" class="pm-lcd__on" />
+{% endfor %}
+          {:else}
+            {#each ["a", "b", "c", "d", "e", "f", "g"] as s}
+              {#if lcdLit(cell.ch).includes(s)}
+                <polygon points={LCD_SHAPES[s]} class={segmentStyle === "outline" ? "pm-lcd__outline" : "pm-lcd__on"} />
+              {:else if segmentStyle !== "flat"}
+                <polygon points={LCD_SHAPES[s]} class="pm-lcd__off" />
+              {/if}
+            {/each}
+            {#if cell.dot}
+              <circle cx="{{ geo.dot[0] }}" cy="{{ geo.dot[1] }}" r="{{ geo.dot[2] }}" class="pm-lcd__on" />
+            {:else if smallDecimalPoint && segmentStyle !== "flat"}
+              <circle cx="{{ geo.dot[0] }}" cy="{{ geo.dot[1] }}" r="{{ geo.dot[2] }}" class="pm-lcd__off" />
+            {/if}
+          {/if}
+        </g>
+      {/each}
+    </g>
+  </svg>
+</div>

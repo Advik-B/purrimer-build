@@ -1,0 +1,125 @@
+// {{ note }}
+// {{ c.summary }}
+{% set geo = c.spec.geometry %}
+import { For, Show, createEffect } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
+// Seven-segment geometry on a 100-unit grid, shared with every other target.
+const SHAPES: Record<string, number[][]> = {{ geo.shapes | tojson }};
+const LIT: Record<string, string> = {{ geo.lit | tojson }};
+const POINTS = Object.fromEntries(Object.entries(SHAPES).map(([k, v]) => [k, v.map((q) => q.join(",")).join(" ")]));
+const SEGMENTS = ["a", "b", "c", "d", "e", "f", "g"];
+
+type Cell = { colon?: boolean; ch?: string; dot?: boolean };
+
+// Splits a value into cells: "." joins the cell before it, ":" is a narrow cell, and too many digits show dashes.
+function cellsFor(value: number | string, digits: number, mode: string): { text: string; cells: Cell[]; overflow: boolean } {
+  let text: string;
+  if (typeof value === "number") {
+    const base = mode === "hex" ? 16 : mode === "oct" ? 8 : mode === "bin" ? 2 : 10;
+    text = base === 10 ? String(value) : Math.round(value).toString(base);
+  } else {
+    text = value;
+  }
+  text = text.toUpperCase();
+  let cells: Cell[] = [];
+  for (const ch of text) {
+    if (ch === "." && cells.length && !cells[cells.length - 1].colon) cells[cells.length - 1].dot = true;
+    else if (ch === ":") cells.push({ colon: true });
+    else cells.push({ ch });
+  }
+  const count = () => cells.filter((cell) => !cell.colon).length;
+  const overflow = count() > digits;
+  if (overflow) cells = Array.from({ length: digits }, () => ({ ch: "-" }));
+  while (count() < digits) cells.unshift({ ch: " " });
+  return { text, cells, overflow };
+}
+
+export type LCDNumberProps = {
+  value?: number | string;
+  digitCount?: number;
+  mode?: {{ c.spec.props.mode["values"] | map("tojson") | join(" | ") }};
+  segmentStyle?: {{ c.spec.props.segmentStyle["values"] | map("tojson") | join(" | ") }};
+  smallDecimalPoint?: boolean;
+  height?: number;
+  ariaLabel?: string;
+  onOverflow?: () => void;
+};
+
+export function LCDNumber(props: LCDNumberProps): JSX.Element {
+  const model = () => cellsFor(props.value ?? "", props.digitCount ?? {{ c.spec.props.digitCount.default }}, props.mode ?? "dec");
+  const style = () => props.segmentStyle ?? "filled";
+  const height = () => props.height ?? {{ c.spec.props.height.default }};
+  const layout = () => {
+    let x = 0;
+    return model().cells.map((cell) => {
+      const at = x;
+      x += cell.colon ? {{ geo.colon }} : {{ geo.cell }};
+      return { cell, at, end: x };
+    });
+  };
+  const width = () => {
+    const l = layout();
+    return l.length ? l[l.length - 1].end : 0;
+  };
+  const lit = (ch: string | undefined) => LIT[ch ?? " "] ?? "g";
+
+  createEffect(model, (m) => {
+    if (m.overflow) props.onOverflow?.();
+  });
+
+  return (
+    <div class="pm-lcd" role="img" aria-label={props.ariaLabel ? `${props.ariaLabel}: ${model().text}` : model().text} style={ { height: `${height()}px` } }>
+      <svg
+        viewBox={`-4 0 ${width() + 4} 100`}
+        height={height() - 16}
+        width={((width() + 4) / 100) * (height() - 16)}
+        aria-hidden="true"
+      >
+        <g transform="skewX(-{{ geo.skew }}) translate({{ geo.shift }} 0)">
+          <For each={layout()}>
+            {(entry) => (
+              <g transform={`translate(${entry.at} 0)`}>
+                <Show
+                  when={!entry.cell.colon}
+                  fallback={
+                    <>
+{% for d in geo.colon_dots %}
+                      <circle cx="{{ d[0] }}" cy="{{ d[1] }}" r="{{ d[2] }}" class="pm-lcd__on" />
+{% endfor %}
+                    </>
+                  }
+                >
+                  <For each={SEGMENTS}>
+                    {(s) => (
+                      <Show
+                        when={lit(entry.cell.ch).includes(s)}
+                        fallback={
+                          <Show when={style() !== "flat"}>
+                            <polygon points={POINTS[s]} class="pm-lcd__off" />
+                          </Show>
+                        }
+                      >
+                        <polygon points={POINTS[s]} class={style() === "outline" ? "pm-lcd__outline" : "pm-lcd__on"} />
+                      </Show>
+                    )}
+                  </For>
+                  <Show
+                    when={entry.cell.dot}
+                    fallback={
+                      <Show when={(props.smallDecimalPoint ?? true) && style() !== "flat"}>
+                        <circle cx="{{ geo.dot[0] }}" cy="{{ geo.dot[1] }}" r="{{ geo.dot[2] }}" class="pm-lcd__off" />
+                      </Show>
+                    }
+                  >
+                    <circle cx="{{ geo.dot[0] }}" cy="{{ geo.dot[1] }}" r="{{ geo.dot[2] }}" class="pm-lcd__on" />
+                  </Show>
+                </Show>
+              </g>
+            )}
+          </For>
+        </g>
+      </svg>
+    </div>
+  );
+}

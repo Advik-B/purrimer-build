@@ -1,0 +1,15 @@
+.pm-lcd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-radius: {{ "borderRadius-medium" | tok }};
+  background: {{ "bgColor-inset" | tok }};
+  box-shadow: {{ "shadow-inset" | tok }};
+}
+.pm-lcd svg { display: block; overflow: visible; }
+.pm-lcd__on { fill: {{ "fgColor-accent" | tok }}; }
+.pm-lcd__outline { fill: none; stroke: {{ "fgColor-accent" | tok }}; stroke-width: 2; }
+.pm-lcd__off { fill: {{ "borderColor-muted" | tok }}; }

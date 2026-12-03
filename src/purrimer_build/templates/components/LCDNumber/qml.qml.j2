@@ -1,0 +1,124 @@
+// {{ note }}
+// {{ c.summary }}
+{% set geo = c.spec.geometry %}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// A seven-segment readout: a sunken well with lit segments in the accent colour and faint unlit ones, slanted 6
+// degrees. Accessible.name reads "label: value".
+Rectangle {
+    id: root
+    property var value: ""
+    property int digitCount: {{ c.spec.props.digitCount.default }}
+    property string mode: "dec"
+    property string segmentStyle: "filled"
+    property bool smallDecimalPoint: true
+    property string label
+    signal overflow()
+
+    // Seven-segment geometry on a 100-unit grid, shared with every other target.
+    readonly property var shapes: {{ geo.shapes | tojson }}
+    readonly property var lit: {{ geo.lit | tojson }}
+    readonly property var model: {
+        let text
+        if (typeof value === "number") {
+            const base = mode === "hex" ? 16 : mode === "oct" ? 8 : mode === "bin" ? 2 : 10
+            text = base === 10 ? String(value) : Math.round(value).toString(base)
+        } else {
+            text = String(value)
+        }
+        text = text.toUpperCase()
+        let cells = []
+        for (const ch of text) {
+            if (ch === "." && cells.length && !cells[cells.length - 1].colon) cells[cells.length - 1].dot = true
+            else if (ch === ":") cells.push({ colon: true })
+            else cells.push({ ch: ch })
+        }
+        const count = () => cells.filter(cell => !cell.colon).length
+        const over = count() > digitCount
+        if (over) cells = Array.from({ length: digitCount }, () => ({ ch: "-" }))
+        while (count() < digitCount) cells.unshift({ ch: " " })
+        return { text: text, cells: cells, overflow: over }
+    }
+    readonly property real units: model.cells.reduce((sum, cell) => sum + (cell.colon ? {{ geo.colon }} : {{ geo.cell }}), 0)
+    readonly property real unit: (height - 16) / 100
+
+    implicitHeight: {{ c.spec.props.height.default }}
+    implicitWidth: Math.ceil((units + 4) * unit) + 24 + 2
+    radius: {{ "borderRadius-medium" | tok }}
+    color: {{ "bgColor-inset" | tok }}
+    border.width: {{ "borderWidth-thin" | tok }}
+    border.color: {{ "borderColor-default" | tok }}
+    Accessible.role: Accessible.StaticText
+    Accessible.name: label !== "" ? label + ": " + model.text : model.text
+    onModelChanged: if (model.overflow) overflow()
+
+    Canvas {
+        id: canvas
+        anchors.fill: parent
+        readonly property color on: {{ "fgColor-accent" | tok }}
+        readonly property color off: {{ "borderColor-muted" | tok }}
+        onOnChanged: requestPaint()
+        onOffChanged: requestPaint()
+        Connections {
+            target: root
+            function onModelChanged() { canvas.requestPaint() }
+            function onSegmentStyleChanged() { canvas.requestPaint() }
+            function onSmallDecimalPointChanged() { canvas.requestPaint() }
+        }
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            const s = root.unit
+            const w = (root.units + 4) * s
+            // Right-aligned like the web readout, then the viewBox's -4 origin, the slant and the 10-unit shift.
+            ctx.translate(width - 1 - 12 - w + 4 * s, (height - 100 * s) / 2)
+            ctx.scale(s, s)
+            ctx.transform(1, 0, -Math.tan({{ geo.skew }} * Math.PI / 180), 1, 0, 0)
+            ctx.translate({{ geo.shift }}, 0)
+            const polygon = (points) => {
+                ctx.beginPath()
+                ctx.moveTo(points[0][0], points[0][1])
+                for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1])
+                ctx.closePath()
+            }
+            const dot = (cx, cy, r, color) => {
+                ctx.beginPath()
+                ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+                ctx.fillStyle = color
+                ctx.fill()
+            }
+            let x = 0
+            for (const cell of root.model.cells) {
+                ctx.save()
+                ctx.translate(x, 0)
+                if (cell.colon) {
+{% for d in geo.colon_dots %}
+                    dot({{ d[0] }}, {{ d[1] }}, {{ d[2] }}, on)
+{% endfor %}
+                    ctx.restore()
+                    x += {{ geo.colon }}
+                    continue
+                }
+                const lit = root.lit[cell.ch] !== undefined ? root.lit[cell.ch] : "g"
+                for (const name of ["a", "b", "c", "d", "e", "f", "g"]) {
+                    const isLit = lit.indexOf(name) !== -1
+                    if (!isLit && root.segmentStyle === "flat") continue
+                    polygon(root.shapes[name])
+                    if (isLit && root.segmentStyle === "outline") {
+                        ctx.lineWidth = 2
+                        ctx.strokeStyle = on
+                        ctx.stroke()
+                    } else {
+                        ctx.fillStyle = isLit ? on : off
+                        ctx.fill()
+                    }
+                }
+                if (cell.dot || (root.smallDecimalPoint && root.segmentStyle !== "flat"))
+                    dot({{ geo.dot[0] }}, {{ geo.dot[1] }}, {{ geo.dot[2] }}, cell.dot ? on : off)
+                ctx.restore()
+                x += {{ geo.cell }}
+            }
+        }
+    }
+}

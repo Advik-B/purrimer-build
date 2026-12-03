@@ -1,0 +1,217 @@
+// {{ note }}
+// {{ c.summary }}
+{% set geo = c.spec.geometry %}
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// A seven-segment readout: a sunken well with lit segments in the accent colour and faint unlit ones, slanted 6
+// degrees. Value takes digits, A to F, a few letters, -, _, . and :; NumericValue with Mode shows a number in a base.
+public class LCDNumber : Control
+{
+    // Seven-segment geometry on a 100-unit grid, shared with every other target.
+    private static readonly Dictionary<char, Point[]> Shapes = new()
+    {
+{% for name, points in geo.shapes.items() %}
+        ['{{ name }}'] = new Point[] { {% for p in points %}new({{ p[0] }}, {{ p[1] }}){{ ", " if not loop.last }}{% endfor %} },
+{% endfor %}
+    };
+
+    private static readonly Dictionary<char, string> Lit = new()
+    {
+{% for ch, lit in geo.lit.items() %}
+        ['{{ ch }}'] = "{{ lit }}",
+{% endfor %}
+    };
+
+    private const double Cell = {{ geo.cell }};
+    private const double ColonCell = {{ geo.colon }};
+    private const double PadX = 12;
+    private const double PadY = 8;
+
+    public static readonly StyledProperty<string?> ValueProperty =
+        AvaloniaProperty.Register<LCDNumber, string?>(nameof(Value));
+
+    public static readonly StyledProperty<double?> NumericValueProperty =
+        AvaloniaProperty.Register<LCDNumber, double?>(nameof(NumericValue));
+
+    public static readonly StyledProperty<int> DigitCountProperty =
+        AvaloniaProperty.Register<LCDNumber, int>(nameof(DigitCount), {{ c.spec.props.digitCount.default }});
+
+    public static readonly StyledProperty<string> ModeProperty =
+        AvaloniaProperty.Register<LCDNumber, string>(nameof(Mode), "dec");
+
+    public static readonly StyledProperty<string> SegmentStyleProperty =
+        AvaloniaProperty.Register<LCDNumber, string>(nameof(SegmentStyle), "filled");
+
+    public static readonly StyledProperty<bool> SmallDecimalPointProperty =
+        AvaloniaProperty.Register<LCDNumber, bool>(nameof(SmallDecimalPoint), true);
+
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<LCDNumber, string?>(nameof(Label));
+
+    public static readonly RoutedEvent<RoutedEventArgs> OverflowEvent =
+        RoutedEvent.Register<LCDNumber, RoutedEventArgs>(nameof(Overflow), RoutingStrategies.Bubble);
+
+    private record struct LcdCell(char Ch, bool Dot, bool Colon);
+
+    private List<LcdCell> _cells = new();
+    private string _text = "";
+
+    static LCDNumber()
+    {
+        AffectsMeasure<LCDNumber>(ValueProperty, NumericValueProperty, DigitCountProperty, ModeProperty);
+        AffectsRender<LCDNumber>(SegmentStyleProperty, SmallDecimalPointProperty);
+    }
+
+    public LCDNumber()
+    {
+        Height = {{ c.spec.props.height.default }};
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+        Update();
+    }
+
+    public string? Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public double? NumericValue { get => GetValue(NumericValueProperty); set => SetValue(NumericValueProperty, value); }
+    public int DigitCount { get => GetValue(DigitCountProperty); set => SetValue(DigitCountProperty, value); }
+
+    // dec, hex, oct or bin, for NumericValue
+    public string Mode { get => GetValue(ModeProperty); set => SetValue(ModeProperty, value); }
+
+    // filled, outline or flat
+    public string SegmentStyle { get => GetValue(SegmentStyleProperty); set => SetValue(SegmentStyleProperty, value); }
+    public bool SmallDecimalPoint { get => GetValue(SmallDecimalPointProperty); set => SetValue(SmallDecimalPointProperty, value); }
+
+    // Read as "label: value".
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+
+    public event EventHandler<RoutedEventArgs>? Overflow
+    {
+        add => AddHandler(OverflowEvent, value);
+        remove => RemoveHandler(OverflowEvent, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == NumericValueProperty || change.Property == DigitCountProperty
+            || change.Property == ModeProperty || change.Property == LabelProperty)
+            Update();
+    }
+
+    // Splits the value into cells: "." joins the cell before it, ":" is a narrow cell, and too many digits show dashes.
+    private void Update()
+    {
+        string text;
+        if (NumericValue is double n)
+        {
+            var whole = (long)Math.Round(n);
+            text = Mode switch
+            {
+                "hex" => Convert.ToString(whole, 16),
+                "oct" => Convert.ToString(whole, 8),
+                "bin" => Convert.ToString(whole, 2),
+                _ => n.ToString(CultureInfo.InvariantCulture),
+            };
+        }
+        else
+            text = Value ?? "";
+        text = text.ToUpperInvariant();
+        var cells = new List<LcdCell>();
+        foreach (var ch in text)
+        {
+            if (ch == '.' && cells.Count > 0 && !cells[^1].Colon)
+                cells[^1] = cells[^1] with { Dot = true };
+            else if (ch == ':')
+                cells.Add(new LcdCell(' ', false, true));
+            else
+                cells.Add(new LcdCell(ch, false, false));
+        }
+        var over = cells.Count(c => !c.Colon) > DigitCount;
+        if (over)
+            cells = Enumerable.Repeat(new LcdCell('-', false, false), DigitCount).ToList();
+        while (cells.Count(c => !c.Colon) < DigitCount)
+            cells.Insert(0, new LcdCell(' ', false, false));
+        _cells = cells;
+        _text = text;
+        AutomationProperties.SetName(this, string.IsNullOrEmpty(Label) ? text : Label + ": " + text);
+        InvalidateMeasure();
+        InvalidateVisual();
+        if (over)
+            RaiseEvent(new RoutedEventArgs(OverflowEvent, this));
+    }
+
+    private double Units => _cells.Sum(c => c.Colon ? ColonCell : Cell);
+
+    private double UnitScale => ((double.IsNaN(Height) ? {{ c.spec.props.height.default }} : Height) - 2 * PadY) / 100;
+
+    protected override Size MeasureOverride(Size availableSize) =>
+        new(Math.Ceiling((Units + 4) * UnitScale) + 2 * PadX + 2, double.IsNaN(Height) ? {{ c.spec.props.height.default }} : Height);
+
+    private IBrush? Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var v) ? v as IBrush : null;
+
+    private static StreamGeometry Polygon(Point[] points)
+    {
+        var geometry = new StreamGeometry();
+        using var ctx = geometry.Open();
+        ctx.BeginFigure(points[0], true);
+        foreach (var p in points.Skip(1))
+            ctx.LineTo(p);
+        ctx.EndFigure(true);
+        return geometry;
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var bounds = new Rect(Bounds.Size);
+        context.DrawRectangle(Brush("{{ "Pm" ~ ("bgColor-inset" | pascal) }}"), new Pen(Brush("{{ "Pm" ~ ("borderColor-default" | pascal) }}"), 1),
+            bounds.Deflate(0.5), {{ px("borderRadius-medium") | num }}, {{ px("borderRadius-medium") | num }});
+        var on = Brush("{{ "Pm" ~ ("fgColor-accent" | pascal) }}");
+        var off = Brush("{{ "Pm" ~ ("borderColor-muted" | pascal) }}");
+        var outline = new Pen(on, 2);
+        var s = (bounds.Height - 2 * PadY) / 100;
+        var width = (Units + 4) * s;
+        // Right-aligned like the web readout, then the viewBox's -4 origin, the slant and the 10-unit shift.
+        var basis = Matrix.CreateTranslation({{ geo.shift }}, 0)
+            * new Matrix(1, 0, -Math.Tan({{ geo.skew }} * Math.PI / 180), 1, 0, 0)
+            * Matrix.CreateScale(s, s)
+            * Matrix.CreateTranslation(bounds.Width - 1 - PadX - width + 4 * s, (bounds.Height - 100 * s) / 2);
+        var x = 0.0;
+        foreach (var cell in _cells)
+        {
+            using (context.PushTransform(Matrix.CreateTranslation(x, 0) * basis))
+            {
+                if (cell.Colon)
+                {
+{% for d in geo.colon_dots %}
+                    context.DrawEllipse(on, null, new Point({{ d[0] }}, {{ d[1] }}), {{ d[2] }}, {{ d[2] }});
+{% endfor %}
+                    x += ColonCell;
+                    continue;
+                }
+                var lit = Lit.TryGetValue(cell.Ch, out var l) ? l : "g";
+                foreach (var (name, shape) in Shapes)
+                {
+                    var isLit = lit.Contains(name);
+                    if (!isLit && SegmentStyle == "flat")
+                        continue;
+                    if (isLit && SegmentStyle == "outline")
+                        context.DrawGeometry(null, outline, Polygon(shape));
+                    else
+                        context.DrawGeometry(isLit ? on : off, null, Polygon(shape));
+                }
+                if (cell.Dot || (SmallDecimalPoint && SegmentStyle != "flat"))
+                    context.DrawEllipse(cell.Dot ? on : off, null, new Point({{ geo.dot[0] }}, {{ geo.dot[1] }}), {{ geo.dot[2] }}, {{ geo.dot[2] }});
+            }
+            x += Cell;
+        }
+    }
+}

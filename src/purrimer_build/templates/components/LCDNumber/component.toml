@@ -1,0 +1,101 @@
+name = "LCDNumber"
+group = "Desktop inputs"
+order = 113
+summary = "A seven-segment readout for clocks, counters and instrument panels."
+
+[props.value]
+type = "string"
+default = ""
+doc = "A number or text: digits, A to F, a few letters, -, _, . and :. More digits than digitCount shows dashes."
+
+[props.digitCount]
+type = "int"
+default = 5
+doc = "Digit cells; shorter values are right-aligned."
+
+[props.mode]
+type = "enum"
+default = "dec"
+doc = "Base for numeric values."
+values = ["dec", "hex", "oct", "bin"]
+
+[props.segmentStyle]
+type = "enum"
+default = "filled"
+doc = "Lit segments filled or outlined; flat hides the unlit ones."
+values = ["filled", "outline", "flat"]
+
+[props.smallDecimalPoint]
+type = "bool"
+default = true
+doc = "Keeps a decimal point in every cell; false draws only the lit ones."
+
+[props.height]
+type = "int"
+default = 40
+doc = "Height in px; the width follows from digitCount."
+
+[props.ariaLabel]
+type = "string"
+default = ""
+doc = "Read as \"label: value\"."
+
+# Every target draws the same cells on a 100-unit grid: a digit is 68 wide, a colon 20, and the whole readout is
+# slanted 6 degrees after moving 10 right. Segments are hexagons, named a to g clockwise from the top, g in the middle.
+[geometry]
+cell = 68
+colon = 20
+skew = 6
+shift = 10
+dot = [60, 92, 5]
+tan = 0.105104
+colon_dots = [[10, 32, 5], [10, 68, 5]]
+
+[geometry.shapes]
+a = [[10, 8], [15, 3], [45, 3], [50, 8], [45, 13], [15, 13]]
+b = [[52, 10], [57, 15], [57, 43], [52, 48], [47, 43], [47, 15]]
+c = [[52, 52], [57, 57], [57, 85], [52, 90], [47, 85], [47, 57]]
+d = [[10, 92], [15, 87], [45, 87], [50, 92], [45, 97], [15, 97]]
+e = [[8, 52], [13, 57], [13, 85], [8, 90], [3, 85], [3, 57]]
+f = [[8, 10], [13, 15], [13, 43], [8, 48], [3, 43], [3, 15]]
+g = [[10, 50], [15, 45], [45, 45], [50, 50], [45, 55], [15, 55]]
+
+[geometry.lit]
+"0" = "abcdef"
+"1" = "bc"
+"2" = "abged"
+"3" = "abgcd"
+"4" = "fgbc"
+"5" = "afgcd"
+"6" = "afgedc"
+"7" = "abc"
+"8" = "abcdefg"
+"9" = "abcdfg"
+"A" = "abcefg"
+"B" = "cdefg"
+"C" = "adef"
+"D" = "bcdeg"
+"E" = "adefg"
+"F" = "aefg"
+"H" = "bcefg"
+"L" = "def"
+"O" = "abcdef"
+"P" = "abefg"
+"R" = "eg"
+"S" = "afgcd"
+"U" = "bcdef"
+"Y" = "bcdfg"
+"N" = "ceg"
+"-" = "g"
+"_" = "d"
+" " = ""
+
+# The shapes above slanted by the skew (x - tan(6 degrees) * y), as path commands, for targets without a skew transform.
+[geometry.slanted]
+a = "M 9.159 8 L 14.685 3 L 44.685 3 L 49.159 8 L 43.634 13 L 13.634 13 Z"
+b = "M 50.949 10 L 55.423 15 L 52.481 43 L 46.955 48 L 42.481 43 L 45.423 15 Z"
+c = "M 46.535 52 L 51.009 57 L 48.066 85 L 42.541 90 L 38.066 85 L 41.009 57 Z"
+d = "M 0.330 92 L 5.856 87 L 35.856 87 L 40.330 92 L 34.805 97 L 4.805 97 Z"
+e = "M 2.535 52 L 7.009 57 L 4.066 85 L -1.459 90 L -5.934 85 L -2.991 57 Z"
+f = "M 6.949 10 L 11.423 15 L 8.481 43 L 2.955 48 L -1.519 43 L 1.423 15 Z"
+g = "M 4.745 50 L 10.270 45 L 40.270 45 L 44.745 50 L 39.219 55 L 9.219 55 Z"

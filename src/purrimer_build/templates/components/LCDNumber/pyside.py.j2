@@ -1,0 +1,154 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+import math
+
+{% set geo = c.spec.geometry %}
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QPainter, QPen, QPolygonF
+from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from ..theme import theme
+
+# Seven-segment geometry on a 100-unit grid, shared with every other target.
+SHAPES = {k: QPolygonF([QPointF(x, y) for x, y in v]) for k, v in {{ geo.shapes | py }}.items()}
+LIT = {{ geo.lit | py }}
+CELL = {{ geo.cell }}
+COLON = {{ geo.colon }}
+DOT = {{ geo.dot | py }}
+COLON_DOTS = {{ geo.colon_dots | py }}
+SKEW = math.tan(math.radians({{ geo.skew }}))
+RADIUS = {{ px("borderRadius-medium") | num }}
+PAD_X = 12
+PAD_Y = 8
+
+
+def lcd_cells(value: float | int | str, digits: int, mode: str = "dec") -> tuple[str, list[dict], bool]:
+    """The text shown and its cells: "." joins the cell before it, ":" is a narrow cell, and more digits than fit
+    show dashes."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        n = round(value)
+        text = {"hex": f"{n:x}", "oct": f"{n:o}", "bin": f"{n:b}"}.get(mode, str(value))
+    else:
+        text = str(value)
+    text = text.upper()
+    cells: list[dict] = []
+    for ch in text:
+        if ch == "." and cells and not cells[-1].get("colon"):
+            cells[-1]["dot"] = True
+        elif ch == ":":
+            cells.append({"colon": True})
+        else:
+            cells.append({"ch": ch})
+
+    def count() -> int:
+        return sum(1 for cell in cells if not cell.get("colon"))
+
+    overflow = count() > digits
+    if overflow:
+        cells = [{"ch": "-"} for _ in range(digits)]
+    while count() < digits:
+        cells.insert(0, {"ch": " "})
+    return text, cells, overflow
+
+
+class LCDNumber(QWidget):
+    """A seven-segment readout: a sunken well with lit segments in the accent colour and faint unlit ones, slanted 6
+    degrees. Set the value with display(). The accessible name reads "label: value"."""
+
+    overflow = Signal()
+
+    def __init__(self, value: float | int | str = "", digit_count: int = {{ c.spec.props.digitCount.default }}, mode: str = "dec",
+                 segment_style: str = "filled", small_decimal_point: bool = True, height: int = {{ c.spec.props.height.default }},
+                 label: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._digits = digit_count
+        self._mode = mode
+        self._style = segment_style
+        self._small_dot = small_decimal_point
+        self._height = height
+        self._label = label
+        self._text = ""
+        self._cells: list[dict] = []
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        theme.changed.connect(self.update)
+        self.display(value)
+
+    def display(self, value: float | int | str) -> None:
+        self._text, self._cells, over = lcd_cells(value, self._digits, self._mode)
+        self.setAccessibleName(f"{self._label}: {self._text}" if self._label else self._text)
+        self.updateGeometry()
+        self.update()
+        if over:
+            self.overflow.emit()
+
+    def text(self) -> str:
+        return self._text
+
+    def _units(self) -> float:
+        return sum(COLON if cell.get("colon") else CELL for cell in self._cells)
+
+    def _scale(self) -> float:
+        return (self._height - 2 * PAD_Y) / 100
+
+    def sizeHint(self) -> QSize:
+        width = (self._units() + 4) * self._scale()
+        return QSize(math.ceil(width) + 2 * PAD_X + 2, self._height)
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1))
+        painter.setBrush(theme.color({{ "bgColor-inset" | tok }}))
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), RADIUS, RADIUS)
+
+        on = theme.color({{ "fgColor-accent" | tok }})
+        off = theme.color({{ "borderColor-muted" | tok }})
+        s = self._scale()
+        width = (self._units() + 4) * s
+        # Right-aligned like the web readout, then the viewBox's -4 origin, the slant and the 10-unit shift.
+        painter.translate(self.width() - 1 - PAD_X - width + 4 * s, (self.height() - 100 * s) / 2)
+        painter.scale(s, s)
+        painter.shear(-SKEW, 0)
+        painter.translate({{ geo.shift }}, 0)
+        outline = QPen(on, 2)
+        x = 0.0
+        for cell in self._cells:
+            painter.save()
+            painter.translate(x, 0)
+            if cell.get("colon"):
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(on)
+                for cx, cy, r in COLON_DOTS:
+                    painter.drawEllipse(QPointF(cx, cy), r, r)
+                x += COLON
+                painter.restore()
+                continue
+            lit = LIT.get(cell.get("ch", " "), "g")
+            for name, shape in SHAPES.items():
+                if name in lit:
+                    if self._style == "outline":
+                        painter.setPen(outline)
+                        painter.setBrush(Qt.BrushStyle.NoBrush)
+                    else:
+                        painter.setPen(Qt.PenStyle.NoPen)
+                        painter.setBrush(on)
+                elif self._style == "flat":
+                    continue
+                else:
+                    painter.setPen(Qt.PenStyle.NoPen)
+                    painter.setBrush(off)
+                painter.drawPolygon(shape)
+            dot = cell.get("dot", False)
+            if dot or (self._small_dot and self._style != "flat"):
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(on if dot else off)
+                painter.drawEllipse(QPointF(DOT[0], DOT[1]), DOT[2], DOT[2])
+            x += CELL
+            painter.restore()

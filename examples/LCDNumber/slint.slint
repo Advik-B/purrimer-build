@@ -1,0 +1,28 @@
+import { LCDNumber } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 12px;
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        LCDNumber {
+            label: "Time";
+            digit-count: 4;
+            cells: [{ ch: "1" }, { ch: "2" }, { colon: true }, { ch: "4" }, { ch: "5" }];
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        LCDNumber { label: "Register"; digit-count: 4; segment-style: "outline"; cells: [{ ch: "F" }, { ch: "F" }]; }
+    }
+    HorizontalLayout {
+        alignment: start;
+        LCDNumber {
+            label: "Offset";
+            digit-count: 5;
+            segment-style: "flat";
+            height: 32px;
+            cells: [{ ch: "-" }, { ch: "4" }, { ch: "2", dot: true }, { ch: "5" }];
+        }
+    }
+}
