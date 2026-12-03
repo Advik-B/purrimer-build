@@ -1,0 +1,101 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+
+export component CommandLinkButton inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    // Path commands, such as PurrimerIcons.arrow-right-16.
+    in property <string> icon: PurrimerIcons.arrow-right-16;
+    in property <bool> enabled: true;
+    // Slint cannot see a MotionScope, so pass reduce by hand.
+    in property <bool> reduce: false;
+    callback clicked();
+
+    property <bool> hovered: touch.has-hover;
+    property <brush> accent: root.enabled ? {{ "fgColor-accent" | tok }} : {{ "fgColor-disabled" | tok }};
+
+    border-radius: {{ "borderRadius-medium" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: root.enabled && (root.hovered || touch.pressed) ? {{ "borderColor-default" | tok }} : transparent;
+    background: !root.enabled ? transparent : touch.pressed ? {{ "control-transparent-bgColor-selected" | tok }} : root.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+    animate background { duration: {{ "duration-fast" | tok }}; }
+    min-width: 160px;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-description: root.description;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.clicked(); }
+
+    HorizontalLayout {
+        padding-left: 13px;
+        padding-right: 13px;
+        padding-top: 11px;
+        padding-bottom: 11px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: start;
+            padding-top: 2px;
+            width: 16px;
+            Rectangle {
+                width: 16px;
+                height: 16px;
+                // On hover the icon nudges 2px right, pointing the way.
+                Icon {
+                    x: root.hovered && root.enabled && !root.reduce ? 2px : 0px;
+                    animate x { duration: {{ "duration-base" | tok }}; easing: {{ "easing-standard" | tok }}; }
+                    path: root.icon;
+                    color: root.accent;
+                }
+            }
+        }
+        VerticalLayout {
+            spacing: 2px;
+            Text {
+                text: root.title;
+                color: root.accent;
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 16px;
+                font-weight: 600;
+                height: 24px;
+                vertical-alignment: center;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                color: root.enabled ? {{ "fgColor-muted" | tok }} : {{ "fgColor-disabled" | tok }};
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    if focus.has-focus: Rectangle {
+        x: -4px;
+        y: -4px;
+        width: parent.width + 8px;
+        height: parent.height + 8px;
+        border-radius: {{ "borderRadius-medium" | tok }} + 4px;
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+    }
+}

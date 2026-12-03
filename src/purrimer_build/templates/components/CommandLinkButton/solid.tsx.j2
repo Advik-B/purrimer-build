@@ -1,0 +1,29 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+
+export type CommandLinkButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "class" | "title"> & {
+  title?: string;
+  description?: string;
+  icon?: string;
+  class?: JSX.ClassValue;
+};
+
+export function CommandLinkButton(props: CommandLinkButtonProps): JSX.Element {
+  const rest = omit(props, "title", "description", "icon", "class", "children", "type");
+  return (
+    <button {...rest} type={props.type ?? "button"} class={["pm-command-link", props.class]}>
+      <span class="pm-command-link__icon">
+        <Icon name={props.icon ?? "arrow-right"} />
+      </span>
+      <span class="pm-command-link__text">
+        <span class="pm-command-link__title">{props.children ?? props.title}</span>
+        <Show when={props.description}>
+          <span class="pm-command-link__description">{props.description}</span>
+        </Show>
+      </span>
+    </button>
+  );
+}

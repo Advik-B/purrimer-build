@@ -1,0 +1,24 @@
+name = "CommandLinkButton"
+group = "Desktop inputs"
+order = 111
+summary = "A large button with a title and a description, for choosing one of a few paths."
+
+[props.title]
+type = "string"
+default = ""
+doc = "A verb phrase in sentence case, in the accent colour."
+
+[props.description]
+type = "string"
+default = ""
+doc = "One sentence under the title, ending with a full stop."
+
+[props.icon]
+type = "icon"
+default = "arrow-right"
+doc = "Octicon before the title; it nudges 2px right on hover."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the button and ignores presses."

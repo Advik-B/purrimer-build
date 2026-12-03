@@ -1,0 +1,24 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLButtonAttributes } from "svelte/elements";
+  import Icon from "./Icon.svelte";
+
+  type Props = HTMLButtonAttributes & {
+    title?: string;
+    description?: string;
+    icon?: string;
+    children?: Snippet;
+  };
+
+  let { title = "", description = "", icon = "arrow-right", type = "button", class: className = "", children, ...rest }: Props = $props();
+</script>
+
+<button {...rest} {type} class={["pm-command-link", className]}>
+  <span class="pm-command-link__icon"><Icon name={icon} /></span>
+  <span class="pm-command-link__text">
+    <span class="pm-command-link__title">{#if children}{@render children()}{:else}{title}{/if}</span>
+    {#if description}<span class="pm-command-link__description">{description}</span>{/if}
+  </span>
+</button>

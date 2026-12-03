@@ -1,0 +1,73 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:CommandLinkButton}" TargetType="pm:CommandLinkButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-medium" | tok }}" />
+    <Setter Property="Foreground" Value="{{ "fgColor-accent" | tok }}" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:CommandLinkButton">
+        <Panel>
+          <Border Name="focusRing" Margin="-4" IsVisible="False" IsHitTestVisible="False"
+                  BorderThickness="2" BorderBrush="{{ "focus-outlineColor" | tok }}"
+                  CornerRadius="{{ "borderRadius-large" | tok }}" />
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="{{ "duration-fast" | tok }}" />
+              </Transitions>
+            </Border.Transitions>
+            <DockPanel>
+              <pm:Icon Name="icon" DockPanel.Dock="Left" IconName="{TemplateBinding IconName}" VerticalAlignment="Top" Margin="0,2,12,0">
+                <pm:Icon.Transitions>
+                  <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{{ "duration-base" | tok }}" />
+                  </Transitions>
+                </pm:Icon.Transitions>
+              </pm:Icon>
+              <StackPanel Spacing="2">
+                <ContentPresenter Name="title" Content="{TemplateBinding Content}" FontSize="16" FontWeight="SemiBold"
+                                  Height="24" VerticalContentAlignment="Center" />
+                <TextBlock Name="description" Text="{TemplateBinding Description}" FontSize="12" LineHeight="16" TextWrapping="Wrap"
+                           Foreground="{{ "fgColor-muted" | tok }}"
+                           IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+    </Style>
+    <Style Selector="^:pointerover /template/ pm|Icon#icon">
+      <Setter Property="RenderTransform" Value="translateX(2px)" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-selected" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled /template/ TextBlock#description">
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#focusRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

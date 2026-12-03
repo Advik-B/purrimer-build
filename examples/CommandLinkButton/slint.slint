@@ -1,0 +1,20 @@
+import { CommandLinkButton } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 4px;
+    alignment: start;
+    CommandLinkButton {
+        title: "Create a new project";
+        description: "Start from an empty folder with the default settings.";
+        clicked => { debug("new"); }
+    }
+    CommandLinkButton {
+        title: "Open an existing project";
+        description: "Pick a folder that already has a project file.";
+    }
+    CommandLinkButton {
+        title: "Restore from backup";
+        description: "No backups were found on this computer.";
+        enabled: false;
+    }
+}

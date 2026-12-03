@@ -1,0 +1,38 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+
+namespace {{ ns }};
+
+// A large button with a title and a description, for choosing one of a few paths. Title is the button's Content.
+public class CommandLinkButton : Button
+{
+    public static readonly StyledProperty<string?> DescriptionProperty =
+        AvaloniaProperty.Register<CommandLinkButton, string?>(nameof(Description));
+
+    public static readonly StyledProperty<string> IconNameProperty =
+        AvaloniaProperty.Register<CommandLinkButton, string>(nameof(IconName), "arrow-right");
+
+    static CommandLinkButton()
+    {
+        DescriptionProperty.Changed.AddClassHandler<CommandLinkButton>((b, e) =>
+            AutomationProperties.SetHelpText(b, e.NewValue as string));
+    }
+
+    public string? Description
+    {
+        get => GetValue(DescriptionProperty);
+        set => SetValue(DescriptionProperty, value);
+    }
+
+    public string IconName
+    {
+        get => GetValue(IconNameProperty);
+        set => SetValue(IconNameProperty, value);
+    }
+
+    protected override Type StyleKeyOverride => typeof(CommandLinkButton);
+}

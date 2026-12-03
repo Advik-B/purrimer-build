@@ -1,0 +1,89 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Templates as T
+
+T.AbstractButton {
+    id: control
+    property string title
+    property string description
+    property string iconName: "arrow-right"
+
+    readonly property color accent: enabled ? {{ "fgColor-accent" | tok }} : {{ "fgColor-disabled" | tok }}
+    readonly property bool reduced: Purrimer.motionReduced(control)
+
+    text: title
+    hoverEnabled: true
+    focusPolicy: Qt.StrongFocus
+    leftPadding: 13
+    rightPadding: 13
+    topPadding: 11
+    bottomPadding: 11
+    implicitWidth: Math.max(160, implicitContentWidth + leftPadding + rightPadding)
+    implicitHeight: implicitContentHeight + topPadding + bottomPadding
+    Accessible.role: Accessible.Button
+    Accessible.name: title
+    Accessible.description: description
+
+    contentItem: Item {
+        implicitWidth: 16 + 12 + Math.max(titleText.implicitWidth, descriptionText.implicitWidth)
+        implicitHeight: textColumn.implicitHeight
+        Icon {
+            y: 2
+            // On hover the icon nudges 2px right, pointing the way.
+            x: control.hovered && control.enabled && !control.reduced ? 2 : 0
+            Behavior on x { NumberAnimation { duration: {{ "duration-base" | tok }}; easing.type: Easing.BezierSpline; easing.bezierCurve: {{ "easing-standard" | tok }} } }
+            name: control.iconName
+            color: control.accent
+        }
+        Column {
+            id: textColumn
+            x: 28
+            width: parent.width - x
+            spacing: 2
+            Text {
+                id: titleText
+                width: parent.width
+                text: control.title
+                color: control.accent
+                font.family: {{ "text-body-medium" | tok }}.family
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                lineHeight: 24
+                lineHeightMode: Text.FixedHeight
+                verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                id: descriptionText
+                visible: control.description !== ""
+                width: parent.width
+                text: control.description
+                color: control.enabled ? {{ "fgColor-muted" | tok }} : {{ "fgColor-disabled" | tok }}
+                font.family: {{ "text-body-medium" | tok }}.family
+                font.pixelSize: 12
+                lineHeight: 16
+                lineHeightMode: Text.FixedHeight
+                wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    background: Rectangle {
+        radius: {{ "borderRadius-medium" | tok }}
+        color: !control.enabled ? "transparent" : control.down ? {{ "control-transparent-bgColor-selected" | tok }} : control.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: control.enabled && (control.hovered || control.down) ? {{ "borderColor-default" | tok }} : "transparent"
+        Behavior on color { ColorAnimation { duration: {{ "duration-fast" | tok }} } }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -4
+            radius: parent.radius + 4
+            color: "transparent"
+            border.width: {{ "borderWidth-thick" | tok }}
+            border.color: {{ "focus-outlineColor" | tok }}
+            visible: control.visualFocus
+        }
+    }
+}

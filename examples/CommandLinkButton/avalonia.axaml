@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Spacing="4">
+    <pm:CommandLinkButton Content="Create a new project" Description="Start from an empty folder with the default settings." />
+    <pm:CommandLinkButton Content="Open an existing project" Description="Pick a folder that already has a project file." />
+    <pm:CommandLinkButton Content="Restore from backup" Description="No backups were found on this computer." IsEnabled="False" />
+  </StackPanel>
+</UserControl>
