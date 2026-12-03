@@ -1,0 +1,236 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { IconButton } from "icon-button.slint";
+
+// One chord: the modifiers held and the key, named as Qt writes it ("P", "F5", "PgDown").
+export struct KeyChord {
+    ctrl: bool,
+    alt: bool,
+    shift: bool,
+    meta: bool,
+    key: string,
+}
+
+component Keycap inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    width: max(20px, label.preferred-width + 10px);
+    height: 20px;
+    border-radius: {{ "borderRadius-small" | tok }};
+    background: {{ "borderColor-default" | tok }};
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 3px;
+        border-radius: {{ "borderRadius-small" | tok }} - 1px;
+        background: {{ "bgColor-muted" | tok }};
+    }
+    label := Text {
+        y: (parent.height - self.height) / 2 - 0.5px;
+        text: root.text;
+        color: root.enabled ? {{ "fgColor-muted" | tok }} : {{ "fgColor-disabled" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 11px;
+        font-weight: 600;
+    }
+}
+
+// Records a keyboard shortcut: focus it and press keys. Each chord shows as keycaps; recording ends a second after
+// the last key, at max-keys chords (up to 4), or on Tab, which still moves focus. Slint cannot split strings, so the
+// value is a list of chords, such as [{ ctrl: true, shift: true, key: "P" }].
+export component KeySequenceEdit inherits VerticalLayout {
+    in property <string> label;
+    in-out property <[KeyChord]> value;
+    in property <int> max-keys: {{ c.spec.props.maxKeys.default }};
+    in property <string> placeholder: {{ c.spec.props.placeholder.default | tojson }};
+    in property <string> caption;
+    in property <bool> clear-button: true;
+    in property <bool> enabled: true;
+    // Slint cannot see a MotionScope, so pass reduce by hand.
+    in property <bool> reduce;
+    callback key-sequence-changed([KeyChord]);
+    callback editing-finished([KeyChord]);
+
+    property <bool> recording;
+    property <int> count;
+    property <KeyChord> c0;
+    property <KeyChord> c1;
+    property <KeyChord> c2;
+    property <KeyChord> c3;
+    property <[KeyChord]> recorded: root.count == 1 ? [root.c0] : root.count == 2 ? [root.c0, root.c1]
+        : root.count == 3 ? [root.c0, root.c1, root.c2] : root.count >= 4 ? [root.c0, root.c1, root.c2, root.c3] : [];
+    property <[KeyChord]> shown: root.recording ? root.recorded : root.value;
+
+    // Key names as Qt writes them in QKeySequence::toString.
+    pure function key-name(text: string) -> string {
+        return text == " " ? "Space" : text == Key.UpArrow ? "Up" : text == Key.DownArrow ? "Down" : text == Key.LeftArrow ? "Left"
+            : text == Key.RightArrow ? "Right" : text == Key.Escape ? "Esc" : text == Key.Delete ? "Del" : text == Key.Insert ? "Ins"
+            : text == Key.PageUp ? "PgUp" : text == Key.PageDown ? "PgDown" : text == Key.Return ? "Return" : text == Key.Backspace ? "Backspace"
+            : text == Key.Home ? "Home" : text == Key.End ? "End"
+{% for n in range(1, 13) %}
+            : text == Key.F{{ n }} ? "F{{ n }}"
+{% endfor %}
+            : text.to-uppercase();
+    }
+
+    pure function modifier-only(text: string) -> bool {
+        return text == Key.Control || text == Key.Shift || text == Key.Alt || text == Key.Meta || text == Key.AltGr || text == Key.CapsLock;
+    }
+
+    function finish() {
+        idle.running = false;
+        if (!root.recording) {
+            return;
+        }
+        root.value = root.recorded;
+        root.recording = false;
+        root.count = 0;
+        root.key-sequence-changed(root.value);
+        root.editing-finished(root.value);
+    }
+
+    spacing: 4px;
+    alignment: start;
+
+    // Recording ends this long after the last key.
+    idle := Timer {
+        interval: {{ c.spec.recording.idle_ms }}ms;
+        running: false;
+        triggered => { root.finish(); }
+    }
+
+    if root.label != "": Text {
+        text: root.label;
+        color: {{ "fgColor-default" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    Rectangle {
+        height: {{ "control-medium-size" | tok }};
+        border-radius: {{ "borderRadius-medium" | tok }};
+        background: root.enabled ? {{ "control-bgColor-rest" | tok }} : {{ "bgColor-disabled" | tok }};
+        border-width: focus.has-focus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }};
+        border-color: !root.enabled ? {{ "borderColor-default" | tok }} : focus.has-focus ? {{ "focus-outlineColor" | tok }} : {{ "control-borderColor-rest" | tok }};
+        accessible-role: text-input;
+        accessible-label: root.label;
+
+        TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: text;
+            clicked => { focus.focus(); }
+        }
+
+        focus := FocusScope {
+            enabled: root.enabled;
+            changed has-focus => {
+                if (self.has-focus) {
+                    root.recording = false;
+                    root.count = 0;
+                } else {
+                    root.finish();
+                }
+            }
+            key-pressed(event) => {
+                // Tab still moves focus, so the field never traps keyboard users.
+                if (event.text == Key.Tab || event.text == Key.Backtab) {
+                    root.finish();
+                    return reject;
+                }
+                if (root.modifier-only(event.text)) {
+                    return accept;
+                }
+                let chord = {
+                    ctrl: event.modifiers.control,
+                    alt: event.modifiers.alt,
+                    shift: event.modifiers.shift,
+                    meta: event.modifiers.meta,
+                    key: root.key-name(event.text),
+                };
+                if (root.count == 0) {
+                    root.c0 = chord;
+                } else if (root.count == 1) {
+                    root.c1 = chord;
+                } else if (root.count == 2) {
+                    root.c2 = chord;
+                } else {
+                    root.c3 = chord;
+                }
+                root.count += 1;
+                root.recording = true;
+                if (root.count >= min(root.max-keys, 4)) {
+                    root.finish();
+                } else {
+                    idle.running = false;
+                    idle.running = true;
+                }
+                accept
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: {{ "control-medium-paddingInline-normal" | tok }};
+            padding-right: 36px;
+            spacing: 6px;
+            alignment: start;
+            if root.shown.length == 0: Text {
+                text: root.placeholder;
+                color: !root.enabled ? {{ "fgColor-disabled" | tok }} : root.recording ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 14px;
+                vertical-alignment: center;
+            }
+            for chord in root.shown: HorizontalLayout {
+                spacing: 2px;
+                alignment: center;
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        spacing: 2px;
+                        if chord.ctrl: Keycap { text: "Ctrl"; enabled: root.enabled; }
+                        if chord.alt: Keycap { text: "Alt"; enabled: root.enabled; }
+                        if chord.shift: Keycap { text: "Shift"; enabled: root.enabled; }
+                        if chord.meta: Keycap { text: "Meta"; enabled: root.enabled; }
+                        Keycap { text: chord.key; enabled: root.enabled; }
+                    }
+                }
+            }
+        }
+
+        // While recording, a small dot breathes at the end of the field.
+        if root.recording: Rectangle {
+            x: parent.width - 36px - self.width;
+            y: (parent.height - self.height) / 2;
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: {{ "fgColor-accent" | tok }};
+            opacity: root.reduce ? 1 : 0.625 + 0.375 * cos(animation-tick() / {{ ms("duration-sleepy-attention") }}ms * 360deg);
+        }
+
+        if root.clear-button && root.value.length > 0 && root.enabled: IconButton {
+            x: parent.width - self.width - 2px;
+            y: (parent.height - self.height) / 2;
+            icon: PurrimerIcons.x-16;
+            label: "Clear shortcut";
+            size: "small";
+            variant: "invisible";
+            clicked => {
+                root.value = [];
+                root.key-sequence-changed(root.value);
+            }
+        }
+    }
+
+    if root.caption != "": Text {
+        text: root.caption;
+        color: {{ "fgColor-muted" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 12px;
+        wrap: word-wrap;
+    }
+}

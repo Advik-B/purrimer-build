@@ -1,0 +1,46 @@
+name = "KeySequenceEdit"
+group = "Desktop inputs"
+order = 117
+summary = "Records a keyboard shortcut as keycaps: focus it and press keys; Tab still moves focus."
+requires = ["TextField", "IconButton"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Label above the field."
+
+[props.value]
+type = "string"
+default = ""
+doc = "The shortcut, such as \"Ctrl+Shift+P\", with chords separated by \", \"."
+
+[props.maxKeys]
+type = "int"
+default = 4
+doc = "Chords recorded before it stops."
+
+[props.placeholder]
+type = "string"
+default = "Press a shortcut"
+doc = "Shown when empty."
+
+[props.caption]
+type = "string"
+default = ""
+doc = "Help text under the field."
+
+[props.clearButton]
+type = "bool"
+default = true
+doc = "An x button that clears the shortcut."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the field and ignores keys."
+
+# Recording ends this long after the last key.
+[recording]
+idle_ms = 1000
+# Key names as Qt writes them in QKeySequence::toString.
+names = { " " = "Space", ArrowUp = "Up", ArrowDown = "Down", ArrowLeft = "Left", ArrowRight = "Right", Escape = "Esc", Delete = "Del", Insert = "Ins", PageUp = "PgUp", PageDown = "PgDown", Enter = "Return", Backspace = "Backspace" }

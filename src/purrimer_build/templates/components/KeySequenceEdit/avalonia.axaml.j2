@@ -1,0 +1,66 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:KeySequenceEdit}" TargetType="pm:KeySequenceEdit">
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="Background" Value="{{ "control-bgColor-rest" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "control-borderColor-rest" | tok }}" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-medium" | tok }}" />
+    <Setter Property="Cursor" Value="IBeam" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:KeySequenceEdit">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{TemplateBinding Label}" FontWeight="SemiBold" Foreground="{{ "fgColor-default" | tok }}"
+                     IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Border Name="PART_Border" Height="{{ "control-medium-size" | tok }}" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Panel>
+              <pm:Keycaps Text="{TemplateBinding Shown}" Margin="{{ px("control-medium-paddingInline-normal") | num }},0,36,0" HorizontalAlignment="Left"
+                          VerticalAlignment="Center" IsVisible="{TemplateBinding Shown, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Name="placeholder" Text="{TemplateBinding Placeholder}" Margin="{{ px("control-medium-paddingInline-normal") | num }},0,36,0"
+                         VerticalAlignment="Center" Foreground="{{ "fgColor-muted" | tok }}"
+                         IsVisible="{TemplateBinding Shown, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+              <!-- While recording, a small dot breathes at the end of the field. -->
+              <Ellipse Name="dot" Width="6" Height="6" Margin="0,0,36,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Fill="{{ "fgColor-accent" | tok }}" IsVisible="False" />
+              <pm:IconButton Name="PART_Clear" Classes="small invisible" IconName="x" Label="Clear shortcut" Margin="0,0,2,0"
+                             HorizontalAlignment="Right" VerticalAlignment="Center" Focusable="False" IsVisible="{TemplateBinding ShowsClear}" />
+            </Panel>
+          </Border>
+          <TextBlock Text="{TemplateBinding Caption}" FontSize="12" TextWrapping="Wrap" Foreground="{{ "fgColor-muted" | tok }}"
+                     IsVisible="{TemplateBinding Caption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:focus /template/ Border#PART_Border">
+      <Setter Property="BorderBrush" Value="{{ "focus-outlineColor" | tok }}" />
+      <Setter Property="BorderThickness" Value="{{ "borderWidth-thick" | tokx("Thickness") }}" />
+    </Style>
+    <Style Selector="^:recording /template/ TextBlock#placeholder">
+      <Setter Property="Foreground" Value="{{ "fgColor-accent" | tok }}" />
+    </Style>
+    <Style Selector="^:recording /template/ Ellipse#dot">
+      <Setter Property="IsVisible" Value="True" />
+      <Style.Animations>
+        <Animation Duration="{{ "duration-sleepy-attention" | tok }}" IterationCount="Infinite">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+          <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="^:disabled /template/ Border#PART_Border">
+      <Setter Property="Background" Value="{{ "bgColor-disabled" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled /template/ TextBlock#placeholder">
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,13 @@
+import { KeySequenceEdit } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 12px;
+    alignment: start;
+    KeySequenceEdit { label: "Command palette"; value: [{ ctrl: true, shift: true, key: "P" }]; }
+    KeySequenceEdit {
+        label: "Save all";
+        value: [{ ctrl: true, key: "K" }, { ctrl: true, key: "S" }];
+        caption: "Press up to four keys in a row.";
+    }
+    KeySequenceEdit { label: "Toggle sidebar"; key-sequence-changed(v) => { debug(v.length); } }
+}

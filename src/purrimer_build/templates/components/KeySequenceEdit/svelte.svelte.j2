@@ -1,0 +1,138 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  const NAMES: Record<string, string> = {{ c.spec.recording.names | tojson }};
+  const MODIFIERS = ["Control", "Shift", "Alt", "Meta", "AltGraph", "CapsLock", "OS", "Fn"];
+
+  // The chord for a key press in Qt's spelling, such as "Ctrl+Shift+P"; null for a lone modifier.
+  export function chordFor(e: KeyboardEvent): string | null {
+    if (MODIFIERS.includes(e.key)) return null;
+    const parts: string[] = [];
+    if (e.ctrlKey) parts.push("Ctrl");
+    if (e.altKey) parts.push("Alt");
+    if (e.shiftKey) parts.push("Shift");
+    if (e.metaKey) parts.push("Meta");
+    parts.push(NAMES[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key));
+    return parts.join("+");
+  }
+
+  // "Ctrl+K, Ctrl+S" as chords of keys; a lone "+" is the plus key.
+  export function chordsOf(value: string): string[][] {
+    return value
+      .split(/,\s*/)
+      .filter(Boolean)
+      .map((chord) => (chord === "+" ? ["+"] : chord.split("+").map((k, i, all) => (k === "" && i === all.length - 1 ? "+" : k)).filter((k) => k !== "")));
+  }
+</script>
+
+<script lang="ts">
+  import IconButton from "./IconButton.svelte";
+
+  let {
+    label = "",
+    value = $bindable(""),
+    maxKeys = {{ c.spec.props.maxKeys.default }},
+    placeholder = {{ c.spec.props.placeholder.default | tojson }},
+    caption = "",
+    clearButton = true,
+    disabled = false,
+    ariaLabel = "",
+    onchange,
+    oneditingfinished,
+  }: {
+    label?: string;
+    value?: string;
+    maxKeys?: number;
+    placeholder?: string;
+    caption?: string;
+    clearButton?: boolean;
+    disabled?: boolean;
+    ariaLabel?: string;
+    onchange?: (value: string) => void;
+    oneditingfinished?: (value: string) => void;
+  } = $props();
+
+  const uid = $props.id();
+  let recorded = $state<string[] | null>(null);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const shown = $derived(recorded ? recorded.join(", ") : value);
+
+  function finish(chords: string[]) {
+    clearTimeout(timer);
+    recorded = null;
+    const v = chords.join(", ");
+    if (v !== value) {
+      value = v;
+      onchange?.(v);
+    }
+    oneditingfinished?.(v);
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (disabled) return;
+    // Tab still moves focus, so the field never traps keyboard users.
+    if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (recorded) finish(recorded);
+      return;
+    }
+    e.preventDefault();
+    const chord = chordFor(e);
+    if (!chord) return;
+    const chords = [...(recorded ?? []), chord];
+    if (chords.length >= maxKeys) {
+      finish(chords);
+      return;
+    }
+    recorded = chords;
+    clearTimeout(timer);
+    timer = setTimeout(() => finish(chords), {{ c.spec.recording.idle_ms }});
+  }
+</script>
+
+<div class="pm-field">
+  {#if label}<span class="pm-field__label" id="pm-key-sequence-{uid}-label">{label}</span>{/if}
+  <div class={["pm-key-sequence", recorded && "pm-key-sequence--recording", disabled && "pm-key-sequence--disabled"]}>
+    <div
+      class="pm-key-sequence__field"
+      role="textbox"
+      aria-readonly="true"
+      tabindex={disabled ? -1 : 0}
+      aria-disabled={disabled ? "true" : undefined}
+      aria-labelledby={label ? `pm-key-sequence-${uid}-label` : undefined}
+      aria-label={label ? undefined : ariaLabel || undefined}
+      onkeydown={onKeyDown}
+      onfocus={() => {
+        if (!disabled) recorded = null;
+      }}
+      onblur={() => {
+        if (recorded) finish(recorded);
+      }}
+    >
+      {#if shown}
+        <span class="pm-keys">
+          {#each chordsOf(shown) as chord}
+            <span class="pm-keys__chord">{#each chord as key}<kbd class="pm-kbd">{key}</kbd>{/each}</span>
+          {/each}
+        </span>
+      {:else}
+        <span class="pm-key-sequence__placeholder">{placeholder}</span>
+      {/if}
+      {#if recorded}<span class="pm-key-sequence__dot" aria-hidden="true"></span>{/if}
+    </div>
+    {#if clearButton && value && !disabled}
+      <IconButton
+        class="pm-key-sequence__clear"
+        icon="x"
+        label="Clear shortcut"
+        size="small"
+        variant="invisible"
+        onclick={() => {
+          value = "";
+          onchange?.("");
+        }}
+      />
+    {/if}
+  </div>
+  {#if caption}<span class="pm-field__caption">{caption}</span>{/if}
+</div>

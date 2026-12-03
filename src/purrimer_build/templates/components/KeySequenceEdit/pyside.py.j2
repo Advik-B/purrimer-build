@@ -1,0 +1,246 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QElapsedTimer, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QFont, QFontMetrics, QKeySequence, QPainter, QPen
+from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
+
+from ..motion import motion_reduced
+from ..theme import theme
+from .icon_button import IconButton
+
+RADIUS = {{ px("borderRadius-medium") | num }}
+KEY_RADIUS = {{ px("borderRadius-small") | num }}
+HEIGHT = {{ px("control-medium-size") | int }}
+PAD_LEFT = {{ px("control-medium-paddingInline-normal") | int }}
+# Recording ends this long after the last key.
+IDLE_MS = {{ c.spec.recording.idle_ms }}
+BREATHE_MS = {{ ms("duration-sleepy-attention") }}
+MODIFIER_KEYS = (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta, Qt.Key.Key_AltGr, Qt.Key.Key_CapsLock)
+
+
+def chords_of(value: str) -> list[list[str]]:
+    """"Ctrl+K, Ctrl+S" as chords of keys; a lone "+" is the plus key."""
+    out = []
+    for chord in (c for c in value.split(", ") if c):
+        if chord == "+":
+            out.append(["+"])
+            continue
+        parts = chord.split("+")
+        keys = [("+" if k == "" and i == len(parts) - 1 else k) for i, k in enumerate(parts)]
+        out.append([k for k in keys if k])
+    return out
+
+
+class _Field(QWidget):
+    """The focusable field that records keys and draws them as keycaps."""
+
+    def __init__(self, edit: KeySequenceEdit) -> None:
+        super().__init__(edit)
+        self._edit = edit
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.IBeamCursor)
+        self.setFixedHeight(HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self._clock = QElapsedTimer()
+        self._breathe = QTimer(self)
+        self._breathe.setInterval(33)
+        self._breathe.timeout.connect(self.update)
+
+    def focusInEvent(self, event) -> None:
+        super().focusInEvent(event)
+        self._edit._start()
+        self.update()
+
+    def focusOutEvent(self, event) -> None:
+        super().focusOutEvent(event)
+        self._edit._stop_recording()
+        self.update()
+
+    def keyPressEvent(self, event) -> None:
+        if not self.isEnabled() or event.key() in MODIFIER_KEYS:
+            return
+        chord = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
+        self._edit._record(chord)
+
+    def set_breathing(self, on: bool) -> None:
+        if on and not motion_reduced(self) and not theme.pause_loops:
+            self._clock.start()
+            self._breathe.start()
+        else:
+            self._breathe.stop()
+        self.update()
+
+    def _keycap_font(self) -> QFont:
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setPixelSize(11)
+        font.setWeight(QFont.Weight.DemiBold)
+        return font
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        enabled = self.isEnabled()
+        focused = self.hasFocus()
+        rect = QRectF(self.rect())
+        if not enabled:
+            painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1))
+            painter.setBrush(theme.color({{ "bgColor-disabled" | tok }}))
+        else:
+            border = {{ "focus-outlineColor" | tok }} if focused else {{ "control-borderColor-rest" | tok }}
+            painter.setPen(QPen(theme.color(border), 2 if focused else 1))
+            painter.setBrush(theme.color({{ "control-bgColor-rest" | tok }}))
+        inset = 1 if focused and enabled else 0.5
+        painter.drawRoundedRect(rect.adjusted(inset, inset, -inset, -inset), RADIUS - inset + 0.5, RADIUS - inset + 0.5)
+
+        shown = self._edit._shown()
+        recording = self._edit._recorded is not None
+        x = float(PAD_LEFT)
+        if shown:
+            font = self._keycap_font()
+            metrics = QFontMetrics(font)
+            painter.setFont(font)
+            for ci, chord in enumerate(chords_of(shown)):
+                if ci:
+                    x += 6
+                for ki, key in enumerate(chord):
+                    if ki:
+                        x += 2
+                    w = max(20, metrics.horizontalAdvance(key) + 10)
+                    cap = QRectF(x, (HEIGHT - 20) / 2, w, 20)
+                    painter.setPen(Qt.PenStyle.NoPen)
+                    painter.setBrush(theme.color({{ "borderColor-default" | tok }}))
+                    painter.drawRoundedRect(cap, KEY_RADIUS, KEY_RADIUS)
+                    painter.setBrush(theme.color({{ "bgColor-muted" | tok }}))
+                    painter.drawRoundedRect(cap.adjusted(1, 1, -1, -2), KEY_RADIUS - 1, KEY_RADIUS - 1)
+                    painter.setPen(theme.color({{ "fgColor-muted" | tok }} if enabled else {{ "fgColor-disabled" | tok }}))
+                    painter.drawText(cap.adjusted(0, 0, 0, -1), Qt.AlignmentFlag.AlignCenter, key)
+                    x += w
+        else:
+            font = theme.font({{ "text-body-medium" | tok }})
+            painter.setFont(font)
+            if not enabled:
+                ink = {{ "fgColor-disabled" | tok }}
+            elif recording:
+                ink = {{ "fgColor-accent" | tok }}
+            else:
+                ink = {{ "fgColor-muted" | tok }}
+            painter.setPen(theme.color(ink))
+            painter.drawText(QRectF(x, 0, self.width() - x - 36, HEIGHT), Qt.AlignmentFlag.AlignVCenter, self._edit._placeholder)
+        if recording:
+            # While recording, a small dot breathes at the end of the field.
+            opacity = 1.0
+            if self._breathe.isActive():
+                phase = (self._clock.elapsed() % BREATHE_MS) / BREATHE_MS
+                opacity = 0.625 + 0.375 * math.cos(2 * math.pi * phase)
+            painter.setOpacity(opacity)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(theme.color({{ "fgColor-accent" | tok }}))
+            painter.drawEllipse(QRectF(self.width() - 36 - 6, (HEIGHT - 6) / 2, 6, 6))
+
+
+class KeySequenceEdit(QWidget):
+    """Records a keyboard shortcut: focus it and press keys. Each chord shows as keycaps; recording ends a second after
+    the last key, at max_keys chords, or on Tab, which still moves focus."""
+
+    key_sequence_changed = Signal(str)
+    editing_finished = Signal(str)
+
+    def __init__(self, label: str = "", value: str = "", max_keys: int = {{ c.spec.props.maxKeys.default }}, placeholder: str = {{ c.spec.props.placeholder.default | tojson }},
+                 caption: str = "", clear_button: bool = True, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._value = value
+        self._max_keys = max_keys
+        self._placeholder = placeholder
+        self._clear_button = clear_button
+        self._recorded: list[str] | None = None
+        self._idle = QTimer(self)
+        self._idle.setSingleShot(True)
+        self._idle.setInterval(IDLE_MS)
+        self._idle.timeout.connect(self._stop_recording)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+        self.label = QLabel(label)
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setBold(True)
+        self.label.setFont(font)
+        self.label.setVisible(bool(label))
+        layout.addWidget(self.label)
+        self.field = _Field(self)
+        self.field.setAccessibleName(label)
+        self.label.setBuddy(self.field)
+        layout.addWidget(self.field)
+        self.caption = QLabel(caption)
+        self.caption.setProperty("textStyle", "caption")
+        self.caption.setProperty("role", "muted")
+        self.caption.setVisible(bool(caption))
+        layout.addWidget(self.caption)
+
+        self._clear = IconButton("x", "Clear shortcut", "invisible", "small", self.field)
+        self._clear.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._clear.clicked.connect(lambda: self.set_value("", emit=True))
+        self._refresh()
+        theme.changed.connect(self.field.update)
+
+    def value(self) -> str:
+        return self._value
+
+    def set_value(self, value: str, emit: bool = False) -> None:
+        changed = value != self._value
+        self._value = value
+        self._refresh()
+        if changed and emit:
+            self.key_sequence_changed.emit(value)
+
+    def sizeHint(self) -> QSize:
+        return QSize(240, super().sizeHint().height())
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._clear.move(self.field.width() - 2 - self._clear.width(), (HEIGHT - self._clear.height()) // 2)
+
+    def changeEvent(self, event) -> None:
+        super().changeEvent(event)
+        self._refresh()
+
+    def _refresh(self) -> None:
+        self._clear.setVisible(self._clear_button and bool(self._value) and self.isEnabled())
+        self.field.update()
+
+    def _shown(self) -> str:
+        return ", ".join(self._recorded) if self._recorded is not None else self._value
+
+    def _start(self) -> None:
+        self._recorded = None
+        self.field.set_breathing(False)
+
+    def _record(self, chord: str) -> None:
+        chords = [*(self._recorded or []), chord]
+        if len(chords) >= self._max_keys:
+            self._recorded = chords
+            self._stop_recording()
+            return
+        self._recorded = chords
+        self._idle.start()
+        self.field.set_breathing(True)
+
+    def _stop_recording(self) -> None:
+        self._idle.stop()
+        if self._recorded is None:
+            return
+        value = ", ".join(self._recorded)
+        self._recorded = None
+        self.field.set_breathing(False)
+        changed = value != self._value
+        self._value = value
+        self._refresh()
+        if changed:
+            self.key_sequence_changed.emit(value)
+        self.editing_finished.emit(value)

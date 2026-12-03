@@ -1,0 +1,210 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// Records a keyboard shortcut: focus it and press keys. Each chord shows as keycaps; recording ends a second after
+// the last key, at maxKeys chords, or on Tab, which still moves focus.
+Column {
+    id: root
+    property string label
+    property string value
+    property int maxKeys: {{ c.spec.props.maxKeys.default }}
+    property string placeholder: {{ c.spec.props.placeholder.default | tojson }}
+    property string caption
+    property bool clearButton: true
+    signal keySequenceChanged(string value)
+    signal editingFinished(string value)
+
+    property var recorded: null
+    readonly property string shown: recorded !== null ? recorded.join(", ") : value
+    readonly property var chords: shown.split(", ").filter(c => c !== "").map(chord => chord === "+" ? ["+"]
+        : chord.split("+").map((k, i, all) => k === "" && i === all.length - 1 ? "+" : k).filter(k => k !== ""))
+
+    spacing: 4
+    width: 240
+
+    // Key names as Qt writes them in QKeySequence::toString.
+    function keyName(event) {
+        const named = {
+            [Qt.Key_Space]: "Space", [Qt.Key_Up]: "Up", [Qt.Key_Down]: "Down", [Qt.Key_Left]: "Left", [Qt.Key_Right]: "Right",
+            [Qt.Key_Escape]: "Esc", [Qt.Key_Delete]: "Del", [Qt.Key_Insert]: "Ins", [Qt.Key_PageUp]: "PgUp",
+            [Qt.Key_PageDown]: "PgDown", [Qt.Key_Return]: "Return", [Qt.Key_Enter]: "Return", [Qt.Key_Backspace]: "Backspace",
+            [Qt.Key_Home]: "Home", [Qt.Key_End]: "End"
+        }
+        if (named[event.key] !== undefined) return named[event.key]
+        if (event.key >= Qt.Key_F1 && event.key <= Qt.Key_F35) return "F" + (event.key - Qt.Key_F1 + 1)
+        if (event.key >= 0x20 && event.key <= 0x7e) return String.fromCharCode(event.key).toUpperCase()
+        return event.text.toUpperCase()
+    }
+    function chordFor(event) {
+        const modifiers = [Qt.Key_Control, Qt.Key_Shift, Qt.Key_Alt, Qt.Key_Meta, Qt.Key_AltGr, Qt.Key_CapsLock]
+        if (modifiers.indexOf(event.key) !== -1) return null
+        const parts = []
+        if (event.modifiers & Qt.ControlModifier) parts.push("Ctrl")
+        if (event.modifiers & Qt.AltModifier) parts.push("Alt")
+        if (event.modifiers & Qt.ShiftModifier) parts.push("Shift")
+        if (event.modifiers & Qt.MetaModifier) parts.push("Meta")
+        parts.push(keyName(event))
+        return parts.join("+")
+    }
+    function finish(list) {
+        idle.stop()
+        recorded = null
+        const v = list.join(", ")
+        if (v !== value) {
+            value = v
+            keySequenceChanged(v)
+        }
+        editingFinished(v)
+    }
+
+    // Recording ends this long after the last key.
+    Timer { id: idle; interval: {{ c.spec.recording.idle_ms }}; onTriggered: if (root.recorded !== null) root.finish(root.recorded) }
+
+    Text {
+        visible: root.label !== ""
+        text: root.label
+        color: {{ "fgColor-default" | tok }}
+        font.family: {{ "text-body-medium" | tok }}.family
+        font.pixelSize: 14
+        font.weight: Font.DemiBold
+    }
+
+    Rectangle {
+        id: field
+        width: root.width
+        height: {{ "control-medium-size" | tok }}
+        radius: {{ "borderRadius-medium" | tok }}
+        color: root.enabled ? {{ "control-bgColor-rest" | tok }} : {{ "bgColor-disabled" | tok }}
+        border.width: keys.activeFocus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }}
+        border.color: !root.enabled ? {{ "borderColor-default" | tok }} : keys.activeFocus ? {{ "focus-outlineColor" | tok }} : {{ "control-borderColor-rest" | tok }}
+
+        Item {
+            id: keys
+            anchors.fill: parent
+            activeFocusOnTab: root.enabled
+            Accessible.role: Accessible.EditableText
+            Accessible.name: root.label
+            Accessible.description: root.shown
+            onActiveFocusChanged: {
+                if (activeFocus) root.recorded = null
+                else if (root.recorded !== null) root.finish(root.recorded)
+            }
+            Keys.onPressed: (event) => {
+                if (!root.enabled) return
+                // Tab still moves focus, so the field never traps keyboard users.
+                if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return
+                event.accepted = true
+                const chord = root.chordFor(event)
+                if (chord === null) return
+                const list = (root.recorded || []).concat([chord])
+                if (list.length >= root.maxKeys) {
+                    root.finish(list)
+                    return
+                }
+                root.recorded = list
+                idle.restart()
+            }
+            TapHandler { onTapped: keys.forceActiveFocus() }
+        }
+
+        Row {
+            x: {{ "control-medium-paddingInline-normal" | tok }}
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
+            visible: root.shown !== ""
+            Repeater {
+                model: root.chords
+                Row {
+                    id: chordRow
+                    required property var modelData
+                    spacing: 2
+                    Repeater {
+                        model: chordRow.modelData
+                        Rectangle {
+                            id: cap
+                            required property string modelData
+                            width: Math.max(20, keyText.implicitWidth + 10)
+                            height: 20
+                            radius: {{ "borderRadius-small" | tok }}
+                            color: {{ "borderColor-default" | tok }}
+                            Rectangle {
+                                x: 1
+                                y: 1
+                                width: parent.width - 2
+                                height: parent.height - 3
+                                radius: parent.radius - 1
+                                color: {{ "bgColor-muted" | tok }}
+                            }
+                            Text {
+                                id: keyText
+                                anchors.centerIn: parent
+                                anchors.verticalCenterOffset: -0.5
+                                text: cap.modelData
+                                color: root.enabled ? {{ "fgColor-muted" | tok }} : {{ "fgColor-disabled" | tok }}
+                                font.family: {{ "text-body-medium" | tok }}.family
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Text {
+            visible: root.shown === ""
+            x: {{ "control-medium-paddingInline-normal" | tok }}
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.placeholder
+            color: !root.enabled ? {{ "fgColor-disabled" | tok }} : root.recorded !== null ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+            font.family: {{ "text-body-medium" | tok }}.family
+            font.pixelSize: 14
+        }
+
+        // While recording, a small dot breathes at the end of the field.
+        Rectangle {
+            id: dot
+            visible: root.recorded !== null
+            x: parent.width - 36 - width
+            anchors.verticalCenter: parent.verticalCenter
+            width: 6
+            height: 6
+            radius: 3
+            color: {{ "fgColor-accent" | tok }}
+            SequentialAnimation on opacity {
+                running: dot.visible && !Purrimer.motionReduced(dot)
+                loops: Animation.Infinite
+                NumberAnimation { from: 1; to: 0.25; duration: {{ ms("duration-sleepy-attention") // 2 }}; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 0.25; to: 1; duration: {{ ms("duration-sleepy-attention") // 2 }}; easing.type: Easing.InOutSine }
+            }
+        }
+
+        IconButton {
+            visible: root.clearButton && root.value !== "" && root.enabled
+            anchors.right: parent.right
+            anchors.rightMargin: 2
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "x"
+            label: "Clear shortcut"
+            size: "small"
+            variant: "invisible"
+            focusPolicy: Qt.NoFocus
+            onClicked: {
+                root.value = ""
+                root.keySequenceChanged("")
+            }
+        }
+    }
+
+    Text {
+        visible: root.caption !== ""
+        width: root.width
+        text: root.caption
+        wrapMode: Text.Wrap
+        color: {{ "fgColor-muted" | tok }}
+        font.family: {{ "text-body-medium" | tok }}.family
+        font.pixelSize: 12
+    }
+}

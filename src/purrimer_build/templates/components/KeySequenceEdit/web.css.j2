@@ -1,0 +1,56 @@
+.pm-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-bottom-width: 2px;
+  border-radius: {{ "borderRadius-small" | tok }};
+  background: {{ "bgColor-muted" | tok }};
+  color: {{ "fgColor-muted" | tok }};
+  font: 600 11px/16px var(--font-sans);
+}
+.pm-keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pm-keys__chord { display: inline-flex; gap: 2px; }
+.pm-key-sequence { position: relative; display: flex; align-items: center; }
+.pm-key-sequence__field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: {{ "control-medium-size" | tok }};
+  padding: 0 36px 0 {{ "control-medium-paddingInline-normal" | tok }};
+  border: {{ "borderWidth-thin" | tok }} solid {{ "control-borderColor-rest" | tok }};
+  border-radius: {{ "borderRadius-medium" | tok }};
+  background: {{ "control-bgColor-rest" | tok }};
+  box-shadow: {{ "shadow-inset" | tok }};
+  color: {{ "fgColor-default" | tok }};
+  font: 400 14px/20px var(--font-sans);
+  cursor: text;
+}
+.pm-key-sequence__field:focus { border-color: {{ "focus-outlineColor" | tok }}; outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -1px; }
+.pm-key-sequence__placeholder { color: {{ "fgColor-muted" | tok }}; }
+.pm-key-sequence--recording .pm-key-sequence__placeholder { color: {{ "fgColor-accent" | tok }}; }
+/* While recording, a small dot breathes at the end of the field. */
+.pm-key-sequence__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: {{ "borderRadius-full" | tok }};
+  background: {{ "fgColor-accent" | tok }};
+  animation: pm-key-sequence-breathe {{ "duration-sleepy-attention" | tok }} {{ "easing-sleepy-drift" | tok }} infinite;
+}
+@keyframes pm-key-sequence-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.pm-key-sequence__clear { position: absolute; right: 2px; }
+.pm-key-sequence--disabled .pm-key-sequence__field { border-color: {{ "borderColor-default" | tok }}; background: {{ "bgColor-disabled" | tok }}; box-shadow: none; color: {{ "fgColor-disabled" | tok }}; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .pm-key-sequence__dot { animation: none; }
+}

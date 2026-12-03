@@ -1,0 +1,301 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace {{ ns }};
+
+// Records a keyboard shortcut: focus it and press keys. Each chord shows as keycaps; recording ends a second after
+// the last key, at MaxKeys chords, or on Tab, which still moves focus. Value reads like "Ctrl+K, Ctrl+S".
+[TemplatePart("PART_Clear", typeof(Button))]
+[PseudoClasses(":recording")]
+public class KeySequenceEdit : TemplatedControl
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<KeySequenceEdit, string?>(nameof(Label));
+
+    public static readonly StyledProperty<string> ValueProperty =
+        AvaloniaProperty.Register<KeySequenceEdit, string>(nameof(Value), "", defaultBindingMode: global::Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<int> MaxKeysProperty =
+        AvaloniaProperty.Register<KeySequenceEdit, int>(nameof(MaxKeys), {{ c.spec.props.maxKeys.default }});
+
+    public static readonly StyledProperty<string> PlaceholderProperty =
+        AvaloniaProperty.Register<KeySequenceEdit, string>(nameof(Placeholder), {{ c.spec.props.placeholder.default | tojson }});
+
+    public static readonly StyledProperty<string?> CaptionProperty =
+        AvaloniaProperty.Register<KeySequenceEdit, string?>(nameof(Caption));
+
+    public static readonly StyledProperty<bool> ClearButtonProperty =
+        AvaloniaProperty.Register<KeySequenceEdit, bool>(nameof(ClearButton), true);
+
+    public static readonly DirectProperty<KeySequenceEdit, string> ShownProperty =
+        AvaloniaProperty.RegisterDirect<KeySequenceEdit, string>(nameof(Shown), o => o.Shown);
+
+    public static readonly DirectProperty<KeySequenceEdit, bool> ShowsClearProperty =
+        AvaloniaProperty.RegisterDirect<KeySequenceEdit, bool>(nameof(ShowsClear), o => o.ShowsClear);
+
+    public static readonly RoutedEvent<RoutedEventArgs> EditingFinishedEvent =
+        RoutedEvent.Register<KeySequenceEdit, RoutedEventArgs>(nameof(EditingFinished), RoutingStrategies.Bubble);
+
+    // Key names as Qt writes them in QKeySequence::toString.
+    private static readonly Dictionary<Key, string> Names = new()
+    {
+        [Key.Space] = "Space", [Key.Up] = "Up", [Key.Down] = "Down", [Key.Left] = "Left", [Key.Right] = "Right",
+        [Key.Escape] = "Esc", [Key.Delete] = "Del", [Key.Insert] = "Ins", [Key.PageUp] = "PgUp", [Key.PageDown] = "PgDown",
+        [Key.Return] = "Return", [Key.Back] = "Backspace", [Key.Home] = "Home", [Key.End] = "End",
+    };
+
+    private static readonly Key[] ModifierKeys =
+    {
+        Key.LeftCtrl, Key.RightCtrl, Key.LeftShift, Key.RightShift, Key.LeftAlt, Key.RightAlt, Key.LWin, Key.RWin, Key.CapsLock,
+    };
+
+    private readonly DispatcherTimer _idle = new() { Interval = TimeSpan.FromMilliseconds({{ c.spec.recording.idle_ms }}) };
+    private List<string>? _recorded;
+    private string _shown = "";
+    private bool _showsClear;
+    private Button? _clear;
+
+    static KeySequenceEdit()
+    {
+        FocusableProperty.OverrideDefaultValue<KeySequenceEdit>(true);
+        LabelProperty.Changed.AddClassHandler<KeySequenceEdit>((k, e) => AutomationProperties.SetName(k, e.NewValue as string));
+    }
+
+    public KeySequenceEdit()
+    {
+        _idle.Tick += (_, _) => Finish();
+    }
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public string Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public int MaxKeys { get => GetValue(MaxKeysProperty); set => SetValue(MaxKeysProperty, value); }
+    public string Placeholder { get => GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
+    public string? Caption { get => GetValue(CaptionProperty); set => SetValue(CaptionProperty, value); }
+    public bool ClearButton { get => GetValue(ClearButtonProperty); set => SetValue(ClearButtonProperty, value); }
+    public string Shown { get => _shown; private set => SetAndRaise(ShownProperty, ref _shown, value); }
+    public bool ShowsClear { get => _showsClear; private set => SetAndRaise(ShowsClearProperty, ref _showsClear, value); }
+
+    public event EventHandler<RoutedEventArgs>? EditingFinished
+    {
+        add => AddHandler(EditingFinishedEvent, value);
+        remove => RemoveHandler(EditingFinishedEvent, value);
+    }
+
+    private void Refresh()
+    {
+        Shown = _recorded != null ? string.Join(", ", _recorded) : Value;
+        ShowsClear = ClearButton && !string.IsNullOrEmpty(Value) && IsEnabled;
+        PseudoClasses.Set(":recording", _recorded != null);
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        if (_clear != null)
+            _clear.Click -= OnClear;
+        base.OnApplyTemplate(e);
+        _clear = e.NameScope.Find<Button>("PART_Clear");
+        if (_clear != null)
+            _clear.Click += OnClear;
+        Refresh();
+    }
+
+    private void OnClear(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        SetCurrentValue(ValueProperty, "");
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == ClearButtonProperty || change.Property == IsEnabledProperty)
+            Refresh();
+    }
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        _recorded = null;
+        Refresh();
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        Finish();
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        Focus();
+    }
+
+    private static string KeyName(KeyEventArgs e)
+    {
+        if (Names.TryGetValue(e.Key, out var name))
+            return name;
+        if (e.Key >= Key.F1 && e.Key <= Key.F24)
+            return e.Key.ToString();
+        if (e.Key >= Key.D0 && e.Key <= Key.D9)
+            return ((int)(e.Key - Key.D0)).ToString(CultureInfo.InvariantCulture);
+        if (e.Key >= Key.A && e.Key <= Key.Z)
+            return e.Key.ToString();
+        return (e.KeySymbol ?? e.Key.ToString()).ToUpperInvariant();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (!IsEnabled)
+            return;
+        // Tab still moves focus, so the field never traps keyboard users.
+        if (e.Key == Key.Tab && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) == 0)
+        {
+            Finish();
+            base.OnKeyDown(e);
+            return;
+        }
+        e.Handled = true;
+        if (ModifierKeys.Contains(e.Key))
+            return;
+        var parts = new List<string>();
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            parts.Add("Ctrl");
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+            parts.Add("Alt");
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            parts.Add("Shift");
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Meta))
+            parts.Add("Meta");
+        parts.Add(KeyName(e));
+        _recorded ??= new List<string>();
+        _recorded.Add(string.Join("+", parts));
+        Refresh();
+        if (_recorded.Count >= MaxKeys)
+        {
+            Finish();
+            return;
+        }
+        _idle.Stop();
+        _idle.Start();
+    }
+
+    private void Finish()
+    {
+        _idle.Stop();
+        if (_recorded == null)
+            return;
+        var value = string.Join(", ", _recorded);
+        _recorded = null;
+        SetCurrentValue(ValueProperty, value);
+        Refresh();
+        RaiseEvent(new RoutedEventArgs(EditingFinishedEvent, this));
+    }
+}
+
+// Draws a shortcut such as "Ctrl+K, Ctrl+S" as keycaps.
+public class Keycaps : Control
+{
+    public static readonly StyledProperty<string?> TextProperty =
+        AvaloniaProperty.Register<Keycaps, string?>(nameof(Text));
+
+    public static readonly StyledProperty<FontFamily> FontFamilyProperty =
+        TextElement.FontFamilyProperty.AddOwner<Keycaps>();
+
+    static Keycaps()
+    {
+        AffectsMeasure<Keycaps>(TextProperty);
+        AffectsRender<Keycaps>(TextProperty, IsEnabledProperty);
+    }
+
+    public Keycaps()
+    {
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    public string? Text { get => GetValue(TextProperty); set => SetValue(TextProperty, value); }
+    public FontFamily FontFamily { get => GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
+
+    // "Ctrl+K, Ctrl+S" as chords of keys; a lone "+" is the plus key.
+    public static List<List<string>> Chords(string value)
+    {
+        var chords = new List<List<string>>();
+        foreach (var chord in value.Split(", ", StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (chord == "+")
+            {
+                chords.Add(new List<string> { "+" });
+                continue;
+            }
+            var parts = chord.Split('+');
+            var keys = new List<string>();
+            for (var i = 0; i < parts.Length; i++)
+            {
+                if (parts[i] != "")
+                    keys.Add(parts[i]);
+                else if (i == parts.Length - 1)
+                    keys.Add("+");
+            }
+            chords.Add(keys);
+        }
+        return chords;
+    }
+
+    private IBrush? Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var v) ? v as IBrush : null;
+
+    private FormattedText Label(string key) => new(key, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+        new Typeface(FontFamily, FontStyle.Normal, FontWeight.SemiBold), 11,
+        Brush(IsEnabled ? "{{ "Pm" ~ ("fgColor-muted" | pascal) }}" : "{{ "Pm" ~ ("fgColor-disabled" | pascal) }}"));
+
+    private IEnumerable<(Rect Box, FormattedText Text)> Layout()
+    {
+        var x = 0.0;
+        var chords = Chords(Text ?? "");
+        for (var ci = 0; ci < chords.Count; ci++)
+        {
+            if (ci > 0)
+                x += 6;
+            for (var ki = 0; ki < chords[ci].Count; ki++)
+            {
+                if (ki > 0)
+                    x += 2;
+                var text = Label(chords[ci][ki]);
+                var w = Math.Max(20, Math.Ceiling(text.Width) + 10);
+                yield return (new Rect(x, 0, w, 20), text);
+                x += w;
+            }
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var last = Layout().LastOrDefault();
+        return new Size(last.Text == null ? 0 : last.Box.Right, 20);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var radius = {{ px("borderRadius-small") | num }};
+        foreach (var (box, text) in Layout())
+        {
+            context.DrawRectangle(Brush("{{ "Pm" ~ ("borderColor-default" | pascal) }}"), null, box, radius, radius);
+            context.DrawRectangle(Brush("{{ "Pm" ~ ("bgColor-muted" | pascal) }}"), null,
+                new Rect(box.X + 1, box.Y + 1, box.Width - 2, box.Height - 3), radius - 1, radius - 1);
+            context.DrawText(text, new Point(box.X + (box.Width - text.Width) / 2, box.Y + (19 - text.Height) / 2));
+        }
+    }
+}

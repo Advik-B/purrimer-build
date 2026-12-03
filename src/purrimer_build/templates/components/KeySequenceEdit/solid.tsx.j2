@@ -1,0 +1,142 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, createSignal, createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { IconButton } from "./IconButton";
+
+const NAMES: Record<string, string> = {{ c.spec.recording.names | tojson }};
+const MODIFIERS = ["Control", "Shift", "Alt", "Meta", "AltGraph", "CapsLock", "OS", "Fn"];
+
+// The chord for a key press in Qt's spelling, such as "Ctrl+Shift+P"; null for a lone modifier.
+export function chordFor(e: KeyboardEvent): string | null {
+  if (MODIFIERS.includes(e.key)) return null;
+  const parts: string[] = [];
+  if (e.ctrlKey) parts.push("Ctrl");
+  if (e.altKey) parts.push("Alt");
+  if (e.shiftKey) parts.push("Shift");
+  if (e.metaKey) parts.push("Meta");
+  parts.push(NAMES[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key));
+  return parts.join("+");
+}
+
+// "Ctrl+K, Ctrl+S" as chords of keys; a lone "+" is the plus key.
+export function chordsOf(value: string): string[][] {
+  return value
+    .split(/,\s*/)
+    .filter(Boolean)
+    .map((chord) => (chord === "+" ? ["+"] : chord.split("+").map((k, i, all) => (k === "" && i === all.length - 1 ? "+" : k)).filter((k) => k !== "")));
+}
+
+export type KeySequenceEditProps = {
+  label?: string;
+  value?: string;
+  maxKeys?: number;
+  placeholder?: string;
+  caption?: string;
+  clearButton?: boolean;
+  disabled?: boolean;
+  ariaLabel?: string;
+  onChange?: (value: string) => void;
+  onEditingFinished?: (value: string) => void;
+};
+
+export function KeySequenceEdit(props: KeySequenceEditProps): JSX.Element {
+  const uid = createUniqueId();
+  const [value, setValue] = createSignal(() => props.value ?? "");
+  const [recorded, setRecorded] = createSignal<string[] | null>(null);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const shown = () => recorded()?.join(", ") ?? value();
+
+  const finish = (chords: string[]) => {
+    clearTimeout(timer);
+    setRecorded(null);
+    const v = chords.join(", ");
+    if (v !== value()) {
+      setValue(v);
+      props.onChange?.(v);
+    }
+    props.onEditingFinished?.(v);
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (props.disabled) return;
+    // Tab still moves focus, so the field never traps keyboard users.
+    if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      const r = recorded();
+      if (r) finish(r);
+      return;
+    }
+    e.preventDefault();
+    const chord = chordFor(e);
+    if (!chord) return;
+    const chords = [...(recorded() ?? []), chord];
+    if (chords.length >= (props.maxKeys ?? {{ c.spec.props.maxKeys.default }})) {
+      finish(chords);
+      return;
+    }
+    setRecorded(chords);
+    clearTimeout(timer);
+    timer = setTimeout(() => finish(chords), {{ c.spec.recording.idle_ms }});
+  };
+
+  return (
+    <div class="pm-field">
+      <Show when={props.label}>
+        <span class="pm-field__label" id={`pm-key-sequence-${uid}-label`}>
+          {props.label}
+        </span>
+      </Show>
+      <div class={["pm-key-sequence", recorded() && "pm-key-sequence--recording", props.disabled && "pm-key-sequence--disabled"]}>
+        <div
+          class="pm-key-sequence__field"
+          role="textbox"
+          aria-readonly="true"
+          tabindex={props.disabled ? -1 : 0}
+          aria-disabled={props.disabled ? "true" : undefined}
+          aria-labelledby={props.label ? `pm-key-sequence-${uid}-label` : undefined}
+          aria-label={props.label ? undefined : props.ariaLabel || undefined}
+          onKeyDown={onKeyDown}
+          onFocus={() => {
+            if (!props.disabled) setRecorded(null);
+          }}
+          onBlur={() => {
+            const r = recorded();
+            if (r) finish(r);
+          }}
+        >
+          <Show when={shown()} fallback={<span class="pm-key-sequence__placeholder">{props.placeholder ?? {{ c.spec.props.placeholder.default | tojson }}}</span>}>
+            <span class="pm-keys">
+              <For each={chordsOf(shown())}>
+                {(chord) => (
+                  <span class="pm-keys__chord">
+                    <For each={chord}>{(key) => <kbd class="pm-kbd">{key}</kbd>}</For>
+                  </span>
+                )}
+              </For>
+            </span>
+          </Show>
+          <Show when={recorded()}>
+            <span class="pm-key-sequence__dot" aria-hidden="true" />
+          </Show>
+        </div>
+        <Show when={(props.clearButton ?? true) && value() && !props.disabled}>
+          <IconButton
+            class="pm-key-sequence__clear"
+            icon="x"
+            label="Clear shortcut"
+            size="small"
+            variant="invisible"
+            onClick={() => {
+              setValue("");
+              props.onChange?.("");
+            }}
+          />
+        </Show>
+      </div>
+      <Show when={props.caption}>
+        <span class="pm-field__caption">{props.caption}</span>
+      </Show>
+    </div>
+  );
+}
