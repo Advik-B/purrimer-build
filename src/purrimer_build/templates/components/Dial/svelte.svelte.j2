@@ -1,0 +1,146 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  // Angles are degrees clockwise from twelve o'clock.
+  const polar = (c: number, r: number, deg: number): [number, number] => {
+    const rad = (deg * Math.PI) / 180;
+    return [c + r * Math.sin(rad), c - r * Math.cos(rad)];
+  };
+  const arc = (c: number, r: number, a0: number, a1: number): string => {
+    // A full turn has the same start and end point, so it is drawn as two half turns.
+    if (a1 - a0 >= 359.99) return `${arc(c, r, a0, a0 + 180)}${arc(c, r, a0 + 180, a0 + 360).replace(/^M[^A]*/, "")}`;
+    const [x0, y0] = polar(c, r, a0);
+    const [x1, y1] = polar(c, r, a1);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
+
+  export const dialPolar = polar;
+  export const dialArc = arc;
+</script>
+
+<script lang="ts">
+  let {
+    label = "",
+    value = $bindable({{ c.spec.props.value.default }}),
+    min = {{ c.spec.props.min.default }},
+    max = {{ c.spec.props.max.default }},
+    step = {{ c.spec.props.step.default }},
+    pageStep = 0,
+    wrapping = false,
+    notchesVisible = false,
+    notchTarget = {{ c.spec.props.notchTarget.default }},
+    size = {{ c.spec.props.size.default }},
+    disabled = false,
+    ariaLabel = "",
+    onchange,
+  }: {
+    label?: string;
+    value?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+    pageStep?: number;
+    wrapping?: boolean;
+    notchesVisible?: boolean;
+    notchTarget?: number;
+    size?: number;
+    disabled?: boolean;
+    ariaLabel?: string;
+    onchange?: (value: number) => void;
+  } = $props();
+
+  const uid = $props.id();
+  let dragging = false;
+
+  const span = $derived(wrapping ? 360 : 300);
+  const start = $derived(wrapping ? 0 : -150);
+  const page = $derived(pageStep || Math.max(step, Math.round((max - min) / 10)));
+  const fraction = $derived(max > min ? (value - min) / (max - min) : 0);
+  const angle = $derived(start + fraction * span);
+  const mid = $derived(size / 2);
+  const r = $derived(mid - 6);
+  const pointer = $derived(polar(mid, r - 9, angle));
+  const notches = $derived.by(() => {
+    if (!notchesVisible) return [];
+    const count = Math.max(2, Math.min(60, Math.round((2 * Math.PI * r * span) / 360 / (notchTarget * 4))));
+    const out: [number, number, number, number][] = [];
+    for (let i = 0; i <= count; i++) {
+      if (wrapping && i === count) break;
+      const a = start + (span * i) / count;
+      out.push([...polar(mid, r + 3, a), ...polar(mid, r + 6, a)]);
+    }
+    return out;
+  });
+
+  function set(v: number) {
+    const snapped = Math.round((v - min) / step) * step + min;
+    const n = Math.min(max, Math.max(min, Number(snapped.toFixed(10))));
+    if (n === value) return;
+    value = n;
+    onchange?.(n);
+  }
+
+  function fromPointer(e: PointerEvent, el: HTMLElement) {
+    const box = el.getBoundingClientRect();
+    const dx = e.clientX - (box.left + box.width / 2);
+    const dy = e.clientY - (box.top + box.height / 2);
+    const deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
+    if (wrapping) return min + (((deg + 360) % 360) / 360) * (max - min);
+    // In the 60-degree gap at the bottom the value stays at the nearer end.
+    if (deg < -150 || deg > 150) return value - min < (max - min) / 2 ? min : max;
+    return min + ((deg + 150) / 300) * (max - min);
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (disabled) return;
+    let next: number | null = null;
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") next = value + step;
+    else if (e.key === "ArrowDown" || e.key === "ArrowLeft") next = value - step;
+    else if (e.key === "PageUp") next = value + page;
+    else if (e.key === "PageDown") next = value - page;
+    else if (e.key === "Home") next = min;
+    else if (e.key === "End") next = max;
+    if (next === null) return;
+    e.preventDefault();
+    set(wrapping ? (next > max ? min : next < min ? max : next) : next);
+  }
+</script>
+
+<div class="pm-field">
+  {#if label}<span class="pm-field__label" id="pm-dial-{uid}-label">{label}</span>{/if}
+  <div
+    class={["pm-dial", disabled && "pm-dial--disabled"]}
+    role="slider"
+    tabindex={disabled ? -1 : 0}
+    aria-valuemin={min}
+    aria-valuemax={max}
+    aria-valuenow={value}
+    aria-disabled={disabled ? "true" : undefined}
+    aria-labelledby={label ? `pm-dial-${uid}-label` : undefined}
+    aria-label={label ? undefined : ariaLabel || undefined}
+    style="width: {size}px; height: {size}px"
+    onkeydown={onKeyDown}
+    onpointerdown={(e) => {
+      if (disabled || e.button !== 0) return;
+      e.preventDefault();
+      const el = e.currentTarget as HTMLElement;
+      el.focus();
+      el.setPointerCapture(e.pointerId);
+      dragging = true;
+      set(fromPointer(e, el));
+    }}
+    onpointermove={(e) => {
+      if (dragging) set(fromPointer(e, e.currentTarget as HTMLElement));
+    }}
+    onpointerup={() => (dragging = false)}
+    onpointercancel={() => (dragging = false)}
+  >
+    <svg width={size} height={size} viewBox="0 0 {size} {size}" aria-hidden="true" focusable="false">
+      {#each notches as [x1, y1, x2, y2]}<line {x1} {y1} {x2} {y2} class="pm-dial__notch" />{/each}
+      <circle cx={mid} cy={mid} r={r - 3} class="pm-dial__face" />
+      <path d={arc(mid, r, start, start + span)} class="pm-dial__track" />
+      {#if fraction > 0}<path d={arc(mid, r, start, angle)} class="pm-dial__value" />{/if}
+      <circle cx={pointer[0]} cy={pointer[1]} r={Math.max(3, size / 18)} class="pm-dial__pointer" />
+    </svg>
+  </div>
+</div>

@@ -1,0 +1,60 @@
+name = "Dial"
+group = "Desktop inputs"
+order = 115
+summary = "A rotary control for tools that imitate hardware, such as audio, colour and lighting."
+requires = ["TextField"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Label above the dial; without one, pass an accessible name."
+
+[props.value]
+type = "number"
+default = 0
+doc = "Current value."
+
+[props.min]
+type = "number"
+default = 0
+doc = "Lowest value."
+
+[props.max]
+type = "number"
+default = 99
+doc = "Highest value."
+
+[props.step]
+type = "number"
+default = 1
+doc = "Arrow-key step; values snap to it."
+
+[props.pageStep]
+type = "number"
+default = 0
+doc = "Page Up and Page Down step; 0 uses a tenth of the range."
+
+[props.wrapping]
+type = "bool"
+default = false
+doc = "A full turn instead of 300 degrees, wrapping past the ends."
+
+[props.notchesVisible]
+type = "bool"
+default = false
+doc = "Tick marks around the dial."
+
+[props.notchTarget]
+type = "number"
+default = 3.7
+doc = "Target gap between notches, in px."
+
+[props.size]
+type = "int"
+default = 64
+doc = "Diameter in px."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the value arc and pointer and ignores input."

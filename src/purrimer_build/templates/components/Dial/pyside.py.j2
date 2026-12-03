@@ -1,0 +1,193 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from ..theme import theme
+
+LABEL_GAP = 4
+
+
+def polar(c: float, r: float, deg: float) -> QPointF:
+    """A point at deg, clockwise from twelve o'clock."""
+    rad = math.radians(deg)
+    return QPointF(c + r * math.sin(rad), c - r * math.cos(rad))
+
+
+def arc(c: float, r: float, a0: float, a1: float) -> QPainterPath:
+    path = QPainterPath()
+    box = QRectF(c - r, c - r, 2 * r, 2 * r)
+    # Qt counts degrees anticlockwise from three o'clock.
+    path.arcMoveTo(box, 90 - a0)
+    path.arcTo(box, 90 - a0, -min(359.99, a1 - a0))
+    return path
+
+
+class Dial(QWidget):
+    """A rotary control. Drag around the centre, or use the arrow keys, Page Up and Down, Home and End. Without
+    wrapping it turns through 300 degrees with a gap at the bottom; with it, a full turn."""
+
+    value_changed = Signal(float)
+
+    def __init__(self, label: str = "", value: float = {{ c.spec.props.value.default }}, minimum: float = {{ c.spec.props.min.default }}, maximum: float = {{ c.spec.props.max.default }},
+                 step: float = {{ c.spec.props.step.default }}, page_step: float = 0, wrapping: bool = False, notches_visible: bool = False,
+                 notch_target: float = {{ c.spec.props.notchTarget.default }}, size: int = {{ c.spec.props.size.default }}, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._label = label
+        self._min = minimum
+        self._max = maximum
+        self._step = step
+        self._page = page_step or max(step, round((maximum - minimum) / 10))
+        self._wrap = wrapping
+        self._notches = notches_visible
+        self._notch_target = notch_target
+        self._size = size
+        self._value = min(maximum, max(minimum, value))
+        self._dragging = False
+        self.setAccessibleName(label)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        theme.changed.connect(self.update)
+
+    def value(self) -> float:
+        return self._value
+
+    def set_value(self, v: float) -> None:
+        snapped = round((v - self._min) / self._step) * self._step + self._min
+        n = min(self._max, max(self._min, round(snapped, 10)))
+        if n == self._value:
+            return
+        self._value = n
+        self.update()
+        self.value_changed.emit(n)
+
+    def _label_font(self) -> QFont:
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setWeight(QFont.Weight.DemiBold)
+        return font
+
+    def _top(self) -> int:
+        return 20 + LABEL_GAP if self._label else 0
+
+    def sizeHint(self) -> QSize:
+        width = self._size
+        if self._label:
+            width = max(width, self.fontMetrics().horizontalAdvance(self._label) + 4)
+        return QSize(width, self._top() + self._size)
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
+    def _span(self) -> tuple[float, float]:
+        return (0.0, 360.0) if self._wrap else (-150.0, 300.0)
+
+    def _from_pointer(self, pos: QPointF) -> float:
+        mid = self._size / 2
+        dx, dy = pos.x() - mid, pos.y() - self._top() - mid
+        deg = math.degrees(math.atan2(dx, -dy))
+        span = self._max - self._min
+        if self._wrap:
+            return self._min + ((deg + 360) % 360) / 360 * span
+        # In the 60-degree gap at the bottom the value stays at the nearer end.
+        if deg < -150 or deg > 150:
+            return self._min if self._value - self._min < span / 2 else self._max
+        return self._min + (deg + 150) / 300 * span
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() != Qt.MouseButton.LeftButton or not self.isEnabled():
+            return
+        self._dragging = True
+        self.setCursor(Qt.CursorShape.ClosedHandCursor)
+        self.set_value(self._from_pointer(event.position()))
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._dragging:
+            self.set_value(self._from_pointer(event.position()))
+
+    def mouseReleaseEvent(self, event) -> None:
+        self._dragging = False
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+
+    def keyPressEvent(self, event) -> None:
+        key, v = event.key(), self._value
+        moves = {
+            Qt.Key.Key_Up: v + self._step,
+            Qt.Key.Key_Right: v + self._step,
+            Qt.Key.Key_Down: v - self._step,
+            Qt.Key.Key_Left: v - self._step,
+            Qt.Key.Key_PageUp: v + self._page,
+            Qt.Key.Key_PageDown: v - self._page,
+            Qt.Key.Key_Home: self._min,
+            Qt.Key.Key_End: self._max,
+        }
+        if key not in moves:
+            super().keyPressEvent(event)
+            return
+        n = moves[key]
+        if self._wrap:
+            n = self._min if n > self._max else self._max if n < self._min else n
+        self.set_value(n)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self._label:
+            painter.setFont(self._label_font())
+            painter.setPen(theme.color({{ "fgColor-default" | tok }}))
+            painter.drawText(QRectF(0, 0, self.width(), 20), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self._label)
+        painter.translate(0, self._top())
+
+        enabled = self.isEnabled()
+        start, span = self._span()
+        mid = self._size / 2
+        r = mid - 6
+        fraction = (self._value - self._min) / (self._max - self._min) if self._max > self._min else 0
+        angle = start + fraction * span
+
+        if self._notches:
+            count = max(2, min(60, round((2 * math.pi * r * span / 360) / (self._notch_target * 4))))
+            painter.setPen(QPen(theme.color({{ "borderColor-emphasis" | tok }}), 1))
+            for i in range(count + 1):
+                if self._wrap and i == count:
+                    break
+                a = start + span * i / count
+                painter.drawLine(polar(mid, r + 3, a), polar(mid, r + 6, a))
+
+        # The face lifts off the page with a small shadow, like the web's drop-shadow(0 1px 2px).
+        shadow = QColor(theme.color({{ "overlay-backdrop-bgColor" | tok }}))
+        painter.setPen(Qt.PenStyle.NoPen)
+        for grow, alpha in ((1.5, 0.25), (0.75, 0.5)):
+            tone = QColor(shadow)
+            tone.setAlphaF(shadow.alphaF() * alpha)
+            painter.setBrush(tone)
+            painter.drawEllipse(QPointF(mid, mid + 1), r - 3 + grow, r - 3 + grow)
+        painter.setPen(QPen(theme.color({{ "control-borderColor-rest" | tok }}), 1))
+        painter.setBrush(theme.color({{ "control-bgColor-rest" | tok }}))
+        painter.drawEllipse(QPointF(mid, mid), r - 3, r - 3)
+
+        cap = QPen(theme.color({{ "controlTrack-bgColor-rest" | tok }}), 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        painter.setPen(cap)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPath(arc(mid, r, start, start + span))
+        if fraction > 0:
+            cap.setColor(theme.color({{ "bgColor-accent-emphasis" | tok }} if enabled else {{ "fgColor-disabled" | tok }}))
+            painter.setPen(cap)
+            painter.drawPath(arc(mid, r, start, angle))
+
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(theme.color({{ "fgColor-accent" | tok }} if enabled else {{ "fgColor-disabled" | tok }}))
+        dot = max(3, self._size / 18)
+        painter.drawEllipse(polar(mid, r - 9, angle), dot, dot)
+
+        if self.hasFocus():
+            painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(QPointF(mid, mid), mid - 1, mid - 1)

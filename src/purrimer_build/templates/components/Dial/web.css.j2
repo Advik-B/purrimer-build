@@ -1,0 +1,12 @@
+.pm-dial { position: relative; display: inline-block; border-radius: {{ "borderRadius-full" | tok }}; touch-action: none; cursor: grab; user-select: none; }
+.pm-dial:active { cursor: grabbing; }
+.pm-dial:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: 2px; }
+.pm-dial svg { display: block; overflow: visible; }
+.pm-dial__face { fill: {{ "control-bgColor-rest" | tok }}; stroke: {{ "control-borderColor-rest" | tok }}; stroke-width: 1; filter: drop-shadow(0 1px 2px {{ "overlay-backdrop-bgColor" | tok }}); }
+.pm-dial__track { fill: none; stroke: {{ "controlTrack-bgColor-rest" | tok }}; stroke-width: 4; stroke-linecap: round; }
+.pm-dial__value { fill: none; stroke: {{ "bgColor-accent-emphasis" | tok }}; stroke-width: 4; stroke-linecap: round; }
+.pm-dial__pointer { fill: {{ "fgColor-accent" | tok }}; }
+.pm-dial__notch { stroke: {{ "borderColor-emphasis" | tok }}; stroke-width: 1; }
+.pm-dial--disabled { cursor: not-allowed; }
+.pm-dial--disabled .pm-dial__value { stroke: {{ "fgColor-disabled" | tok }}; }
+.pm-dial--disabled .pm-dial__pointer { fill: {{ "fgColor-disabled" | tok }}; }

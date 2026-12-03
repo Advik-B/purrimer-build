@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Orientation="Horizontal" Spacing="32">
+    <pm:Dial Label="Volume" Value="62" Maximum="100" NotchesVisible="True" />
+    <pm:Dial Label="Hue" Value="210" Maximum="359" Wrapping="True" />
+    <pm:Dial Label="Gain" Value="40" Size="48" IsEnabled="False" />
+  </StackPanel>
+</UserControl>

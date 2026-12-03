@@ -1,0 +1,224 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// A rotary control. Drag around the centre, or use the arrow keys, Page Up and Down, Home and End. Without wrapping
+// it turns through 300 degrees with a gap at the bottom; with it, a full turn.
+public class Dial : TemplatedControl
+{
+    private const double LabelHeight = 20;
+    private const double LabelGap = 4;
+
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<Dial, string?>(nameof(Label));
+
+    public static readonly StyledProperty<double> ValueProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(Value), {{ c.spec.props.value.default }}, defaultBindingMode: global::Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<double> MinimumProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(Minimum), {{ c.spec.props.min.default }});
+
+    public static readonly StyledProperty<double> MaximumProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(Maximum), {{ c.spec.props.max.default }});
+
+    public static readonly StyledProperty<double> StepProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(Step), {{ c.spec.props.step.default }});
+
+    public static readonly StyledProperty<double> PageStepProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(PageStep));
+
+    public static readonly StyledProperty<bool> WrappingProperty =
+        AvaloniaProperty.Register<Dial, bool>(nameof(Wrapping));
+
+    public static readonly StyledProperty<bool> NotchesVisibleProperty =
+        AvaloniaProperty.Register<Dial, bool>(nameof(NotchesVisible));
+
+    public static readonly StyledProperty<double> NotchTargetProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(NotchTarget), {{ c.spec.props.notchTarget.default }});
+
+    public static readonly StyledProperty<double> SizeProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(Size), {{ c.spec.props.size.default }});
+
+    private bool _dragging;
+
+    static Dial()
+    {
+        FocusableProperty.OverrideDefaultValue<Dial>(true);
+        AffectsMeasure<Dial>(SizeProperty, LabelProperty);
+        AffectsRender<Dial>(IsFocusedProperty, ValueProperty, MinimumProperty, MaximumProperty, WrappingProperty, NotchesVisibleProperty, NotchTargetProperty);
+        LabelProperty.Changed.AddClassHandler<Dial>((d, e) => AutomationProperties.SetName(d, e.NewValue as string));
+    }
+
+    public Dial()
+    {
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
+    public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    public double Step { get => GetValue(StepProperty); set => SetValue(StepProperty, value); }
+
+    // 0 uses a tenth of the range.
+    public double PageStep { get => GetValue(PageStepProperty); set => SetValue(PageStepProperty, value); }
+    public bool Wrapping { get => GetValue(WrappingProperty); set => SetValue(WrappingProperty, value); }
+    public bool NotchesVisible { get => GetValue(NotchesVisibleProperty); set => SetValue(NotchesVisibleProperty, value); }
+    public double NotchTarget { get => GetValue(NotchTargetProperty); set => SetValue(NotchTargetProperty, value); }
+    public double Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+
+    private double Top => string.IsNullOrEmpty(Label) ? 0 : LabelHeight + LabelGap;
+    private double Span => Wrapping ? 360 : 300;
+    private double Start => Wrapping ? 0 : -150;
+    private double Page => PageStep != 0 ? PageStep : Math.Max(Step, Math.Round((Maximum - Minimum) / 10));
+
+    private void Set(double v)
+    {
+        var snapped = Math.Round((v - Minimum) / Step) * Step + Minimum;
+        var n = Math.Clamp(Math.Round(snapped, 10), Minimum, Maximum);
+        if (n != Value)
+            SetCurrentValue(ValueProperty, n);
+    }
+
+    private FormattedText? LabelText() => string.IsNullOrEmpty(Label) ? null
+        : new FormattedText(Label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(FontFamily, FontStyle.Normal, FontWeight.SemiBold), 14, Brush("{{ "Pm" ~ ("fgColor-default" | pascal) }}"));
+
+    protected override Size MeasureOverride(Size availableSize) =>
+        new(Math.Max(Size, LabelText()?.Width ?? 0), Top + Size);
+
+    private double FromPointer(Point p)
+    {
+        var mid = Size / 2;
+        var deg = Math.Atan2(p.X - mid, -(p.Y - Top - mid)) * 180 / Math.PI;
+        var span = Maximum - Minimum;
+        if (Wrapping)
+            return Minimum + ((deg + 360) % 360) / 360 * span;
+        // In the 60-degree gap at the bottom the value stays at the nearer end.
+        if (deg < -150 || deg > 150)
+            return Value - Minimum < span / 2 ? Minimum : Maximum;
+        return Minimum + (deg + 150) / 300 * span;
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!IsEnabled || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        Focus();
+        _dragging = true;
+        e.Pointer.Capture(this);
+        Set(FromPointer(e.GetPosition(this)));
+        e.Handled = true;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (_dragging)
+            Set(FromPointer(e.GetPosition(this)));
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        _dragging = false;
+        e.Pointer.Capture(null);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        double? next = e.Key switch
+        {
+            Key.Up or Key.Right => Value + Step,
+            Key.Down or Key.Left => Value - Step,
+            Key.PageUp => Value + Page,
+            Key.PageDown => Value - Page,
+            Key.Home => Minimum,
+            Key.End => Maximum,
+            _ => null,
+        };
+        if (next is not double n)
+            return;
+        if (Wrapping)
+            n = n > Maximum ? Minimum : n < Minimum ? Maximum : n;
+        Set(n);
+        e.Handled = true;
+    }
+
+    private IBrush? Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var v) ? v as IBrush : null;
+
+    // Points at deg degrees clockwise from twelve o'clock.
+    private static Point Polar(double c, double r, double deg)
+    {
+        var rad = deg * Math.PI / 180;
+        return new Point(c + r * Math.Sin(rad), c - r * Math.Cos(rad));
+    }
+
+    private static StreamGeometry Arc(double c, double r, double a0, double a1)
+    {
+        a1 = Math.Min(a1, a0 + 359.99);
+        var g = new StreamGeometry();
+        using var ctx = g.Open();
+        ctx.BeginFigure(Polar(c, r, a0), false);
+        ctx.ArcTo(Polar(c, r, a1), new Size(r, r), 0, a1 - a0 > 180, SweepDirection.Clockwise);
+        ctx.EndFigure(false);
+        return g;
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        if (LabelText() is { } label)
+            context.DrawText(label, new Point(0, (LabelHeight - label.Height) / 2));
+        using var _ = context.PushTransform(Matrix.CreateTranslation(0, Top));
+        var mid = Size / 2;
+        var r = mid - 6;
+        var fraction = Maximum > Minimum ? (Value - Minimum) / (Maximum - Minimum) : 0;
+        var angle = Start + fraction * Span;
+
+        if (NotchesVisible)
+        {
+            var count = Math.Max(2, Math.Min(60, (int)Math.Round((2 * Math.PI * r * Span / 360) / (NotchTarget * 4))));
+            var pen = new Pen(Brush("{{ "Pm" ~ ("borderColor-emphasis" | pascal) }}"), 1);
+            for (var i = 0; i <= count; i++)
+            {
+                if (Wrapping && i == count)
+                    break;
+                var a = Start + Span * i / count;
+                context.DrawLine(pen, Polar(mid, r + 3, a), Polar(mid, r + 6, a));
+            }
+        }
+
+        // The face lifts off the page with a small shadow, like the web's drop-shadow(0 1px 2px).
+        var face = new Rect(mid - (r - 3), mid - (r - 3), 2 * (r - 3), 2 * (r - 3));
+        if (Brush("{{ "Pm" ~ ("overlay-backdrop-bgColor" | pascal) }}") is ISolidColorBrush shadow)
+        {
+            foreach (var (grow, alpha) in new[] { (1.5, 0.25), (0.75, 0.5) })
+                context.DrawEllipse(new SolidColorBrush(shadow.Color, shadow.Opacity * alpha), null, new Point(mid, mid + 1), r - 3 + grow, r - 3 + grow);
+        }
+        context.DrawEllipse(Brush("{{ "Pm" ~ ("control-bgColor-rest" | pascal) }}"), new Pen(Brush("{{ "Pm" ~ ("control-borderColor-rest" | pascal) }}"), 1), face);
+
+        context.DrawGeometry(null, new Pen(Brush("{{ "Pm" ~ ("controlTrack-bgColor-rest" | pascal) }}"), 4, lineCap: PenLineCap.Round), Arc(mid, r, Start, Start + Span));
+        if (fraction > 0)
+        {
+            var ink = Brush(IsEnabled ? "{{ "Pm" ~ ("bgColor-accent-emphasis" | pascal) }}" : "{{ "Pm" ~ ("fgColor-disabled" | pascal) }}");
+            context.DrawGeometry(null, new Pen(ink, 4, lineCap: PenLineCap.Round), Arc(mid, r, Start, angle));
+        }
+        var dot = Math.Max(3, Size / 18);
+        context.DrawEllipse(Brush(IsEnabled ? "{{ "Pm" ~ ("fgColor-accent" | pascal) }}" : "{{ "Pm" ~ ("fgColor-disabled" | pascal) }}"), null, Polar(mid, r - 9, angle), dot, dot);
+
+        if (IsFocused)
+            context.DrawEllipse(null, new Pen(Brush("{{ "Pm" ~ ("focus-outlineColor" | pascal) }}"), 2), new Point(mid, mid), mid + 3, mid + 3);
+    }
+}

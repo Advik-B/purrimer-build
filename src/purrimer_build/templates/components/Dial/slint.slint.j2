@@ -1,0 +1,217 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+
+// A rotary control. Drag around the centre, or use the arrow keys, Page Up and Down, Home and End. Without wrapping
+// it turns through 300 degrees with a gap at the bottom; with it, a full turn. The arcs are drawn as filled bands, so
+// they land on the same pixels as the web's stroked ones.
+export component Dial inherits VerticalLayout {
+    in property <string> label;
+    in-out property <float> value: {{ c.spec.props.value.default }};
+    in property <float> minimum: {{ c.spec.props.min.default }};
+    in property <float> maximum: {{ c.spec.props.max.default }};
+    in property <float> step: {{ c.spec.props.step.default }};
+    in property <float> page-step: 0;
+    in property <bool> wrapping;
+    in property <bool> notches-visible;
+    in property <float> notch-target: {{ c.spec.props.notchTarget.default }};
+    in property <length> size: {{ c.spec.props.size.default }}px;
+    in property <bool> enabled: true;
+    callback moved(float);
+
+    property <float> span: root.wrapping ? 360 : 300;
+    property <float> start-angle: root.wrapping ? 0 : -150;
+    property <float> page: root.page-step != 0 ? root.page-step : max(root.step, round((root.maximum - root.minimum) / 10));
+    property <float> fraction: root.maximum > root.minimum ? (root.value - root.minimum) / (root.maximum - root.minimum) : 0;
+    property <float> angle: root.start-angle + root.fraction * root.span;
+    property <float> mid: root.size / 2px;
+    property <float> r: root.mid - 6;
+    property <int> notch-count: max(2, min(60, round((2 * 3.14159265 * root.r * root.span / 360) / (root.notch-target * 4))));
+
+    // Points at deg degrees clockwise from twelve o'clock, as path text.
+    pure function px(rad: float, deg: float) -> float {
+        return root.mid + rad * sin(deg * 1deg);
+    }
+    pure function py(rad: float, deg: float) -> float {
+        return root.mid - rad * cos(deg * 1deg);
+    }
+    pure function at(rad: float, deg: float) -> string {
+        return root.px(rad, deg) + " " + root.py(rad, deg);
+    }
+
+    // A 4px band from a0 to a1 with round ends.
+    pure function band(a0: float, a1-in: float) -> string {
+        if (a1-in - a0 <= 0) {
+            return "";
+        }
+        let a1 = min(a1-in, a0 + 359.99);
+        let large = a1 - a0 > 180 ? "1" : "0";
+        return "M " + root.at(root.r + 2, a0)
+            + " A " + (root.r + 2) + " " + (root.r + 2) + " 0 " + large + " 1 " + root.at(root.r + 2, a1)
+            + " A 2 2 0 0 1 " + root.at(root.r - 2, a1)
+            + " A " + (root.r - 2) + " " + (root.r - 2) + " 0 " + large + " 0 " + root.at(root.r - 2, a0)
+            + " A 2 2 0 0 1 " + root.at(root.r + 2, a0) + " Z";
+    }
+
+    function set(v: float) {
+        if (clamp(round((v - root.minimum) / root.step) * root.step + root.minimum, root.minimum, root.maximum) != root.value) {
+            root.value = clamp(round((v - root.minimum) / root.step) * root.step + root.minimum, root.minimum, root.maximum);
+            root.moved(root.value);
+        }
+    }
+
+    function from-pointer(x: length, y: length) -> float {
+        let deg = atan2(x / 1px - root.mid, -(y / 1px - root.mid)) / 1deg;
+        if (root.wrapping) {
+            return root.minimum + mod(deg + 360, 360) / 360 * (root.maximum - root.minimum);
+        }
+        // In the 60-degree gap at the bottom the value stays at the nearer end.
+        if (deg < -150 || deg > 150) {
+            return root.value - root.minimum < (root.maximum - root.minimum) / 2 ? root.minimum : root.maximum;
+        }
+        return root.minimum + (deg + 150) / 300 * (root.maximum - root.minimum);
+    }
+
+    function key-step(next: float) {
+        root.set(root.wrapping ? (next > root.maximum ? root.minimum : next < root.minimum ? root.maximum : next) : next);
+    }
+
+    spacing: 4px;
+    alignment: start;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.value;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: root.step;
+
+    if root.label != "": Text {
+        text: root.label;
+        color: {{ "fgColor-default" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+        font-weight: 600;
+        height: 20px;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        width: root.size;
+        height: root.size;
+
+        if root.notches-visible: Rectangle {
+            for i in root.wrapping ? root.notch-count : root.notch-count + 1: Path {
+                property <float> a: root.start-angle + root.span * i / root.notch-count;
+                width: root.size;
+                height: root.size;
+                viewbox-width: root.mid * 2;
+                viewbox-height: root.mid * 2;
+                fill: {{ "borderColor-emphasis" | tok }};
+                commands: "M " + (root.px(root.r + 3, self.a) - 0.5 * cos(self.a * 1deg)) + " " + (root.py(root.r + 3, self.a) - 0.5 * sin(self.a * 1deg))
+                    + " L " + (root.px(root.r + 6, self.a) - 0.5 * cos(self.a * 1deg)) + " " + (root.py(root.r + 6, self.a) - 0.5 * sin(self.a * 1deg))
+                    + " L " + (root.px(root.r + 6, self.a) + 0.5 * cos(self.a * 1deg)) + " " + (root.py(root.r + 6, self.a) + 0.5 * sin(self.a * 1deg))
+                    + " L " + (root.px(root.r + 3, self.a) + 0.5 * cos(self.a * 1deg)) + " " + (root.py(root.r + 3, self.a) + 0.5 * sin(self.a * 1deg)) + " Z";
+            }
+        }
+
+        // The face lifts off the page with a small shadow, like the web's drop-shadow(0 1px 2px).
+        Rectangle {
+            x: (root.mid - root.r + 3) * 1px;
+            y: (root.mid - root.r + 3) * 1px;
+            width: (root.r - 3) * 2px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: {{ "control-bgColor-rest" | tok }};
+            border-width: 1px;
+            border-color: {{ "control-borderColor-rest" | tok }};
+            drop-shadow-offset-y: 1px;
+            drop-shadow-blur: 2px;
+            drop-shadow-color: {{ "overlay-backdrop-bgColor" | tok }};
+        }
+
+        Path {
+            width: root.size;
+            height: root.size;
+            viewbox-width: root.mid * 2;
+            viewbox-height: root.mid * 2;
+            fill: {{ "controlTrack-bgColor-rest" | tok }};
+            commands: root.band(root.start-angle, root.start-angle + root.span);
+        }
+
+        if root.fraction > 0: Path {
+            width: root.size;
+            height: root.size;
+            viewbox-width: root.mid * 2;
+            viewbox-height: root.mid * 2;
+            fill: root.enabled ? {{ "bgColor-accent-emphasis" | tok }} : {{ "fgColor-disabled" | tok }};
+            commands: root.band(root.start-angle, root.angle);
+        }
+
+        Rectangle {
+            property <float> dot: max(3, root.size / 18px);
+            x: (root.px(root.r - 9, root.angle) - self.dot) * 1px;
+            y: (root.py(root.r - 9, root.angle) - self.dot) * 1px;
+            width: self.dot * 2px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: root.enabled ? {{ "fgColor-accent" | tok }} : {{ "fgColor-disabled" | tok }};
+        }
+
+        touch := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: self.pressed ? grabbing : grab;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    focus.focus();
+                    root.set(root.from-pointer(self.mouse-x, self.mouse-y));
+                }
+            }
+            moved => {
+                if (self.pressed) {
+                    root.set(root.from-pointer(self.mouse-x, self.mouse-y));
+                }
+            }
+        }
+
+        focus := FocusScope {
+            enabled: root.enabled;
+            key-pressed(event) => {
+                if (event.text == Key.UpArrow || event.text == Key.RightArrow) {
+                    root.key-step(root.value + root.step);
+                    return accept;
+                }
+                if (event.text == Key.DownArrow || event.text == Key.LeftArrow) {
+                    root.key-step(root.value - root.step);
+                    return accept;
+                }
+                if (event.text == Key.PageUp) {
+                    root.key-step(root.value + root.page);
+                    return accept;
+                }
+                if (event.text == Key.PageDown) {
+                    root.key-step(root.value - root.page);
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    root.set(root.minimum);
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    root.set(root.maximum);
+                    return accept;
+                }
+                reject
+            }
+        }
+
+        if focus.has-focus: Rectangle {
+            x: -4px;
+            y: -4px;
+            width: parent.width + 8px;
+            height: parent.height + 8px;
+            border-radius: self.width / 2;
+            border-width: {{ "borderWidth-thick" | tok }};
+            border-color: {{ "focus-outlineColor" | tok }};
+        }
+    }
+}

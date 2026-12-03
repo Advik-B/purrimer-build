@@ -1,0 +1,146 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, createSignal, createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
+// Angles are degrees clockwise from twelve o'clock.
+const polar = (c: number, r: number, deg: number): [number, number] => {
+  const rad = (deg * Math.PI) / 180;
+  return [c + r * Math.sin(rad), c - r * Math.cos(rad)];
+};
+const arc = (c: number, r: number, a0: number, a1: number): string => {
+  // A full turn has the same start and end point, so it is drawn as two half turns.
+  if (a1 - a0 >= 359.99) return `${arc(c, r, a0, a0 + 180)}${arc(c, r, a0 + 180, a0 + 360).replace(/^M[^A]*/, "")}`;
+  const [x0, y0] = polar(c, r, a0);
+  const [x1, y1] = polar(c, r, a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+
+export type DialProps = {
+  label?: string;
+  value?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  pageStep?: number;
+  wrapping?: boolean;
+  notchesVisible?: boolean;
+  notchTarget?: number;
+  size?: number;
+  disabled?: boolean;
+  ariaLabel?: string;
+  onChange?: (value: number) => void;
+};
+
+export function Dial(props: DialProps): JSX.Element {
+  const uid = createUniqueId();
+  const [value, setValue] = createSignal(() => props.value ?? {{ c.spec.props.value.default }});
+  let dragging = false;
+
+  const min = () => props.min ?? {{ c.spec.props.min.default }};
+  const max = () => props.max ?? {{ c.spec.props.max.default }};
+  const step = () => props.step ?? {{ c.spec.props.step.default }};
+  const wrap = () => props.wrapping ?? false;
+  const size = () => props.size ?? {{ c.spec.props.size.default }};
+  const span = () => (wrap() ? 360 : 300);
+  const start = () => (wrap() ? 0 : -150);
+  const page = () => props.pageStep || Math.max(step(), Math.round((max() - min()) / 10));
+  const fraction = () => (max() > min() ? (value() - min()) / (max() - min()) : 0);
+  const angle = () => start() + fraction() * span();
+  const mid = () => size() / 2;
+  const r = () => mid() - 6;
+  const pointer = () => polar(mid(), r() - 9, angle());
+  const notches = () => {
+    if (!props.notchesVisible) return [];
+    const target = props.notchTarget ?? {{ c.spec.props.notchTarget.default }};
+    const count = Math.max(2, Math.min(60, Math.round((2 * Math.PI * r() * span()) / 360 / (target * 4))));
+    const out: [number, number, number, number][] = [];
+    for (let i = 0; i <= count; i++) {
+      if (wrap() && i === count) break;
+      const a = start() + (span() * i) / count;
+      out.push([...polar(mid(), r() + 3, a), ...polar(mid(), r() + 6, a)]);
+    }
+    return out;
+  };
+
+  const set = (v: number) => {
+    const snapped = Math.round((v - min()) / step()) * step() + min();
+    const n = Math.min(max(), Math.max(min(), Number(snapped.toFixed(10))));
+    if (n === value()) return;
+    setValue(n);
+    props.onChange?.(n);
+  };
+
+  const fromPointer = (e: PointerEvent, el: HTMLElement) => {
+    const box = el.getBoundingClientRect();
+    const dx = e.clientX - (box.left + box.width / 2);
+    const dy = e.clientY - (box.top + box.height / 2);
+    const deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
+    if (wrap()) return min() + (((deg + 360) % 360) / 360) * (max() - min());
+    // In the 60-degree gap at the bottom the value stays at the nearer end.
+    if (deg < -150 || deg > 150) return value() - min() < (max() - min()) / 2 ? min() : max();
+    return min() + ((deg + 150) / 300) * (max() - min());
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (props.disabled) return;
+    const v = value();
+    let next: number | null = null;
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") next = v + step();
+    else if (e.key === "ArrowDown" || e.key === "ArrowLeft") next = v - step();
+    else if (e.key === "PageUp") next = v + page();
+    else if (e.key === "PageDown") next = v - page();
+    else if (e.key === "Home") next = min();
+    else if (e.key === "End") next = max();
+    if (next === null) return;
+    e.preventDefault();
+    set(wrap() ? (next > max() ? min() : next < min() ? max() : next) : next);
+  };
+
+  return (
+    <div class="pm-field">
+      <Show when={props.label}>
+        <span class="pm-field__label" id={`pm-dial-${uid}-label`}>
+          {props.label}
+        </span>
+      </Show>
+      <div
+        class={["pm-dial", props.disabled && "pm-dial--disabled"]}
+        role="slider"
+        tabindex={props.disabled ? -1 : 0}
+        aria-valuemin={min()}
+        aria-valuemax={max()}
+        aria-valuenow={value()}
+        aria-disabled={props.disabled ? "true" : undefined}
+        aria-labelledby={props.label ? `pm-dial-${uid}-label` : undefined}
+        aria-label={props.label ? undefined : props.ariaLabel || undefined}
+        style={ { width: `${size()}px`, height: `${size()}px` } }
+        onKeyDown={onKeyDown}
+        onPointerDown={(e) => {
+          if (props.disabled || e.button !== 0) return;
+          e.preventDefault();
+          const el = e.currentTarget as HTMLElement;
+          el.focus();
+          el.setPointerCapture(e.pointerId);
+          dragging = true;
+          set(fromPointer(e, el));
+        }}
+        onPointerMove={(e) => {
+          if (dragging) set(fromPointer(e, e.currentTarget as HTMLElement));
+        }}
+        onPointerUp={() => (dragging = false)}
+        onPointerCancel={() => (dragging = false)}
+      >
+        <svg width={size()} height={size()} viewBox={`0 0 ${size()} ${size()}`} aria-hidden="true">
+          <For each={notches()}>{(n) => <line x1={n[0]} y1={n[1]} x2={n[2]} y2={n[3]} class="pm-dial__notch" />}</For>
+          <circle cx={mid()} cy={mid()} r={r() - 3} class="pm-dial__face" />
+          <path d={arc(mid(), r(), start(), start() + span())} class="pm-dial__track" />
+          <Show when={fraction() > 0}>
+            <path d={arc(mid(), r(), start(), angle())} class="pm-dial__value" />
+          </Show>
+          <circle cx={pointer()[0]} cy={pointer()[1]} r={Math.max(3, size() / 18)} class="pm-dial__pointer" />
+        </svg>
+      </div>
+    </div>
+  );
+}
