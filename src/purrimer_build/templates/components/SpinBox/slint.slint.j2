@@ -1,0 +1,283 @@
+// {{ note }}
+// {{ c.summary }}
+{% set rd = c.spec.repeat.desktop %}
+{% set rt = c.spec.repeat.touch %}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+
+component Stepper inherits Rectangle {
+    in property <bool> live;
+    in property <string> icon;
+    callback press();
+    callback release();
+    callback tap();
+    width: {{ "touch-target-min" | tok }};
+    height: self.width;
+    border-radius: {{ "borderRadius-medium" | tok }};
+    background: !root.live ? {{ "bgColor-disabled" | tok }} : touch.pressed ? {{ "button-default-bgColor-active" | tok }} : {{ "button-default-bgColor-rest" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: root.live ? {{ "button-default-borderColor-rest" | tok }} : {{ "borderColor-default" | tok }};
+    accessible-role: button;
+    Icon {
+        path: root.icon;
+        color: root.live ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }};
+    }
+    touch := TouchArea {
+        enabled: root.live;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.press();
+            }
+            if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                root.release();
+            }
+        }
+        clicked => { root.tap(); }
+    }
+}
+
+// A number field with stepper buttons: Up and Down step, Page Up and Down move ten steps, and holding a stepper
+// repeats and speeds up. Typed values commit on Enter or when focus leaves, snapped into range. Slint cannot look at a
+// component's ancestors, so set touch-scope inside a MobileScreen or another touch scope: it is then a stepper, 44px
+// minus and plus buttons around the figure. Slint cannot format numbers, so decimals rounds the value but trailing
+// zeros are not shown.
+export component SpinBox inherits VerticalLayout {
+    in property <string> label;
+    in-out property <float> value: {{ c.spec.props.value.default }};
+    in property <float> minimum: {{ c.spec.props.min.default }};
+    in property <float> maximum: {{ c.spec.props.max.default }};
+    in property <float> step: {{ c.spec.props.step.default }};
+    in property <int> decimals: 0;
+    in property <string> prefix;
+    in property <string> suffix;
+    in property <bool> wrapping;
+    in property <string> special-value-text;
+    in property <string> size: "medium";
+    in property <string> caption;
+    in property <bool> enabled: true;
+    in property <bool> read-only;
+    in property <bool> touch-scope;
+    callback moved(float);
+
+    property <bool> locked: !root.enabled || root.read-only;
+    property <string> shown: root.special-value-text != "" && root.value == root.minimum ? root.special-value-text : root.prefix + root.value + root.suffix;
+    property <length> control-height: root.size == "small" ? {{ "control-small-size" | tok }} : root.size == "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
+    property <int> dir;
+    property <int> count;
+    property <duration> delay;
+    property <bool> held;
+
+    pure function can-step(d: int) -> bool {
+        return root.wrapping || (d > 0 ? root.value < root.maximum : root.value > root.minimum);
+    }
+
+    function set(input: float) -> bool {
+        let f = pow(10, root.decimals);
+        let v = !root.wrapping ? input
+            : root.touch-scope ? (input > root.maximum ? root.minimum : input < root.minimum ? root.maximum : input)
+            : input > root.maximum ? root.minimum + (input - root.maximum - root.step)
+            : input < root.minimum ? root.maximum - (root.minimum - input - root.step) : input;
+        let n = clamp(round(v * f) / f, root.minimum, root.maximum);
+        if (n == root.value) {
+            return false;
+        }
+        root.value = n;
+        root.moved(n);
+        return true;
+    }
+
+    function parse(text: string) -> float {
+        return text.is-float() ? text.to-float() : root.value;
+    }
+
+    function step-by(n: int) -> bool {
+        let moved = root.set((input.text != root.shown && input.text.is-float() ? input.text.to-float() : root.value) + n * root.step);
+        input.text = root.shown;
+        return moved;
+    }
+
+    function commit() {
+        if (input.text != root.shown) {
+            if (input.text.is-float()) {
+                root.set(input.text.to-float());
+            }
+            input.text = root.shown;
+        }
+    }
+
+    function begin(d: int) {
+        root.dir = d;
+        root.count = 0;
+        root.held = false;
+        root.delay = root.touch-scope ? {{ rt[0] }}ms : {{ rd[0] }}ms;
+        repeat.interval = root.touch-scope ? {{ ms("duration-hold") }}ms : {{ rd[0] }}ms;
+        repeat.running = true;
+    }
+
+    spacing: 4px;
+    alignment: start;
+
+    // Holding a stepper repeats: desktop after {{ rd[0] }}ms down to {{ rd[2] }}ms; touch after duration-hold, then from
+    // {{ rt[0] }}ms down to {{ rt[2] }}ms, and after {{ c.spec.repeat.touch_boost_after }} repeats each step moves ten times as far.
+    repeat := Timer {
+        interval: {{ rd[0] }}ms;
+        running: false;
+        triggered => {
+            root.held = true;
+            root.count += 1;
+            if (!root.step-by(root.dir * (root.touch-scope && root.count > {{ c.spec.repeat.touch_boost_after }} ? 10 : 1)) && root.touch-scope && !root.wrapping) {
+                self.running = false;
+                return;
+            }
+            root.delay = max(root.touch-scope ? {{ rt[2] }}ms : {{ rd[2] }}ms, root.delay * (root.touch-scope ? {{ rt[1] }} : {{ rd[1] }}));
+            self.interval = root.delay;
+        }
+    }
+
+    if root.label != "": Text {
+        text: root.label;
+        color: {{ "fgColor-default" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: root.touch-scope ? start : stretch;
+
+        if root.touch-scope: Stepper {
+            live: !root.locked && root.can-step(-1);
+            icon: PurrimerIcons.dash-16;
+            accessible-label: "Decrease";
+            press => { root.begin(-1); }
+            release => { repeat.running = false; }
+            tap => {
+                if (root.held) {
+                    root.held = false;
+                } else {
+                    root.step-by(-1);
+                }
+            }
+        }
+
+        field := Rectangle {
+            min-width: root.touch-scope ? 120px : 64px;
+            max-width: root.touch-scope ? 120px : 100000px;
+            horizontal-stretch: root.touch-scope ? 0 : 1;
+            height: root.touch-scope ? {{ "touch-target-min" | tok }} : root.control-height;
+            border-radius: {{ "borderRadius-medium" | tok }};
+            background: root.touch-scope ? (input.has-focus ? {{ "control-bgColor-rest" | tok }} : transparent)
+                : !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "control-bgColor-rest" | tok }};
+            border-width: input.has-focus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }};
+            border-color: input.has-focus ? {{ "focus-outlineColor" | tok }}
+                : root.touch-scope ? transparent : !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "control-borderColor-rest" | tok }};
+
+            input := TextInput {
+                x: root.touch-scope ? 8px : root.size == "small" ? 8px : 12px;
+                width: parent.width - self.x - (root.touch-scope ? 8px : root.size == "small" ? 28px : 32px);
+                height: parent.height;
+                vertical-alignment: center;
+                horizontal-alignment: root.touch-scope ? center : left;
+                text: root.shown;
+                read-only: root.read-only;
+                enabled: root.enabled;
+                color: root.enabled ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }};
+                selection-background-color: {{ "bgColor-accent-emphasis" | tok }};
+                selection-foreground-color: {{ "fgColor-onEmphasis" | tok }};
+                font-family: root.touch-scope ? {{ "text-stat" | tok }}.font-family : {{ "text-body-medium" | tok }}.font-family;
+                font-size: root.touch-scope ? 20px : root.size == "small" ? 12px : 14px;
+                font-weight: root.touch-scope ? 500 : 400;
+                input-type: decimal;
+                accessible-role: spinbox;
+                accessible-label: root.label;
+                accessible-value: root.shown;
+                accepted => { root.commit(); }
+                changed has-focus => {
+                    if (!self.has-focus) {
+                        root.commit();
+                    }
+                }
+                key-pressed(event) => {
+                    if (root.locked) {
+                        return reject;
+                    }
+                    if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
+                        root.step-by(event.text == Key.UpArrow ? 1 : -1);
+                        return accept;
+                    }
+                    if (!root.touch-scope && (event.text == Key.PageUp || event.text == Key.PageDown)) {
+                        root.step-by(event.text == Key.PageUp ? 10 : -10);
+                        return accept;
+                    }
+                    if (event.text == Key.Escape) {
+                        self.text = root.shown;
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            // The desktop steppers: a 22px column inside the right edge.
+            if !root.touch-scope: Rectangle {
+                x: parent.width - self.width - 1px;
+                y: 1px;
+                width: root.size == "small" ? 18px : 22px;
+                height: parent.height - 2px;
+                Rectangle { x: 0; width: 1px; background: {{ "borderColor-muted" | tok }}; }
+                Rectangle { x: 1px; y: parent.height / 2 - 0.5px; width: parent.width - 1px; height: 1px; background: {{ "borderColor-muted" | tok }}; }
+                for d[i] in [1, -1]: Rectangle {
+                    property <bool> live: !root.locked && root.can-step(d);
+                    x: 1px;
+                    y: d > 0 ? 0px : parent.height / 2 + 0.5px;
+                    width: parent.width - 1px;
+                    height: parent.height / 2 - 0.5px;
+                    background: !self.live ? transparent : half.pressed ? {{ "control-transparent-bgColor-selected" | tok }} : half.has-hover ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+                    Icon {
+                        path: d > 0 ? PurrimerIcons.chevron-up-16 : PurrimerIcons.chevron-down-16;
+                        size: 12px;
+                        color: !parent.live ? {{ "fgColor-disabled" | tok }} : half.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+                    }
+                    half := TouchArea {
+                        enabled: parent.live;
+                        mouse-cursor: pointer;
+                        pointer-event(event) => {
+                            if (event.kind == PointerEventKind.down) {
+                                root.step-by(d);
+                                root.begin(d);
+                            }
+                            if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                                repeat.running = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if root.touch-scope: Stepper {
+            live: !root.locked && root.can-step(1);
+            icon: PurrimerIcons.plus-16;
+            accessible-label: "Increase";
+            press => { root.begin(1); }
+            release => { repeat.running = false; }
+            tap => {
+                if (root.held) {
+                    root.held = false;
+                } else {
+                    root.step-by(1);
+                }
+            }
+        }
+    }
+
+    if root.caption != "": Text {
+        text: root.caption;
+        color: {{ "fgColor-muted" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 12px;
+        wrap: word-wrap;
+    }
+}

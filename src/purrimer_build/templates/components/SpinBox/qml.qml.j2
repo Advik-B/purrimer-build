@@ -1,0 +1,269 @@
+// {{ note }}
+// {{ c.summary }}
+{% set rd = c.spec.repeat.desktop %}
+{% set rt = c.spec.repeat.touch %}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// A number field with stepper buttons: Up and Down step, Page Up and Down move ten steps, and holding a stepper
+// repeats and speeds up. Typed values commit on Enter or when focus leaves, snapped into range. Inside a touch scope
+// (an ancestor with pmTouchScope: true, such as MobileScreen) it is a stepper: 44px minus and plus buttons around the
+// figure.
+Column {
+    id: root
+    property string label
+    property real value: {{ c.spec.props.value.default }}
+    property real min: {{ c.spec.props.min.default }}
+    property real max: {{ c.spec.props.max.default }}
+    property real step: {{ c.spec.props.step.default }}
+    property int decimals: 0
+    property string prefix
+    property string suffix
+    property bool wrapping: false
+    property string specialValueText
+    property string size: "medium"
+    property string caption
+    property bool readOnly: false
+    // Found from the ancestors when the field is placed; set it to force the touch design on or off.
+    property bool touchScope: false
+    signal moved(real value)
+
+    readonly property bool locked: !enabled || readOnly
+    readonly property string shown: specialValueText !== "" && value === min ? specialValueText : prefix + fixed(value) + suffix
+    readonly property real controlHeight: size === "small" ? {{ "control-small-size" | tok }} : size === "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }}
+
+    spacing: 4
+    width: 200
+    Component.onCompleted: touchScope = Purrimer.inTouchScope(root)
+    onParentChanged: touchScope = Purrimer.inTouchScope(root)
+
+    function fixed(v) { return decimals > 0 ? v.toFixed(decimals) : String(Math.round(v)) }
+    function canStep(dir) { return wrapping || (dir > 0 ? value < max : value > min) }
+    function set(input) {
+        let v = input
+        if (isNaN(v)) return false
+        if (wrapping) {
+            if (touchScope) v = v > max ? min : v < min ? max : v
+            else if (v > max) v = min + (v - max - step)
+            else if (v < min) v = max - (min - v - step)
+        }
+        const f = Math.pow(10, decimals)
+        const n = Math.min(max, Math.max(min, Math.round(v * f) / f))
+        if (n === value) return false
+        value = n
+        moved(n)
+        return true
+    }
+    function parse(text) {
+        let s = text.trim()
+        if (prefix && s.startsWith(prefix)) s = s.slice(prefix.length)
+        if (suffix && s.endsWith(suffix)) s = s.slice(0, s.length - suffix.length)
+        return parseFloat(s.replace(",", ".").replace(/[^0-9.\-]/g, ""))
+    }
+    function stepBy(n) {
+        const typed = input.text !== shown ? parse(input.text) : NaN
+        const moved = set((isNaN(typed) ? value : typed) + n * step)
+        input.text = Qt.binding(() => root.shown)
+        return moved
+    }
+    function commit() {
+        if (input.text === shown) return
+        set(parse(input.text))
+        input.text = Qt.binding(() => root.shown)
+    }
+
+    Text {
+        visible: root.label !== ""
+        text: root.label
+        color: {{ "fgColor-default" | tok }}
+        font.family: {{ "text-body-medium" | tok }}.family
+        font.pixelSize: 14
+        font.weight: Font.DemiBold
+    }
+
+    // Holding a stepper repeats: desktop after {{ rd[0] }}ms down to {{ rd[2] }}ms; touch after duration-hold, then from
+    // {{ rt[0] }}ms down to {{ rt[2] }}ms, and after {{ c.spec.repeat.touch_boost_after }} repeats each step moves ten times as far.
+    Timer {
+        id: repeat
+        property int dir
+        property int count
+        property real delay
+        property bool held
+        function begin(d) {
+            dir = d
+            count = 0
+            held = false
+            delay = root.touchScope ? {{ rt[0] }} : {{ rd[0] }}
+            interval = root.touchScope ? {{ ms("duration-hold") }} : {{ rd[0] }}
+            restart()
+        }
+        onTriggered: {
+            held = true
+            count += 1
+            const moved = root.stepBy(dir * (root.touchScope && count > {{ c.spec.repeat.touch_boost_after }} ? 10 : 1))
+            if (root.touchScope && !moved && !root.wrapping) return
+            delay = Math.max(root.touchScope ? {{ rt[2] }} : {{ rd[2] }}, delay * (root.touchScope ? {{ rt[1] }} : {{ rd[1] }}))
+            interval = Math.round(delay)
+            restart()
+        }
+    }
+
+    component Stepper: Rectangle {
+        id: stepper
+        property int dir
+        readonly property bool live: !root.locked && root.canStep(dir)
+        visible: root.touchScope
+        width: {{ "touch-target-min" | tok }}
+        height: width
+        radius: {{ "borderRadius-medium" | tok }}
+        scale: area.pressed && live ? 0.96 : 1
+        color: !live ? {{ "bgColor-disabled" | tok }} : area.pressed ? {{ "button-default-bgColor-active" | tok }} : {{ "button-default-bgColor-rest" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: live ? {{ "button-default-borderColor-rest" | tok }} : {{ "borderColor-default" | tok }}
+        Accessible.role: Accessible.Button
+        Accessible.name: dir > 0 ? "Increase" : "Decrease"
+        Behavior on scale { NumberAnimation { duration: Purrimer.motionReduced(stepper) ? 0 : {{ "duration-fast" | tok }} } }
+        Icon {
+            anchors.centerIn: parent
+            name: stepper.dir > 0 ? "plus" : "dash"
+            color: stepper.live ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }}
+        }
+        MouseArea {
+            id: area
+            anchors.fill: parent
+            enabled: stepper.live
+            cursorShape: Qt.PointingHandCursor
+            onPressed: repeat.begin(stepper.dir)
+            onReleased: repeat.stop()
+            onCanceled: repeat.stop()
+            onClicked: {
+                if (repeat.held) repeat.held = false
+                else root.stepBy(stepper.dir)
+            }
+        }
+    }
+
+    Row {
+        spacing: 8
+
+        Stepper { dir: -1 }
+
+        Rectangle {
+            id: field
+            width: root.touchScope ? 120 : root.width
+            height: root.touchScope ? {{ "touch-target-min" | tok }} : root.controlHeight
+            radius: {{ "borderRadius-medium" | tok }}
+            color: root.touchScope ? (input.activeFocus ? {{ "control-bgColor-rest" | tok }} : "transparent")
+                 : !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "control-bgColor-rest" | tok }}
+            border.width: input.activeFocus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }}
+            border.color: input.activeFocus ? {{ "focus-outlineColor" | tok }}
+                        : root.touchScope ? "transparent" : !root.enabled ? {{ "bgColor-disabled" | tok }} : {{ "control-borderColor-rest" | tok }}
+
+            TextInput {
+                id: input
+                anchors.fill: parent
+                anchors.leftMargin: root.touchScope ? 8 : root.size === "small" ? 8 : 12
+                anchors.rightMargin: root.touchScope ? 8 : root.size === "small" ? 28 : 32
+                verticalAlignment: TextInput.AlignVCenter
+                horizontalAlignment: root.touchScope ? TextInput.AlignHCenter : TextInput.AlignLeft
+                text: root.shown
+                readOnly: root.readOnly
+                enabled: root.enabled
+                clip: true
+                color: root.enabled ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }}
+                selectionColor: {{ "bgColor-accent-emphasis" | tok }}
+                selectedTextColor: {{ "fgColor-onEmphasis" | tok }}
+                font.family: root.touchScope ? {{ "text-stat" | tok }}.family : {{ "text-body-medium" | tok }}.family
+                font.pixelSize: root.touchScope ? 20 : root.size === "small" ? 12 : 14
+                font.weight: root.touchScope ? Font.Medium : Font.Normal
+                font.features: { "tnum": 1 }
+                inputMethodHints: root.decimals > 0 ? Qt.ImhFormattedNumbersOnly : Qt.ImhDigitsOnly
+                Accessible.role: Accessible.SpinBox
+                Accessible.name: root.label
+                onActiveFocusChanged: {
+                    if (activeFocus && root.touchScope && !root.readOnly) text = root.fixed(root.value)
+                    else if (!activeFocus) root.commit()
+                }
+                onAccepted: {
+                    root.commit()
+                    if (root.touchScope) focus = false
+                }
+                Keys.onPressed: (event) => {
+                    if (root.locked) return
+                    if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                        root.stepBy(event.key === Qt.Key_Up ? 1 : -1)
+                        event.accepted = true
+                    } else if (!root.touchScope && (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown)) {
+                        root.stepBy(event.key === Qt.Key_PageUp ? 10 : -10)
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Escape) {
+                        text = Qt.binding(() => root.shown)
+                        event.accepted = true
+                    }
+                }
+            }
+
+            // The desktop steppers: a 22px column inside the right edge.
+            Item {
+                id: column
+                visible: !root.touchScope
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.margins: {{ "borderWidth-thin" | tok }}
+                width: root.size === "small" ? 18 : 22
+                Rectangle { width: 1; height: parent.height; color: {{ "borderColor-muted" | tok }} }
+                Rectangle { x: 1; y: parent.height / 2 - 0.5; width: parent.width - 1; height: 1; color: {{ "borderColor-muted" | tok }} }
+                Repeater {
+                    model: [1, -1]
+                    Item {
+                        id: half
+                        required property int modelData
+                        readonly property bool live: !root.locked && root.canStep(modelData)
+                        x: 1
+                        y: modelData > 0 ? 0 : column.height / 2
+                        width: column.width - 1
+                        height: column.height / 2
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.topMargin: half.modelData > 0 ? 0 : 0.5
+                            anchors.bottomMargin: half.modelData > 0 ? 0.5 : 0
+                            color: !half.live ? "transparent" : halfArea.pressed ? {{ "control-transparent-bgColor-selected" | tok }} : halfArea.containsMouse ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                        }
+                        Icon {
+                            anchors.centerIn: parent
+                            name: half.modelData > 0 ? "chevron-up" : "chevron-down"
+                            size: 12
+                            color: !half.live ? {{ "fgColor-disabled" | tok }} : halfArea.containsMouse ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+                        }
+                        MouseArea {
+                            id: halfArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: half.live
+                            cursorShape: Qt.PointingHandCursor
+                            onPressed: {
+                                root.stepBy(half.modelData)
+                                repeat.begin(half.modelData)
+                            }
+                            onReleased: repeat.stop()
+                            onCanceled: repeat.stop()
+                        }
+                    }
+                }
+            }
+        }
+
+        Stepper { dir: 1 }
+    }
+
+    Text {
+        visible: root.caption !== ""
+        width: root.width
+        text: root.caption
+        wrapMode: Text.Wrap
+        color: {{ "fgColor-muted" | tok }}
+        font.family: {{ "text-body-medium" | tok }}.family
+        font.pixelSize: 12
+    }
+}

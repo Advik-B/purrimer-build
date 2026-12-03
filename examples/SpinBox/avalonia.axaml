@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Orientation="Horizontal" Spacing="16">
+    <StackPanel Spacing="12" Width="140">
+      <pm:SpinBox Label="Copies" Value="3" Minimum="1" Maximum="20" />
+      <pm:SpinBox Label="Line height" Value="1.5" Minimum="1" Maximum="3" Step="0.1" Decimals="1" Suffix=" em" />
+      <pm:SpinBox Label="Auto-save" Value="0" Maximum="60" Step="5" Suffix=" min" SpecialValueText="Never"
+                  Caption="How often drafts save." />
+    </StackPanel>
+    <!-- In a touch scope it is a stepper. -->
+    <Panel pm:PurrimerTouch.Scope="True" VerticalAlignment="Top">
+      <pm:SpinBox Label="Guests" Value="2" Minimum="1" Maximum="12" />
+    </Panel>
+  </StackPanel>
+</UserControl>

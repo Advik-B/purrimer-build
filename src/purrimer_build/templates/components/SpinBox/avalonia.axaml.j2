@@ -1,0 +1,169 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+{% set r = (px("borderRadius-medium") - 1) | num %}
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:SpinBox}" TargetType="pm:SpinBox">
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="CaretBrush" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="SelectionBrush" Value="{{ "bgColor-accent-muted" | tok }}" />
+    <Setter Property="SelectionForegroundBrush" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="Background" Value="{{ "control-bgColor-rest" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "control-borderColor-rest" | tok }}" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-medium" | tok }}" />
+    <Setter Property="Padding" Value="12,0,32,0" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="AcceptsReturn" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:SpinBox">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{TemplateBinding Label}" FontFamily="{{ "sans" | font }}" FontSize="14" FontWeight="SemiBold" TextAlignment="Left" Foreground="{{ "fgColor-default" | tok }}"
+                     IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Grid Name="row" ColumnDefinitions="Auto,*,Auto">
+            <Border Name="PART_Minus" Grid.Column="0" Classes="step" IsVisible="False" Margin="0,0,8,0">
+              <pm:Icon IconName="dash" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <Border Name="PART_Border" Grid.Column="1" Height="{{ "control-medium-size" | tok }}" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+              <Panel>
+                <ScrollViewer Name="PART_ScrollViewer" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                  <TextPresenter Name="PART_TextPresenter"
+                                 CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                 CaretBrush="{TemplateBinding CaretBrush}"
+                                 CaretIndex="{TemplateBinding CaretIndex}"
+                                 SelectionBrush="{TemplateBinding SelectionBrush}"
+                                 SelectionEnd="{TemplateBinding SelectionEnd}"
+                                 SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                 SelectionStart="{TemplateBinding SelectionStart}"
+                                 Text="{TemplateBinding Text, Mode=TwoWay}"
+                                 TextAlignment="{TemplateBinding TextAlignment}" />
+                </ScrollViewer>
+                <!-- The desktop steppers: a 22px column inside the right edge. -->
+                <Grid Name="steppers" Width="22" HorizontalAlignment="Right" RowDefinitions="*,*">
+                  <Border Name="PART_Up" Grid.Row="0" Classes="half" CornerRadius="0,{{ r }},0,0"
+                          BorderBrush="{{ "borderColor-muted" | tok }}" BorderThickness="1,0,0,1">
+                    <pm:Icon Name="upIcon" IconName="chevron-up" Size="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <Border Name="PART_Down" Grid.Row="1" Classes="half" CornerRadius="0,0,{{ r }},0"
+                          BorderBrush="{{ "borderColor-muted" | tok }}" BorderThickness="1,0,0,0">
+                    <pm:Icon Name="downIcon" IconName="chevron-down" Size="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </Grid>
+              </Panel>
+            </Border>
+            <Border Name="PART_Plus" Grid.Column="2" Classes="step" IsVisible="False" Margin="8,0,0,0">
+              <pm:Icon IconName="plus" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+          <TextBlock Text="{TemplateBinding Caption}" FontFamily="{{ "sans" | font }}" FontSize="12" FontWeight="Normal" TextWrapping="Wrap" Foreground="{{ "fgColor-muted" | tok }}"
+                     IsVisible="{TemplateBinding Caption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^ /template/ Border.half">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="^ /template/ Border.half:pointerover">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
+    </Style>
+    <Style Selector="^ /template/ Border.half.down">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-selected" | tok }}" />
+    </Style>
+    <Style Selector="^ /template/ Border.half > pm|Icon">
+      <Setter Property="Foreground" Value="{{ "fgColor-muted" | tok }}" />
+    </Style>
+    <Style Selector="^ /template/ Border.half:pointerover > pm|Icon">
+      <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    </Style>
+    <Style Selector="^:atmax /template/ Border#PART_Up, ^:atmin /template/ Border#PART_Down, ^:disabled /template/ Border.half, ^:readonly /template/ Border.half">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector="^:atmax /template/ pm|Icon#upIcon, ^:atmin /template/ pm|Icon#downIcon, ^:disabled /template/ Border.half > pm|Icon">
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^.small">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,0,28,0" />
+    </Style>
+    <Style Selector="^.small /template/ Border#PART_Border">
+      <Setter Property="Height" Value="{{ "control-small-size" | tok }}" />
+    </Style>
+    <Style Selector="^.small /template/ Grid#steppers">
+      <Setter Property="Width" Value="18" />
+    </Style>
+    <Style Selector="^.large /template/ Border#PART_Border">
+      <Setter Property="Height" Value="{{ "control-large-size" | tok }}" />
+    </Style>
+    <Style Selector="^:focus /template/ Border#PART_Border">
+      <Setter Property="BorderBrush" Value="{{ "focus-outlineColor" | tok }}" />
+      <Setter Property="BorderThickness" Value="{{ "borderWidth-thick" | tokx("Thickness") }}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#PART_Border">
+      <Setter Property="Background" Value="{{ "bgColor-disabled" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "bgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+
+    <!-- Touch: minus and plus around the figure. -->
+    <Style Selector="^:touch">
+      <Setter Property="FontFamily" Value="{{ "numeric" | font }}" />
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^:touch /template/ Grid#row">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="^:touch /template/ Border#PART_Border">
+      <Setter Property="Width" Value="120" />
+      <Setter Property="Height" Value="{{ "touch-target-min" | tok }}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="^:touch:focus /template/ Border#PART_Border">
+      <Setter Property="Background" Value="{{ "control-bgColor-rest" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "focus-outlineColor" | tok }}" />
+    </Style>
+    <Style Selector="^:touch /template/ Grid#steppers">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:touch /template/ Border.step">
+      <Setter Property="IsVisible" Value="True" />
+      <Setter Property="Width" Value="{{ "touch-target-min" | tok }}" />
+      <Setter Property="Height" Value="{{ "touch-target-min" | tok }}" />
+      <Setter Property="CornerRadius" Value="{{ "borderRadius-medium" | tok }}" />
+      <Setter Property="Background" Value="{{ "button-default-bgColor-rest" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "button-default-borderColor-rest" | tok }}" />
+      <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+      <Setter Property="BoxShadow" Value="{{ "shadow-resting-xsmall" | tok }}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="^:touch /template/ Border.step.down">
+      <Setter Property="Background" Value="{{ "button-default-bgColor-active" | tok }}" />
+      <Setter Property="RenderTransform" Value="scale(0.96)" />
+    </Style>
+    <Style Selector="^:touch /template/ Border.step > pm|Icon">
+      <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    </Style>
+    <Style Selector="^:touch:atmin /template/ Border#PART_Minus, ^:touch:atmax /template/ Border#PART_Plus, ^:touch:disabled /template/ Border.step">
+      <Setter Property="Background" Value="{{ "bgColor-disabled" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+      <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector="^:touch:atmin /template/ Border#PART_Minus > pm|Icon, ^:touch:atmax /template/ Border#PART_Plus > pm|Icon, ^:touch:disabled /template/ Border.step > pm|Icon">
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

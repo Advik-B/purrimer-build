@@ -1,0 +1,313 @@
+// {{ note }}
+// {{ c.summary }}
+{% set rd = c.spec.repeat.desktop %}
+{% set rt = c.spec.repeat.touch %}
+using System;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+
+namespace {{ ns }};
+
+// A number field with stepper buttons: Up and Down step, Page Up and Down move ten steps, and holding a stepper
+// repeats and speeds up. Typed values commit on Enter or when focus leaves, snapped into range. Inside a touch scope
+// (a MobileScreen, or any container with pm:PurrimerTouch.Scope set) it is a stepper: 44px minus and plus buttons
+// around the figure.
+[TemplatePart("PART_Up", typeof(Control))]
+[TemplatePart("PART_Down", typeof(Control))]
+[TemplatePart("PART_Minus", typeof(Control))]
+[TemplatePart("PART_Plus", typeof(Control))]
+[PseudoClasses(":touch", ":atmin", ":atmax")]
+public class SpinBox : TextBox
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<SpinBox, string?>(nameof(Label));
+
+    public static readonly StyledProperty<string?> CaptionProperty =
+        AvaloniaProperty.Register<SpinBox, string?>(nameof(Caption));
+
+    public static readonly StyledProperty<double> ValueProperty =
+        AvaloniaProperty.Register<SpinBox, double>(nameof(Value), {{ c.spec.props.value.default }}, defaultBindingMode: global::Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<double> MinimumProperty =
+        AvaloniaProperty.Register<SpinBox, double>(nameof(Minimum), {{ c.spec.props.min.default }});
+
+    public static readonly StyledProperty<double> MaximumProperty =
+        AvaloniaProperty.Register<SpinBox, double>(nameof(Maximum), {{ c.spec.props.max.default }});
+
+    public static readonly StyledProperty<double> StepProperty =
+        AvaloniaProperty.Register<SpinBox, double>(nameof(Step), {{ c.spec.props.step.default }});
+
+    public static readonly StyledProperty<int> DecimalsProperty =
+        AvaloniaProperty.Register<SpinBox, int>(nameof(Decimals));
+
+    public static readonly StyledProperty<string?> PrefixProperty =
+        AvaloniaProperty.Register<SpinBox, string?>(nameof(Prefix));
+
+    public static readonly StyledProperty<string?> SuffixProperty =
+        AvaloniaProperty.Register<SpinBox, string?>(nameof(Suffix));
+
+    public static readonly StyledProperty<bool> WrappingProperty =
+        AvaloniaProperty.Register<SpinBox, bool>(nameof(Wrapping));
+
+    public static readonly StyledProperty<string?> SpecialValueTextProperty =
+        AvaloniaProperty.Register<SpinBox, string?>(nameof(SpecialValueText));
+
+    public static readonly StyledProperty<string> SizeProperty =
+        AvaloniaProperty.Register<SpinBox, string>(nameof(Size), "medium");
+
+    private Control? _up;
+    private Control? _down;
+    private Control? _minus;
+    private Control? _plus;
+    private readonly DispatcherTimer _repeat = new();
+    private int _dir;
+    private int _count;
+    private double _delay;
+    private bool _held;
+
+    static SpinBox()
+    {
+        LabelProperty.Changed.AddClassHandler<SpinBox>((s, e) => AutomationProperties.SetName(s, e.NewValue as string));
+    }
+
+    public SpinBox()
+    {
+        _repeat.Tick += (_, _) => Tick();
+        ShowValue();
+    }
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public string? Caption { get => GetValue(CaptionProperty); set => SetValue(CaptionProperty, value); }
+    public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
+    public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    public double Step { get => GetValue(StepProperty); set => SetValue(StepProperty, value); }
+    public int Decimals { get => GetValue(DecimalsProperty); set => SetValue(DecimalsProperty, value); }
+    public string? Prefix { get => GetValue(PrefixProperty); set => SetValue(PrefixProperty, value); }
+    public string? Suffix { get => GetValue(SuffixProperty); set => SetValue(SuffixProperty, value); }
+    public bool Wrapping { get => GetValue(WrappingProperty); set => SetValue(WrappingProperty, value); }
+    public string? SpecialValueText { get => GetValue(SpecialValueTextProperty); set => SetValue(SpecialValueTextProperty, value); }
+
+    // small, medium or large
+    public string Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+
+    protected override Type StyleKeyOverride => typeof(SpinBox);
+
+    private bool Touch => PurrimerTouch.GetScope(this);
+    private bool Locked => !IsEnabled || IsReadOnly;
+
+    private string Fixed(double v) => v.ToString(Decimals > 0 ? "F" + Decimals : "F0", CultureInfo.InvariantCulture);
+
+    private string Shown => !string.IsNullOrEmpty(SpecialValueText) && Value == Minimum ? SpecialValueText!
+        : (Prefix ?? "") + Fixed(Value) + (Suffix ?? "");
+
+    private bool CanStep(int dir) => Wrapping || (dir > 0 ? Value < Maximum : Value > Minimum);
+
+    private void ShowValue()
+    {
+        SetCurrentValue(TextProperty, Shown);
+        PseudoClasses.Set(":atmin", !CanStep(-1));
+        PseudoClasses.Set(":atmax", !CanStep(1));
+    }
+
+    private double? Parse(string? text)
+    {
+        var s = (text ?? "").Trim();
+        if (!string.IsNullOrEmpty(Prefix) && s.StartsWith(Prefix))
+            s = s[Prefix.Length..];
+        if (!string.IsNullOrEmpty(Suffix) && s.EndsWith(Suffix))
+            s = s[..^Suffix.Length];
+        s = Regex.Replace(s.Replace(',', '.'), @"[^0-9.\-]", "");
+        return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : null;
+    }
+
+    private bool Set(double v)
+    {
+        if (Wrapping)
+        {
+            if (Touch)
+                v = v > Maximum ? Minimum : v < Minimum ? Maximum : v;
+            else if (v > Maximum)
+                v = Minimum + (v - Maximum - Step);
+            else if (v < Minimum)
+                v = Maximum - (Minimum - v - Step);
+        }
+        var n = Math.Clamp(Math.Round(v, Decimals), Minimum, Maximum);
+        var changed = n != Value;
+        SetCurrentValue(ValueProperty, n);
+        ShowValue();
+        return changed;
+    }
+
+    private bool StepBy(int n)
+    {
+        var typed = Text != Shown ? Parse(Text) : null;
+        return Set((typed ?? Value) + n * Step);
+    }
+
+    private void Commit()
+    {
+        if (Text == Shown)
+            return;
+        if (Parse(Text) is double typed)
+            Set(typed);
+        else
+            ShowValue();
+    }
+
+    // Holding a stepper repeats: desktop after {{ rd[0] }}ms down to {{ rd[2] }}ms; touch after duration-hold, then from
+    // {{ rt[0] }}ms down to {{ rt[2] }}ms, and after {{ c.spec.repeat.touch_boost_after }} repeats each step moves ten times as far.
+    private void Begin(int dir)
+    {
+        _dir = dir;
+        _count = 0;
+        _held = false;
+        _delay = Touch ? {{ rt[0] }} : {{ rd[0] }};
+        _repeat.Interval = TimeSpan.FromMilliseconds(Touch ? {{ ms("duration-hold") }} : {{ rd[0] }});
+        _repeat.Start();
+    }
+
+    private void Tick()
+    {
+        _held = true;
+        _count++;
+        var moved = StepBy(_dir * (Touch && _count > {{ c.spec.repeat.touch_boost_after }} ? 10 : 1));
+        if (Touch && !moved && !Wrapping)
+        {
+            _repeat.Stop();
+            return;
+        }
+        _delay = Math.Max(Touch ? {{ rt[2] }} : {{ rd[2] }}, _delay * (Touch ? {{ rt[1] }} : {{ rd[1] }}));
+        _repeat.Interval = TimeSpan.FromMilliseconds(_delay);
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        foreach (var part in new[] { _up, _down, _minus, _plus })
+        {
+            if (part == null)
+                continue;
+            part.PointerPressed -= OnStepperPressed;
+            part.PointerReleased -= OnStepperReleased;
+            part.PointerCaptureLost -= OnStepperLost;
+        }
+        base.OnApplyTemplate(e);
+        _up = e.NameScope.Find<Control>("PART_Up");
+        _down = e.NameScope.Find<Control>("PART_Down");
+        _minus = e.NameScope.Find<Control>("PART_Minus");
+        _plus = e.NameScope.Find<Control>("PART_Plus");
+        foreach (var part in new[] { _up, _down, _minus, _plus })
+        {
+            if (part == null)
+                continue;
+            part.PointerPressed += OnStepperPressed;
+            part.PointerReleased += OnStepperReleased;
+            part.PointerCaptureLost += OnStepperLost;
+        }
+        PseudoClasses.Set(":touch", Touch);
+        ShowValue();
+    }
+
+    private int DirOf(object? sender) => sender == _up || sender == _plus ? 1 : -1;
+
+    private void OnStepperPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var dir = DirOf(sender);
+        if (Locked || !CanStep(dir) || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        e.Handled = true;
+        if (sender is Control c)
+        {
+            e.Pointer.Capture(c);
+            c.Classes.Add("down");
+        }
+        if (!Touch)
+            StepBy(dir);
+        Begin(dir);
+    }
+
+    private void OnStepperReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _repeat.Stop();
+        (sender as Control)?.Classes.Remove("down");
+        e.Pointer.Capture(null);
+        // A touch stepper steps on release, unless holding it already repeated.
+        if (Touch && !_held && sender is Control c && new Rect(c.Bounds.Size).Contains(e.GetPosition(c)))
+            StepBy(DirOf(sender));
+        _held = false;
+    }
+
+    private void OnStepperLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        _repeat.Stop();
+        (sender as Control)?.Classes.Remove("down");
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (!Locked)
+        {
+            if (e.Key is Key.Up or Key.Down)
+            {
+                StepBy(e.Key == Key.Up ? 1 : -1);
+                e.Handled = true;
+                return;
+            }
+            if (!Touch && e.Key is Key.PageUp or Key.PageDown)
+            {
+                StepBy(e.Key == Key.PageUp ? 10 : -10);
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == Key.Enter)
+            {
+                Commit();
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == Key.Escape)
+            {
+                ShowValue();
+                e.Handled = true;
+                return;
+            }
+        }
+        base.OnKeyDown(e);
+    }
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (Touch && !IsReadOnly)
+            SetCurrentValue(TextProperty, Fixed(Value));
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        Commit();
+        ShowValue();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == PurrimerTouch.ScopeProperty)
+            PseudoClasses.Set(":touch", Touch);
+        if (change.Property == ValueProperty || change.Property == MinimumProperty || change.Property == MaximumProperty
+            || change.Property == DecimalsProperty || change.Property == PrefixProperty || change.Property == SuffixProperty
+            || change.Property == SpecialValueTextProperty || change.Property == WrappingProperty)
+        {
+            if (!IsFocused)
+                ShowValue();
+        }
+    }
+}

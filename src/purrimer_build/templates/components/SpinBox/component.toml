@@ -1,0 +1,83 @@
+name = "SpinBox"
+group = "Desktop inputs"
+order = 116
+summary = "A number field with stepper buttons; inside a touch scope, a 44px minus and plus stepper around the figure."
+requires = ["TextField"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Label above the field; without one, pass an accessible name."
+
+[props.value]
+type = "number"
+default = 0
+doc = "Current value."
+
+[props.min]
+type = "number"
+default = 0
+doc = "Lowest value."
+
+[props.max]
+type = "number"
+default = 99
+doc = "Highest value."
+
+[props.step]
+type = "number"
+default = 1
+doc = "Arrow and stepper step; Page Up and Down move ten steps."
+
+[props.decimals]
+type = "int"
+default = 0
+doc = "Digits after the point; above 0 it is Qt's QDoubleSpinBox."
+
+[props.prefix]
+type = "string"
+default = ""
+doc = "Text before the number, such as \"$\"."
+
+[props.suffix]
+type = "string"
+default = ""
+doc = "Text after the number, such as \" px\"."
+
+[props.wrapping]
+type = "bool"
+default = false
+doc = "Steps past one end come round to the other; the steppers never disable."
+
+[props.specialValueText]
+type = "string"
+default = ""
+doc = "Shown instead of the minimum, such as \"Never\" or \"Auto\"."
+
+[props.size]
+type = "enum"
+default = "medium"
+doc = "Height: 28, 32 or 40px."
+values = ["small", "medium", "large"]
+
+[props.caption]
+type = "string"
+default = ""
+doc = "Help text under the field."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the field and ignores input."
+
+[props.readOnly]
+type = "bool"
+default = false
+doc = "Shows the value without letting it change."
+
+# Holding a stepper repeats. On the desktop: after 400ms, then 30% faster each time down to 40ms. On touch: after
+# duration-hold, from 360ms and 20% faster each time down to 40ms; after ten repeats each step moves ten times as far.
+[repeat]
+desktop = [400, 0.7, 40]
+touch = [360, 0.8, 40]
+touch_boost_after = 10
