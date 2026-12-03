@@ -1,0 +1,143 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+
+  let {
+    value = $bindable({{ c.spec.props.value.default }}),
+    min = {{ c.spec.props.min.default }},
+    max = {{ c.spec.props.max.default }},
+    step = {{ c.spec.props.step.default }},
+    pageStep = {{ c.spec.props.pageStep.default }},
+    orientation = "vertical",
+    length = {{ c.spec.props.length.default }},
+    arrows = true,
+    disabled = false,
+    ariaLabel = "",
+    ariaControls,
+    onchange,
+  }: {
+    value?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+    pageStep?: number;
+    orientation?: {{ c.spec.props.orientation["values"] | map("tojson") | join(" | ") }};
+    length?: number;
+    arrows?: boolean;
+    disabled?: boolean;
+    ariaLabel?: string;
+    ariaControls?: string;
+    onchange?: (value: number) => void;
+  } = $props();
+
+  let track: HTMLDivElement;
+  let drag: { at: number; from: number } | null = $state(null);
+  let repeat: ReturnType<typeof setTimeout> | undefined;
+
+  const horizontal = $derived(orientation === "horizontal");
+  const range = $derived(max - min);
+  // The thumb's share of the track is the page's share of everything; it never drops below 8%.
+  const thumb = $derived(Math.max((range + pageStep > 0 ? pageStep / (range + pageStep) : 1) * 100, 8));
+  const offset = $derived((range > 0 ? (value - min) / range : 0) * (100 - thumb));
+
+  function set(v: number) {
+    const n = Math.min(max, Math.max(min, Math.round(v)));
+    if (n === value) return;
+    value = n;
+    onchange?.(n);
+  }
+
+  function hold(e: PointerEvent, delta: number) {
+    if (e.button !== 0 || disabled) return;
+    e.preventDefault();
+    set(value + delta);
+    // Held, it repeats after 400ms and speeds up to one step every 40ms.
+    let delay = 400;
+    const tick = () => {
+      set(value + delta);
+      delay = Math.max(40, delay * 0.7);
+      repeat = setTimeout(tick, delay);
+    };
+    repeat = setTimeout(tick, delay);
+  }
+
+  function release() {
+    clearTimeout(repeat);
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (disabled) return;
+    const forward = horizontal ? e.key === "ArrowRight" : e.key === "ArrowDown";
+    const back = horizontal ? e.key === "ArrowLeft" : e.key === "ArrowUp";
+    let next: number | null = null;
+    if (forward) next = value + step;
+    else if (back) next = value - step;
+    else if (e.key === "PageDown") next = value + pageStep;
+    else if (e.key === "PageUp") next = value - pageStep;
+    else if (e.key === "Home") next = min;
+    else if (e.key === "End") next = max;
+    if (next === null) return;
+    e.preventDefault();
+    set(next);
+  }
+
+  function onTrackDown(e: PointerEvent) {
+    if (e.target !== e.currentTarget || e.button !== 0 || disabled) return;
+    const r = track.getBoundingClientRect();
+    const at = horizontal ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
+    set(value + (at * 100 < offset ? -pageStep : pageStep));
+  }
+
+  function onThumbDown(e: PointerEvent) {
+    if (e.button !== 0 || disabled) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    drag = { at: horizontal ? e.clientX : e.clientY, from: value };
+  }
+
+  function onThumbMove(e: PointerEvent) {
+    if (!drag) return;
+    const r = track.getBoundingClientRect();
+    const room = (horizontal ? r.width : r.height) * (1 - thumb / 100);
+    const moved = (horizontal ? e.clientX : e.clientY) - drag.at;
+    set(drag.from + (room > 0 ? (moved / room) * range : 0));
+  }
+</script>
+
+<div
+  class={["pm-scroll-bar", horizontal && "pm-scroll-bar--horizontal", disabled && "pm-scroll-bar--disabled"]}
+  role="scrollbar"
+  tabindex={disabled ? -1 : 0}
+  aria-orientation={orientation}
+  aria-valuemin={min}
+  aria-valuemax={max}
+  aria-valuenow={value}
+  aria-controls={ariaControls}
+  aria-label={ariaLabel || undefined}
+  aria-disabled={disabled ? "true" : undefined}
+  style={horizontal ? `width: ${length}px` : `height: ${length}px`}
+  onkeydown={onKeyDown}
+>
+  {#if arrows}
+    <button type="button" tabindex="-1" aria-hidden="true" class="pm-scroll-bar__arrow" onpointerdown={(e) => hold(e, -step)} onpointerup={release} onpointerleave={release} onpointercancel={release}>
+      <Icon name={horizontal ? "triangle-left" : "triangle-up"} />
+    </button>
+  {/if}
+  <!-- svelte-ignore a11y_no_static_element_interactions (the scroll bar itself takes the keys) -->
+  <div class="pm-scroll-bar__track" bind:this={track} onpointerdown={onTrackDown}>
+    <div
+      class={["pm-scroll-bar__thumb", drag && "pm-scroll-bar__thumb--dragging"]}
+      style={horizontal ? `left: ${offset}%; width: ${thumb}%` : `top: ${offset}%; height: ${thumb}%`}
+      onpointerdown={onThumbDown}
+      onpointermove={onThumbMove}
+      onpointerup={() => (drag = null)}
+      onpointercancel={() => (drag = null)}
+    ></div>
+  </div>
+  {#if arrows}
+    <button type="button" tabindex="-1" aria-hidden="true" class="pm-scroll-bar__arrow" onpointerdown={(e) => hold(e, step)} onpointerup={release} onpointerleave={release} onpointercancel={release}>
+      <Icon name={horizontal ? "triangle-right" : "triangle-down"} />
+    </button>
+  {/if}
+</div>

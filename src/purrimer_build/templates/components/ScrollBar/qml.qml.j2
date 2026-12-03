@@ -1,0 +1,168 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// A standalone scroll bar: a 14px pill with a thumb sized by pageStep. A track click pages toward the pointer, the
+// arrows step and repeat while held, and the keys step, page and jump to the ends.
+Rectangle {
+    id: root
+    property real value: {{ c.spec.props.value.default }}
+    property real min: {{ c.spec.props.min.default }}
+    property real max: {{ c.spec.props.max.default }}
+    property real step: {{ c.spec.props.step.default }}
+    property real pageStep: {{ c.spec.props.pageStep.default }}
+    property string orientation: "vertical"
+    property int length: {{ c.spec.props.length.default }}
+    property bool arrows: true
+    property string label
+    signal moved(real value)
+
+    readonly property bool horizontal: orientation === "horizontal"
+    readonly property real range: max - min
+    // The thumb's share of the track is the page's share of everything; it never drops below 8%.
+    readonly property real share: Math.max(range + pageStep > 0 ? pageStep / (range + pageStep) : 1, 0.08)
+    readonly property real trackStart: 1 + (arrows ? 12 : 0) + 2
+    readonly property real trackLength: (horizontal ? width : height) - 2 * trackStart
+    readonly property real thumbSize: Math.max(share * trackLength, 16)
+    readonly property real thumbAt: trackStart + (range > 0 ? (value - min) / range : 0) * (1 - share) * trackLength
+
+    implicitWidth: horizontal ? length : 14
+    implicitHeight: horizontal ? 14 : length
+    radius: 7
+    color: {{ "bgColor-muted" | tok }}
+    activeFocusOnTab: enabled
+    Accessible.role: Accessible.ScrollBar
+    Accessible.name: label
+
+    function set(v) {
+        const n = Math.min(root.max, Math.max(root.min, Math.round(v)))
+        if (n === root.value) return
+        root.value = n
+        root.moved(n)
+    }
+
+    Keys.onPressed: (event) => {
+        const forward = root.horizontal ? Qt.Key_Right : Qt.Key_Down
+        const back = root.horizontal ? Qt.Key_Left : Qt.Key_Up
+        let next = null
+        if (event.key === forward) next = root.value + root.step
+        else if (event.key === back) next = root.value - root.step
+        else if (event.key === Qt.Key_PageDown) next = root.value + root.pageStep
+        else if (event.key === Qt.Key_PageUp) next = root.value - root.pageStep
+        else if (event.key === Qt.Key_Home) next = root.min
+        else if (event.key === Qt.Key_End) next = root.max
+        if (next === null) return
+        root.set(next)
+        event.accepted = true
+    }
+
+    // Held, an arrow repeats after 400ms and speeds up to one step every 40ms.
+    Timer {
+        id: repeat
+        property real delta
+        onTriggered: {
+            root.set(root.value + delta)
+            interval = Math.max(40, interval * 0.7)
+            start()
+        }
+    }
+
+    component Arrow: Rectangle {
+        id: arrow
+        property real delta
+        property string icon
+        width: 12
+        height: 12
+        radius: 6
+        color: area.containsMouse && root.enabled ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+        Icon {
+            anchors.centerIn: parent
+            name: arrow.icon
+            size: 12
+            color: !root.enabled ? {{ "fgColor-disabled" | tok }} : area.containsMouse ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+        }
+        MouseArea {
+            id: area
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: root.enabled
+            onPressed: {
+                root.set(root.value + arrow.delta)
+                repeat.delta = arrow.delta
+                repeat.interval = 400
+                repeat.start()
+            }
+            onReleased: repeat.stop()
+            onCanceled: repeat.stop()
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.enabled
+        onPressed: (mouse) => {
+            const at = root.horizontal ? mouse.x : mouse.y
+            if (at >= root.trackStart && at <= root.trackStart + root.trackLength)
+                root.set(root.value + (at < root.thumbAt ? -root.pageStep : root.pageStep))
+        }
+    }
+
+    Arrow {
+        visible: root.arrows
+        x: 1
+        y: 1
+        delta: -root.step
+        icon: root.horizontal ? "triangle-left" : "triangle-up"
+    }
+
+    Arrow {
+        visible: root.arrows
+        x: root.horizontal ? root.width - 13 : 1
+        y: root.horizontal ? 1 : root.height - 13
+        delta: root.step
+        icon: root.horizontal ? "triangle-right" : "triangle-down"
+    }
+
+    Rectangle {
+        id: thumb
+        x: root.horizontal ? root.thumbAt : 2
+        y: root.horizontal ? 2 : root.thumbAt
+        width: root.horizontal ? root.thumbSize : root.width - 4
+        height: root.horizontal ? root.height - 4 : root.thumbSize
+        radius: Math.min(width, height) / 2
+        color: !root.enabled ? {{ "borderColor-muted" | tok }} : drag.pressed || drag.containsMouse ? {{ "fgColor-muted" | tok }} : {{ "control-borderColor-rest" | tok }}
+        Behavior on color { ColorAnimation { duration: {{ "duration-fast" | tok }} } }
+        MouseArea {
+            id: drag
+            property real at
+            property real from
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: root.enabled
+            preventStealing: true
+            onPressed: (mouse) => {
+                const p = mapToItem(root, mouse.x, mouse.y)
+                at = root.horizontal ? p.x : p.y
+                from = root.value
+            }
+            onPositionChanged: (mouse) => {
+                if (!pressed) return
+                const p = mapToItem(root, mouse.x, mouse.y)
+                const room = root.trackLength - root.thumbSize
+                const moved = (root.horizontal ? p.x : p.y) - at
+                root.set(from + (room > 0 ? moved / room * root.range : 0))
+            }
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -4
+        radius: root.radius + 4
+        color: "transparent"
+        border.width: {{ "borderWidth-thick" | tok }}
+        border.color: {{ "focus-outlineColor" | tok }}
+        visible: root.activeFocus
+    }
+}

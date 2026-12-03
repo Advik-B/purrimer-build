@@ -1,0 +1,232 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace {{ ns }};
+
+// A standalone scroll bar: a 14px pill with a thumb sized by PageStep. A track click pages toward the pointer, the
+// arrows step and repeat while held, and the keys step, page and jump to the ends. Avalonia's own ScrollBar keeps
+// scrolling ScrollViewer content; this one is for content you scroll yourself.
+public class ScrollBar : Control
+{
+    private const double Breadth = 14;
+    private const double ArrowSize = 12;
+    private const double MinThumb = 16;
+
+    public static readonly StyledProperty<double> ValueProperty =
+        AvaloniaProperty.Register<ScrollBar, double>(nameof(Value), {{ c.spec.props.value.default }}, defaultBindingMode: global::Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<double> MinimumProperty =
+        AvaloniaProperty.Register<ScrollBar, double>(nameof(Minimum), {{ c.spec.props.min.default }});
+
+    public static readonly StyledProperty<double> MaximumProperty =
+        AvaloniaProperty.Register<ScrollBar, double>(nameof(Maximum), {{ c.spec.props.max.default }});
+
+    public static readonly StyledProperty<double> StepProperty =
+        AvaloniaProperty.Register<ScrollBar, double>(nameof(Step), {{ c.spec.props.step.default }});
+
+    public static readonly StyledProperty<double> PageStepProperty =
+        AvaloniaProperty.Register<ScrollBar, double>(nameof(PageStep), {{ c.spec.props.pageStep.default }});
+
+    public static readonly StyledProperty<Orientation> OrientationProperty =
+        AvaloniaProperty.Register<ScrollBar, Orientation>(nameof(Orientation), Orientation.Vertical);
+
+    public static readonly StyledProperty<double> LengthProperty =
+        AvaloniaProperty.Register<ScrollBar, double>(nameof(Length), {{ c.spec.props.length.default }});
+
+    public static readonly StyledProperty<bool> ShowArrowsProperty =
+        AvaloniaProperty.Register<ScrollBar, bool>(nameof(ShowArrows), true);
+
+    private string? _hover;
+    private (double At, double From)? _drag;
+    private double _delta;
+    private readonly DispatcherTimer _repeat = new() { Interval = TimeSpan.FromMilliseconds(400) };
+
+    static ScrollBar()
+    {
+        FocusableProperty.OverrideDefaultValue<ScrollBar>(true);
+        AffectsMeasure<ScrollBar>(OrientationProperty, LengthProperty);
+        AffectsRender<ScrollBar>(IsFocusedProperty, ValueProperty, MinimumProperty, MaximumProperty, PageStepProperty, ShowArrowsProperty);
+    }
+
+    public ScrollBar()
+    {
+        // Held, an arrow repeats after 400ms and speeds up to one step every 40ms.
+        _repeat.Tick += (_, _) =>
+        {
+            Set(Value + _delta);
+            _repeat.Interval = TimeSpan.FromMilliseconds(Math.Max(40, _repeat.Interval.TotalMilliseconds * 0.7));
+        };
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
+    public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    public double Step { get => GetValue(StepProperty); set => SetValue(StepProperty, value); }
+    public double PageStep { get => GetValue(PageStepProperty); set => SetValue(PageStepProperty, value); }
+    public Orientation Orientation { get => GetValue(OrientationProperty); set => SetValue(OrientationProperty, value); }
+    public double Length { get => GetValue(LengthProperty); set => SetValue(LengthProperty, value); }
+    public bool ShowArrows { get => GetValue(ShowArrowsProperty); set => SetValue(ShowArrowsProperty, value); }
+
+    private bool Horizontal => Orientation == Orientation.Horizontal;
+    private double Along => Horizontal ? Bounds.Width : Bounds.Height;
+    private double TrackStart => 1 + (ShowArrows ? ArrowSize : 0) + 2;
+    private double TrackLength => Along - 2 * TrackStart;
+    private double Range => Maximum - Minimum;
+    private double Share => Math.Max(Range + PageStep > 0 ? PageStep / (Range + PageStep) : 1, 0.08);
+    private double ThumbSize => Math.Max(Share * TrackLength, MinThumb);
+    private double ThumbAt => TrackStart + (Range > 0 ? (Value - Minimum) / Range : 0) * (1 - Share) * TrackLength;
+
+    private void Set(double v)
+    {
+        var n = Math.Clamp(Math.Round(v), Minimum, Maximum);
+        if (n != Value)
+            SetCurrentValue(ValueProperty, n);
+    }
+
+    protected override Size MeasureOverride(Size availableSize) => Horizontal ? new Size(Length, Breadth) : new Size(Breadth, Length);
+
+    private string Part(Point p)
+    {
+        var at = Horizontal ? p.X : p.Y;
+        if (ShowArrows && at < 1 + ArrowSize)
+            return "back";
+        if (ShowArrows && at > Along - 1 - ArrowSize)
+            return "forward";
+        if (at >= ThumbAt && at <= ThumbAt + ThumbSize)
+            return "thumb";
+        return at < ThumbAt ? "before" : "after";
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var p = e.GetPosition(this);
+        if (_drag is { } drag)
+        {
+            var room = TrackLength - ThumbSize;
+            var moved = (Horizontal ? p.X : p.Y) - drag.At;
+            Set(drag.From + (room > 0 ? moved / room * Range : 0));
+            return;
+        }
+        var part = Part(p);
+        if (part != _hover)
+        {
+            _hover = part;
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        _hover = null;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!IsEnabled || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        Focus();
+        var p = e.GetPosition(this);
+        var part = Part(p);
+        if (part is "back" or "forward")
+        {
+            _delta = part == "back" ? -Step : Step;
+            Set(Value + _delta);
+            _repeat.Interval = TimeSpan.FromMilliseconds(400);
+            _repeat.Start();
+        }
+        else if (part == "thumb")
+        {
+            _drag = (Horizontal ? p.X : p.Y, Value);
+            e.Pointer.Capture(this);
+        }
+        else
+            Set(Value + (part == "before" ? -PageStep : PageStep));
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        _repeat.Stop();
+        _drag = null;
+        e.Pointer.Capture(null);
+        InvalidateVisual();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        double? next = e.Key switch
+        {
+            Key.Right when Horizontal => Value + Step,
+            Key.Left when Horizontal => Value - Step,
+            Key.Down when !Horizontal => Value + Step,
+            Key.Up when !Horizontal => Value - Step,
+            Key.PageDown => Value + PageStep,
+            Key.PageUp => Value - PageStep,
+            Key.Home => Minimum,
+            Key.End => Maximum,
+            _ => null,
+        };
+        if (next is double n)
+        {
+            Set(n);
+            e.Handled = true;
+        }
+    }
+
+    private IBrush? Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var v) ? v as IBrush : null;
+
+    private Rect Box(double along, double size, double inset) =>
+        Horizontal ? new Rect(along, inset, size, Breadth - 2 * inset) : new Rect(inset, along, Breadth - 2 * inset, size);
+
+    // Draws an Octicon from the icon resources, scaled to fill a box.
+    private void Glyph(DrawingContext context, string name, Rect box, IBrush? ink)
+    {
+        if (!this.TryFindResource(Icon.ResourceKey(name, 16), out var found) || found is not Geometry geometry)
+            return;
+        var scale = box.Width / 16;
+        using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(box.X, box.Y)))
+            context.DrawGeometry(ink, null, geometry);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var bounds = new Rect(Bounds.Size);
+        context.DrawRectangle(Brush("{{ "Pm" ~ ("bgColor-muted" | pascal) }}"), null, bounds, Breadth / 2, Breadth / 2);
+        if (ShowArrows)
+        {
+            foreach (var (part, along) in new[] { ("back", 1.0), ("forward", Along - 1 - ArrowSize) })
+            {
+                var box = Box(along, ArrowSize, 1);
+                if (IsEnabled && _hover == part)
+                    context.DrawEllipse(Brush("{{ "Pm" ~ ("control-transparent-bgColor-hover" | pascal) }}"), null, box);
+                var ink = Brush(!IsEnabled ? "{{ "Pm" ~ ("fgColor-disabled" | pascal) }}" : _hover == part ? "{{ "Pm" ~ ("fgColor-default" | pascal) }}" : "{{ "Pm" ~ ("fgColor-muted" | pascal) }}");
+                var direction = Horizontal ? (part == "back" ? "left" : "right") : (part == "back" ? "up" : "down");
+                Glyph(context, "triangle-" + direction, box, ink);
+            }
+        }
+        var fill = !IsEnabled ? "{{ "Pm" ~ ("borderColor-muted" | pascal) }}"
+            : _drag != null || _hover == "thumb" ? "{{ "Pm" ~ ("fgColor-muted" | pascal) }}" : "{{ "Pm" ~ ("control-borderColor-rest" | pascal) }}";
+        var thumb = Box(ThumbAt, ThumbSize, 2);
+        var r = Math.Min(thumb.Width, thumb.Height) / 2;
+        context.DrawRectangle(Brush(fill), null, thumb, r, r);
+        if (IsFocused)
+            context.DrawRectangle(null, new Pen(Brush("{{ "Pm" ~ ("focus-outlineColor" | pascal) }}"), 1), bounds.Deflate(0.5), Breadth / 2, Breadth / 2);
+    }
+}

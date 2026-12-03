@@ -1,0 +1,143 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+
+export type ScrollBarProps = {
+  value?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  pageStep?: number;
+  orientation?: {{ c.spec.props.orientation["values"] | map("tojson") | join(" | ") }};
+  length?: number;
+  arrows?: boolean;
+  disabled?: boolean;
+  ariaLabel?: string;
+  ariaControls?: string;
+  onChange?: (value: number) => void;
+};
+
+export function ScrollBar(props: ScrollBarProps): JSX.Element {
+  const [value, setValue] = createSignal(() => props.value ?? {{ c.spec.props.value.default }});
+  const [drag, setDrag] = createSignal<{ at: number; from: number } | null>(null);
+  let track!: HTMLDivElement;
+  let repeat: ReturnType<typeof setTimeout> | undefined;
+
+  const min = () => props.min ?? {{ c.spec.props.min.default }};
+  const max = () => props.max ?? {{ c.spec.props.max.default }};
+  const step = () => props.step ?? {{ c.spec.props.step.default }};
+  const page = () => props.pageStep ?? {{ c.spec.props.pageStep.default }};
+  const horizontal = () => props.orientation === "horizontal";
+  const range = () => max() - min();
+  // The thumb's share of the track is the page's share of everything; it never drops below 8%.
+  const thumb = () => Math.max((range() + page() > 0 ? page() / (range() + page()) : 1) * 100, 8);
+  const offset = () => (range() > 0 ? (value() - min()) / range() : 0) * (100 - thumb());
+
+  const set = (v: number) => {
+    const n = Math.min(max(), Math.max(min(), Math.round(v)));
+    if (n === value()) return;
+    setValue(n);
+    props.onChange?.(n);
+  };
+
+  const hold = (e: PointerEvent, delta: number) => {
+    if (e.button !== 0 || props.disabled) return;
+    e.preventDefault();
+    set(value() + delta);
+    // Held, it repeats after 400ms and speeds up to one step every 40ms.
+    let delay = 400;
+    const tick = () => {
+      set(value() + delta);
+      delay = Math.max(40, delay * 0.7);
+      repeat = setTimeout(tick, delay);
+    };
+    repeat = setTimeout(tick, delay);
+  };
+  const release = () => clearTimeout(repeat);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (props.disabled) return;
+    const forward = horizontal() ? e.key === "ArrowRight" : e.key === "ArrowDown";
+    const back = horizontal() ? e.key === "ArrowLeft" : e.key === "ArrowUp";
+    let next: number | null = null;
+    if (forward) next = value() + step();
+    else if (back) next = value() - step();
+    else if (e.key === "PageDown") next = value() + page();
+    else if (e.key === "PageUp") next = value() - page();
+    else if (e.key === "Home") next = min();
+    else if (e.key === "End") next = max();
+    if (next === null) return;
+    e.preventDefault();
+    set(next);
+  };
+
+  const onTrackDown = (e: PointerEvent) => {
+    if (e.target !== e.currentTarget || e.button !== 0 || props.disabled) return;
+    const r = track.getBoundingClientRect();
+    const at = horizontal() ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
+    set(value() + (at * 100 < offset() ? -page() : page()));
+  };
+
+  const onThumbDown = (e: PointerEvent) => {
+    if (e.button !== 0 || props.disabled) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setDrag({ at: horizontal() ? e.clientX : e.clientY, from: value() });
+  };
+
+  const onThumbMove = (e: PointerEvent) => {
+    const d = drag();
+    if (!d) return;
+    const r = track.getBoundingClientRect();
+    const room = (horizontal() ? r.width : r.height) * (1 - thumb() / 100);
+    const moved = (horizontal() ? e.clientX : e.clientY) - d.at;
+    set(d.from + (room > 0 ? (moved / room) * range() : 0));
+  };
+
+  const arrow = (delta: () => number, icon: () => string) => (
+    <button
+      type="button"
+      tabindex="-1"
+      aria-hidden="true"
+      class="pm-scroll-bar__arrow"
+      onPointerDown={(e) => hold(e, delta())}
+      onPointerUp={release}
+      onPointerLeave={release}
+      onPointerCancel={release}
+    >
+      <Icon name={icon()} />
+    </button>
+  );
+
+  return (
+    <div
+      class={["pm-scroll-bar", horizontal() && "pm-scroll-bar--horizontal", props.disabled && "pm-scroll-bar--disabled"]}
+      role="scrollbar"
+      tabindex={props.disabled ? -1 : 0}
+      aria-orientation={horizontal() ? "horizontal" : "vertical"}
+      aria-valuemin={min()}
+      aria-valuemax={max()}
+      aria-valuenow={value()}
+      aria-controls={props.ariaControls}
+      aria-label={props.ariaLabel || undefined}
+      aria-disabled={props.disabled ? "true" : undefined}
+      style={horizontal() ? { width: `${props.length ?? {{ c.spec.props.length.default }}}px` } : { height: `${props.length ?? {{ c.spec.props.length.default }}}px` }}
+      onKeyDown={onKeyDown}
+    >
+      <Show when={props.arrows ?? true}>{arrow(() => -step(), () => (horizontal() ? "triangle-left" : "triangle-up"))}</Show>
+      <div class="pm-scroll-bar__track" ref={track} onPointerDown={onTrackDown}>
+        <div
+          class={["pm-scroll-bar__thumb", drag() && "pm-scroll-bar__thumb--dragging"]}
+          style={horizontal() ? { left: `${offset()}%`, width: `${thumb()}%` } : { top: `${offset()}%`, height: `${thumb()}%` }}
+          onPointerDown={onThumbDown}
+          onPointerMove={onThumbMove}
+          onPointerUp={() => setDrag(null)}
+          onPointerCancel={() => setDrag(null)}
+        />
+      </div>
+      <Show when={props.arrows ?? true}>{arrow(() => step(), () => (horizontal() ? "triangle-right" : "triangle-down"))}</Show>
+    </div>
+  );
+}

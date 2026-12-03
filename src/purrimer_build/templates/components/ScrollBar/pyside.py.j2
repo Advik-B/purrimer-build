@@ -1,0 +1,196 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from ..icons import paint_icon
+from ..theme import theme
+
+BREADTH = 14
+ARROW = 12
+MIN_THUMB = 16
+# Held, an arrow repeats after 400ms and speeds up to one step every 40ms.
+FIRST_REPEAT = 400
+FASTEST_REPEAT = 40
+
+
+class ScrollBar(QWidget):
+    """A standalone scroll bar: a 14px pill with a thumb sized by page_step. A track click pages toward the pointer,
+    the arrows step and repeat while held, and the keys step, page and jump to the ends."""
+
+    value_changed = Signal(int)
+
+    def __init__(self, value: int = {{ c.spec.props.value.default }}, minimum: int = {{ c.spec.props.min.default }}, maximum: int = {{ c.spec.props.max.default }}, step: int = {{ c.spec.props.step.default }},
+                 page_step: int = {{ c.spec.props.pageStep.default }}, orientation: str = "vertical", length: int = {{ c.spec.props.length.default }}, arrows: bool = True,
+                 label: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._min = minimum
+        self._max = maximum
+        self._step = step
+        self._page = page_step
+        self._horizontal = orientation == "horizontal"
+        self._arrows = arrows
+        self._value = min(maximum, max(minimum, value))
+        self._hover: str | None = None
+        self._drag: tuple[float, int] | None = None
+        self._delta = 0
+        self._delay = FIRST_REPEAT
+        self._repeat = QTimer(self)
+        self._repeat.setSingleShot(True)
+        self._repeat.timeout.connect(self._tick)
+        self.setAccessibleName(label)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setMouseTracking(True)
+        if self._horizontal:
+            self.setFixedSize(length, BREADTH)
+        else:
+            self.setFixedSize(BREADTH, length)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        theme.changed.connect(self.update)
+
+    def value(self) -> int:
+        return self._value
+
+    def set_value(self, value: float) -> None:
+        n = int(min(self._max, max(self._min, round(value))))
+        if n == self._value:
+            return
+        self._value = n
+        self.update()
+        self.value_changed.emit(n)
+
+    def sizeHint(self) -> QSize:
+        return self.size()
+
+    def _length(self) -> float:
+        return self.width() if self._horizontal else self.height()
+
+    def _track(self) -> tuple[float, float]:
+        """Start and length of the track along the bar."""
+        start = 1 + (ARROW if self._arrows else 0) + 2
+        return start, self._length() - 2 * start
+
+    def _thumb(self) -> tuple[float, float]:
+        start, length = self._track()
+        span = self._max - self._min
+        share = max((self._page / (span + self._page) if span + self._page > 0 else 1), 0.08)
+        size = max(share * length, MIN_THUMB)
+        pos = (self._value - self._min) / span if span > 0 else 0
+        return start + pos * (1 - share) * length, size
+
+    def _rect(self, along: float, size: float, inset: float) -> QRectF:
+        if self._horizontal:
+            return QRectF(along, inset, size, BREADTH - 2 * inset)
+        return QRectF(inset, along, BREADTH - 2 * inset, size)
+
+    def _part(self, pos: QPointF) -> str:
+        at = pos.x() if self._horizontal else pos.y()
+        if self._arrows and at < 1 + ARROW:
+            return "back"
+        if self._arrows and at > self._length() - 1 - ARROW:
+            return "forward"
+        start, size = self._thumb()
+        if start <= at <= start + size:
+            return "thumb"
+        return "before" if at < start else "after"
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._drag is not None:
+            at, origin = self._drag
+            _, length = self._track()
+            _, size = self._thumb()
+            room = length - size
+            span = self._max - self._min
+            moved = (event.position().x() if self._horizontal else event.position().y()) - at
+            self.set_value(origin + (moved / room * span if room > 0 else 0))
+            return
+        part = self._part(event.position())
+        if part != self._hover:
+            self._hover = part
+            self.update()
+
+    def leaveEvent(self, event) -> None:
+        self._hover = None
+        self.update()
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() != Qt.MouseButton.LeftButton or not self.isEnabled():
+            return
+        part = self._part(event.position())
+        if part in ("back", "forward"):
+            self._delta = -self._step if part == "back" else self._step
+            self.set_value(self._value + self._delta)
+            self._delay = FIRST_REPEAT
+            self._repeat.start(self._delay)
+        elif part == "thumb":
+            self._drag = (event.position().x() if self._horizontal else event.position().y(), self._value)
+            self.update()
+        else:
+            self.set_value(self._value + (-self._page if part == "before" else self._page))
+
+    def mouseReleaseEvent(self, event) -> None:
+        self._repeat.stop()
+        if self._drag is not None:
+            self._drag = None
+            self.update()
+
+    def _tick(self) -> None:
+        self.set_value(self._value + self._delta)
+        self._delay = max(FASTEST_REPEAT, int(self._delay * 0.7))
+        self._repeat.start(self._delay)
+
+    def keyPressEvent(self, event) -> None:
+        key = event.key()
+        forward = Qt.Key.Key_Right if self._horizontal else Qt.Key.Key_Down
+        back = Qt.Key.Key_Left if self._horizontal else Qt.Key.Key_Up
+        moves = {
+            forward: self._value + self._step,
+            back: self._value - self._step,
+            Qt.Key.Key_PageDown: self._value + self._page,
+            Qt.Key.Key_PageUp: self._value - self._page,
+            Qt.Key.Key_Home: self._min,
+            Qt.Key.Key_End: self._max,
+        }
+        if key in moves:
+            self.set_value(moves[key])
+        else:
+            super().keyPressEvent(event)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        enabled = self.isEnabled()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(theme.color({{ "bgColor-muted" | tok }}))
+        painter.drawRoundedRect(QRectF(self.rect()), BREADTH / 2, BREADTH / 2)
+
+        if self._arrows:
+            names = ("triangle-left", "triangle-right") if self._horizontal else ("triangle-up", "triangle-down")
+            for part, name, along in (("back", names[0], 1), ("forward", names[1], self._length() - 1 - ARROW)):
+                box = self._rect(along, ARROW, 1)
+                if enabled and self._hover == part:
+                    painter.setBrush(theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+                    painter.drawEllipse(box)
+                ink = {{ "fgColor-disabled" | tok }} if not enabled else {{ "fgColor-default" | tok }} if self._hover == part else {{ "fgColor-muted" | tok }}
+                paint_icon(painter, box, name, theme.color(ink))
+
+        start, size = self._thumb()
+        if not enabled:
+            fill = {{ "borderColor-muted" | tok }}
+        elif self._drag is not None or self._hover == "thumb":
+            fill = {{ "fgColor-muted" | tok }}
+        else:
+            fill = {{ "control-borderColor-rest" | tok }}
+        thumb = self._rect(start, size, 2)
+        painter.setBrush(theme.color(fill))
+        painter.drawRoundedRect(thumb, min(thumb.width(), thumb.height()) / 2, min(thumb.width(), thumb.height()) / 2)
+
+        if self.hasFocus():
+            painter.setPen(theme.color({{ "focus-outlineColor" | tok }}))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), BREADTH / 2, BREADTH / 2)

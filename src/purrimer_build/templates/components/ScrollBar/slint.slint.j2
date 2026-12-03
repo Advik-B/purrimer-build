@@ -1,0 +1,193 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+
+component Arrow inherits Rectangle {
+    in property <string> icon;
+    in property <bool> enabled;
+    callback step();
+    callback stop();
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background: touch.has-hover && root.enabled ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+    Icon {
+        path: root.icon;
+        size: 12px;
+        color: !root.enabled ? {{ "fgColor-disabled" | tok }} : touch.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.step();
+            }
+            if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                root.stop();
+            }
+        }
+    }
+}
+
+// A standalone scroll bar: a 14px pill with a thumb sized by page-step. A track click pages toward the pointer, the
+// arrows step and repeat while held, and the keys step, page and jump to the ends.
+export component ScrollBar inherits Rectangle {
+    in-out property <float> value: {{ c.spec.props.value.default }};
+    in property <float> minimum: {{ c.spec.props.min.default }};
+    in property <float> maximum: {{ c.spec.props.max.default }};
+    in property <float> step: {{ c.spec.props.step.default }};
+    in property <float> page-step: {{ c.spec.props.pageStep.default }};
+    in property <string> orientation: "vertical";
+    in property <length> length: {{ c.spec.props.length.default }}px;
+    in property <bool> arrows: true;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback moved(float);
+
+    property <bool> horizontal: root.orientation == "horizontal";
+    property <float> range: root.maximum - root.minimum;
+    // The thumb's share of the track is the page's share of everything; it never drops below 8%.
+    property <float> share: max(root.range + root.page-step > 0 ? root.page-step / (root.range + root.page-step) : 1, 0.08);
+    property <length> track-start: 1px + (root.arrows ? 12px : 0px) + 2px;
+    property <length> track-length: (root.horizontal ? root.width : root.height) - 2 * root.track-start;
+    property <length> thumb-size: max(root.share * root.track-length, 16px);
+    property <length> thumb-at: root.track-start + (root.range > 0 ? (root.value - root.minimum) / root.range : 0) * (1 - root.share) * root.track-length;
+    property <float> delta;
+    property <float> drag-from;
+    property <length> drag-thumb-at;
+
+    function set(v: float) {
+        if (clamp(round(v), root.minimum, root.maximum) != root.value) {
+            root.value = clamp(round(v), root.minimum, root.maximum);
+            root.moved(root.value);
+        }
+    }
+
+    width: root.horizontal ? root.length : 14px;
+    height: root.horizontal ? 14px : root.length;
+    border-radius: 7px;
+    background: {{ "bgColor-muted" | tok }};
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.value;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: root.step;
+
+    // Held, an arrow repeats after 400ms and speeds up to one step every 40ms.
+    repeat := Timer {
+        interval: 400ms;
+        running: false;
+        triggered => {
+            root.set(root.value + root.delta);
+            self.interval = max(40ms, self.interval * 0.7);
+        }
+    }
+
+    TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            if ((root.horizontal ? self.pressed-x : self.pressed-y) >= root.track-start) {
+                root.set(root.value + ((root.horizontal ? self.pressed-x : self.pressed-y) < root.thumb-at ? -root.page-step : root.page-step));
+            }
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == (root.horizontal ? Key.RightArrow : Key.DownArrow)) {
+                root.set(root.value + root.step);
+                return accept;
+            }
+            if (event.text == (root.horizontal ? Key.LeftArrow : Key.UpArrow)) {
+                root.set(root.value - root.step);
+                return accept;
+            }
+            if (event.text == Key.PageDown) {
+                root.set(root.value + root.page-step);
+                return accept;
+            }
+            if (event.text == Key.PageUp) {
+                root.set(root.value - root.page-step);
+                return accept;
+            }
+            if (event.text == Key.Home) {
+                root.set(root.minimum);
+                return accept;
+            }
+            if (event.text == Key.End) {
+                root.set(root.maximum);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    if root.arrows: Arrow {
+        x: 1px;
+        y: 1px;
+        enabled: root.enabled;
+        icon: root.horizontal ? PurrimerIcons.triangle-left-16 : PurrimerIcons.triangle-up-16;
+        step => {
+            root.set(root.value - root.step);
+            root.delta = -root.step;
+            repeat.interval = 400ms;
+            repeat.running = true;
+        }
+        stop => { repeat.running = false; }
+    }
+
+    if root.arrows: Arrow {
+        x: root.horizontal ? root.width - 13px : 1px;
+        y: root.horizontal ? 1px : root.height - 13px;
+        enabled: root.enabled;
+        icon: root.horizontal ? PurrimerIcons.triangle-right-16 : PurrimerIcons.triangle-down-16;
+        step => {
+            root.set(root.value + root.step);
+            root.delta = root.step;
+            repeat.interval = 400ms;
+            repeat.running = true;
+        }
+        stop => { repeat.running = false; }
+    }
+
+    Rectangle {
+        x: root.horizontal ? root.thumb-at : 2px;
+        y: root.horizontal ? 2px : root.thumb-at;
+        width: root.horizontal ? root.thumb-size : root.width - 4px;
+        height: root.horizontal ? root.height - 4px : root.thumb-size;
+        border-radius: min(self.width, self.height) / 2;
+        background: !root.enabled ? {{ "borderColor-muted" | tok }} : thumb-touch.pressed || thumb-touch.has-hover ? {{ "fgColor-muted" | tok }} : {{ "control-borderColor-rest" | tok }};
+        animate background { duration: {{ "duration-fast" | tok }}; }
+        thumb-touch := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    root.drag-from = root.value;
+                    root.drag-thumb-at = root.thumb-at;
+                }
+            }
+            moved => {
+                if (self.pressed) {
+                    root.set(root.drag-from + (root.track-length - root.thumb-size > 0
+                        // The thumb moves under the pointer, so its own shift since the press counts too.
+                        ? (root.thumb-at - root.drag-thumb-at + (root.horizontal ? self.mouse-x - self.pressed-x : self.mouse-y - self.pressed-y)) / (root.track-length - root.thumb-size) * root.range
+                        : 0));
+                }
+            }
+        }
+    }
+
+    if focus.has-focus: Rectangle {
+        x: -4px;
+        y: -4px;
+        width: parent.width + 8px;
+        height: parent.height + 8px;
+        border-radius: 11px;
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+    }
+}

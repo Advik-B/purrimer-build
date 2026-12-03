@@ -1,0 +1,50 @@
+name = "ScrollBar"
+group = "Desktop inputs"
+order = 114
+summary = "A standalone scroll bar for content you scroll yourself, such as canvases, timelines and virtual lists."
+
+[props.value]
+type = "number"
+default = 0
+doc = "Scroll position, from min to max."
+
+[props.min]
+type = "number"
+default = 0
+doc = "Lowest value."
+
+[props.max]
+type = "number"
+default = 99
+doc = "Highest value."
+
+[props.step]
+type = "number"
+default = 1
+doc = "Arrow and arrow-key step."
+
+[props.pageStep]
+type = "number"
+default = 10
+doc = "Page step for a track click and Page Up or Down; it also sets the thumb's share of the track."
+
+[props.orientation]
+type = "enum"
+default = "vertical"
+doc = "Vertical by default, as in Qt."
+values = ["vertical", "horizontal"]
+
+[props.length]
+type = "int"
+default = 160
+doc = "Length in px."
+
+[props.arrows]
+type = "bool"
+default = true
+doc = "Step arrows at the ends; holding one repeats, faster each time."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the bar and ignores input."

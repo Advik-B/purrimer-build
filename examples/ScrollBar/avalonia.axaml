@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Orientation="Horizontal" Spacing="24">
+    <pm:ScrollBar Value="30" PageStep="25" AutomationProperties.Name="Scroll the canvas" />
+    <StackPanel Spacing="16">
+      <pm:ScrollBar Orientation="Horizontal" Length="200" Value="60" PageStep="40" AutomationProperties.Name="Scroll the timeline" />
+      <pm:ScrollBar Orientation="Horizontal" Length="200" ShowArrows="False" PageStep="10" AutomationProperties.Name="Zoom" />
+      <pm:ScrollBar Orientation="Horizontal" Length="200" Value="40" IsEnabled="False" AutomationProperties.Name="Scroll the preview" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>
