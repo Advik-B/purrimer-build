@@ -1,0 +1,48 @@
+.pm-calendar {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-radius: {{ "borderRadius-large" | tok }};
+  background: {{ "bgColor-default" | tok }};
+  box-shadow: {{ "shadow-resting-small" | tok }};
+  user-select: none;
+}
+.pm-calendar--bare { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.pm-calendar__nav { display: flex; align-items: center; gap: 4px; }
+.pm-calendar__title { flex: 1; color: {{ "fgColor-default" | tok }}; font: 600 16px/24px var(--font-heading); text-align: center; }
+.pm-calendar__body { display: flex; flex-direction: column; gap: 2px; }
+.pm-calendar__row { display: grid; grid-template-columns: repeat(7, 32px); gap: 2px; }
+.pm-calendar--weeks .pm-calendar__row { grid-template-columns: 28px repeat(7, 32px); }
+.pm-calendar__weekday,
+.pm-calendar__week {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  color: {{ "fgColor-muted" | tok }};
+  font: 600 12px/16px var(--font-sans);
+}
+.pm-calendar__week { height: 32px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.pm-calendar__head .pm-calendar__week { height: 24px; font-weight: 600; }
+.pm-calendar__day {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: {{ "borderRadius-medium" | tok }};
+  background: transparent;
+  color: {{ "fgColor-default" | tok }};
+  font: 400 14px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pm-calendar--grid .pm-calendar__day { box-shadow: inset 0 0 0 {{ "borderWidth-thin" | tok }} {{ "borderColor-muted" | tok }}; }
+.pm-calendar__day:hover { background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-calendar__day:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: 0; }
+.pm-calendar__day--outside { color: {{ "fgColor-muted" | tok }}; }
+.pm-calendar__day--today { box-shadow: inset 0 0 0 {{ "borderWidth-thin" | tok }} {{ "borderColor-accent-emphasis" | tok }}; font-weight: 600; }
+.pm-calendar__day--selected,
+.pm-calendar__day--selected:hover { background: {{ "bgColor-accent-emphasis" | tok }}; box-shadow: none; color: {{ "fgColor-onEmphasis" | tok }}; font-weight: 600; }
+.pm-calendar__day:disabled { background: transparent; color: {{ "fgColor-disabled" | tok }}; cursor: not-allowed; }

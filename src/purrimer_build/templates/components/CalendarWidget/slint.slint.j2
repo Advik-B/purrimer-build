@@ -1,0 +1,265 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { IconButton } from "icon-button.slint";
+
+// A calendar day. year 0 marks no day.
+export struct PmDate {
+    year: int,
+    month: int,
+    day: int,
+}
+
+// Calendar arithmetic on whole days since 1970-01-01, which Slint can do with floor and mod.
+export global PmDates {
+    pure public function days(d: PmDate) -> int {
+        let y = d.year - (d.month <= 2 ? 1 : 0);
+        let era = floor(y / 400);
+        let yoe = y - era * 400;
+        let doy = floor((153 * (d.month + (d.month > 2 ? -3 : 9)) + 2) / 5) + d.day - 1;
+        let doe = yoe * 365 + floor(yoe / 4) - floor(yoe / 100) + doy;
+        return era * 146097 + doe - 719468;
+    }
+
+    pure public function date(n: int) -> PmDate {
+        let z = n + 719468;
+        let era = floor(z / 146097);
+        let doe = z - era * 146097;
+        let yoe = floor((doe - floor(doe / 1460) + floor(doe / 36524) - floor(doe / 146096)) / 365);
+        let doy = doe - (365 * yoe + floor(yoe / 4) - floor(yoe / 100));
+        let mp = floor((5 * doy + 2) / 153);
+        let m = mp < 10 ? mp + 3 : mp - 9;
+        return { year: yoe + era * 400 + (m <= 2 ? 1 : 0), month: m, day: doy - floor((153 * mp + 2) / 5) + 1 };
+    }
+
+    // 0 Sunday to 6 Saturday.
+    pure public function weekday(n: int) -> int {
+        return mod(n + 4, 7);
+    }
+
+    pure public function days-in(year: int, month: int) -> int {
+        return month == 12 ? 31 : PmDates.days({ year: year, month: month + 1, day: 1 }) - PmDates.days({ year: year, month: month, day: 1 });
+    }
+
+    // Moves by whole months, keeping the day where the new month has it.
+    pure public function add-months(n: int, months: int) -> int {
+        let d = PmDates.date(n);
+        let index = d.year * 12 + d.month - 1 + months;
+        let y = floor(index / 12);
+        let m = index - y * 12 + 1;
+        return PmDates.days({ year: y, month: m, day: min(d.day, PmDates.days-in(y, m)) });
+    }
+
+    pure public function iso-week(thursday: int) -> int {
+        return floor((thursday - PmDates.days({ year: PmDates.date(thursday).year, month: 1, day: 1 })) / 7) + 1;
+    }
+
+    pure public function month-name(month: int) -> string {
+        return {% for name in ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] %}month == {{ loop.index }} ? "{{ name }}" : {% endfor %}"";
+    }
+
+    pure public function weekday-name(weekday: int) -> string {
+        return {% for name in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] %}weekday == {{ loop.index0 }} ? "{{ name }}" : {% endfor %}"";
+    }
+}
+
+// A month grid for picking a day. Arrow keys move by day and week, Page Up and Down by month (with Shift, by year),
+// Home and End to the week's ends, and Enter or Space picks. first-day-of-week is 0 for Sunday to 6 for Saturday.
+// Slint has no clock, so today is set by the caller; year 0 rings no day.
+export component CalendarWidget inherits Rectangle {
+    in-out property <PmDate> value;
+    in property <PmDate> minimum;
+    in property <PmDate> maximum;
+    in property <int> first-day-of-week: 1;
+    in property <bool> show-week-numbers;
+    in property <bool> grid-visible;
+    in property <bool> navigation-bar-visible: true;
+    in property <PmDate> today;
+    // Drops the card, for a calendar inside another surface such as DateTimeEdit's popup.
+    in property <bool> bare;
+    callback selection-changed(PmDate);
+    callback activated(PmDate);
+
+    property <int> selected: root.value.year == 0 ? -999999 : PmDates.days(root.value);
+    property <int> now: root.today.year == 0 ? -999999 : PmDates.days(root.today);
+    property <int> lo: root.minimum.year == 0 ? -999999 : PmDates.days(root.minimum);
+    property <int> hi: root.maximum.year == 0 ? 999999 : PmDates.days(root.maximum);
+    in-out property <int> focus-day: root.value.year != 0 ? PmDates.days(root.value) : root.today.year != 0 ? PmDates.days(root.today) : 20000;
+    property <PmDate> focused: PmDates.date(root.focus-day);
+    property <int> month-start: PmDates.days({ year: root.focused.year, month: root.focused.month, day: 1 });
+    property <int> grid-start: root.month-start - mod(PmDates.weekday(root.month-start) - root.first-day-of-week + 7, 7);
+    property <length> pad: root.bare ? 0px : 9px;
+    property <length> left: root.pad + (root.show-week-numbers ? 30px : 0px);
+    property <length> top: root.pad + (root.navigation-bar-visible ? {{ "control-small-size" | tok }} + 4px : 0px);
+    property <int> hovered: -999999;
+
+    function choose(n: int) {
+        if (n < root.lo || n > root.hi) {
+            return;
+        }
+        root.focus-day = n;
+        root.value = PmDates.date(n);
+        root.selection-changed(root.value);
+        root.activated(root.value);
+    }
+
+    function go(n: int) {
+        if (n >= root.lo && n <= root.hi) {
+            root.focus-day = n;
+        }
+    }
+
+    width: 7 * 32px + 6 * 2px + (root.show-week-numbers ? 30px : 0px) + 2 * root.pad;
+    height: (root.navigation-bar-visible ? {{ "control-small-size" | tok }} + 4px : 0px) + 24px + 6 * 34px + 2 * root.pad;
+    border-radius: root.bare ? 0px : {{ "borderRadius-large" | tok }};
+    background: root.bare ? transparent : {{ "bgColor-default" | tok }};
+    border-width: root.bare ? 0px : {{ "borderWidth-thin" | tok }};
+    border-color: {{ "borderColor-default" | tok }};
+    drop-shadow-offset-y: root.bare ? 0px : {{ "shadow-resting-small" | tok }}.offset-y;
+    drop-shadow-blur: root.bare ? 0px : {{ "shadow-resting-small" | tok }}.blur;
+    drop-shadow-color: root.bare ? transparent : {{ "shadow-resting-small" | tok }}.color;
+    accessible-role: table;
+    accessible-label: PmDates.month-name(root.focused.month) + " " + root.focused.year;
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            let offset = mod(PmDates.weekday(root.focus-day) - root.first-day-of-week + 7, 7);
+            if (event.text == Key.LeftArrow) {
+                root.go(root.focus-day - 1);
+            } else if (event.text == Key.RightArrow) {
+                root.go(root.focus-day + 1);
+            } else if (event.text == Key.UpArrow) {
+                root.go(root.focus-day - 7);
+            } else if (event.text == Key.DownArrow) {
+                root.go(root.focus-day + 7);
+            } else if (event.text == Key.PageUp) {
+                root.go(PmDates.add-months(root.focus-day, event.modifiers.shift ? -12 : -1));
+            } else if (event.text == Key.PageDown) {
+                root.go(PmDates.add-months(root.focus-day, event.modifiers.shift ? 12 : 1));
+            } else if (event.text == Key.Home) {
+                root.go(root.focus-day - offset);
+            } else if (event.text == Key.End) {
+                root.go(root.focus-day + 6 - offset);
+            } else if (event.text == Key.Return || event.text == " ") {
+                root.choose(root.focus-day);
+            } else {
+                return reject;
+            }
+            accept
+        }
+    }
+
+    if root.navigation-bar-visible: Rectangle {
+        x: root.pad;
+        y: root.pad;
+        width: parent.width - 2 * root.pad;
+        height: {{ "control-small-size" | tok }};
+        IconButton {
+            x: 0;
+            icon: PurrimerIcons.chevron-left-16;
+            label: "Previous month";
+            variant: "invisible";
+            size: "small";
+            clicked => { root.focus-day = PmDates.add-months(root.focus-day, -1); }
+        }
+        Text {
+            text: PmDates.month-name(root.focused.month) + " " + root.focused.year;
+            color: {{ "fgColor-default" | tok }};
+            font-family: {{ "text-title-medium" | tok }}.font-family;
+            font-size: 16px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        IconButton {
+            x: parent.width - self.width;
+            icon: PurrimerIcons.chevron-right-16;
+            label: "Next month";
+            variant: "invisible";
+            size: "small";
+            clicked => { root.focus-day = PmDates.add-months(root.focus-day, 1); }
+        }
+    }
+
+    if root.show-week-numbers: Text {
+        x: root.pad;
+        y: root.top;
+        width: 28px;
+        height: 24px;
+        text: "Wk";
+        color: {{ "fgColor-muted" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 12px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    for col in 7: Text {
+        x: root.left + col * 34px;
+        y: root.top;
+        width: 32px;
+        height: 24px;
+        text: PmDates.weekday-name(PmDates.weekday(root.grid-start + col));
+        color: {{ "fgColor-muted" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 12px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    for row in root.show-week-numbers ? 6 : 0: Text {
+        x: root.pad;
+        y: root.top + 26px + row * 34px;
+        width: 28px;
+        height: 32px;
+        text: PmDates.iso-week(root.grid-start + row * 7 + mod(4 - root.first-day-of-week + 7, 7));
+        color: {{ "fgColor-muted" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 12px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    for i in 42: cell := Rectangle {
+        property <int> n: root.grid-start + i;
+        property <PmDate> d: PmDates.date(self.n);
+        property <bool> is-selected: self.n == root.selected;
+        property <bool> is-today: self.n == root.now;
+        property <bool> live: self.n >= root.lo && self.n <= root.hi;
+        x: root.left + mod(i, 7) * 34px;
+        y: root.top + 26px + floor(i / 7) * 34px;
+        width: 32px;
+        height: 32px;
+        border-radius: {{ "borderRadius-medium" | tok }};
+        background: self.is-selected ? {{ "bgColor-accent-emphasis" | tok }} : day-touch.has-hover && self.live ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+        border-width: !self.is-selected && (self.is-today || root.grid-visible) ? {{ "borderWidth-thin" | tok }} : 0px;
+        border-color: self.is-today ? {{ "borderColor-accent-emphasis" | tok }} : {{ "borderColor-muted" | tok }};
+        accessible-role: button;
+        accessible-checkable: true;
+        accessible-checked: self.is-selected;
+        accessible-label: PmDates.month-name(self.d.month) + " " + self.d.day + ", " + self.d.year;
+        Text {
+            text: parent.d.day;
+            color: !parent.live ? {{ "fgColor-disabled" | tok }} : parent.is-selected ? {{ "fgColor-onEmphasis" | tok }}
+                : parent.d.month != root.focused.month ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }};
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 14px;
+            font-weight: parent.is-selected || parent.is-today ? 600 : 400;
+        }
+        if focus.has-focus && cell.n == root.focus-day: Rectangle {
+            border-radius: parent.border-radius;
+            border-width: {{ "borderWidth-thick" | tok }};
+            border-color: {{ "focus-outlineColor" | tok }};
+        }
+        day-touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                focus.focus();
+                root.choose(parent.n);
+            }
+        }
+    }
+}

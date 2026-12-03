@@ -1,0 +1,45 @@
+name = "CalendarWidget"
+group = "Desktop inputs"
+order = 118
+summary = "A month grid for picking a day, with keyboard navigation by day, week, month and year."
+requires = ["IconButton"]
+
+[props.value]
+type = "date"
+default = ""
+doc = "The selected day."
+
+[props.min]
+type = "date"
+default = ""
+doc = "Earliest day that can be picked."
+
+[props.max]
+type = "date"
+default = ""
+doc = "Latest day that can be picked."
+
+[props.firstDayOfWeek]
+type = "int"
+default = 1
+doc = "0 Sunday to 6 Saturday; 1 is Monday."
+
+[props.showWeekNumbers]
+type = "bool"
+default = false
+doc = "ISO week numbers down the left."
+
+[props.gridVisible]
+type = "bool"
+default = false
+doc = "A hairline around every day."
+
+[props.navigationBarVisible]
+type = "bool"
+default = true
+doc = "The month title with previous and next buttons."
+
+[props.today]
+type = "date"
+default = ""
+doc = "The day ringed as today; empty uses the real date. Set it for screenshots and tests."

@@ -1,0 +1,274 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QDate, QLocale, QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QFont, QPainter, QPen
+from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from ..icons import paint_icon
+from ..theme import theme
+
+DAY = 32
+GAP = 2
+PAD = 8
+NAV = {{ px("control-small-size") | int }}
+HEAD = 24
+WEEK_COL = 28
+RADIUS = {{ px("borderRadius-medium") | num }}
+CARD_RADIUS = {{ px("borderRadius-large") | num }}
+
+
+def iso_week(d: QDate) -> int:
+    return d.weekNumber()[0]
+
+
+def add_months(d: QDate, n: int) -> QDate:
+    """Moves by whole months, keeping the day where the new month has it."""
+    first = QDate(d.year(), d.month(), 1).addMonths(n)
+    return QDate(first.year(), first.month(), min(d.day(), first.daysInMonth()))
+
+
+class CalendarWidget(QWidget):
+    """A month grid for picking a day. Arrow keys move by day and week, Page Up and Down by month (with Shift, by year),
+    Home and End to the week's ends, and Enter or Space picks. Days use QDate; first_day_of_week is 0 for Sunday to 6
+    for Saturday."""
+
+    selection_changed = Signal(QDate)
+    activated = Signal(QDate)
+
+    def __init__(self, value: QDate | None = None, minimum: QDate | None = None, maximum: QDate | None = None,
+                 first_day_of_week: int = 1, show_week_numbers: bool = False, grid_visible: bool = False,
+                 navigation_bar_visible: bool = True, today: QDate | None = None, bare: bool = False,
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._value = value
+        self._min = minimum
+        self._max = maximum
+        self._first = first_day_of_week
+        self._weeks = show_week_numbers
+        self._grid = grid_visible
+        self._nav = navigation_bar_visible
+        self._today = today
+        self._bare = bare
+        self._focus = value or self.today()
+        self._hover: QDate | str | None = None
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setMouseTracking(True)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName("Calendar")
+        if not bare:
+            theme.apply_shadow(self, {{ "shadow-resting-small" | tok }})
+        theme.changed.connect(self._restyle)
+
+    def _restyle(self) -> None:
+        if not self._bare:
+            theme.apply_shadow(self, {{ "shadow-resting-small" | tok }})
+        self.update()
+
+    def value(self) -> QDate | None:
+        return self._value
+
+    def set_value(self, day: QDate | None) -> None:
+        self._value = day
+        if day is not None:
+            self._focus = day
+        self.update()
+
+    def today(self) -> QDate:
+        return self._today or QDate.currentDate()
+
+    def _pad(self) -> int:
+        return 0 if self._bare else PAD + 1
+
+    def _left(self) -> float:
+        return self._pad() + (WEEK_COL + GAP if self._weeks else 0)
+
+    def _top(self) -> float:
+        return self._pad() + (NAV + 4 if self._nav else 0)
+
+    def sizeHint(self) -> QSize:
+        width = 7 * DAY + 6 * GAP + (WEEK_COL + GAP if self._weeks else 0) + 2 * self._pad()
+        height = (NAV + 4 if self._nav else 0) + HEAD + 6 * (GAP + DAY) + 2 * self._pad()
+        return QSize(width, height)
+
+    def minimumSizeHint(self) -> QSize:
+        return self.sizeHint()
+
+    def _grid_start(self) -> QDate:
+        start = QDate(self._focus.year(), self._focus.month(), 1)
+        return start.addDays(-((start.dayOfWeek() % 7 - self._first + 7) % 7))
+
+    def _cell(self, row: int, col: int) -> QRectF:
+        return QRectF(self._left() + col * (DAY + GAP), self._top() + HEAD + GAP + row * (DAY + GAP), DAY, DAY)
+
+    def _nav_rects(self) -> tuple[QRectF, QRectF]:
+        width = self.sizeHint().width()
+        p = self._pad()
+        return QRectF(p, p, NAV, NAV), QRectF(width - p - NAV, p, NAV, NAV)
+
+    def _in_range(self, d: QDate) -> bool:
+        return (self._min is None or d >= self._min) and (self._max is None or d <= self._max)
+
+    def _hit(self, pos: QPointF) -> QDate | str | None:
+        if self._nav:
+            back, forward = self._nav_rects()
+            if back.contains(pos):
+                return "back"
+            if forward.contains(pos):
+                return "forward"
+        start = self._grid_start()
+        for row in range(6):
+            for col in range(7):
+                if self._cell(row, col).contains(pos):
+                    return start.addDays(row * 7 + col)
+        return None
+
+    def mouseMoveEvent(self, event) -> None:
+        hit = self._hit(event.position())
+        if hit != self._hover:
+            self._hover = hit
+            self.update()
+
+    def leaveEvent(self, event) -> None:
+        self._hover = None
+        self.update()
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        hit = self._hit(event.position())
+        if hit == "back":
+            self._focus = add_months(self._focus, -1)
+        elif hit == "forward":
+            self._focus = add_months(self._focus, 1)
+        elif isinstance(hit, QDate):
+            self._choose(hit)
+        self.update()
+
+    def _choose(self, d: QDate) -> None:
+        if not self._in_range(d):
+            return
+        self._focus = d
+        self._value = d
+        self.update()
+        self.selection_changed.emit(d)
+        self.activated.emit(d)
+
+    def keyPressEvent(self, event) -> None:
+        f = self._focus
+        offset = (f.dayOfWeek() % 7 - self._first + 7) % 7
+        shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+        moves = {
+            Qt.Key.Key_Left: f.addDays(-1),
+            Qt.Key.Key_Right: f.addDays(1),
+            Qt.Key.Key_Up: f.addDays(-7),
+            Qt.Key.Key_Down: f.addDays(7),
+            Qt.Key.Key_PageUp: add_months(f, -12 if shift else -1),
+            Qt.Key.Key_PageDown: add_months(f, 12 if shift else 1),
+            Qt.Key.Key_Home: f.addDays(-offset),
+            Qt.Key.Key_End: f.addDays(6 - offset),
+        }
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self._choose(f)
+        elif event.key() in moves:
+            d = moves[event.key()]
+            if self._in_range(d):
+                self._focus = d
+                self.update()
+        else:
+            super().keyPressEvent(event)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        size = self.sizeHint()
+        if not self._bare:
+            painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1))
+            painter.setBrush(theme.color({{ "bgColor-default" | tok }}))
+            painter.drawRoundedRect(QRectF(0.5, 0.5, size.width() - 1, size.height() - 1), CARD_RADIUS, CARD_RADIUS)
+
+        locale = QLocale(QLocale.Language.English, QLocale.Country.UnitedStates)
+        muted = theme.color({{ "fgColor-muted" | tok }})
+        if self._nav:
+            back, forward = self._nav_rects()
+            for name, rect, key in (("chevron-left", back, "back"), ("chevron-right", forward, "forward")):
+                if self._hover == key:
+                    painter.setPen(Qt.PenStyle.NoPen)
+                    painter.setBrush(theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+                    painter.drawRoundedRect(rect, RADIUS, RADIUS)
+                ink = {{ "fgColor-default" | tok }} if self._hover == key else {{ "fgColor-muted" | tok }}
+                paint_icon(painter, QRectF(rect.center().x() - 8, rect.center().y() - 8, 16, 16), name, theme.color(ink))
+            title = theme.font({{ "text-title-medium" | tok }})
+            title.setPixelSize(16)
+            title.setWeight(QFont.Weight.DemiBold)
+            painter.setFont(title)
+            painter.setPen(theme.color({{ "fgColor-default" | tok }}))
+            text = locale.toString(self._focus, "MMMM yyyy")
+            painter.drawText(QRectF(back.right(), back.top(), forward.left() - back.right(), NAV), Qt.AlignmentFlag.AlignCenter, text)
+
+        small = theme.font({{ "text-body-small" | tok }})
+        small.setPixelSize(12)
+        small.setWeight(QFont.Weight.DemiBold)
+        painter.setFont(small)
+        painter.setPen(muted)
+        start = self._grid_start()
+        top = self._top()
+        if self._weeks:
+            painter.drawText(QRectF(self._pad(), top, WEEK_COL, HEAD), Qt.AlignmentFlag.AlignCenter, "Wk")
+        for col in range(7):
+            name = locale.dayName(start.addDays(col).dayOfWeek(), QLocale.FormatType.ShortFormat)
+            painter.drawText(QRectF(self._left() + col * (DAY + GAP), top, DAY, HEAD), Qt.AlignmentFlag.AlignCenter, name)
+
+        day_font = theme.font({{ "text-body-medium" | tok }})
+        day_font.setPixelSize(14)
+        day_font.setFeature(QFont.Tag("tnum"), 1)
+        bold = QFont(day_font)
+        bold.setWeight(QFont.Weight.DemiBold)
+        week_font = QFont(small)
+        week_font.setWeight(QFont.Weight.Normal)
+        week_font.setFeature(QFont.Tag("tnum"), 1)
+        today = self.today()
+        for row in range(6):
+            if self._weeks:
+                painter.setFont(week_font)
+                painter.setPen(muted)
+                thursday = start.addDays(row * 7 + (4 - self._first + 7) % 7)
+                rect = QRectF(self._pad(), self._cell(row, 0).top(), WEEK_COL, DAY)
+                painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(iso_week(thursday)))
+            for col in range(7):
+                d = start.addDays(row * 7 + col)
+                rect = self._cell(row, col)
+                selected = self._value is not None and d == self._value
+                is_today = d == today
+                enabled = self._in_range(d)
+                painter.setPen(Qt.PenStyle.NoPen)
+                if selected:
+                    painter.setBrush(theme.color({{ "bgColor-accent-emphasis" | tok }}))
+                    painter.drawRoundedRect(rect, RADIUS, RADIUS)
+                else:
+                    if enabled and self._hover == d:
+                        painter.setBrush(theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+                        painter.drawRoundedRect(rect, RADIUS, RADIUS)
+                    ring = {{ "borderColor-accent-emphasis" | tok }} if is_today else {{ "borderColor-muted" | tok }} if self._grid else None
+                    if ring:
+                        painter.setPen(QPen(theme.color(ring), 1))
+                        painter.setBrush(Qt.BrushStyle.NoBrush)
+                        painter.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), RADIUS - 0.5, RADIUS - 0.5)
+                if not enabled:
+                    ink = {{ "fgColor-disabled" | tok }}
+                elif selected:
+                    ink = {{ "fgColor-onEmphasis" | tok }}
+                elif d.month() != self._focus.month():
+                    ink = {{ "fgColor-muted" | tok }}
+                else:
+                    ink = {{ "fgColor-default" | tok }}
+                painter.setFont(bold if selected or is_today else day_font)
+                painter.setPen(theme.color(ink))
+                painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(d.day()))
+                if self.hasFocus() and d == self._focus:
+                    painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), RADIUS - 1, RADIUS - 1)

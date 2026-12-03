@@ -1,0 +1,250 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Effects
+
+// A month grid for picking a day. Arrow keys move by day and week, Page Up and Down by month (with Shift, by year),
+// Home and End to the week's ends, and Enter or Space picks. Days are JavaScript Dates at local midnight;
+// firstDayOfWeek is 0 for Sunday to 6 for Saturday.
+Item {
+    id: root
+    property var value: null
+    property var min: null
+    property var max: null
+    property int firstDayOfWeek: 1
+    property bool showWeekNumbers: false
+    property bool gridVisible: false
+    property bool navigationBarVisible: true
+    // The day ringed as today; null uses the real date. Set it for screenshots and tests.
+    property var today: null
+    // Drops the card, for a calendar inside another surface such as DateTimeEdit's popup.
+    property bool bare: false
+    signal selectionChanged(var day)
+    signal activated(var day)
+
+    readonly property int pad: bare ? 0 : 9
+    readonly property var now: day(today) || day(new Date())
+    property var focusDay: day(value) || now
+    onValueChanged: if (day(value)) focusDay = day(value)
+    readonly property var gridStart: {
+        const first = new Date(focusDay.getFullYear(), focusDay.getMonth(), 1)
+        return addDays(first, -((first.getDay() - firstDayOfWeek + 7) % 7))
+    }
+
+    implicitWidth: 7 * 32 + 6 * 2 + (showWeekNumbers ? 30 : 0) + 2 * pad
+    implicitHeight: (navigationBarVisible ? {{ "control-small-size" | tok }} + 4 : 0) + 24 + 6 * 34 + 2 * pad
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Table
+    Accessible.name: title.text
+
+    function day(d) {
+        if (!d) return null
+        if (typeof d === "string") {
+            const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d)
+            return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null
+        }
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate())
+    }
+    function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) }
+    // Moves by whole months, keeping the day where the new month has it.
+    function addMonths(d, n) {
+        const first = new Date(d.getFullYear(), d.getMonth() + n, 1)
+        const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+        return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), days))
+    }
+    function same(a, b) { return !!a && !!b && a.getTime() === b.getTime() }
+    function inRange(d) { return (!day(min) || d >= day(min)) && (!day(max) || d <= day(max)) }
+    function isoWeek(d) {
+        const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+        const wd = t.getUTCDay() || 7
+        t.setUTCDate(t.getUTCDate() + 4 - wd)
+        const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1))
+        return Math.ceil(((t - y0) / 86400000 + 1) / 7)
+    }
+    function choose(d) {
+        if (!inRange(d)) return
+        focusDay = d
+        value = d
+        selectionChanged(d)
+        activated(d)
+    }
+
+    Keys.onPressed: (event) => {
+        const f = focusDay
+        const offset = (f.getDay() - firstDayOfWeek + 7) % 7
+        const shift = event.modifiers & Qt.ShiftModifier
+        let d = null
+        if (event.key === Qt.Key_Left) d = addDays(f, -1)
+        else if (event.key === Qt.Key_Right) d = addDays(f, 1)
+        else if (event.key === Qt.Key_Up) d = addDays(f, -7)
+        else if (event.key === Qt.Key_Down) d = addDays(f, 7)
+        else if (event.key === Qt.Key_PageUp) d = addMonths(f, shift ? -12 : -1)
+        else if (event.key === Qt.Key_PageDown) d = addMonths(f, shift ? 12 : 1)
+        else if (event.key === Qt.Key_Home) d = addDays(f, -offset)
+        else if (event.key === Qt.Key_End) d = addDays(f, 6 - offset)
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+            choose(f)
+            event.accepted = true
+            return
+        }
+        if (d === null) return
+        if (inRange(d)) focusDay = d
+        event.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.fill: parent
+        visible: !root.bare
+        radius: {{ "borderRadius-large" | tok }}
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        layer.enabled: !root.bare
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: {{ "overlay-backdrop-bgColor" | tok }}
+            shadowVerticalOffset: 1
+            shadowBlur: 0.15
+        }
+    }
+
+    Item {
+        id: nav
+        visible: root.navigationBarVisible
+        x: root.pad
+        y: root.pad
+        width: root.width - 2 * root.pad
+        height: {{ "control-small-size" | tok }}
+        IconButton {
+            iconName: "chevron-left"
+            label: "Previous month"
+            variant: "invisible"
+            size: "small"
+            focusPolicy: Qt.NoFocus
+            onClicked: root.focusDay = root.addMonths(root.focusDay, -1)
+        }
+        Text {
+            id: title
+            anchors.centerIn: parent
+            text: Qt.locale("en_US").monthName(root.focusDay.getMonth(), Locale.LongFormat) + " " + root.focusDay.getFullYear()
+            color: {{ "fgColor-default" | tok }}
+            font.family: {{ "text-title-medium" | tok }}.family
+            font.pixelSize: 16
+            font.weight: Font.DemiBold
+        }
+        IconButton {
+            anchors.right: parent.right
+            iconName: "chevron-right"
+            label: "Next month"
+            variant: "invisible"
+            size: "small"
+            focusPolicy: Qt.NoFocus
+            onClicked: root.focusDay = root.addMonths(root.focusDay, 1)
+        }
+    }
+
+    Column {
+        x: root.pad
+        y: root.pad + (root.navigationBarVisible ? nav.height + 4 : 0)
+        spacing: 2
+
+        Row {
+            spacing: 2
+            Text {
+                visible: root.showWeekNumbers
+                width: 28
+                height: 24
+                text: "Wk"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: {{ "fgColor-muted" | tok }}
+                font.family: {{ "text-body-medium" | tok }}.family
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+            }
+            Repeater {
+                model: 7
+                Text {
+                    required property int index
+                    width: 32
+                    height: 24
+                    text: Qt.locale("en_US").dayName(root.addDays(root.gridStart, index).getDay(), Locale.ShortFormat)
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: {{ "fgColor-muted" | tok }}
+                    font.family: {{ "text-body-medium" | tok }}.family
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
+
+        Repeater {
+            model: 6
+            Row {
+                id: week
+                required property int index
+                spacing: 2
+                Text {
+                    visible: root.showWeekNumbers
+                    width: 28
+                    height: 32
+                    text: root.isoWeek(root.addDays(root.gridStart, week.index * 7 + (4 - root.firstDayOfWeek + 7) % 7))
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: {{ "fgColor-muted" | tok }}
+                    font.family: {{ "text-body-medium" | tok }}.family
+                    font.pixelSize: 12
+                    font.features: { "tnum": 1 }
+                }
+                Repeater {
+                    model: 7
+                    Rectangle {
+                        id: cell
+                        required property int index
+                        readonly property var date: root.addDays(root.gridStart, week.index * 7 + index)
+                        readonly property bool selected: root.same(date, root.day(root.value))
+                        readonly property bool isToday: root.same(date, root.now)
+                        readonly property bool enabledDay: root.inRange(date)
+                        width: 32
+                        height: 32
+                        radius: {{ "borderRadius-medium" | tok }}
+                        color: selected ? {{ "bgColor-accent-emphasis" | tok }} : hover.hovered && enabledDay ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                        border.width: !selected && (isToday || root.gridVisible) ? {{ "borderWidth-thin" | tok }} : 0
+                        border.color: isToday ? {{ "borderColor-accent-emphasis" | tok }} : {{ "borderColor-muted" | tok }}
+                        Accessible.role: Accessible.Cell
+                        Accessible.name: date.toDateString()
+                        Accessible.selected: selected
+                        Text {
+                            anchors.centerIn: parent
+                            text: cell.date.getDate()
+                            color: !cell.enabledDay ? {{ "fgColor-disabled" | tok }} : cell.selected ? {{ "fgColor-onEmphasis" | tok }}
+                                 : cell.date.getMonth() !== root.focusDay.getMonth() ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }}
+                            font.family: {{ "text-body-medium" | tok }}.family
+                            font.pixelSize: 14
+                            font.weight: cell.selected || cell.isToday ? Font.DemiBold : Font.Normal
+                            font.features: { "tnum": 1 }
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: "transparent"
+                            border.width: {{ "borderWidth-thick" | tok }}
+                            border.color: {{ "focus-outlineColor" | tok }}
+                            visible: root.activeFocus && root.same(cell.date, root.focusDay)
+                        }
+                        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            onTapped: {
+                                root.forceActiveFocus()
+                                root.choose(cell.date)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

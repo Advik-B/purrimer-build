@@ -1,0 +1,348 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// A month grid for picking a day. Arrow keys move by day and week, Page Up and Down by month (with Shift, by year),
+// Home and End to the week's ends, and Enter or Space picks. Days are DateTime dates; FirstDayOfWeek is Sunday to
+// Saturday.
+[PseudoClasses(":bare")]
+public class CalendarWidget : TemplatedControl
+{
+    private const double Day = 32;
+    private const double Gap = 2;
+    private const double Pad = 9;
+    private const double Nav = {{ px("control-small-size") | num }};
+    private const double Head = 24;
+    private const double WeekCol = 28;
+    private const double Radius = {{ px("borderRadius-medium") | num }};
+
+    public static readonly StyledProperty<DateTime?> ValueProperty =
+        AvaloniaProperty.Register<CalendarWidget, DateTime?>(nameof(Value), defaultBindingMode: global::Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<DateTime?> MinimumProperty =
+        AvaloniaProperty.Register<CalendarWidget, DateTime?>(nameof(Minimum));
+
+    public static readonly StyledProperty<DateTime?> MaximumProperty =
+        AvaloniaProperty.Register<CalendarWidget, DateTime?>(nameof(Maximum));
+
+    public static readonly StyledProperty<DayOfWeek> FirstDayOfWeekProperty =
+        AvaloniaProperty.Register<CalendarWidget, DayOfWeek>(nameof(FirstDayOfWeek), DayOfWeek.Monday);
+
+    public static readonly StyledProperty<bool> ShowWeekNumbersProperty =
+        AvaloniaProperty.Register<CalendarWidget, bool>(nameof(ShowWeekNumbers));
+
+    public static readonly StyledProperty<bool> GridVisibleProperty =
+        AvaloniaProperty.Register<CalendarWidget, bool>(nameof(GridVisible));
+
+    public static readonly StyledProperty<bool> NavigationBarVisibleProperty =
+        AvaloniaProperty.Register<CalendarWidget, bool>(nameof(NavigationBarVisible), true);
+
+    public static readonly StyledProperty<DateTime?> TodayProperty =
+        AvaloniaProperty.Register<CalendarWidget, DateTime?>(nameof(Today));
+
+    public static readonly StyledProperty<bool> BareProperty =
+        AvaloniaProperty.Register<CalendarWidget, bool>(nameof(Bare));
+
+    public static readonly RoutedEvent<RoutedEventArgs> SelectionChangedEvent =
+        RoutedEvent.Register<CalendarWidget, RoutedEventArgs>(nameof(SelectionChanged), RoutingStrategies.Bubble);
+
+    public static readonly RoutedEvent<RoutedEventArgs> ActivatedEvent =
+        RoutedEvent.Register<CalendarWidget, RoutedEventArgs>(nameof(Activated), RoutingStrategies.Bubble);
+
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
+
+    private DateTime _focus;
+    private object? _hover;
+
+    static CalendarWidget()
+    {
+        FocusableProperty.OverrideDefaultValue<CalendarWidget>(true);
+        AffectsMeasure<CalendarWidget>(ShowWeekNumbersProperty, NavigationBarVisibleProperty, BareProperty);
+        AffectsRender<CalendarWidget>(IsFocusedProperty, ValueProperty, MinimumProperty, MaximumProperty, FirstDayOfWeekProperty,
+            ShowWeekNumbersProperty, GridVisibleProperty, NavigationBarVisibleProperty, TodayProperty, BareProperty);
+        BareProperty.Changed.AddClassHandler<CalendarWidget>((c, e) => c.PseudoClasses.Set(":bare", e.NewValue is true));
+        ValueProperty.Changed.AddClassHandler<CalendarWidget>((c, e) =>
+        {
+            if (e.NewValue is DateTime d)
+                c._focus = d.Date;
+        });
+    }
+
+    public CalendarWidget()
+    {
+        _focus = DateTime.Today;
+        AutomationProperties.SetName(this, "Calendar");
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    public DateTime? Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public DateTime? Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
+    public DateTime? Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    public DayOfWeek FirstDayOfWeek { get => GetValue(FirstDayOfWeekProperty); set => SetValue(FirstDayOfWeekProperty, value); }
+    public bool ShowWeekNumbers { get => GetValue(ShowWeekNumbersProperty); set => SetValue(ShowWeekNumbersProperty, value); }
+    public bool GridVisible { get => GetValue(GridVisibleProperty); set => SetValue(GridVisibleProperty, value); }
+    public bool NavigationBarVisible { get => GetValue(NavigationBarVisibleProperty); set => SetValue(NavigationBarVisibleProperty, value); }
+
+    // The day ringed as today; null uses the real date. Set it for screenshots and tests.
+    public DateTime? Today { get => GetValue(TodayProperty); set => SetValue(TodayProperty, value); }
+
+    // Drops the card, for a calendar inside another surface such as DateTimeEdit's popup.
+    public bool Bare { get => GetValue(BareProperty); set => SetValue(BareProperty, value); }
+
+    public event EventHandler<RoutedEventArgs>? SelectionChanged
+    {
+        add => AddHandler(SelectionChangedEvent, value);
+        remove => RemoveHandler(SelectionChangedEvent, value);
+    }
+
+    public event EventHandler<RoutedEventArgs>? Activated
+    {
+        add => AddHandler(ActivatedEvent, value);
+        remove => RemoveHandler(ActivatedEvent, value);
+    }
+
+    // The month on show, as any day in it.
+    public DateTime FocusDay => _focus;
+
+    private double Inset => Bare ? 0 : Pad;
+    private double Left => Inset + (ShowWeekNumbers ? WeekCol + Gap : 0);
+    private double Top => Inset + (NavigationBarVisible ? Nav + 4 : 0);
+    private DateTime Now => (Today ?? DateTime.Today).Date;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _focus = (Value ?? Today ?? DateTime.Today).Date;
+    }
+
+    protected override Size MeasureOverride(Size availableSize) =>
+        new(7 * Day + 6 * Gap + (ShowWeekNumbers ? WeekCol + Gap : 0) + 2 * Inset,
+            (NavigationBarVisible ? Nav + 4 : 0) + Head + 6 * (Gap + Day) + 2 * Inset);
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        base.ArrangeOverride(finalSize);
+        return finalSize;
+    }
+
+    private DateTime GridStart
+    {
+        get
+        {
+            var first = new DateTime(_focus.Year, _focus.Month, 1);
+            return first.AddDays(-(((int)first.DayOfWeek - (int)FirstDayOfWeek + 7) % 7));
+        }
+    }
+
+    private Rect Cell(int row, int col) => new(Left + col * (Day + Gap), Top + Head + Gap + row * (Day + Gap), Day, Day);
+
+    private (Rect Back, Rect Forward) NavRects() =>
+        (new Rect(Inset, Inset, Nav, Nav), new Rect(DesiredSize.Width - Inset - Nav, Inset, Nav, Nav));
+
+    private bool InRange(DateTime d) => (Minimum is null || d >= Minimum.Value.Date) && (Maximum is null || d <= Maximum.Value.Date);
+
+    // Moves by whole months, keeping the day where the new month has it.
+    private static DateTime AddMonths(DateTime d, int n)
+    {
+        var first = new DateTime(d.Year, d.Month, 1).AddMonths(n);
+        return new DateTime(first.Year, first.Month, Math.Min(d.Day, DateTime.DaysInMonth(first.Year, first.Month)));
+    }
+
+    private object? Hit(Point p)
+    {
+        if (NavigationBarVisible)
+        {
+            var (back, forward) = NavRects();
+            if (back.Contains(p))
+                return "back";
+            if (forward.Contains(p))
+                return "forward";
+        }
+        var start = GridStart;
+        for (var row = 0; row < 6; row++)
+            for (var col = 0; col < 7; col++)
+                if (Cell(row, col).Contains(p))
+                    return start.AddDays(row * 7 + col);
+        return null;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var hit = Hit(e.GetPosition(this));
+        if (!Equals(hit, _hover))
+        {
+            _hover = hit;
+            Cursor = hit is null ? Cursor.Default : new Cursor(StandardCursorType.Hand);
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        _hover = null;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        Focus();
+        switch (Hit(e.GetPosition(this)))
+        {
+            case "back":
+                _focus = AddMonths(_focus, -1);
+                break;
+            case "forward":
+                _focus = AddMonths(_focus, 1);
+                break;
+            case DateTime d:
+                Choose(d);
+                break;
+        }
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    private void Choose(DateTime d)
+    {
+        if (!InRange(d))
+            return;
+        _focus = d;
+        SetCurrentValue(ValueProperty, d);
+        RaiseEvent(new RoutedEventArgs(SelectionChangedEvent));
+        RaiseEvent(new RoutedEventArgs(ActivatedEvent));
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        var f = _focus;
+        var offset = ((int)f.DayOfWeek - (int)FirstDayOfWeek + 7) % 7;
+        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        DateTime? next = e.Key switch
+        {
+            Key.Left => f.AddDays(-1),
+            Key.Right => f.AddDays(1),
+            Key.Up => f.AddDays(-7),
+            Key.Down => f.AddDays(7),
+            Key.PageUp => AddMonths(f, shift ? -12 : -1),
+            Key.PageDown => AddMonths(f, shift ? 12 : 1),
+            Key.Home => f.AddDays(-offset),
+            Key.End => f.AddDays(6 - offset),
+            _ => null,
+        };
+        if (e.Key is Key.Enter or Key.Space)
+        {
+            Choose(f);
+            e.Handled = true;
+        }
+        else if (next is DateTime d)
+        {
+            if (InRange(d))
+            {
+                _focus = d;
+                InvalidateVisual();
+            }
+            e.Handled = true;
+        }
+        base.OnKeyDown(e);
+    }
+
+    private IBrush? Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var v) ? v as IBrush : null;
+
+    private void Glyph(DrawingContext context, string name, Rect box, IBrush? ink)
+    {
+        if (!this.TryFindResource(Icon.ResourceKey(name, 16), out var found) || found is not Geometry geometry)
+            return;
+        using (context.PushTransform(Matrix.CreateTranslation(box.X, box.Y)))
+            context.DrawGeometry(ink, null, geometry);
+    }
+
+    private FormattedText Text(string text, double size, FontWeight weight, IBrush? ink, FontFamily? family = null) =>
+        new(text, English, FlowDirection.LeftToRight, new Typeface(family ?? FontFamily, FontStyle.Normal, weight), size, ink);
+
+    private static void Centre(DrawingContext context, FormattedText text, Rect box) =>
+        context.DrawText(text, new Point(box.X + (box.Width - text.Width) / 2, box.Y + (box.Height - text.Height) / 2));
+
+    public override void Render(DrawingContext context)
+    {
+        if (!Bare)
+            context.DrawRectangle(Background, null, new Rect(Bounds.Size), CornerRadius.TopLeft, CornerRadius.TopLeft);
+
+        var muted = Brush("{{ "Pm" ~ ("fgColor-muted" | pascal) }}");
+        var hoverFill = Brush("{{ "Pm" ~ ("control-transparent-bgColor-hover" | pascal) }}");
+        if (NavigationBarVisible)
+        {
+            var (back, forward) = NavRects();
+            foreach (var (name, rect, key) in new[] { ("chevron-left", back, "back"), ("chevron-right", forward, "forward") })
+            {
+                var over = Equals(_hover, key);
+                if (over)
+                    context.DrawRectangle(hoverFill, null, rect, Radius, Radius);
+                Glyph(context, name, new Rect(rect.Center.X - 8, rect.Center.Y - 8, 16, 16),
+                    over ? Brush("{{ "Pm" ~ ("fgColor-default" | pascal) }}") : muted);
+            }
+            var title = Text(_focus.ToString("MMMM yyyy", English), 16, FontWeight.SemiBold, Brush("{{ "Pm" ~ ("fgColor-default" | pascal) }}"),
+                this.TryFindResource("PmFontHeading", out var heading) ? heading as FontFamily : null);
+            Centre(context, title, new Rect(back.Right, back.Top, forward.Left - back.Right, Nav));
+        }
+
+        var start = GridStart;
+        if (ShowWeekNumbers)
+            Centre(context, Text("Wk", 12, FontWeight.SemiBold, muted), new Rect(Inset, Top, WeekCol, Head));
+        for (var col = 0; col < 7; col++)
+            Centre(context, Text(English.DateTimeFormat.AbbreviatedDayNames[(int)start.AddDays(col).DayOfWeek], 12, FontWeight.SemiBold, muted),
+                new Rect(Left + col * (Day + Gap), Top, Day, Head));
+
+        var now = Now;
+        var value = Value?.Date;
+        for (var row = 0; row < 6; row++)
+        {
+            if (ShowWeekNumbers)
+            {
+                var thursday = start.AddDays(row * 7 + (4 - (int)FirstDayOfWeek + 7) % 7);
+                var week = ISOWeek.GetWeekOfYear(thursday);
+                Centre(context, Text(week.ToString(English), 12, FontWeight.Normal, muted), new Rect(Inset, Cell(row, 0).Top, WeekCol, Day));
+            }
+            for (var col = 0; col < 7; col++)
+            {
+                var d = start.AddDays(row * 7 + col);
+                var rect = Cell(row, col);
+                var selected = value == d;
+                var isToday = d == now;
+                var enabled = InRange(d);
+                if (selected)
+                    context.DrawRectangle(Brush("{{ "Pm" ~ ("bgColor-accent-emphasis" | pascal) }}"), null, rect, Radius, Radius);
+                else
+                {
+                    if (enabled && Equals(_hover, d))
+                        context.DrawRectangle(hoverFill, null, rect, Radius, Radius);
+                    var ring = isToday ? "{{ "Pm" ~ ("borderColor-accent-emphasis" | pascal) }}" : GridVisible ? "{{ "Pm" ~ ("borderColor-muted" | pascal) }}" : null;
+                    if (ring is not null)
+                        context.DrawRectangle(null, new Pen(Brush(ring), 1), rect.Deflate(0.5), Radius - 0.5, Radius - 0.5);
+                }
+                var ink = !enabled ? "{{ "Pm" ~ ("fgColor-disabled" | pascal) }}"
+                    : selected ? "{{ "Pm" ~ ("fgColor-onEmphasis" | pascal) }}"
+                    : d.Month != _focus.Month ? "{{ "Pm" ~ ("fgColor-muted" | pascal) }}"
+                    : "{{ "Pm" ~ ("fgColor-default" | pascal) }}";
+                Centre(context, Text(d.Day.ToString(English), 14, selected || isToday ? FontWeight.SemiBold : FontWeight.Normal, Brush(ink)), rect);
+                if (IsFocused && d == _focus)
+                    context.DrawRectangle(null, new Pen(Brush("{{ "Pm" ~ ("focus-outlineColor" | pascal) }}"), 2), rect.Deflate(1), Radius - 1, Radius - 1);
+            }
+        }
+    }
+}

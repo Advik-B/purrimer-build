@@ -1,0 +1,20 @@
+import { CalendarWidget } from "purrimer-components.slint";
+
+export component Example inherits HorizontalLayout {
+    spacing: 16px;
+    alignment: start;
+    CalendarWidget {
+        value: { year: 2026, month: 10, day: 29 };
+        today: { year: 2026, month: 10, day: 27 };
+    }
+    CalendarWidget {
+        value: { year: 2026, month: 11, day: 12 };
+        today: { year: 2026, month: 10, day: 27 };
+        minimum: { year: 2026, month: 11, day: 4 };
+        maximum: { year: 2026, month: 11, day: 24 };
+        first-day-of-week: 0;
+        show-week-numbers: true;
+        grid-visible: true;
+        selection-changed(d) => { debug(d.day); }
+    }
+}
