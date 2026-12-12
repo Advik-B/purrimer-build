@@ -12,7 +12,7 @@ Status · [All components](README.md)
 | --- | --- | --- | --- | --- |
 | `variant` | enum | `"steps"` | `steps`, `snooze` | steps: three dots stepping in turn. snooze: three bubbles drifting up, for someone else's turn. |
 | `label` | string |  |  | Announced to screen readers; "Loading" for steps and "Waiting" for snooze when empty. |
-| `kind` | enum | `"sleepy"` | `sleepy`, `playful` | Motion kind: sleepy drifts, playful hops higher and faster. |
+| `kind` | enum |  | ``, `sleepy`, `playful` | Motion kind; empty follows the closest MotionScope. Sleepy drifts, playful hops higher and faster. |
 
 Names follow the web targets. Qt Widgets takes `snake_case` arguments, Qt Quick `camelCase` properties, Avalonia `PascalCase` properties and Slint `kebab-case` properties; each example below shows the spelling for its target.
 

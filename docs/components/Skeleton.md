@@ -15,7 +15,7 @@ Status · [All components](README.md)
 | `lines` | int | `1` |  | Text only: the number of lines; the last of several is 60% wide. |
 | `width` | length |  |  | Width; text and block fill their container when unset, circles default to 40px. |
 | `height` | length |  |  | Height; block defaults to 64px and circle to its width. |
-| `kind` | enum | `"sleepy"` | `sleepy`, `playful` | Motion kind: playful sweeps faster. |
+| `kind` | enum |  | ``, `sleepy`, `playful` | Motion kind; empty follows the closest MotionScope. Playful sweeps faster. |
 
 Names follow the web targets. Qt Widgets takes `snake_case` arguments, Qt Quick `camelCase` properties, Avalonia `PascalCase` properties and Slint `kebab-case` properties; each example below shows the spelling for its target.
 

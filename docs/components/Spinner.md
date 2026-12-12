@@ -12,7 +12,7 @@ Status · [All components](README.md)
 | --- | --- | --- | --- | --- |
 | `size` | enum | `"medium"` | `small`, `medium`, `large` | small 16px, medium 32px, large 64px; the web targets also take a number. |
 | `label` | string | `"Loading"` |  | Announced to screen readers. |
-| `kind` | enum | `"sleepy"` | `sleepy`, `playful` | Motion kind. Sleepy turns once every 1.6s with a steady arc; playful turns faster and the arc stretches. |
+| `kind` | enum |  | ``, `sleepy`, `playful` | Motion kind; empty follows the closest MotionScope. Sleepy turns once every 1.6s with a steady arc; playful turns faster and the arc stretches. |
 
 Names follow the web targets. Qt Widgets takes `snake_case` arguments, Qt Quick `camelCase` properties, Avalonia `PascalCase` properties and Slint `kebab-case` properties; each example below shows the spelling for its target.
 

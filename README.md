@@ -101,13 +101,38 @@ every target, screenshotted in Blanc and Noir. The gallery shows the CSS target 
 <td align="center" valign="top"><a href="docs/components/ImageViewer.md"><img src="docs/screenshots/css/ImageViewer-blanc.png" width="240" alt="ImageViewer"><br><b>ImageViewer</b></a></td>
 </tr>
 <tr>
-<td align="center" valign="top"><a href="docs/components/SegmentedControl.md"><img src="docs/screenshots/css/SegmentedControl-blanc.png" width="240" alt="SegmentedControl"><br><b>SegmentedControl</b></a></td>
-<td align="center" valign="top"><a href="docs/components/Tabs.md"><img src="docs/screenshots/css/Tabs-blanc.png" width="240" alt="Tabs"><br><b>Tabs</b></a></td>
-<td align="center" valign="top"><a href="docs/components/UnderlineNav.md"><img src="docs/screenshots/css/UnderlineNav-blanc.png" width="240" alt="UnderlineNav"><br><b>UnderlineNav</b></a></td>
+<td align="center" valign="top"><a href="docs/components/Widget.md"><img src="docs/screenshots/css/Widget-blanc.png" width="240" alt="Widget"><br><b>Widget</b></a></td>
+<td align="center" valign="top"><a href="docs/components/StatWidget.md"><img src="docs/screenshots/css/StatWidget-blanc.png" width="240" alt="StatWidget"><br><b>StatWidget</b></a></td>
+<td align="center" valign="top"><a href="docs/components/ListWidget.md"><img src="docs/screenshots/css/ListWidget-blanc.png" width="240" alt="ListWidget"><br><b>ListWidget</b></a></td>
 </tr>
 <tr>
+<td align="center" valign="top"><a href="docs/components/ProgressWidget.md"><img src="docs/screenshots/css/ProgressWidget-blanc.png" width="240" alt="ProgressWidget"><br><b>ProgressWidget</b></a></td>
+<td align="center" valign="top"><a href="docs/components/ActionsWidget.md"><img src="docs/screenshots/css/ActionsWidget-blanc.png" width="240" alt="ActionsWidget"><br><b>ActionsWidget</b></a></td>
+<td align="center" valign="top"><a href="docs/components/SegmentedControl.md"><img src="docs/screenshots/css/SegmentedControl-blanc.png" width="240" alt="SegmentedControl"><br><b>SegmentedControl</b></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="docs/components/Tabs.md"><img src="docs/screenshots/css/Tabs-blanc.png" width="240" alt="Tabs"><br><b>Tabs</b></a></td>
+<td align="center" valign="top"><a href="docs/components/UnderlineNav.md"><img src="docs/screenshots/css/UnderlineNav-blanc.png" width="240" alt="UnderlineNav"><br><b>UnderlineNav</b></a></td>
 <td align="center" valign="top"><a href="docs/components/Avatar.md"><img src="docs/screenshots/css/Avatar-blanc.png" width="240" alt="Avatar"><br><b>Avatar</b></a></td>
+</tr>
+<tr>
 <td align="center" valign="top"><a href="docs/components/AvatarStack.md"><img src="docs/screenshots/css/AvatarStack-blanc.png" width="240" alt="AvatarStack"><br><b>AvatarStack</b></a></td>
+<td align="center" valign="top"><a href="docs/components/MotionScope.md"><img src="docs/screenshots/css/MotionScope-blanc.png" width="240" alt="MotionScope"><br><b>MotionScope</b></a></td>
+<td align="center" valign="top"><a href="docs/components/Motion.md"><img src="docs/screenshots/css/Motion-blanc.png" width="240" alt="Motion"><br><b>Motion</b></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="docs/components/Presence.md"><img src="docs/screenshots/css/Presence-blanc.png" width="240" alt="Presence"><br><b>Presence</b></a></td>
+<td align="center" valign="top"><a href="docs/components/Stagger.md"><img src="docs/screenshots/css/Stagger-blanc.png" width="240" alt="Stagger"><br><b>Stagger</b></a></td>
+<td align="center" valign="top"><a href="docs/components/Swap.md"><img src="docs/screenshots/css/Swap-blanc.png" width="240" alt="Swap"><br><b>Swap</b></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="docs/components/Collapse.md"><img src="docs/screenshots/css/Collapse-blanc.png" width="240" alt="Collapse"><br><b>Collapse</b></a></td>
+<td align="center" valign="top"><a href="docs/components/CountUp.md"><img src="docs/screenshots/css/CountUp-blanc.png" width="240" alt="CountUp"><br><b>CountUp</b></a></td>
+<td align="center" valign="top"><a href="docs/components/Typewriter.md"><img src="docs/screenshots/css/Typewriter-blanc.png" width="240" alt="Typewriter"><br><b>Typewriter</b></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="docs/components/TextReveal.md"><img src="docs/screenshots/css/TextReveal-blanc.png" width="240" alt="TextReveal"><br><b>TextReveal</b></a></td>
+<td align="center" valign="top"><a href="docs/components/Burst.md"><img src="docs/screenshots/css/Burst-blanc.png" width="240" alt="Burst"><br><b>Burst</b></a></td>
 </tr>
 </table>
 

@@ -84,6 +84,16 @@
 | [HoldMenu](HoldMenu.md) | Press and hold a button to open more options around it, slide onto one and release to choose it. |
 | [ImageViewer](ImageViewer.md) | A photo on a dark stage that people pinch or double-tap to zoom, drag to look around, and drag down to close. |
 
+## Widgets
+
+| Component | Summary |
+| --- | --- |
+| [Widget](Widget.md) | The home-screen widget surface every Purrimer widget sits on, in the three platform sizes. |
+| [StatWidget](StatWidget.md) | A widget for one figure: a label, the number, an optional change and an optional sparkline. |
+| [ListWidget](ListWidget.md) | A widget for a short list: the next few tasks, events or messages. |
+| [ProgressWidget](ProgressWidget.md) | A widget for how far along something is: a ring or a bar with a label. |
+| [ActionsWidget](ActionsWidget.md) | A widget of shortcuts: up to four squircle tiles, eight in large, that each open one action in the app. |
+
 ## Navigation
 
 | Component | Summary |
@@ -98,4 +108,19 @@
 | --- | --- |
 | [Avatar](Avatar.md) | A person's picture, or their initials on a tinted circle. |
 | [AvatarStack](AvatarStack.md) | Overlapping avatars for the people on an item; the stack spreads out on hover and focus. |
+
+## Motion
+
+| Component | Summary |
+| --- | --- |
+| [MotionScope](MotionScope.md) | Sets the motion kind for everything inside it: sleepy, the default, or playful for a moment that deserves it. |
+| [Motion](Motion.md) | Plays one catalog animation on its content, in the motion kind of its scope. |
+| [Presence](Presence.md) | Keeps its content until its exit animation has finished, so things leave as gently as they arrived. |
+| [Stagger](Stagger.md) | Plays the same entrance on each child, one after another, by the kind's stagger (90ms sleepy, 45ms playful). |
+| [Swap](Swap.md) | Crossfades from one child to the next when its key changes: Copy becomes Copied, Follow becomes Following. |
+| [Collapse](Collapse.md) | Opens and closes content to and from its natural height, on the kind's move curve. |
+| [CountUp](CountUp.md) | Animates a number to its value: ticking up, or rolling each digit like an odometer. |
+| [Typewriter](Typewriter.md) | Types text one character at a time, with a mauve caret. |
+| [TextReveal](TextReveal.md) | Reveals a line word by word or letter by letter with any entrance, or untangles it from scrambled letters. |
+| [Burst](Burst.md) | Celebration particles from the centre of whatever it wraps: confetti when playful, drifting motes when sleepy. |
 
