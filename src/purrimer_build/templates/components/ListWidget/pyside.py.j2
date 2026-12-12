@@ -1,0 +1,81 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QWidget
+
+from ..icons import paint_icon
+from ..theme import theme
+from .widget import Widget, draw_line, text_font, text_width
+
+ROWS = {{ c.spec.rows | py }}
+# Vertical padding of a row in each size; rows are 20px of text plus this above and below.
+ROW_PAD = {"small": 5, "medium": 6, "large": 8}
+
+
+@dataclass
+class ListWidgetItem:
+    """One row: a label, an optional meta (a time, a count) and an optional leading Octicon. done strikes the label
+    through and shows a check-circle."""
+
+    label: str
+    meta: str = ""
+    leading: str = ""
+    done: bool = False
+
+
+class ListWidget(Widget):
+    """A short list: three rows in small and medium, seven in large (or max_items), with "2 more" at the end of the
+    header when rows are cut. The whole widget opens the list; rows are not separate buttons. Takes every Widget
+    argument and defaults to medium."""
+
+    def __init__(self, items: list[ListWidgetItem], max_items: int = 0, empty_text: str = "{{ c.spec.props.emptyText.default }}",
+                 size: str = "medium", header_trailing: str = "", **frame) -> None:
+        self.items = list(items)
+        self.empty_text = empty_text
+        limit = max_items or ROWS.get(size, 3)
+        self.shown = self.items[:limit]
+        more = len(self.items) - len(self.shown)
+        parent: QWidget | None = frame.pop("parent", None)
+        super().__init__(size=size, header_trailing=header_trailing or (f"{more} more" if more > 0 else ""), **frame,
+                         parent=parent)
+        rows = [f"{it.label}, done" if it.done else it.label for it in self.shown]
+        self.setAccessibleDescription("; ".join(rows) if rows else empty_text)
+
+    def paint_body(self, painter: QPainter, rect: QRectF) -> None:
+        body = text_font({{ "text-body-medium" | tok }})
+        if not self.shown:
+            draw_line(painter, QRectF(rect.left(), rect.center().y() - 10, rect.width(), 20), self.empty_text, body,
+                      self.ink({{ "fgColor-muted" | tok }}))
+            return
+        meta_font = text_font({{ "text-caption" | tok }}, figures=True)
+        pad = ROW_PAD.get(self.size_name, 6)
+        divider = theme.color({{ "borderColor-muted" | tok }}) if self.tone == "default" else None
+        y = rect.top()
+        for i, item in enumerate(self.shown):
+            row = QRectF(rect.left(), y, rect.width(), 20 + 2 * pad + (1 if i else 0))
+            if i and divider is not None:
+                painter.fillRect(QRectF(row.left(), row.top(), row.width(), 1), divider)
+            line = QRectF(row.left(), row.bottom() - pad - 20, row.width(), 20)
+            x = line.left()
+            right = line.right()
+            lead = item.leading or ("check-circle" if item.done else "")
+            if lead:
+                color = theme.color({{ "fgColor-success" | tok }}) if item.done else self.ink({{ "fgColor-muted" | tok }})
+                paint_icon(painter, QRectF(x, line.top() + 2, 16, 16), lead, color)
+                x += 16 + 8
+            if item.meta:
+                width = text_width(item.meta, meta_font)
+                draw_line(painter, QRectF(right - width, line.top(), width + 1, 20), item.meta, meta_font,
+                          self.ink({{ "fgColor-muted" | tok }}))
+                right -= width + 8
+            color = theme.color({{ "fgColor-muted" | tok }}) if item.done else self.ink()
+            draw_line(painter, QRectF(x, line.top(), max(0.0, right - x), 20), item.label, body, color,
+                      strike=item.done)
+            y = row.bottom()

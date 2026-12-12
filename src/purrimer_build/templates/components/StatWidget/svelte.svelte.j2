@@ -1,0 +1,68 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type StatDelta = {
+    value: string;
+    trend?: {{ c.spec.trends | list | map("tojson") | join(" | ") }};
+    // Overrides the colour picked from the trend, for when down is good.
+    tone?: {{ c.spec.delta_tones | list | map("tojson") | join(" | ") }};
+  };
+</script>
+
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import Widget, { type WidgetProps } from "./Widget.svelte";
+
+  const TRENDS = {
+{% for name, t in c.spec.trends.items() %}
+    {{ name }}: { icon: "{{ t.icon }}", tone: "{{ t.tone }}" },
+{% endfor %}
+  } as const;
+
+  let {
+    value,
+    label = "",
+    unit = "",
+    delta,
+    sparkline = [],
+    caption = "",
+    class: className = "",
+    ...frame
+  }: WidgetProps & {
+    value: string;
+    label?: string;
+    unit?: string;
+    delta?: StatDelta;
+    sparkline?: number[];
+    caption?: string;
+  } = $props();
+
+  const trend = $derived(TRENDS[delta?.trend ?? "flat"] ?? TRENDS.flat);
+  // The line spans a 100 by 32 box that stretches to the space; the stroke keeps its 2px width.
+  const points = $derived.by(() => {
+    if (sparkline.length < 2) return "";
+    const min = Math.min(...sparkline);
+    const span = Math.max(...sparkline) - min || 1;
+    return sparkline
+      .map((v, i) => `${((i / (sparkline.length - 1)) * 100).toFixed(2)},${(30 - ((v - min) / span) * 28).toFixed(2)}`)
+      .join(" ");
+  });
+</script>
+
+<Widget {...frame} class={["pm-stat-widget", className].filter(Boolean).join(" ")}>
+  {#if label}<span class="pm-stat-widget__label">{label}</span>{/if}
+  <span class="pm-stat-widget__value">{value}{#if unit}<span class="pm-stat-widget__unit">{unit}</span>{/if}</span>
+  {#if delta}
+    <span class={["pm-stat-widget__delta", `pm-stat-widget__delta--${delta.tone ?? trend.tone}`]}>
+      <Icon name={trend.icon} /><span>{delta.value}</span>
+    </span>
+  {/if}
+  {#if points}
+    <span class="pm-stat-widget__spark">
+      <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+        <polyline {points} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </svg>
+    </span>
+  {/if}
+  {#if caption}<span class="pm-stat-widget__caption">{caption}</span>{/if}
+</Widget>

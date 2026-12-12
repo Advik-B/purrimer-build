@@ -1,0 +1,40 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type WidgetAction = { icon: string; label: string; href?: string; onclick?: () => void };
+</script>
+
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import Widget, { type WidgetProps } from "./Widget.svelte";
+
+  const SLOTS = { {% for size, n in c.spec.slots.items() %}{{ size }}: {{ n }}{{ ", " if not loop.last }}{% endfor %} };
+
+  let {
+    actions = [],
+    size = "small",
+    class: className = "",
+    ...frame
+  }: Omit<WidgetProps, "href" | "onclick"> & { actions?: WidgetAction[] } = $props();
+
+  const shown = $derived(actions.slice(0, SLOTS[size]));
+  const iconOnly = $derived(size === "small");
+</script>
+
+<Widget {...frame} {size} class={["pm-actions-widget", className].filter(Boolean).join(" ")}>
+  <span class="pm-actions-widget__grid">
+    {#each shown as action}
+      {#if action.href}
+        <a class="pm-actions-widget__tile" href={action.href} aria-label={iconOnly ? action.label : undefined}>
+          <Icon name={action.icon} size={24} />
+          {#if !iconOnly}<span class="pm-actions-widget__label">{action.label}</span>{/if}
+        </a>
+      {:else}
+        <button type="button" class="pm-actions-widget__tile" onclick={action.onclick} aria-label={iconOnly ? action.label : undefined}>
+          <Icon name={action.icon} size={24} />
+          {#if !iconOnly}<span class="pm-actions-widget__label">{action.label}</span>{/if}
+        </button>
+      {/if}
+    {/each}
+  </span>
+</Widget>

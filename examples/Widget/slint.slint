@@ -1,0 +1,56 @@
+import { Widget, Purrimer, PurrimerIcons } from "purrimer-components.slint";
+
+component Summary inherits VerticalLayout {
+    in property <string> headline;
+    in property <string> detail;
+    alignment: end;
+    Text {
+        text: root.headline;
+        wrap: word-wrap;
+        font-family: Purrimer.text-title-small.font-family;
+        font-size: Purrimer.text-title-small.font-size;
+        font-weight: Purrimer.text-title-small.font-weight;
+        color: Purrimer.fg-color-default;
+    }
+    Text {
+        text: root.detail;
+        wrap: word-wrap;
+        font-family: Purrimer.text-body-medium.font-family;
+        font-size: 14px;
+        color: Purrimer.fg-color-muted;
+    }
+}
+
+export component Example inherits VerticalLayout {
+    spacing: 16px;
+    alignment: start;
+    HorizontalLayout {
+        spacing: 22px;
+        alignment: start;
+        Widget {
+            title: "Next up";
+            icon: PurrimerIcons.calendar-16;
+            interactive: true;
+            clicked => { debug("open agenda"); }
+            Summary { headline: "Design review"; detail: "14:30 · Room 2"; }
+        }
+        Widget {
+            tone: "tinted";
+            title: "Streak";
+            icon: PurrimerIcons.star-16;
+            interactive: true;
+            Summary { headline: "Nine days"; detail: "Keep it going tonight."; }
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        Widget {
+            size: "medium";
+            title: "Purrimer";
+            icon: PurrimerIcons.repo-16;
+            header-trailing: "Updated 9:41";
+            interactive: true;
+            Summary { headline: "3 reviews wait on you"; detail: "The oldest has waited two hours."; }
+        }
+    }
+}

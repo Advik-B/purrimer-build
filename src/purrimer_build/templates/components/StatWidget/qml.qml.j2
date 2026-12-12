@@ -1,0 +1,135 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Shapes
+
+// One figure: a label, the number in JetBrains Mono with an optional unit, a change and a sparkline along the bottom.
+// Takes every Widget property; tone: "accent" suits it best of all the widgets.
+Widget {
+    id: root
+    // The figure, preformatted, such as "8,204".
+    property string value
+    property string label
+    property string unit
+    // { value, trend: "up" | "down" | "flat", tone? }; tone overrides the colour, for when down is good.
+    property var delta: null
+    // Five or more numbers drawn as a line along the bottom.
+    property var sparkline: []
+    property string caption
+    readonly property bool large: size === "large"
+    readonly property var trends: ({
+{% for name, t in c.spec.trends.items() %}
+        "{{ name }}": { icon: "{{ t.icon }}", tone: "{{ t.tone }}" }{{ "," if not loop.last }}
+{% endfor %}
+    })
+    readonly property var deltaColors: ({
+{% for tone, color in c.spec.delta_tones.items() %}
+        "{{ tone }}": {{ color | tok }}{{ "," if not loop.last }}
+{% endfor %}
+    })
+    readonly property var trend: trends[delta && delta.trend ? delta.trend : "flat"] || trends.flat
+    readonly property color deltaColor: ink(deltaColors[delta && delta.tone ? delta.tone : trend.tone] || deltaColors.neutral)
+    readonly property real sparkHeight: sparkline.length >= 2 ? (large ? 96 : 32) : 0
+    // The sparkline, then the caption, sit at the bottom; like the web's auto margin, they follow the figure instead
+    // when there is no room left.
+    readonly property real tailTop: Math.max(figures.height + 4, root.body.height + 4 - (sparkHeight > 0 ? sparkHeight + 4 : 0) - (caption !== "" ? 20 : 0))
+
+    Accessible.description: [value + unit, delta ? delta.value : "", caption].filter(s => s !== "").join(" ")
+
+    Column {
+        id: figures
+        width: parent.width
+        spacing: 4
+        Text {
+            visible: root.label !== ""
+            width: parent.width
+            height: 16
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            text: root.label
+            font: {{ "text-mobile-navLabel" | tok }}
+            color: root.ink({{ "fgColor-muted" | tok }})
+        }
+        Item {
+            width: parent.width
+            height: root.large ? 48 : 40
+            Text {
+                id: figure
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.value
+                readonly property font base: root.large ? {{ "text-stat-large" | tok }} : {{ "text-stat" | tok }}
+                font: Qt.font({ family: base.family, pixelSize: base.pixelSize, weight: base.weight, letterSpacing: base.letterSpacing, features: { "tnum": 1, "zero": 1 } })
+                color: root.ink({{ "fgColor-default" | tok }})
+            }
+            Text {
+                visible: root.unit !== ""
+                x: figure.width + 4
+                anchors.baseline: figure.baseline
+                text: root.unit
+                font.family: {{ "text-body-medium" | tok }}.family
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+                color: root.ink({{ "fgColor-muted" | tok }})
+            }
+        }
+        Row {
+            visible: !!root.delta
+            height: 16
+            spacing: 4
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: root.trend.icon
+                size: 12
+                color: root.deltaColor
+            }
+            Text {
+                height: 16
+                verticalAlignment: Text.AlignVCenter
+                text: root.delta ? root.delta.value : ""
+                font: Qt.font({ family: {{ "text-mobile-navLabel" | tok }}.family, pixelSize: 12, weight: 600, features: { "tnum": 1 } })
+                color: root.deltaColor
+            }
+        }
+    }
+
+    Shape {
+        visible: root.sparkHeight > 0
+        y: root.tailTop
+        width: parent.width
+        height: root.sparkHeight
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: root.ink({{ "fgColor-accent" | tok }})
+            strokeWidth: 2
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            // The line spans a 100 by 32 box stretched to the space, as on the web.
+            PathPolyline {
+                path: {
+                    const data = root.sparkline
+                    if (data.length < 2)
+                        return []
+                    const low = Math.min(...data)
+                    const span = (Math.max(...data) - low) || 1
+                    const w = root.body.width
+                    const h = root.sparkHeight
+                    return data.map((v, i) => Qt.point(i / (data.length - 1) * w, (30 - (v - low) / span * 28) / 32 * h))
+                }
+            }
+        }
+    }
+
+    Text {
+        visible: root.caption !== ""
+        y: root.tailTop + (root.sparkHeight > 0 ? root.sparkHeight + 4 : 0)
+        width: parent.width
+        height: 16
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+        text: root.caption
+        font: {{ "text-caption" | tok }}
+        color: root.ink({{ "fgColor-muted" | tok }})
+    }
+}

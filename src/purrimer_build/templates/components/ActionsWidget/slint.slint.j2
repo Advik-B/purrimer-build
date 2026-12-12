@@ -1,0 +1,74 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { Widget } from "widget.slint";
+
+// One tile: a 24px icon as path commands, such as PurrimerIcons.plus-24, and a one- or two-word label, verb first.
+export struct WidgetAction {
+    icon: string,
+    label: string,
+}
+
+// Shortcuts: a 2 by 2 grid of icon-only tiles in small, one row of four labelled tiles in medium and two rows in
+// large. Each tile is its own button and calls triggered(index); the surface is not a button. Takes every Widget
+// property except interactive; do not use tone: "accent".
+export component ActionsWidget inherits Widget {
+    in property <[WidgetAction]> actions;
+    callback triggered(int);
+    property <int> slots: root.size == "large" ? {{ c.spec.slots.large }} : root.size == "small" ? {{ c.spec.slots.small }} : {{ c.spec.slots.medium }};
+    property <int> count: min(root.actions.length, root.slots);
+    property <int> columns: root.size == "small" ? 2 : 4;
+    property <int> rows: max(1, Math.ceil(root.count / root.columns));
+    property <length> tile-width: (root.body-width - (root.columns - 1) * 8px) / root.columns;
+    property <length> tile-height: max({{ "touch-target-min" | tok }}, (root.body-height - (root.rows - 1) * 8px) / root.rows);
+
+    interactive: false;
+
+    for action[i] in root.actions: Rectangle {
+        visible: i < root.count;
+        x: mod(i, root.columns) * (root.tile-width + 8px);
+        y: Math.floor(i / root.columns) * (root.tile-height + 8px);
+        width: root.tile-width;
+        height: root.tile-height;
+        border-radius: {{ "borderRadius-medium" | tok }};
+        background: tile.pressed ? {{ "control-transparent-bgColor-selected" | tok }}
+            : root.tone == "tinted" ? {{ "bgColor-default" | tok }}
+            : tile.has-hover ? {{ "button-default-bgColor-hover" | tok }} : {{ "bgColor-muted" | tok }};
+        accessible-role: button;
+        accessible-label: action.label;
+        accessible-action-default => { root.triggered(i); }
+
+        tile := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.triggered(i); }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+            padding-left: 4px;
+            padding-right: 4px;
+            HorizontalLayout {
+                alignment: center;
+                Icon {
+                    path: action.icon;
+                    size: 24px;
+                    box: 24;
+                    color: {{ "fgColor-accent" | tok }};
+                }
+            }
+            if root.size != "small": Text {
+                height: 16px;
+                text: action.label;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+                font-family: {{ "text-mobile-navLabel" | tok }}.font-family;
+                font-size: 12px;
+                font-weight: 600;
+                color: {{ "fgColor-default" | tok }};
+            }
+        }
+    }
+}

@@ -1,0 +1,44 @@
+import { StatWidget, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 16px;
+    alignment: start;
+    HorizontalLayout {
+        spacing: 22px;
+        alignment: start;
+        StatWidget {
+            title: "Reviews";
+            icon: PurrimerIcons.git-pull-request-16;
+            label: "Waiting on you";
+            value: "3";
+            caption: "Oldest: 2 hours";
+            interactive: true;
+            clicked => { debug("open reviews"); }
+        }
+        StatWidget {
+            tone: "accent";
+            title: "Focus";
+            icon: PurrimerIcons.clock-16;
+            label: "Today";
+            value: "4.5";
+            unit: "h";
+            delta: { value: "40 min", trend: "up" };
+            interactive: true;
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        StatWidget {
+            size: "medium";
+            title: "Build time";
+            icon: PurrimerIcons.terminal-16;
+            label: "Median this week";
+            value: "48";
+            unit: "s";
+            delta: { value: "12%", trend: "down", tone: "success" };
+            // 72, 68, 70, 61, 58, 55, 52, 50, 49, 48 scaled from 0 (48) to 1 (72).
+            sparkline: [1, 0.833, 0.917, 0.542, 0.417, 0.292, 0.167, 0.083, 0.042, 0];
+            interactive: true;
+        }
+    }
+}

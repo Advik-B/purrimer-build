@@ -1,0 +1,100 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { Widget } from "widget.slint";
+
+// One row: a label, an optional meta (a time, a count) and an optional leading icon as path commands, such as
+// PurrimerIcons.people-16. done strikes the label through and shows a check-circle.
+export struct ListWidgetItem {
+    label: string,
+    meta: string,
+    leading: string,
+    done: bool,
+}
+
+// A short list: three rows in small and medium, seven in large (or max-items), with "2 more" at the end of the header
+// when rows are cut. The whole widget opens the list; rows are not separate buttons. Takes every Widget property and
+// defaults to medium.
+export component ListWidget inherits Widget {
+    in property <[ListWidgetItem]> items;
+    in property <int> max-items: 0;
+    in property <string> empty-text: "{{ c.spec.props.emptyText.default }}";
+    property <int> limit: root.max-items > 0 ? root.max-items : root.size == "large" ? {{ c.spec.rows.large }} : root.size == "small" ? {{ c.spec.rows.small }} : {{ c.spec.rows.medium }};
+    property <int> shown: min(root.items.length, root.limit);
+    property <length> pad: root.size == "small" ? 5px : root.size == "large" ? 8px : 6px;
+
+    size: "medium";
+    header-trailing: root.items.length > root.shown ? (root.items.length - root.shown) + " more" : "";
+
+    if root.items.length == 0: Text {
+        x: 0;
+        y: (root.body-height - 20px) / 2;
+        width: root.body-width;
+        height: 20px;
+        text: root.empty-text;
+        vertical-alignment: center;
+        overflow: elide;
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+        color: root.ink({{ "fgColor-muted" | tok }});
+    }
+
+    for item[i] in root.items: Rectangle {
+        visible: i < root.shown;
+        x: 0;
+        width: root.body-width;
+        y: i * (20px + 2 * root.pad + 1px) - (i > 0 ? 1px : 0px);
+        height: 20px + 2 * root.pad + (i > 0 ? 1px : 0px);
+        accessible-role: text;
+        accessible-label: item.done ? item.label + ", done" : item.label;
+        if i > 0 && root.tone == "default": Rectangle {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: 1px;
+            background: {{ "borderColor-muted" | tok }};
+        }
+        HorizontalLayout {
+            x: 0;
+            y: parent.height - root.pad - 20px;
+            width: parent.width;
+            height: 20px;
+            spacing: 8px;
+            if item.leading != "" || item.done: Icon {
+                y: 2px;
+                path: item.leading != "" ? item.leading : PurrimerIcons.check-circle-16;
+                color: item.done ? {{ "fgColor-success" | tok }} : root.ink({{ "fgColor-muted" | tok }});
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+                label := Text {
+                    x: 0;
+                    width: min(self.preferred-width, parent.width);
+                    text: item.label;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    font-family: {{ "text-body-medium" | tok }}.font-family;
+                    font-size: 14px;
+                    color: item.done ? {{ "fgColor-muted" | tok }} : root.ink({{ "fgColor-default" | tok }});
+                }
+                // Slint text has no strike-through, so the line is drawn over it.
+                if item.done: Rectangle {
+                    x: 0;
+                    y: parent.height / 2 + 1px;
+                    width: label.width;
+                    height: 1px;
+                    background: {{ "fgColor-muted" | tok }};
+                }
+            }
+            if item.meta != "": Text {
+                text: item.meta;
+                vertical-alignment: center;
+                font-family: {{ "text-caption" | tok }}.font-family;
+                font-size: 12px;
+                color: root.ink({{ "fgColor-muted" | tok }});
+            }
+        }
+    }
+}

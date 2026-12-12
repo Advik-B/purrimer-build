@@ -1,0 +1,267 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using AvSize = Avalonia.Size;
+
+namespace {{ ns }};
+
+// A home-screen widget surface: the header (Octicon, title, trailing text), the content and an optional footer.
+// Size is small (158 by 158), medium (338 by 158) or large (338 by 354); Tone is default, tinted or accent. With
+// IsInteractive the whole widget is one button: it lifts on hover, presses to 98% while held and raises Click.
+// IsFluid fills the width it is given at the size's aspect ratio. StatWidget, ListWidget, ProgressWidget and
+// ActionsWidget draw their own content by overriding RenderBody.
+[PseudoClasses(":pressed", ":head", ":foot")]
+public class Widget : ContentControl
+{
+    public static readonly StyledProperty<string> SizeProperty =
+        AvaloniaProperty.Register<Widget, string>(nameof(Size), "small");
+
+    public static readonly StyledProperty<string?> TitleProperty =
+        AvaloniaProperty.Register<Widget, string?>(nameof(Title));
+
+    public static readonly StyledProperty<string?> IconNameProperty =
+        AvaloniaProperty.Register<Widget, string?>(nameof(IconName));
+
+    public static readonly StyledProperty<string?> HeaderTrailingProperty =
+        AvaloniaProperty.Register<Widget, string?>(nameof(HeaderTrailing));
+
+    public static readonly StyledProperty<string?> FooterProperty =
+        AvaloniaProperty.Register<Widget, string?>(nameof(Footer));
+
+    public static readonly StyledProperty<string> ToneProperty =
+        AvaloniaProperty.Register<Widget, string>(nameof(Tone), "default");
+
+    public static readonly StyledProperty<bool> IsFluidProperty =
+        AvaloniaProperty.Register<Widget, bool>(nameof(IsFluid));
+
+    public static readonly StyledProperty<bool> IsInteractiveProperty =
+        AvaloniaProperty.Register<Widget, bool>(nameof(IsInteractive));
+
+    public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
+        RoutedEvent.Register<Widget, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
+
+    static Widget()
+    {
+        AffectsMeasure<Widget>(SizeProperty, IsFluidProperty);
+    }
+
+    public Widget()
+    {
+        ActualThemeVariantChanged += (_, _) => InvalidateBody();
+    }
+
+    public string Size
+    {
+        get => GetValue(SizeProperty);
+        set => SetValue(SizeProperty, value);
+    }
+
+    public string? Title
+    {
+        get => GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
+    }
+
+    public string? IconName
+    {
+        get => GetValue(IconNameProperty);
+        set => SetValue(IconNameProperty, value);
+    }
+
+    // Short text at the end of the header, such as an update time.
+    public string? HeaderTrailing
+    {
+        get => GetValue(HeaderTrailingProperty);
+        set => SetValue(HeaderTrailingProperty, value);
+    }
+
+    public string? Footer
+    {
+        get => GetValue(FooterProperty);
+        set => SetValue(FooterProperty, value);
+    }
+
+    // default, tinted or accent; use accent once per set, for a figure or a ring.
+    public string Tone
+    {
+        get => GetValue(ToneProperty);
+        set => SetValue(ToneProperty, value);
+    }
+
+    public bool IsFluid
+    {
+        get => GetValue(IsFluidProperty);
+        set => SetValue(IsFluidProperty, value);
+    }
+
+    public bool IsInteractive
+    {
+        get => GetValue(IsInteractiveProperty);
+        set => SetValue(IsInteractiveProperty, value);
+    }
+
+    public event EventHandler<RoutedEventArgs>? Click
+    {
+        add => AddHandler(ClickEvent, value);
+        remove => RemoveHandler(ClickEvent, value);
+    }
+
+    public bool IsAccent => Tone == "accent";
+
+    private AvSize BaseSize => Size switch
+    {
+        "medium" => new AvSize({{ px("widget-medium-width") | num }}, {{ px("widget-small-size") | num }}),
+        "large" => new AvSize({{ px("widget-medium-width") | num }}, {{ px("widget-large-height") | num }}),
+        _ => new AvSize({{ px("widget-small-size") | num }}, {{ px("widget-small-size") | num }}),
+    };
+
+    protected override AvSize MeasureOverride(AvSize availableSize)
+    {
+        var size = BaseSize;
+        if (IsFluid && !double.IsInfinity(availableSize.Width))
+            size = new AvSize(availableSize.Width, availableSize.Width * size.Height / size.Width);
+        base.MeasureOverride(size);
+        return size;
+    }
+
+    protected override AvSize ArrangeOverride(AvSize finalSize)
+    {
+        base.ArrangeOverride(finalSize);
+        return finalSize;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsInteractiveProperty)
+            Focusable = IsInteractive;
+        if (change.Property == TitleProperty || change.Property == IconNameProperty || change.Property == HeaderTrailingProperty)
+            PseudoClasses.Set(":head", !string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(IconName) || !string.IsNullOrEmpty(HeaderTrailing));
+        if (change.Property == FooterProperty)
+            PseudoClasses.Set(":foot", !string.IsNullOrEmpty(Footer));
+        if (change.Property == ToneProperty || change.Property == SizeProperty)
+            InvalidateBody();
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (IsInteractive && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+            PseudoClasses.Set(":pressed", !PurrimerMotion.Reduced(this) && !PurrimerMotion.PauseLoops);
+            _down = true;
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (!_down)
+            return;
+        _down = false;
+        PseudoClasses.Set(":pressed", false);
+        if (new Rect(Bounds.Size).Contains(e.GetPosition(this)))
+            RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        _down = false;
+        PseudoClasses.Set(":pressed", false);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (IsInteractive && (e.Key == Key.Enter || e.Key == Key.Space))
+        {
+            e.Handled = true;
+            RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+        }
+    }
+
+    private bool _down;
+
+    // Widgets that draw their own content put a WidgetBody in Content; it calls this with its bounds.
+    protected internal virtual void RenderBody(DrawingContext context, Rect rect)
+    {
+    }
+
+    protected void InvalidateBody()
+    {
+        if (Content is WidgetBody body)
+            body.InvalidateVisual();
+    }
+
+    // A theme brush, such as "PmFgColorMuted". In an accent widget, ink() gives every text and icon the on-emphasis
+    // colour.
+    protected internal IBrush Brush(string key) =>
+        this.TryFindResource(key, ActualThemeVariant, out var v) && v is IBrush brush ? brush : Brushes.Transparent;
+
+    protected internal IBrush Ink(string key = "PmFgColorDefault") => Brush(IsAccent ? "PmFgColorOnEmphasis" : key);
+
+    protected internal FontFamily Font(string key) =>
+        this.TryFindResource(key, out var v) && v is FontFamily family ? family : FontFamily.Default;
+
+    // One run of text. figures turns on tabular digits and, for JetBrains Mono, the slashed zero; a width trims it with
+    // an ellipsis.
+    protected internal FormattedText Text(string text, string font, double size, FontWeight weight, IBrush brush,
+        bool figures = false, double maxWidth = double.PositiveInfinity)
+    {
+        var formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(Font(font), FontStyle.Normal, weight), size, brush);
+        if (figures)
+            formatted.SetFontFeatures(new FontFeatureCollection { new FontFeature { Tag = "tnum", Value = 1 }, new FontFeature { Tag = "zero", Value = 1 } });
+        if (!double.IsInfinity(maxWidth))
+        {
+            formatted.MaxTextWidth = Math.Max(1, maxWidth);
+            formatted.MaxLineCount = 1;
+            formatted.Trimming = TextTrimming.CharacterEllipsis;
+        }
+        return formatted;
+    }
+
+    // Draws text centred in a line box of the given height, as CSS places it.
+    protected internal static void DrawLine(DrawingContext context, FormattedText text, double x, double top, double lineHeight) =>
+        context.DrawText(text, new Point(x, top + (lineHeight - text.Height) / 2));
+
+    protected internal void DrawIcon(DrawingContext context, string? name, Rect rect, IBrush brush)
+    {
+        if (string.IsNullOrEmpty(name))
+            return;
+        var size = rect.Width >= 24 ? 24 : 16;
+        if (!this.TryFindResource(global::{{ ns }}.Icon.ResourceKey(name, size), out var found) || found is not Geometry geometry)
+        {
+            if (size == 16 || !this.TryFindResource(global::{{ ns }}.Icon.ResourceKey(name, 16), out found) || found is not Geometry small)
+                return;
+            geometry = small;
+            size = 16;
+        }
+        var scale = rect.Width / size;
+        using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(rect.X, rect.Y)))
+            context.DrawGeometry(brush, null, geometry);
+    }
+}
+
+// The content of a widget that draws its own: it hands its bounds to the widget's RenderBody.
+public class WidgetBody : Control
+{
+    private readonly Widget _owner;
+
+    public WidgetBody(Widget owner)
+    {
+        _owner = owner;
+        ClipToBounds = false;
+    }
+
+    public override void Render(DrawingContext context) => _owner.RenderBody(context, new Rect(Bounds.Size));
+}

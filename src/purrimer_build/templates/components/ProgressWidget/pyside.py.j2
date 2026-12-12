@@ -1,0 +1,142 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QWidget
+
+from ..motion import Tween, motion_reduced
+from ..theme import theme
+from .widget import Widget, draw_line, text_font, wrap
+
+RINGS = {{ c.spec.rings | py }}
+
+
+class ProgressWidget(Widget):
+    """How far along something is: a ring (display="ring") or the value large over a bar (display="bar"), with a label
+    and caption. value_text is shown in place of the percentage; keep it to four characters in a ring. Once it is on
+    screen, set_value() fills the arc or bar over duration-sleepy-long; with reduced motion it jumps. Takes every
+    Widget argument."""
+
+    def __init__(self, value: float, max: float = 100, label: str = "", caption: str = "", value_text: str = "",
+                 display: str = "ring", **frame) -> None:
+        self.value = value
+        self.max = max or 100
+        self.label = label
+        self.caption = caption
+        self._value_text = value_text
+        self.display = display if display in ("ring", "bar") else "ring"
+        parent: QWidget | None = frame.pop("parent", None)
+        super().__init__(**frame, parent=parent)
+        self._fill = Tween(self.fraction, self)
+        self._fill.changed.connect(lambda _v: self.update())
+        if not self.accessibleName():
+            self.setAccessibleName(label)
+        self.setAccessibleDescription(f"{label} {self.value_text}".strip())
+
+    @property
+    def fraction(self) -> float:
+        return max(0.0, min(1.0, self.value / self.max))
+
+    @property
+    def value_text(self) -> str:
+        return self._value_text or f"{round(self.fraction * 100)}%"
+
+    def set_value(self, value: float, value_text: str | None = None) -> None:
+        self.value = value
+        if value_text is not None:
+            self._value_text = value_text
+        self.setAccessibleDescription(f"{self.label} {self.value_text}".strip())
+        if not self.isVisible() or motion_reduced(self):
+            self._fill.set(self.fraction)
+        else:
+            self._fill.to(self.fraction, theme.duration({{ "duration-sleepy-long" | tok }}), {{ "easing-sleepy-enter" | tok }})
+        self.update()
+
+    def paint_body(self, painter: QPainter, rect: QRectF) -> None:
+        if self.display == "bar":
+            self._paint_bar(painter, rect)
+            return
+        box = RINGS.get(self.size_name, RINGS["medium"])
+        if self.size_name == "small":
+            ring = QRectF(rect.left(), rect.top(), box, box)
+            text = QRectF(rect.left(), ring.bottom() + 8, rect.width(), rect.bottom() - ring.bottom() - 8)
+            self._paint_ring(painter, ring)
+            self._paint_text(painter, text, top=True)
+            return
+        ring = QRectF(rect.left(), rect.center().y() - box / 2, box, box)
+        self._paint_ring(painter, ring)
+        left = ring.right() + 16
+        self._paint_text(painter, QRectF(left, rect.top(), rect.right() - left, rect.height()))
+
+    def _text_lines(self, width: float) -> list[tuple[str, QFont, QColor, float]]:
+        lines = []
+        if self.label:
+            lines.append((self.label, text_font({{ "text-body-medium" | tok }}, weight=QFont.Weight.DemiBold), self.ink(), 20))
+        if self.caption:
+            font = text_font({{ "text-caption" | tok }})
+            for part in wrap(self.caption, font, width):
+                lines.append((part, font, self.ink({{ "fgColor-muted" | tok }}), 16))
+        return lines
+
+    def _paint_text(self, painter: QPainter, rect: QRectF, top: bool = False) -> None:
+        lines = self._text_lines(rect.width())
+        height = sum(h for *_rest, h in lines)
+        y = rect.top() if top else rect.center().y() - height / 2
+        for text, font, color, h in lines:
+            draw_line(painter, QRectF(rect.left(), y, rect.width(), h), text, font, color)
+            y += h
+
+    def _paint_ring(self, painter: QPainter, rect: QRectF) -> None:
+        # Drawn like the web's 72px ring scaled to the box, so the stroke scales with it.
+        k = rect.width() / 72
+        stroke = 8 * k
+        circle = rect.adjusted(stroke / 2, stroke / 2, -stroke / 2, -stroke / 2)
+        if self.tone == "accent":
+            track = theme.color({{ "fgColor-onEmphasis" | tok }})
+            track.setAlphaF(track.alphaF() * 0.3)
+            arc = theme.color({{ "fgColor-onEmphasis" | tok }})
+        else:
+            track = theme.color({{ "controlTrack-bgColor-rest" | tok }})
+            arc = theme.color({{ "bgColor-accent-emphasis" | tok }})
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(track, stroke))
+        painter.drawEllipse(circle)
+        span = round(self._fill.value * 360 * 16)
+        if span > 0:
+            pen = QPen(arc, stroke)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            painter.drawArc(circle, 90 * 16, -span)
+        large = self.size_name == "large"
+        center = text_font({{ "text-stat" | tok }}, size=20 if large else 16, figures=True)
+        center.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 0)
+        draw_line(painter, rect, self.value_text, center, self.ink(), Qt.AlignmentFlag.AlignHCenter)
+
+    def _paint_bar(self, painter: QPainter, rect: QRectF) -> None:
+        bar = QRectF(rect.left(), rect.bottom() - 8, rect.width(), 8)
+        lines = self._text_lines(rect.width())
+        height = 40 + sum(h for *_rest, h in lines)
+        y = bar.top() - 8 - height
+        big = text_font({{ "text-stat" | tok }}, figures=True)
+        draw_line(painter, QRectF(rect.left(), y, rect.width(), 40), self.value_text, big, self.ink())
+        y += 40
+        for text, font, color, h in lines:
+            draw_line(painter, QRectF(rect.left(), y, rect.width(), h), text, font, color)
+            y += h
+        accent = self.tone == "accent"
+        track = QPainterPath()
+        track.addRoundedRect(bar, 4, 4)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(theme.color({{ "bgColor-accent-muted" | tok }} if accent else {{ "controlTrack-bgColor-rest" | tok }}))
+        painter.drawPath(track)
+        width = bar.width() * self._fill.value
+        if width > 0:
+            painter.save()
+            painter.setClipPath(track)
+            painter.setBrush(theme.color({{ "fgColor-onEmphasis" | tok }} if accent else {{ "bgColor-accent-emphasis" | tok }}))
+            painter.drawRoundedRect(QRectF(bar.left(), bar.top(), width, bar.height()), 4, 4)
+            painter.restore()

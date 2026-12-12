@@ -1,0 +1,51 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import { Widget, type WidgetFrameProps } from "./Widget";
+
+export type ListWidgetItem = { label: string; meta?: string; leading?: string; done?: boolean };
+
+export type ListWidgetProps = WidgetFrameProps & { items?: ListWidgetItem[]; maxItems?: number; emptyText?: string };
+
+const ROWS = { {% for size, n in c.spec.rows.items() %}{{ size }}: {{ n }}{{ ", " if not loop.last }}{% endfor %} };
+
+export function ListWidget(props: ListWidgetProps): JSX.Element {
+  const frame = omit(props, "items", "maxItems", "emptyText", "size", "headerTrailing", "class");
+  const size = () => props.size ?? "medium";
+  const items = () => props.items ?? [];
+  const shown = () => items().slice(0, props.maxItems || ROWS[size()]);
+  const more = () => items().length - shown().length;
+  return (
+    <Widget
+      {...frame}
+      size={size()}
+      headerTrailing={props.headerTrailing || (more() > 0 ? `${more()} more` : "")}
+      class={["pm-list-widget", props.class].filter(Boolean).join(" ")}
+    >
+      <Show
+        when={shown().length}
+        fallback={<span class="pm-list-widget__empty">{props.emptyText ?? "{{ c.spec.props.emptyText.default }}"}</span>}
+      >
+        <ul class="pm-list-widget__list">
+          <For each={shown()}>
+            {(item) => {
+              const lead = () => item.leading || (item.done ? "check-circle" : "");
+              return (
+                <li class={["pm-list-widget__row", item.done && "pm-list-widget__row--done"]}>
+                  <Show when={lead()}>
+                    <span class="pm-list-widget__lead"><Icon name={lead()} /></span>
+                  </Show>
+                  <span class="pm-list-widget__label">{item.label}</span>
+                  <Show when={item.done}><span class="pm-list-widget__sr">, done</span></Show>
+                  <Show when={item.meta}><span class="pm-list-widget__meta">{item.meta}</span></Show>
+                </li>
+              );
+            }}
+          </For>
+        </ul>
+      </Show>
+    </Widget>
+  );
+}

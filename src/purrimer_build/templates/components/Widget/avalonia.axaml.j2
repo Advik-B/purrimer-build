@@ -1,0 +1,88 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<!-- StatWidget, ListWidget, ProgressWidget and ActionsWidget use this theme too. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:Widget}" TargetType="pm:Widget">
+    <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-xlarge" | tok }}" />
+    <Setter Property="Padding" Value="{{ "widget-padding" | tokx("Thickness") }}" />
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="{{ "duration-fast" | tok }}" Easing="{{ "easing-standard" | tok }}" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:Widget">
+        <Panel>
+          <Border Name="focusRing" Margin="-4" IsVisible="False" IsHitTestVisible="False"
+                  BorderThickness="2" BorderBrush="{{ "focus-outlineColor" | tok }}" CornerRadius="20" />
+          <Border Name="surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  BoxShadow="{{ "shadow-resting-small" | tok }}" />
+          <Border CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
+            <DockPanel Margin="{TemplateBinding Padding}">
+              <DockPanel Name="head" DockPanel.Dock="Top" Height="16" Margin="0,0,0,8" IsVisible="False">
+                <pm:Icon Name="headIcon" IconName="{TemplateBinding IconName}" Foreground="{{ "fgColor-accent" | tok }}" Margin="0,0,6,0"
+                         VerticalAlignment="Center"
+                         IsVisible="{TemplateBinding IconName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Name="trailing" DockPanel.Dock="Right" Margin="6,0,0,0" Text="{TemplateBinding HeaderTrailing}"
+                           FontSize="12" LineHeight="16" VerticalAlignment="Center" Foreground="{{ "fgColor-muted" | tok }}"
+                           IsVisible="{TemplateBinding HeaderTrailing, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Name="title" Text="{TemplateBinding Title}" FontSize="12" LineHeight="16" FontWeight="SemiBold"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{{ "fgColor-muted" | tok }}" />
+              </DockPanel>
+              <TextBlock Name="foot" DockPanel.Dock="Bottom" Margin="0,8,0,0" Height="16" Text="{TemplateBinding Footer}"
+                         FontSize="12" LineHeight="16" TextTrimming="CharacterEllipsis" Foreground="{{ "fgColor-muted" | tok }}" IsVisible="False" />
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </DockPanel>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:head /template/ DockPanel#head">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:foot /template/ TextBlock#foot">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^[Tone=tinted]">
+      <Setter Property="Background" Value="{{ "bgColor-accent-muted" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "bgColor-accent-muted" | tok }}" />
+    </Style>
+    <Style Selector="^[Tone=accent]">
+      <Setter Property="Background" Value="{{ "bgColor-accent-emphasis" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "bgColor-accent-emphasis" | tok }}" />
+      <Setter Property="Foreground" Value="{{ "fgColor-onEmphasis" | tok }}" />
+    </Style>
+    <Style Selector="^[Tone=accent] /template/ pm|Icon#headIcon">
+      <Setter Property="Foreground" Value="{{ "fgColor-onEmphasis" | tok }}" />
+    </Style>
+    <Style Selector="^[Tone=accent] /template/ TextBlock">
+      <Setter Property="Foreground" Value="{{ "fgColor-onEmphasis" | tok }}" />
+    </Style>
+    <Style Selector="^[IsInteractive=True]">
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="^[IsInteractive=True]:pointerover /template/ Border#surface">
+      <Setter Property="BoxShadow" Value="{{ "shadow-resting-medium" | tok }}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.98)" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#focusRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

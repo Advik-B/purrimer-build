@@ -1,0 +1,70 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Templates as T
+
+// Shortcuts: a 2 by 2 grid of icon-only tiles in small, one row of four labelled tiles in medium and two rows in
+// large. Each tile is its own button and emits triggered(index); the surface is not a button. Takes every Widget
+// property except interactive; do not use tone: "accent".
+Widget {
+    id: root
+    // [{ icon, label }]; labels are one or two words, verb first. Small uses them as the tiles' accessible names.
+    property var actions: []
+    readonly property var slots: {{ c.spec.slots | tojson }}
+    readonly property var shown: actions.slice(0, slots[size] || 4)
+    readonly property int columns: size === "small" ? 2 : 4
+    readonly property int rows: Math.max(1, Math.ceil(shown.length / columns))
+    signal triggered(int index)
+
+    interactive: false
+
+    Grid {
+        columns: root.columns
+        spacing: 8
+        Repeater {
+            model: root.shown
+            T.AbstractButton {
+                id: tile
+                required property int index
+                required property var modelData
+                width: (root.body.width - (root.columns - 1) * 8) / root.columns
+                height: Math.max({{ "touch-target-min" | tok }}, (root.body.height - (root.rows - 1) * 8) / root.rows)
+                text: modelData.label
+                hoverEnabled: true
+                Accessible.name: modelData.label
+                onClicked: root.triggered(index)
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                background: Rectangle {
+                    radius: {{ "borderRadius-medium" | tok }}
+                    color: tile.down ? {{ "control-transparent-bgColor-selected" | tok }} : root.tone === "tinted" ? {{ "bgColor-default" | tok }} : tile.hovered ? {{ "button-default-bgColor-hover" | tok }} : {{ "bgColor-muted" | tok }}
+                    border.width: tile.visualFocus ? 2 : 0
+                    border.color: {{ "focus-outlineColor" | tok }}
+                }
+                contentItem: Item {
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 4
+                        Icon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            name: tile.modelData.icon
+                            size: 24
+                            color: {{ "fgColor-accent" | tok }}
+                        }
+                        Text {
+                            visible: root.size !== "small"
+                            width: Math.min(implicitWidth, tile.width - 8)
+                            height: 16
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                            text: tile.modelData.label
+                            font: {{ "text-mobile-navLabel" | tok }}
+                            color: {{ "fgColor-default" | tok }}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

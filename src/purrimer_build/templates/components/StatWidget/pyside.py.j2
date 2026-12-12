@@ -1,0 +1,110 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QFont, QFontMetricsF, QPainter, QPen, QPolygonF
+from PySide6.QtWidgets import QWidget
+
+from ..icons import paint_icon
+from .widget import Widget, draw_line, text_font
+
+TRENDS = {
+{% for name, t in c.spec.trends.items() %}
+    "{{ name }}": ("{{ t.icon }}", "{{ t.tone }}"),
+{% endfor %}
+}
+DELTA_COLORS = {
+{% for tone, color in c.spec.delta_tones.items() %}
+    "{{ tone }}": {{ color | tok }},
+{% endfor %}
+}
+
+
+@dataclass
+class StatDelta:
+    """A change beside the figure. trend is up, down or flat; tone overrides its colour, for when down is good."""
+
+    value: str
+    trend: str = "flat"
+    tone: str = ""
+
+
+class StatWidget(Widget):
+    """One figure: a label, the number in JetBrains Mono with an optional unit, a change and a sparkline along the
+    bottom. Takes every Widget argument; tone="accent" suits it best of all the widgets."""
+
+    def __init__(self, value: str, label: str = "", unit: str = "", delta: StatDelta | None = None,
+                 sparkline: list[float] | None = None, caption: str = "", **frame) -> None:
+        self.value = value
+        self.label = label
+        self.unit = unit
+        self.delta = delta
+        self.sparkline = list(sparkline or [])
+        self.caption = caption
+        parent: QWidget | None = frame.pop("parent", None)
+        super().__init__(**frame, parent=parent)
+        if not self.accessibleName():
+            self.setAccessibleName(label)
+        self.setAccessibleDescription(" ".join(p for p in (value + unit, delta.value if delta else "", caption) if p))
+
+    def paint_body(self, painter: QPainter, rect: QRectF) -> None:
+        large = self.size_name == "large"
+        y = rect.top()
+        if self.label:
+            draw_line(painter, QRectF(rect.left(), y, rect.width(), 16), self.label,
+                      text_font({{ "text-mobile-navLabel" | tok }}), self.ink({{ "fgColor-muted" | tok }}))
+            y += 16 + 4
+        line = 48 if large else 40
+        figure = text_font({{ "text-stat-large" | tok }} if large else {{ "text-stat" | tok }}, figures=True)
+        fm = QFontMetricsF(figure)
+        baseline = y + (line - fm.ascent() - fm.descent()) / 2 + fm.ascent()
+        painter.setFont(figure)
+        painter.setPen(self.ink())
+        painter.drawText(QPointF(rect.left(), baseline), self.value)
+        if self.unit:
+            unit = text_font({{ "text-body-medium" | tok }}, weight=QFont.Weight.DemiBold)
+            painter.setFont(unit)
+            painter.setPen(self.ink({{ "fgColor-muted" | tok }}))
+            painter.drawText(QPointF(rect.left() + fm.horizontalAdvance(self.value) + 4, baseline), self.unit)
+        y += line
+        if self.delta:
+            y += 4
+            icon, tone = TRENDS.get(self.delta.trend, TRENDS["flat"])
+            color = self.ink(DELTA_COLORS.get(self.delta.tone or tone, DELTA_COLORS["neutral"]))
+            paint_icon(painter, QRectF(rect.left(), y + 2, 12, 12), icon, color)
+            draw_line(painter, QRectF(rect.left() + 16, y, rect.width() - 16, 16), self.delta.value,
+                      text_font({{ "text-mobile-navLabel" | tok }}, figures=True), color)
+            y += 16
+        # The sparkline, then the caption, sit at the bottom; like the web's auto margin, they follow the figure
+        # instead when there is no room left, and run into the padding.
+        spark = (96 if large else 32) if len(self.sparkline) >= 2 else 0
+        tail = (spark + 4 if spark else 0) + (16 + 4 if self.caption else 0)
+        y = max(y + 4, rect.bottom() + 4 - tail)
+        if spark:
+            self._paint_spark(painter, QRectF(rect.left(), y, rect.width(), spark))
+            y += spark + 4
+        if self.caption:
+            draw_line(painter, QRectF(rect.left(), y, rect.width(), 16), self.caption,
+                      text_font({{ "text-caption" | tok }}), self.ink({{ "fgColor-muted" | tok }}))
+
+    def _paint_spark(self, painter: QPainter, rect: QRectF) -> None:
+        # The line spans a 100 by 32 box stretched to the space, as on the web; the stroke stays 2px.
+        data = self.sparkline
+        low = min(data)
+        span = (max(data) - low) or 1
+        points = QPolygonF()
+        for i, v in enumerate(data):
+            x = i / (len(data) - 1)
+            y = (30 - (v - low) / span * 28) / 32
+            points.append(QPointF(rect.left() + x * rect.width(), rect.top() + y * rect.height()))
+        pen = QPen(self.ink({{ "fgColor-accent" | tok }}), 2)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPolyline(points)

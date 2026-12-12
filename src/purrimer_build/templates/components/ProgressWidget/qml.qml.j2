@@ -1,0 +1,131 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Shapes
+
+// How far along something is: a ring (display: "ring") or the value large over a bar (display: "bar"), with a label
+// and caption. valueText is shown in place of the percentage; keep it to four characters in a ring. A new value fills
+// the arc or bar over duration-sleepy-long; with reduced motion it jumps. Takes every Widget property.
+Widget {
+    id: root
+    property real value: 0
+    property real max: 100
+    property string label
+    property string caption
+    property string valueText
+    property string display: "ring"
+    readonly property real fraction: Math.max(0, Math.min(1, value / (max || 100)))
+    readonly property string shownText: valueText !== "" ? valueText : Math.round(fraction * 100) + "%"
+    readonly property bool ring: display !== "bar"
+    readonly property real ringSize: ({{ c.spec.rings | tojson }})[size] || {{ c.spec.rings.medium }}
+    // Drawn like the web's 72px ring scaled to its box, so the stroke scales with it.
+    readonly property real stroke: 8 * ringSize / 72
+    property real fill: fraction
+    Behavior on fill {
+        enabled: !Purrimer.pauseLoops && !Purrimer.motionReduced(root)
+        NumberAnimation { duration: {{ "duration-sleepy-long" | tok }}; easing.type: Easing.BezierSpline; easing.bezierCurve: {{ "easing-sleepy-enter" | tok }} }
+    }
+
+    Accessible.role: interactive ? Accessible.Button : Accessible.ProgressBar
+    Accessible.description: (label + " " + shownText).trim()
+
+    Item {
+        id: ringBox
+        visible: root.ring
+        y: root.size === "small" ? 0 : (parent.height - height) / 2
+        width: root.ringSize
+        height: root.ringSize
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: root.tone === "accent" ? Qt.alpha({{ "fgColor-onEmphasis" | tok }}, 0.3) : {{ "controlTrack-bgColor-rest" | tok }}
+                strokeWidth: root.stroke
+                PathAngleArc {
+                    centerX: root.ringSize / 2
+                    centerY: root.ringSize / 2
+                    radiusX: (root.ringSize - root.stroke) / 2
+                    radiusY: radiusX
+                    startAngle: 0
+                    sweepAngle: 360
+                }
+            }
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: root.ink({{ "bgColor-accent-emphasis" | tok }})
+                strokeWidth: root.fill > 0 ? root.stroke : 0
+                capStyle: ShapePath.RoundCap
+                PathAngleArc {
+                    centerX: root.ringSize / 2
+                    centerY: root.ringSize / 2
+                    radiusX: (root.ringSize - root.stroke) / 2
+                    radiusY: radiusX
+                    startAngle: -90
+                    sweepAngle: root.fill * 360
+                }
+            }
+        }
+        Text {
+            anchors.centerIn: parent
+            text: root.shownText
+            font: Qt.font({ family: {{ "text-stat" | tok }}.family, pixelSize: root.size === "large" ? 20 : 16, weight: 500, features: { "tnum": 1, "zero": 1 } })
+            color: root.ink({{ "fgColor-default" | tok }})
+        }
+    }
+
+    Column {
+        id: copy
+        x: root.ring && root.size !== "small" ? ringBox.width + 16 : 0
+        y: !root.ring ? bar.y - 8 - height : root.size === "small" ? ringBox.height + 8 : (parent.height - height) / 2
+        width: parent.width - x
+        Text {
+            visible: !root.ring
+            height: 40
+            verticalAlignment: Text.AlignVCenter
+            text: root.shownText
+            font: Qt.font({ family: {{ "text-stat" | tok }}.family, pixelSize: 32, weight: 500, letterSpacing: {{ "text-stat" | tok }}.letterSpacing, features: { "tnum": 1, "zero": 1 } })
+            color: root.ink({{ "fgColor-default" | tok }})
+        }
+        Text {
+            visible: root.label !== ""
+            width: parent.width
+            height: 20
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            text: root.label
+            font.family: {{ "text-body-medium" | tok }}.family
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
+            color: root.ink({{ "fgColor-default" | tok }})
+        }
+        Text {
+            visible: root.caption !== ""
+            width: parent.width
+            wrapMode: Text.Wrap
+            lineHeight: 16
+            lineHeightMode: Text.FixedHeight
+            text: root.caption
+            font: {{ "text-caption" | tok }}
+            color: root.ink({{ "fgColor-muted" | tok }})
+        }
+    }
+
+    Rectangle {
+        id: bar
+        visible: !root.ring
+        y: parent.height - height
+        width: parent.width
+        height: 8
+        radius: 4
+        clip: true
+        color: root.tone === "accent" ? {{ "bgColor-accent-muted" | tok }} : {{ "controlTrack-bgColor-rest" | tok }}
+        Rectangle {
+            width: parent.width * root.fill
+            height: parent.height
+            radius: 4
+            color: root.ink({{ "bgColor-accent-emphasis" | tok }})
+        }
+    }
+}

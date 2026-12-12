@@ -1,0 +1,122 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Collections;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// One row of a ListWidget: a label, an optional Meta (a time, a count) and an optional Leading Octicon. IsDone strikes
+// the label through and shows a check-circle.
+public class ListWidgetItem
+{
+    public string Label { get; set; } = "";
+    public string? Meta { get; set; }
+    public string? Leading { get; set; }
+    public bool IsDone { get; set; }
+}
+
+// A short list: three rows in small and medium, seven in large (or MaxItems), with "2 more" at the end of the header
+// when rows are cut. The whole widget opens the list; rows are not separate buttons. Takes every Widget property and
+// defaults to medium.
+public class ListWidget : Widget
+{
+    public static readonly StyledProperty<int> MaxItemsProperty =
+        AvaloniaProperty.Register<ListWidget, int>(nameof(MaxItems));
+
+    public static readonly StyledProperty<string> EmptyTextProperty =
+        AvaloniaProperty.Register<ListWidget, string>(nameof(EmptyText), "{{ c.spec.props.emptyText.default }}");
+
+    private static readonly Dictionary<string, int> Rows = new() { {% for size, n in c.spec.rows.items() %}["{{ size }}"] = {{ n }}{{ ", " if not loop.last }}{% endfor %} };
+    private static readonly Dictionary<string, double> RowPad = new() { ["small"] = 5, ["medium"] = 6, ["large"] = 8 };
+
+    public ListWidget()
+    {
+        Size = "medium";
+        Content = new WidgetBody(this);
+        Items.CollectionChanged += (_, _) => Refresh();
+    }
+
+    protected override Type StyleKeyOverride => typeof(Widget);
+
+    public AvaloniaList<ListWidgetItem> Items { get; } = new();
+
+    // Rows to show; 0 takes the size's.
+    public int MaxItems
+    {
+        get => GetValue(MaxItemsProperty);
+        set => SetValue(MaxItemsProperty, value);
+    }
+
+    public string EmptyText
+    {
+        get => GetValue(EmptyTextProperty);
+        set => SetValue(EmptyTextProperty, value);
+    }
+
+    private List<ListWidgetItem> Shown => Items.Take(MaxItems > 0 ? MaxItems : Rows.GetValueOrDefault(Size, 3)).ToList();
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == MaxItemsProperty || change.Property == SizeProperty || change.Property == EmptyTextProperty)
+            Refresh();
+    }
+
+    private void Refresh()
+    {
+        var more = Items.Count - Shown.Count;
+        SetCurrentValue(HeaderTrailingProperty, more > 0 ? $"{more} more" : null);
+        var rows = Shown.Select(it => it.IsDone ? it.Label + ", done" : it.Label).ToList();
+        AutomationProperties.SetHelpText(this, rows.Count > 0 ? string.Join("; ", rows) : EmptyText);
+        InvalidateBody();
+    }
+
+    protected internal override void RenderBody(DrawingContext context, Rect rect)
+    {
+        var shown = Shown;
+        if (shown.Count == 0)
+        {
+            DrawLine(context, Text(EmptyText, "PmFontSans", 14, FontWeight.Normal, Ink("PmFgColorMuted"), maxWidth: rect.Width),
+                rect.Left, rect.Center.Y - 10, 20);
+            return;
+        }
+        var pad = RowPad.GetValueOrDefault(Size, 6);
+        var y = rect.Top;
+        for (var i = 0; i < shown.Count; i++)
+        {
+            var item = shown[i];
+            if (i > 0)
+            {
+                if (Tone == "default")
+                    context.FillRectangle(Brush("PmBorderColorMuted"), new Rect(rect.Left, y, rect.Width, 1));
+                y += 1;
+            }
+            var top = y + pad;
+            var x = rect.Left;
+            var right = rect.Right;
+            var lead = !string.IsNullOrEmpty(item.Leading) ? item.Leading : item.IsDone ? "check-circle" : null;
+            if (lead != null)
+            {
+                DrawIcon(context, lead, new Rect(x, top + 2, 16, 16), item.IsDone ? Brush("PmFgColorSuccess") : Ink("PmFgColorMuted"));
+                x += 16 + 8;
+            }
+            if (!string.IsNullOrEmpty(item.Meta))
+            {
+                var meta = Text(item.Meta, "PmFontSans", 12, FontWeight.Normal, Ink("PmFgColorMuted"), figures: true);
+                DrawLine(context, meta, right - meta.WidthIncludingTrailingWhitespace, top, 20);
+                right -= meta.WidthIncludingTrailingWhitespace + 8;
+            }
+            var label = Text(item.Label, "PmFontSans", 14, FontWeight.Normal,
+                item.IsDone ? Brush("PmFgColorMuted") : Ink(), maxWidth: right - x);
+            if (item.IsDone)
+                label.SetTextDecorations(TextDecorations.Strikethrough);
+            DrawLine(context, label, x, top, 20);
+            y = top + 20 + pad;
+        }
+    }
+}

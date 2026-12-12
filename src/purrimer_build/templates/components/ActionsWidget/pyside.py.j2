@@ -1,0 +1,107 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QAbstractButton, QGridLayout, QSizePolicy, QWidget
+
+from ..icons import paint_icon
+from ..theme import theme
+from .widget import Widget, draw_line, text_font
+
+SLOTS = {{ c.spec.slots | py }}
+RADIUS = {{ px("borderRadius-medium") | num }}
+
+
+@dataclass
+class WidgetAction:
+    """One tile: a 24px Octicon and a one- or two-word label, verb first."""
+
+    icon: str
+    label: str
+
+
+class _Tile(QAbstractButton):
+    def __init__(self, action: WidgetAction, icon_only: bool, tinted: bool, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._action = action
+        self._icon_only = icon_only
+        self._tinted = tinted
+        self.setText(action.label)
+        self.setAccessibleName(action.label)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setMinimumSize(QSize(0, {{ px("touch-target-min") | int }}))
+        theme.changed.connect(self.update)
+
+    def sizeHint(self) -> QSize:
+        return QSize(44, 44)
+
+    def enterEvent(self, event) -> None:
+        self.update()
+
+    def leaveEvent(self, event) -> None:
+        self.update()
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self.isDown():
+            token = {{ "control-transparent-bgColor-selected" | tok }}
+        elif self._tinted:
+            token = {{ "bgColor-default" | tok }}
+        elif self.underMouse():
+            token = {{ "button-default-bgColor-hover" | tok }}
+        else:
+            token = {{ "bgColor-muted" | tok }}
+        rect = QRectF(self.rect())
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(theme.color(token))
+        painter.drawRoundedRect(rect, RADIUS, RADIUS)
+        content = 24 if self._icon_only else 24 + 4 + 16
+        top = rect.center().y() - content / 2
+        paint_icon(painter, QRectF(rect.center().x() - 12, top, 24, 24), self._action.icon,
+                   theme.color({{ "fgColor-accent" | tok }}))
+        if not self._icon_only:
+            draw_line(painter, QRectF(rect.left() + 4, top + 28, rect.width() - 8, 16), self._action.label,
+                      text_font({{ "text-mobile-navLabel" | tok }}), theme.color({{ "fgColor-default" | tok }}),
+                      Qt.AlignmentFlag.AlignHCenter)
+        if self.hasFocus():
+            painter.setPen(theme.color({{ "focus-outlineColor" | tok }}))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), RADIUS, RADIUS)
+
+
+class ActionsWidget(Widget):
+    """Shortcuts: a 2 by 2 grid of icon-only tiles in small, one row of four labelled tiles in medium and two rows in
+    large. Each tile is its own button and emits `triggered(index)`; the surface is not a button. Takes every Widget
+    argument except interactive; do not use tone="accent"."""
+
+    triggered = Signal(int)
+
+    def __init__(self, actions: list[WidgetAction], size: str = "small", **frame) -> None:
+        frame.pop("interactive", None)
+        parent: QWidget | None = frame.pop("parent", None)
+        super().__init__(size=size, **frame, parent=parent)
+        shown = list(actions)[: SLOTS.get(size, 4)]
+        columns = 2 if self.size_name == "small" else 4
+        grid = QGridLayout()
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setSpacing(8)
+        self.tiles: list[_Tile] = []
+        for i, action in enumerate(shown):
+            tile = _Tile(action, self.size_name == "small", self.tone == "tinted", self)
+            tile.clicked.connect(lambda _checked=False, index=i: self.triggered.emit(index))
+            grid.addWidget(tile, i // columns, i % columns)
+            self.tiles.append(tile)
+        for col in range(columns):
+            grid.setColumnStretch(col, 1)
+        for row in range((len(shown) + columns - 1) // columns):
+            grid.setRowStretch(row, 1)
+        self.body.addLayout(grid, 1)

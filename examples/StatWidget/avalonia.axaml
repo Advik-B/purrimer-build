@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Purrimer.Avalonia">
+  <StackPanel Spacing="16">
+    <StackPanel Orientation="Horizontal" Spacing="22">
+      <pm:StatWidget Title="Reviews" IconName="git-pull-request" Label="Waiting on you" Value="3"
+                     Caption="Oldest: 2 hours" IsInteractive="True" />
+      <pm:StatWidget Tone="accent" Title="Focus" IconName="clock" Label="Today" Value="4.5" Unit="h"
+                     DeltaValue="40 min" DeltaTrend="up" IsInteractive="True" />
+    </StackPanel>
+    <pm:StatWidget Size="medium" Title="Build time" IconName="terminal" Label="Median this week" Value="48" Unit="s"
+                   DeltaValue="12%" DeltaTrend="down" DeltaTone="success"
+                   Sparkline="72 68 70 61 58 55 52 50 49 48" IsInteractive="True" />
+  </StackPanel>
+</UserControl>

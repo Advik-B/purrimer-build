@@ -1,0 +1,30 @@
+import { ActionsWidget, WidgetAction, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    property <[WidgetAction]> actions: [
+        { icon: PurrimerIcons.plus-24, label: "New note" },
+        { icon: PurrimerIcons.search-24, label: "Search" },
+        { icon: PurrimerIcons.image-24, label: "Photo" },
+        { icon: PurrimerIcons.bell-24, label: "Reminder" },
+    ];
+    spacing: 16px;
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        ActionsWidget {
+            accessible-name: "Notes shortcuts";
+            actions: root.actions;
+            triggered(index) => { debug("run", root.actions[index].label); }
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        ActionsWidget {
+            size: "medium";
+            tone: "tinted";
+            title: "Notes";
+            icon: PurrimerIcons.pencil-16;
+            actions: root.actions;
+        }
+    }
+}

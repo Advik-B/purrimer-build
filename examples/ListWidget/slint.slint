@@ -1,0 +1,40 @@
+import { ListWidget, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 16px;
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        ListWidget {
+            title: "Today";
+            icon: PurrimerIcons.checklist-16;
+            interactive: true;
+            clicked => { debug("open today"); }
+            items: [
+                { label: "Review squircle tabs", meta: "10:00", leading: PurrimerIcons.git-pull-request-16 },
+                { label: "Pair with Mia", meta: "14:30", leading: PurrimerIcons.people-16 },
+                { label: "Ship Mocha widgets", meta: "17:00", leading: PurrimerIcons.package-16 },
+                { label: "Write release note", meta: "18:00", leading: PurrimerIcons.pencil-16 },
+                { label: "Water the plants", meta: "19:00", leading: PurrimerIcons.sun-16 },
+            ];
+        }
+    }
+    HorizontalLayout {
+        spacing: 22px;
+        alignment: start;
+        ListWidget {
+            size: "small";
+            title: "Errands";
+            icon: PurrimerIcons.list-unordered-16;
+            interactive: true;
+            items: [{ label: "Cat food", done: true }, { label: "Train pass" }, { label: "Post office" }];
+        }
+        ListWidget {
+            size: "small";
+            title: "Inbox";
+            icon: PurrimerIcons.bell-16;
+            interactive: true;
+            empty-text: "All caught up.";
+        }
+    }
+}

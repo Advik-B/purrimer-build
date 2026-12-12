@@ -1,0 +1,141 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Effects
+
+// Children go in the body, between the header and the footer. With interactive the whole widget is one button: it
+// lifts on hover, presses to 98% while held and emits clicked(). In an accent widget give text ink(colour).
+Item {
+    id: root
+    // small 158 by 158, medium 338 by 158, large 338 by 354.
+    property string size: "small"
+    property string title
+    property string icon
+    property string headerTrailing
+    property string footer
+    // default, tinted or accent.
+    property string tone: "default"
+    // Fills the width it is given at the size's aspect ratio.
+    property bool fluid: false
+    property bool interactive: false
+    property string accessibleName
+    default property alias content: body.data
+    readonly property alias body: body
+    readonly property bool hasHead: title !== "" || icon !== "" || headerTrailing !== ""
+    readonly property real baseWidth: size === "small" ? {{ "widget-small-size" | tok }} : {{ "widget-medium-width" | tok }}
+    readonly property real baseHeight: size === "large" ? {{ "widget-large-height" | tok }} : {{ "widget-small-size" | tok }}
+    readonly property bool pressed: tap.pressed
+    signal clicked()
+
+    // A text or icon colour for the content: in an accent widget every one of them is the on-emphasis colour.
+    function ink(color) {
+        return tone === "accent" ? {{ "fgColor-onEmphasis" | tok }} : color
+    }
+
+    implicitWidth: baseWidth
+    implicitHeight: fluid ? width * baseHeight / baseWidth : baseHeight
+    activeFocusOnTab: interactive
+    scale: interactive && pressed && !Purrimer.pauseLoops && !Purrimer.motionReduced(root) ? 0.98 : 1
+    Behavior on scale {
+        NumberAnimation { duration: {{ "duration-fast" | tok }}; easing.type: Easing.BezierSpline; easing.bezierCurve: {{ "easing-standard" | tok }} }
+    }
+    Accessible.role: interactive ? Accessible.Button : Accessible.Grouping
+    Accessible.name: accessibleName !== "" ? accessibleName : title
+    Accessible.onPressAction: if (interactive) root.clicked()
+    Keys.onPressed: (event) => {
+        if (root.interactive && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {
+            root.clicked()
+            event.accepted = true
+        }
+    }
+
+    RectangularShadow {
+        readonly property var key: (hover.hovered && root.interactive ? {{ "shadow-resting-medium" | tok }} : {{ "shadow-resting-small" | tok }})[0]
+        anchors.fill: surface
+        radius: surface.radius
+        offset.x: key.x
+        offset.y: key.y
+        blur: key.blur
+        spread: key.spread
+        color: key.color
+    }
+
+    Rectangle {
+        id: surface
+        anchors.fill: parent
+        radius: {{ "borderRadius-xlarge" | tok }}
+        color: root.tone === "accent" ? {{ "bgColor-accent-emphasis" | tok }} : root.tone === "tinted" ? {{ "bgColor-accent-muted" | tok }} : {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: root.tone === "default" ? {{ "borderColor-default" | tok }} : color
+    }
+
+    Item {
+        id: head
+        visible: root.hasHead
+        x: {{ "widget-padding" | tok }}
+        y: {{ "widget-padding" | tok }}
+        width: root.width - 2 * {{ "widget-padding" | tok }}
+        height: 16
+        Icon {
+            id: headIcon
+            visible: root.icon !== ""
+            name: root.icon
+            color: root.ink({{ "fgColor-accent" | tok }})
+        }
+        Text {
+            x: headIcon.visible ? 22 : 0
+            width: (trailing.visible ? trailing.x - 6 : parent.width) - x
+            height: 16
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+            text: root.title
+            font: {{ "text-mobile-navLabel" | tok }}
+            color: root.ink({{ "fgColor-muted" | tok }})
+        }
+        Text {
+            id: trailing
+            visible: root.headerTrailing !== ""
+            x: parent.width - width
+            height: 16
+            verticalAlignment: Text.AlignVCenter
+            text: root.headerTrailing
+            font: {{ "text-caption" | tok }}
+            color: root.ink({{ "fgColor-muted" | tok }})
+        }
+    }
+
+    Item {
+        id: body
+        x: {{ "widget-padding" | tok }}
+        y: {{ "widget-padding" | tok }} + (root.hasHead ? 24 : 0)
+        width: root.width - 2 * {{ "widget-padding" | tok }}
+        height: root.height - y - {{ "widget-padding" | tok }} - (root.footer !== "" ? 24 : 0)
+    }
+
+    Text {
+        visible: root.footer !== ""
+        x: {{ "widget-padding" | tok }}
+        y: root.height - {{ "widget-padding" | tok }} - 16
+        width: root.width - 2 * {{ "widget-padding" | tok }}
+        height: 16
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+        text: root.footer
+        font: {{ "text-caption" | tok }}
+        color: root.ink({{ "fgColor-muted" | tok }})
+    }
+
+    Rectangle {
+        visible: root.activeFocus && root.interactive
+        anchors.fill: parent
+        anchors.margins: -4
+        radius: surface.radius + 4
+        color: "transparent"
+        border.width: 2
+        border.color: {{ "focus-outlineColor" | tok }}
+    }
+
+    HoverHandler { id: hover; enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
+    TapHandler { id: tap; enabled: root.interactive; onTapped: root.clicked() }
+}

@@ -1,0 +1,57 @@
+import { ProgressWidget, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    spacing: 16px;
+    alignment: start;
+    HorizontalLayout {
+        spacing: 22px;
+        alignment: start;
+        ProgressWidget {
+            title: "Backup";
+            icon: PurrimerIcons.database-16;
+            value: 64;
+            label: "Photos";
+            interactive: true;
+            clicked => { debug("open backup"); }
+        }
+        ProgressWidget {
+            tone: "accent";
+            title: "Reading";
+            icon: PurrimerIcons.repo-16;
+            value: 182;
+            max: 240;
+            value-text: "76%";
+            label: "58 pages left";
+            interactive: true;
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        ProgressWidget {
+            size: "medium";
+            title: "Release 2.4";
+            icon: PurrimerIcons.package-16;
+            value: 7;
+            max: 9;
+            value-text: "7/9";
+            label: "Tasks done";
+            caption: "Two reviews left before Friday.";
+            interactive: true;
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        ProgressWidget {
+            size: "medium";
+            display: "bar";
+            title: "Storage";
+            icon: PurrimerIcons.database-16;
+            value: 38;
+            max: 50;
+            value-text: "38 GB";
+            label: "of 50 GB used";
+            caption: "Photos take the most space.";
+            interactive: true;
+        }
+    }
+}

@@ -1,0 +1,149 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { Widget } from "widget.slint";
+
+// A change beside the figure: trend is up, down or flat; tone (success, danger, attention or neutral) overrides the
+// colour, for when down is good. Leave value empty for no change.
+export struct StatWidgetDelta {
+    value: string,
+    trend: string,
+    tone: string,
+}
+
+// One figure: a label, the number in JetBrains Mono with an optional unit, a change and a sparkline along the bottom.
+// Takes every Widget property. Slint has no array minimum or maximum, so give sparkline already scaled from 0 (the
+// lowest point) to 1 (the highest); and it cannot select font features, so the zero is not slashed.
+export component StatWidget inherits Widget {
+    in property <string> value;
+    in property <string> label;
+    in property <string> unit;
+    in property <StatWidgetDelta> delta;
+    in property <[float]> sparkline;
+    in property <string> caption;
+    property <bool> large: root.size == "large";
+    property <string> trend: root.delta.trend == "up" || root.delta.trend == "down" ? root.delta.trend : "flat";
+    property <string> delta-tone: root.delta.tone != "" ? root.delta.tone
+        : root.trend == "up" ? "{{ c.spec.trends.up.tone }}" : root.trend == "down" ? "{{ c.spec.trends.down.tone }}" : "{{ c.spec.trends.flat.tone }}";
+    property <brush> delta-color: root.ink(
+{% for tone, color in c.spec.delta_tones.items() %}
+        root.delta-tone == "{{ tone }}" ? {{ color | tok }} :
+{% endfor %}
+        {{ "fgColor-muted" | tok }});
+    property <length> figures-height: (root.label != "" ? 20px : 0px) + (root.large ? 48px : 40px) + (root.delta.value != "" ? 20px : 0px);
+    property <length> spark-height: root.sparkline.length >= 2 ? (root.large ? 96px : 32px) : 0px;
+    // The sparkline, then the caption, sit at the bottom; like the web's auto margin, they follow the figure instead
+    // when there is no room left.
+    property <length> tail-top: max(root.figures-height + 4px,
+        root.body-height + 4px - (root.spark-height > 0 ? root.spark-height + 4px : 0px) - (root.caption != "" ? 20px : 0px));
+
+    accessible-description: root.value + root.unit + " " + root.delta.value + " " + root.caption;
+
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        width: root.body-width;
+        height: root.figures-height;
+        spacing: 4px;
+        alignment: start;
+        if root.label != "": Text {
+            height: 16px;
+            text: root.label;
+            vertical-alignment: center;
+            overflow: elide;
+            font-family: {{ "text-mobile-navLabel" | tok }}.font-family;
+            font-size: 12px;
+            font-weight: 600;
+            color: root.ink({{ "fgColor-muted" | tok }});
+        }
+        Rectangle {
+            height: root.large ? 48px : 40px;
+            figure := Text {
+                x: 0;
+                height: parent.height;
+                text: root.value;
+                vertical-alignment: center;
+                font-family: (root.large ? {{ "text-stat-large" | tok }} : {{ "text-stat" | tok }}).font-family;
+                font-size: (root.large ? {{ "text-stat-large" | tok }} : {{ "text-stat" | tok }}).font-size;
+                font-weight: 500;
+                letter-spacing: (root.large ? {{ "text-stat-large" | tok }} : {{ "text-stat" | tok }}).letter-spacing;
+                color: root.ink({{ "fgColor-default" | tok }});
+            }
+            // On the figure's baseline: worked out from the two fonts' ascents and descents, as Slint has no baseline
+            // alignment.
+            if root.unit != "": Text {
+                x: figure.preferred-width + 4px;
+                y: root.large ? 23px : 16px;
+                height: 20px;
+                text: root.unit;
+                vertical-alignment: center;
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 14px;
+                font-weight: 600;
+                color: root.ink({{ "fgColor-muted" | tok }});
+            }
+        }
+        if root.delta.value != "": HorizontalLayout {
+            height: 16px;
+            spacing: 4px;
+            alignment: start;
+            Icon {
+                y: 2px;
+                size: 12px;
+                path: root.trend == "up" ? PurrimerIcons.{{ c.spec.trends.up.icon }}-16 : root.trend == "down" ? PurrimerIcons.{{ c.spec.trends.down.icon }}-16 : PurrimerIcons.{{ c.spec.trends.flat.icon }}-16;
+                color: root.delta-color;
+            }
+            Text {
+                text: root.delta.value;
+                vertical-alignment: center;
+                font-family: {{ "text-mobile-navLabel" | tok }}.font-family;
+                font-size: 12px;
+                font-weight: 600;
+                color: root.delta-color;
+            }
+        }
+    }
+
+    // One segment per pair of points across the whole width, as on the web; round caps join them. Slint grows a path's
+    // view box by the stroke before fitting it, so the box is the element's size in pixels less the 2px stroke, and the
+    // line lands on the same pixels.
+    if root.spark-height > 0: Rectangle {
+        x: 0;
+        y: root.tail-top;
+        width: root.body-width;
+        height: root.spark-height;
+        for v[i] in root.sparkline: Path {
+            visible: i > 0;
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            viewbox-x: 1;
+            viewbox-y: 1;
+            viewbox-width: parent.width / 1px - 2;
+            viewbox-height: parent.height / 1px - 2;
+            clip: false;
+            commands: "M " + ((i - 1) / (root.sparkline.length - 1) * parent.width / 1px) + " " + ((30 - root.sparkline[i - 1] * 28) / 32 * parent.height / 1px)
+                + " L " + (i / (root.sparkline.length - 1) * parent.width / 1px) + " " + ((30 - v * 28) / 32 * parent.height / 1px);
+            fill: transparent;
+            stroke: root.ink({{ "fgColor-accent" | tok }});
+            stroke-width: 2px;
+            stroke-line-cap: round;
+        }
+    }
+
+    if root.caption != "": Text {
+        x: 0;
+        width: root.body-width;
+        y: root.tail-top + (root.spark-height > 0 ? root.spark-height + 4px : 0px);
+        height: 16px;
+        text: root.caption;
+        vertical-alignment: center;
+        overflow: elide;
+        font-family: {{ "text-caption" | tok }}.font-family;
+        font-size: 12px;
+        color: root.ink({{ "fgColor-muted" | tok }});
+    }
+}

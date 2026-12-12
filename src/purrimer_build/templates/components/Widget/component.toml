@@ -1,0 +1,51 @@
+name = "Widget"
+group = "Widgets"
+order = 70
+summary = "The home-screen widget surface every Purrimer widget sits on, in the three platform sizes."
+
+[props.size]
+type = "enum"
+default = "small"
+doc = "small is 158 by 158, medium 338 by 158 and large 338 by 354 (Android 2x2, 4x2 and 4x4)."
+values = ["small", "medium", "large"]
+
+[props.title]
+type = "string"
+default = ""
+doc = "The app or widget name in the header."
+
+[props.icon]
+type = "icon"
+default = ""
+doc = "Octicon before the title, in the accent colour."
+
+[props.headerTrailing]
+type = "string"
+default = ""
+doc = "Short text at the end of the header, such as an update time."
+
+[props.footer]
+type = "string"
+default = ""
+doc = "A muted line under the content."
+
+[props.tone]
+type = "enum"
+default = "default"
+doc = "default is the hairline-plus-lift surface, tinted sits on the muted accent and accent is a solid fill; use accent once per set, for a figure or a ring."
+values = ["default", "tinted", "accent"]
+
+[props.fluid]
+type = "bool"
+default = false
+doc = "Fills the parent's width at the same aspect ratio."
+
+[props.href]
+type = "string"
+default = ""
+doc = "Makes the whole widget one link; with a click handler instead it is one button."
+
+[props.ariaLabel]
+type = "string"
+default = ""
+doc = "Accessible name for a widget with no title."

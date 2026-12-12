@@ -1,0 +1,32 @@
+name = "ListWidget"
+group = "Widgets"
+order = 72
+summary = "A widget for a short list: the next few tasks, events or messages."
+web_exports = ["type ListWidgetItem"]
+slint_exports = ["ListWidget", "ListWidgetItem"]
+
+[props.items]
+type = "list"
+default = []
+doc = "Rows: { label, meta?, leading?, done? }. Done rows strike through and show a check-circle."
+
+[props.maxItems]
+type = "int"
+default = 0
+doc = "Rows to show; 0 means 3 in small and medium, 7 in large. Cut rows are counted in the header as \"2 more\"."
+
+[props.emptyText]
+type = "string"
+default = "Nothing here yet"
+doc = "The one short sentence shown when there are no items."
+
+[props.size]
+type = "enum"
+default = "medium"
+doc = "As on Widget, but medium by default."
+values = ["small", "medium", "large"]
+
+[rows]
+small = 3
+medium = 3
+large = 7

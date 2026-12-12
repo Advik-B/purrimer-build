@@ -1,0 +1,129 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { PmTween } from "../motion.slint";
+import { Widget } from "widget.slint";
+
+// How far along something is: a ring (display: "ring") or the value large over a bar (display: "bar"), with a label
+// and caption. value-text is shown in place of the percentage; keep it to four characters in a ring. A new value fills
+// the arc or bar over duration-sleepy-long; with reduce it jumps. Takes every Widget property.
+export component ProgressWidget inherits Widget {
+    in property <float> value;
+    in property <float> max: 100;
+    in property <string> label;
+    in property <string> caption;
+    in property <string> value-text;
+    in property <string> display: "ring";
+    property <float> fraction: Math.clamp(root.value / (root.max == 0 ? 100 : root.max), 0, 1);
+    property <string> shown-text: root.value-text != "" ? root.value-text : Math.round(root.fraction * 100) + "%";
+    property <bool> ring: root.display != "bar";
+    property <length> ring-size: root.size == "small" ? {{ c.spec.rings.small }}px : root.size == "large" ? {{ c.spec.rings.large }}px : {{ c.spec.rings.medium }}px;
+    // Drawn like the web's 72px ring scaled to its box, so the stroke scales with it.
+    property <length> stroke: 8px * root.ring-size / 72px;
+    property <length> radius: (root.ring-size - root.stroke) / 2;
+    property <float> arc: Math.min(fill.value, 0.9999);
+    property <length> text-height: (root.label != "" ? 20px : 0px) + (root.caption != "" ? caption-text.preferred-height : 0px);
+
+    accessible-description: root.label + " " + root.shown-text;
+
+    fill := PmTween {
+        target: root.fraction;
+        length: root.reduce || PurrimerMotion.pause-loops ? 0ms : {{ "duration-sleepy-long" | tok }};
+        easing: "easing-sleepy-enter";
+    }
+
+    if root.ring: Rectangle {
+        y: root.size == "small" ? 0px : (root.body-height - self.height) / 2;
+        x: 0;
+        width: root.ring-size;
+        height: root.ring-size;
+        border-radius: self.width / 2;
+        border-width: root.stroke;
+        border-color: root.accent ? {{ "fgColor-onEmphasis" | tok }}.with-alpha(0.3) : {{ "controlTrack-bgColor-rest" | tok }};
+        // Slint grows a path's view box by the stroke before fitting it, so this box, less the stroke, maps the path's
+        // pixels one to one.
+        if fill.value > 0: Path {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            viewbox-x: root.stroke / 2px;
+            viewbox-y: root.stroke / 2px;
+            viewbox-width: (root.ring-size - root.stroke) / 1px;
+            viewbox-height: (root.ring-size - root.stroke) / 1px;
+            clip: false;
+            commands: "M " + (root.ring-size / 2px) + " " + (root.stroke / 2px) + " A " + (root.radius / 1px) + " " + (root.radius / 1px)
+                + " 0 " + (root.arc > 0.5 ? "1" : "0") + " 1 " + ((root.ring-size / 2 + root.radius * Math.sin(root.arc * 360deg)) / 1px)
+                + " " + ((root.ring-size / 2 - root.radius * Math.cos(root.arc * 360deg)) / 1px);
+            fill: transparent;
+            stroke: root.ink({{ "bgColor-accent-emphasis" | tok }});
+            stroke-width: root.stroke;
+            stroke-line-cap: round;
+        }
+        Text {
+            text: root.shown-text;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-family: {{ "text-stat" | tok }}.font-family;
+            font-size: root.size == "large" ? 20px : 16px;
+            font-weight: 500;
+            color: root.ink({{ "fgColor-default" | tok }});
+        }
+    }
+
+    VerticalLayout {
+        x: root.ring && root.size != "small" ? root.ring-size + 16px : 0px;
+        y: !root.ring ? root.body-height - 16px - self.height
+            : root.size == "small" ? root.ring-size + 8px : (root.body-height - self.height) / 2;
+        width: root.body-width - self.x;
+        height: (root.ring ? 0px : 40px) + root.text-height;
+        alignment: start;
+        if !root.ring: Text {
+            height: 40px;
+            text: root.shown-text;
+            vertical-alignment: center;
+            font-family: {{ "text-stat" | tok }}.font-family;
+            font-size: {{ "text-stat" | tok }}.font-size;
+            font-weight: 500;
+            letter-spacing: {{ "text-stat" | tok }}.letter-spacing;
+            color: root.ink({{ "fgColor-default" | tok }});
+        }
+        if root.label != "": Text {
+            height: 20px;
+            text: root.label;
+            vertical-alignment: center;
+            overflow: elide;
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 14px;
+            font-weight: 600;
+            color: root.ink({{ "fgColor-default" | tok }});
+        }
+        caption-text := Text {
+            visible: root.caption != "";
+            height: root.caption != "" ? self.preferred-height : 0px;
+            text: root.caption;
+            wrap: word-wrap;
+            font-family: {{ "text-caption" | tok }}.font-family;
+            font-size: 12px;
+            color: root.ink({{ "fgColor-muted" | tok }});
+        }
+    }
+
+    if !root.ring: Rectangle {
+        x: 0;
+        y: root.body-height - 8px;
+        width: root.body-width;
+        height: 8px;
+        border-radius: 4px;
+        clip: true;
+        background: root.accent ? {{ "bgColor-accent-muted" | tok }} : {{ "controlTrack-bgColor-rest" | tok }};
+        Rectangle {
+            x: 0;
+            width: parent.width * Math.clamp(fill.value, 0, 1);
+            height: parent.height;
+            border-radius: 4px;
+            background: root.ink({{ "bgColor-accent-emphasis" | tok }});
+        }
+    }
+}

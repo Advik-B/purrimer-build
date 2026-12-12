@@ -1,0 +1,47 @@
+name = "StatWidget"
+group = "Widgets"
+order = 71
+summary = "A widget for one figure: a label, the number, an optional change and an optional sparkline."
+web_exports = ["type StatDelta"]
+slint_exports = ["StatWidget", "StatWidgetDelta"]
+
+[props.value]
+type = "string"
+default = ""
+doc = "The figure, preformatted, such as 8,204."
+
+[props.label]
+type = "string"
+default = ""
+doc = "What the figure counts, above it."
+
+[props.unit]
+type = "string"
+default = ""
+doc = "Unit after the figure, such as h or GB."
+
+[props.delta]
+type = "object"
+default = {}
+doc = "{ value, trend, tone? }: trend is up (success), down (danger) or flat (muted); set tone when down is good."
+
+[props.sparkline]
+type = "list"
+default = []
+doc = "Five or more numbers drawn as a line along the bottom; decoration only."
+
+[props.caption]
+type = "string"
+default = ""
+doc = "A muted line at the bottom."
+
+[trends]
+up = { icon = "arrow-up", tone = "success" }
+down = { icon = "arrow-down", tone = "danger" }
+flat = { icon = "dash", tone = "neutral" }
+
+[delta_tones]
+success = "fgColor-success"
+danger = "fgColor-danger"
+attention = "fgColor-attention"
+neutral = "fgColor-muted"

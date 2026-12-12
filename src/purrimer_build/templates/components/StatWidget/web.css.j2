@@ -1,0 +1,35 @@
+.pm-stat-widget .pm-widget__body { gap: 4px; }
+.pm-stat-widget__label { font: 600 12px/16px var(--font-sans); color: {{ "fgColor-muted" | tok }}; }
+.pm-stat-widget__value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-numeric);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+.pm-widget--large .pm-stat-widget__value { font-size: 40px; line-height: 48px; }
+.pm-stat-widget__unit { font: 600 14px/20px var(--font-sans); letter-spacing: 0; color: {{ "fgColor-muted" | tok }}; }
+.pm-stat-widget__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 12px/16px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.pm-stat-widget__delta .pm-icon { width: 12px; height: 12px; }
+{% for tone, color in c.spec.delta_tones.items() %}
+.pm-stat-widget__delta--{{ tone }} { color: {{ color | tok }}; }
+{% endfor %}
+.pm-stat-widget__spark { display: block; height: 32px; margin-top: auto; color: {{ "fgColor-accent" | tok }}; }
+.pm-widget--large .pm-stat-widget__spark { height: 96px; }
+.pm-stat-widget__spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pm-stat-widget__caption { margin-top: auto; font: 400 12px/16px var(--font-sans); color: {{ "fgColor-muted" | tok }}; }
+.pm-stat-widget__spark + .pm-stat-widget__caption { margin-top: 0; }
+.pm-widget--accent :is(.pm-stat-widget__label, .pm-stat-widget__unit, .pm-stat-widget__delta, .pm-stat-widget__spark, .pm-stat-widget__caption) {
+  color: {{ "fgColor-onEmphasis" | tok }};
+}
