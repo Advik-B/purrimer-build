@@ -20,6 +20,7 @@
 | [ActionMenu](ActionMenu.md) | A button that opens a menu of actions; open, the button and the menu are one shape. |
 | [CommandLinkButton](CommandLinkButton.md) | A large button with an accent title and a one-line description, for choosing a path. |
 | [ToolButton](ToolButton.md) | A compact toolbar button that raises on hover, can stay checked, and can show a menu arrow. |
+| [ToolBar](ToolBar.md) | A strip of ToolButtons, separators and small widgets, docked or floating, with arrow-key focus movement. |
 
 ## Forms
 
@@ -60,6 +61,14 @@
 | [Dialog](Dialog.md) | A modal surface over a scrim, with a title, body and right-aligned buttons. |
 | [Frame](Frame.md) | A plain container with a hairline or fill, or a dividing line. |
 | [GroupBox](GroupBox.md) | A titled group of controls that can be switched off as a whole. |
+| [ScrollBar](ScrollBar.md) | A standalone scroll bar for content you scroll yourself, with step arrows and a thumb sized by the page. |
+| [Splitter](Splitter.md) | Resizable panes with draggable handles that show a grip on hover and turn accent while dragging. |
+| [SizeGrip](SizeGrip.md) | The dotted corner that resizes a window or panel by dragging or with the arrow keys. |
+| [StatusBar](StatusBar.md) | The line along the bottom of a window: a message, extra widgets, permanent widgets on the right and an optional size grip. |
+| [StackedWidget](StackedWidget.md) | Shows one of several pages at a time, crossfading between them. |
+| [ToolBox](ToolBox.md) | A column of 40px tabs where exactly one page is open; the open tab turns its chevron and goes accent. |
+| [RubberBand](RubberBand.md) | The selection rectangle you drag across items: an accent hairline over a 14% accent wash, with the drag area that draws it. |
+| [ScrollArea](ScrollArea.md) | A focusable, framed region that scrolls its content behind thin scroll bars, with Qt's scroll bar policies. |
 
 ## Overlays
 
@@ -109,6 +118,7 @@
 | [SegmentedControl](SegmentedControl.md) | Two to five segments that switch a view; the selected one lifts. |
 | [Tabs](Tabs.md) | Document tabs whose current tab joins the panel under it. |
 | [UnderlineNav](UnderlineNav.md) | Page-level navigation between sibling views, with an underline on the current one. |
+| [TabBar](TabBar.md) | Document tabs on a muted strip that can close, move and be added; the current tab joins its panel. |
 
 ## People
 
