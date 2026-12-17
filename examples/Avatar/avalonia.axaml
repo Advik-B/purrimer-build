@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <!-- Set Source for a picture. -->
   <StackPanel Orientation="Horizontal" Spacing="12">
     <pm:Avatar DisplayName="Ada Lovelace" Size="24" VerticalAlignment="Center" />

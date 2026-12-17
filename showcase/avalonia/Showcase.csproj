@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Renders each examples/<Name>/avalonia.axaml headlessly with Skia and saves a screenshot.
-       The assembly is named Purrimer.Avalonia because the generated avares:// URIs use that name
+       The assembly is named Advik.Purrimer.Avalonia because the generated avares:// URIs use that name
        (the avalonia-assembly option of purrimer build). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Purrimer.Avalonia</AssemblyName>
+    <AssemblyName>Advik.Purrimer.Avalonia</AssemblyName>
     <RootNamespace>Purrimer.Showcase</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -29,7 +29,7 @@
     <AvaloniaResource Include="$(PurrimerDir)Fonts/**" Link="Purrimer/Fonts/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- Pictures the examples keep beside their files, as avares://Purrimer.Avalonia/Examples/<Name>/<file>. -->
+  <!-- Pictures the examples keep beside their files, as avares://Advik.Purrimer.Avalonia/Examples/<Name>/<file>. -->
   <ItemGroup>
     <AvaloniaResource Include="$(MSBuildThisFileDirectory)../../examples/**/*.jpg;$(MSBuildThisFileDirectory)../../examples/**/*.png" Link="Examples/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
