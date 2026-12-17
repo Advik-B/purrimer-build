@@ -160,7 +160,7 @@ class _HoldLayer(QWidget):
             p.restore()
         if m.layout == "arc":
             self._paint_hint(p)
-        if self.hasFocus() and not self.held and self.active >= 0:
+        if theme.focus_visible(self) and not self.held and self.active >= 0:
             rect = self._icon_rect(self.active).adjusted(-4, -4, 4, 4)
             p.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), {{ px("borderWidth-thick") | num }}))
             p.setBrush(Qt.BrushStyle.NoBrush)

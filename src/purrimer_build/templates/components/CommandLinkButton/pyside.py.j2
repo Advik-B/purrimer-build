@@ -61,7 +61,7 @@ class CommandLinkButton(QAbstractButton):
             painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1))
             painter.setBrush(theme.color(fill))
             painter.drawRoundedRect(box, radius, radius)
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), radius, radius)

@@ -154,7 +154,7 @@ class UnderlineNav(QWidget):
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(theme.color({{ "bgColor-accent-emphasis" | tok }}))
                 painter.drawRoundedRect(QRectF(rect.left(), h - 2, rect.width(), 2), 1, 1)
-            if self.hasFocus() and i == self._focus:
+            if theme.focus_visible(self) and i == self._focus:
                 painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawRoundedRect(label.adjusted(1, 1, -1, -1), {{ px("borderRadius-medium") | num }}, {{ px("borderRadius-medium") | num }})

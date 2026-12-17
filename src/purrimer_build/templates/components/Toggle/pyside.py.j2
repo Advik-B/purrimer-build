@@ -99,7 +99,7 @@ class Toggle(QAbstractButton):
             painter.setPen(QPen(theme.color({{ "control-borderColor-rest" | tok }}), 1))
             painter.setBrush(theme.color({{ "controlKnob-bgColor-rest" | tok }}))
         painter.drawEllipse(knob)
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(track.adjusted(-3, -3, 3, 3), TRACK_H / 2 + 3, TRACK_H / 2 + 3)

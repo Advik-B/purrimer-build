@@ -73,7 +73,7 @@ class _Tile(QAbstractButton):
             draw_line(painter, QRectF(rect.left() + 4, top + 28, rect.width() - 8, 16), self._action.label,
                       text_font({{ "text-mobile-navLabel" | tok }}), theme.color({{ "fgColor-default" | tok }}),
                       Qt.AlignmentFlag.AlignHCenter)
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setPen(theme.color({{ "focus-outlineColor" | tok }}))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), RADIUS, RADIUS)
