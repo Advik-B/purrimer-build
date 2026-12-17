@@ -26,9 +26,10 @@ doc = "An Octicon in a 32px tile before the title."
 
 [props.tone]
 type = "enum"
-default = "accent"
-doc = "Colours the icon tile."
-values = ["accent", "info", "success", "attention", "danger", "neutral"]
+enum = "SheetTone"
+default = ""
+doc = "Colours the icon tile; empty picks the named icon's tone, or accent."
+values = ["", "accent", "info", "success", "attention", "danger", "neutral"]
 
 [props.size]
 type = "enum"

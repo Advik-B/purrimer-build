@@ -26,6 +26,7 @@ doc = "information, warning, critical, question, or any Octicon."
 
 [props.tone]
 type = "enum"
+enum = "SheetTone"
 default = ""
 doc = "Tile colour for a custom icon; the four named icons pick their own."
 values = ["", "accent", "info", "success", "attention", "danger", "neutral"]
