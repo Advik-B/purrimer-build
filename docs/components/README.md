@@ -18,6 +18,8 @@
 | [IconButton](IconButton.md) | A square button holding one Octicon; its label is the accessible name. |
 | [ActionList](ActionList.md) | A vertical list of interactive rows for navigation, selection and menus. |
 | [ActionMenu](ActionMenu.md) | A button that opens a menu of actions; open, the button and the menu are one shape. |
+| [CommandLinkButton](CommandLinkButton.md) | A large button with an accent title and a one-line description, for choosing a path. |
+| [ToolButton](ToolButton.md) | A compact toolbar button that raises on hover, can stay checked, and can show a menu arrow. |
 
 ## Forms
 
@@ -30,6 +32,9 @@
 | [Select](Select.md) | A field that opens a list of options; the open list joins the field. |
 | [Textarea](Textarea.md) | A multi-line input with the same label, caption and validation rules as TextField. |
 | [Slider](Slider.md) | Picks a value, or a low and high pair, from a range by dragging a squircle thumb. |
+| [SpinBox](SpinBox.md) | A number field with stepper buttons, a range, and optional prefix, suffix and decimals. |
+| [ComboBox](ComboBox.md) | An editable field with a filtered list of suggestions; the open list joins the field. |
+| [Dial](Dial.md) | A rotary control for tools that imitate hardware, with an accent value arc. |
 
 ## Status
 
@@ -45,6 +50,7 @@
 | [Spinner](Spinner.md) | A rotating arc for waits under about ten seconds. |
 | [LoadingDots](LoadingDots.md) | Three dots for short inline waits, or three drifting bubbles while waiting on a person. |
 | [Skeleton](Skeleton.md) | Placeholder shapes that hold the layout while content loads, with a slow sunbeam or a sleepy breath. |
+| [LCDNumber](LCDNumber.md) | A seven-segment readout for clocks, counters and instrument panels. |
 
 ## Containers
 
@@ -52,6 +58,8 @@
 | --- | --- |
 | [Card](Card.md) | A raised surface with a hairline, a soft lift and optional title. |
 | [Dialog](Dialog.md) | A modal surface over a scrim, with a title, body and right-aligned buttons. |
+| [Frame](Frame.md) | A plain container with a hairline or fill, or a dividing line. |
+| [GroupBox](GroupBox.md) | A titled group of controls that can be switched off as a whole. |
 
 ## Overlays
 
