@@ -119,7 +119,10 @@ foreach (var theme in manifest.GetProperty("themes").EnumerateArray().Select(t =
                 Dispatcher.UIThread.RunJobs();
             }
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            var shot = window.CaptureRenderedFrame();
+            // Keep the bitmap alive until Save returns. Save encodes from an SKImage that borrows the bitmap's pixels,
+            // so if the GC finalized an unreferenced bitmap mid-encode, the pixels were freed under the PNG encoder
+            // and the process died without a message, leaving a truncated file.
+            using var shot = window.CaptureRenderedFrame();
             if (shot is null) sink.Messages.Add("no frame was rendered");
             else shot.Save(Path.Combine(outDir, $"{name}-{theme}.png"), new PngBitmapEncoderOptions());
             window.Close();
