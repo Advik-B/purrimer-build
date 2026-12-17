@@ -1,0 +1,156 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type TabBarTab = { key?: string | number; label: string; icon?: string; closable?: boolean; modified?: boolean; disabled?: boolean };
+</script>
+
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import Icon from "./Icon.svelte";
+  import IconButton from "./IconButton.svelte";
+
+  let {
+    label,
+    tabs = $bindable([]),
+    currentIndex = $bindable(0),
+    tabsClosable = false,
+    movable = false,
+    addButton = false,
+    addLabel = "{{ c.spec.props.addLabel.default }}",
+    panel,
+    corner,
+    onchange,
+    onclose,
+    onmove,
+    onadd,
+  }: {
+    label: string;
+    tabs?: TabBarTab[];
+    currentIndex?: number;
+    tabsClosable?: boolean;
+    movable?: boolean;
+    addButton?: boolean;
+    addLabel?: string;
+    // The current tab's page (QTabWidget in document mode); without it, only the bar shows.
+    panel?: Snippet<[number]>;
+    // A widget at the right end of the strip (setCornerWidget).
+    corner?: Snippet;
+    onchange?: (index: number) => void;
+    // Without it, the bar removes the tab itself.
+    onclose?: (index: number) => void;
+    // Without it, the bar reorders its own list.
+    onmove?: (from: number, to: number) => void;
+    onadd?: () => void;
+  } = $props();
+
+  const uid = $props.id();
+  let strip: HTMLDivElement | undefined = $state();
+  let drag: { i: number; x: number; moved: boolean } | null = null;
+  const current = $derived(Math.min(Math.max(currentIndex, 0), Math.max(0, tabs.length - 1)));
+
+  function select(i: number) {
+    if (i === currentIndex) return;
+    currentIndex = i;
+    onchange?.(i);
+  }
+  function focusTab(i: number) {
+    strip?.querySelector<HTMLElement>(`[data-tab='${i}']`)?.focus();
+  }
+  function close(i: number) {
+    if (onclose) return onclose(i);
+    tabs = tabs.filter((_, j) => j !== i);
+    if (i < current || (i === current && current === tabs.length)) select(Math.max(0, current - 1));
+  }
+  function move(from: number, to: number) {
+    if (to < 0 || to >= tabs.length || from === to) return;
+    if (onmove) onmove(from, to);
+    else {
+      const next = tabs.slice();
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      tabs = next;
+    }
+    if (current === from) select(to);
+    else if (from < current && to >= current) select(current - 1);
+    else if (from > current && to <= current) select(current + 1);
+  }
+  function keydown(e: KeyboardEvent, i: number) {
+    const k = e.key;
+    if ((k === "ArrowRight" || k === "ArrowLeft") && e.ctrlKey && e.shiftKey && movable) {
+      e.preventDefault();
+      const to = i + (k === "ArrowRight" ? 1 : -1);
+      move(i, to);
+      setTimeout(() => focusTab(to));
+      return;
+    }
+    const closes = tabs[i].closable ?? tabsClosable;
+    if ((k === "Delete" || (k === "w" && e.ctrlKey)) && closes) {
+      e.preventDefault();
+      close(i);
+      return;
+    }
+    const next = k === "ArrowRight" ? (i + 1) % tabs.length : k === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length
+      : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null;
+    if (next === null) return;
+    e.preventDefault();
+    select(next);
+    focusTab(next);
+  }
+</script>
+
+<div class={["pm-tabwidget", panel && "pm-tabwidget--panel"]}>
+  <div class="pm-tabbar">
+    <div bind:this={strip} role="tablist" aria-label={label} class="pm-tabbar__tabs">
+      {#each tabs as tab, i (tab.key ?? tab.label)}
+        {@const closes = tab.closable ?? tabsClosable}
+        <!-- svelte-ignore a11y_no_static_element_interactions (dragging only reorders; the tab button inside takes keys) -->
+        <div class={["pm-tabbar__tab", i === current && "pm-tabbar__tab--current"]}
+          onpointerdown={(e) => {
+            if (!movable || e.button !== 0 || (e.target as HTMLElement).closest(".pm-tabbar__close")) return;
+            drag = { i, x: e.clientX, moved: false };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onpointermove={(e) => {
+            if (!drag) return;
+            if (Math.abs(e.clientX - drag.x) > 4) drag.moved = true;
+            if (!drag.moved) return;
+            const els = strip!.querySelectorAll(".pm-tabbar__tab");
+            for (let j = 0; j < els.length; j++) {
+              const r = els[j].getBoundingClientRect();
+              if (j === drag.i || e.clientX <= r.left || e.clientX >= r.right) continue;
+              const mid = r.left + r.width / 2;
+              if ((j > drag.i && e.clientX > mid) || (j < drag.i && e.clientX < mid)) {
+                move(drag.i, j);
+                drag = { i: j, x: e.clientX, moved: true };
+              }
+              break;
+            }
+          }}
+          onpointerup={() => (drag = null)}>
+          <button type="button" role="tab" data-tab={i} id="pm-tabbar-{uid}-{i}" aria-selected={i === current}
+            aria-controls={panel ? `pm-tabbar-${uid}-panel` : undefined} tabindex={i === current ? 0 : -1}
+            disabled={tab.disabled} class="pm-tabbar__btn" onclick={() => select(i)}
+            onmousedown={(e) => {
+              if (e.button === 1 && closes) {
+                e.preventDefault();
+                close(i);
+              }
+            }}
+            onkeydown={(e) => keydown(e, i)}>
+            {#if tab.icon}<Icon name={tab.icon} />{/if}
+            <span class="pm-tabbar__label">{tab.label}</span>
+            {#if tab.modified}<span class="pm-tabbar__modified" role="img" aria-label="Unsaved changes"></span>{/if}
+          </button>
+          {#if closes}
+            <button type="button" tabindex="-1" class="pm-tabbar__close" aria-label="Close {tab.label}" onclick={() => close(i)}><Icon name="x" /></button>
+          {/if}
+        </div>
+      {/each}
+    </div>
+    {#if addButton}<span class="pm-tabbar__add"><IconButton icon="plus" label={addLabel} variant="invisible" size="small" onclick={() => onadd?.()} /></span>{/if}
+    {#if corner}<span class="pm-tabbar__corner">{@render corner()}</span>{/if}
+  </div>
+  {#if panel}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (a tab panel takes focus when it holds nothing focusable) -->
+    <div class="pm-tabbar__panel" role="tabpanel" id="pm-tabbar-{uid}-panel" aria-labelledby="pm-tabbar-{uid}-{current}" tabindex="0">{@render panel(current)}</div>
+  {/if}
+</div>

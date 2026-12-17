@@ -1,0 +1,343 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+
+namespace {{ ns }};
+
+public class TabBarCloseEventArgs : EventArgs
+{
+    public TabBarCloseEventArgs(int index, object? item)
+    {
+        Index = index;
+        Item = item;
+    }
+
+    public int Index { get; }
+    public object? Item { get; }
+}
+
+// QTabWidget in document mode: put pm:DocumentTab items in. Without a
+// TabCloseRequested handler a closed tab is removed from Items, and without an
+// AddRequested handler the + button adds an empty "Untitled" tab.
+public class TabBar : global::Avalonia.Controls.TabControl
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<TabBar, string?>(nameof(Label));
+
+    public static readonly StyledProperty<bool> TabsClosableProperty =
+        AvaloniaProperty.Register<TabBar, bool>(nameof(TabsClosable), {{ c.spec.props.tabsClosable.default | lower }});
+
+    public static readonly StyledProperty<bool> IsMovableProperty =
+        AvaloniaProperty.Register<TabBar, bool>(nameof(IsMovable), {{ c.spec.props.movable.default | lower }});
+
+    public static readonly StyledProperty<bool> ShowAddButtonProperty =
+        AvaloniaProperty.Register<TabBar, bool>(nameof(ShowAddButton), {{ c.spec.props.addButton.default | lower }});
+
+    public static readonly StyledProperty<string> AddLabelProperty =
+        AvaloniaProperty.Register<TabBar, string>(nameof(AddLabel), "{{ c.spec.props.addLabel.default }}");
+
+    public static readonly StyledProperty<object?> CornerContentProperty =
+        AvaloniaProperty.Register<TabBar, object?>(nameof(CornerContent));
+
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public bool TabsClosable
+    {
+        get => GetValue(TabsClosableProperty);
+        set => SetValue(TabsClosableProperty, value);
+    }
+
+    public bool IsMovable
+    {
+        get => GetValue(IsMovableProperty);
+        set => SetValue(IsMovableProperty, value);
+    }
+
+    public bool ShowAddButton
+    {
+        get => GetValue(ShowAddButtonProperty);
+        set => SetValue(ShowAddButtonProperty, value);
+    }
+
+    public string AddLabel
+    {
+        get => GetValue(AddLabelProperty);
+        set => SetValue(AddLabelProperty, value);
+    }
+
+    public object? CornerContent
+    {
+        get => GetValue(CornerContentProperty);
+        set => SetValue(CornerContentProperty, value);
+    }
+
+    public event EventHandler? AddRequested;
+    public event EventHandler<TabBarCloseEventArgs>? TabCloseRequested;
+    public event EventHandler<TabBarCloseEventArgs>? TabMoved;
+
+    private Button? _add;
+    private DocumentTab? _dragging;
+
+    protected override Type StyleKeyOverride => typeof(TabBar);
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        if (_add is not null)
+            _add.Click -= OnAddClick;
+        _add = e.NameScope.Find<Button>("PART_AddButton");
+        if (_add is not null)
+            _add.Click += OnAddClick;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == TabsClosableProperty)
+        {
+            foreach (var tab in LogicalChildren.OfType<DocumentTab>())
+                tab.UpdateCloseButton();
+        }
+        else if (change.Property == LabelProperty)
+        {
+            AutomationProperties.SetName(this, Label);
+        }
+    }
+
+    private void OnAddClick(object? sender, RoutedEventArgs e)
+    {
+        if (AddRequested is not null)
+        {
+            AddRequested(this, EventArgs.Empty);
+            return;
+        }
+        if (ItemsSource is null)
+        {
+            Items.Add(new DocumentTab { Header = "Untitled" });
+            SelectedIndex = ItemCount - 1;
+        }
+    }
+
+    internal void RequestClose(DocumentTab tab)
+    {
+        var index = IndexFromContainer(tab);
+        if (index < 0)
+            return;
+        var item = ItemFromContainer(tab);
+        if (TabCloseRequested is not null)
+        {
+            TabCloseRequested(this, new TabBarCloseEventArgs(index, item));
+            return;
+        }
+        if (ItemsSource is null)
+            Items.RemoveAt(index);
+    }
+
+    internal bool Move(int from, int to)
+    {
+        if (!IsMovable || from == to || from < 0 || to < 0 || to >= ItemCount)
+            return false;
+        if (ItemsSource is IList list && !list.IsReadOnly)
+        {
+            var item = list[from];
+            list.RemoveAt(from);
+            list.Insert(to, item);
+        }
+        else if (ItemsSource is null)
+        {
+            var item = Items[from];
+            Items.RemoveAt(from);
+            Items.Insert(to, item);
+        }
+        else
+        {
+            return false;
+        }
+        SelectedIndex = to;
+        TabMoved?.Invoke(this, new TabBarCloseEventArgs(to, Items.Count > to ? Items[to] : null));
+        return true;
+    }
+
+    internal void BeginDrag(DocumentTab tab) => _dragging = tab;
+
+    internal void EndDrag() => _dragging = null;
+
+    internal void DragOver(Point point)
+    {
+        if (_dragging is null || !IsMovable)
+            return;
+        var from = IndexFromContainer(_dragging);
+        for (var i = 0; i < ItemCount; i++)
+        {
+            if (i == from || ContainerFromIndex(i) is not Control other)
+                continue;
+            var origin = other.TranslatePoint(new Point(0, 0), this);
+            if (origin is null)
+                continue;
+            var bounds = new Rect(origin.Value, other.Bounds.Size);
+            if (point.X >= bounds.X && point.X < bounds.Right)
+            {
+                var dragging = _dragging;
+                if (Move(from, i))
+                    _dragging = ContainerFromIndex(i) as DocumentTab ?? dragging;
+                return;
+            }
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        if (ContainerFromIndex(SelectedIndex) is DocumentTab current)
+        {
+            if ((e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None) || (ctrl && e.Key == Key.W))
+            {
+                if (current.CanClose)
+                {
+                    RequestClose(current);
+                    e.Handled = true;
+                    return;
+                }
+            }
+            if (ctrl && shift && (e.Key == Key.Left || e.Key == Key.Right))
+            {
+                var index = SelectedIndex;
+                if (Move(index, index + (e.Key == Key.Left ? -1 : 1)))
+                {
+                    (ContainerFromIndex(SelectedIndex) as Control)?.Focus();
+                    e.Handled = true;
+                    return;
+                }
+            }
+        }
+        base.OnKeyDown(e);
+    }
+}
+
+// One document tab: icon, label, an unsaved dot and a close button.
+public class DocumentTab : TabItem
+{
+    public static readonly StyledProperty<string?> IconNameProperty =
+        AvaloniaProperty.Register<DocumentTab, string?>(nameof(IconName));
+
+    public static readonly StyledProperty<bool?> IsClosableProperty =
+        AvaloniaProperty.Register<DocumentTab, bool?>(nameof(IsClosable));
+
+    public static readonly StyledProperty<bool> IsModifiedProperty =
+        AvaloniaProperty.Register<DocumentTab, bool>(nameof(IsModified));
+
+    public static readonly DirectProperty<DocumentTab, bool> CanCloseProperty =
+        AvaloniaProperty.RegisterDirect<DocumentTab, bool>(nameof(CanClose), o => o.CanClose);
+
+    public string? IconName
+    {
+        get => GetValue(IconNameProperty);
+        set => SetValue(IconNameProperty, value);
+    }
+
+    /// <summary>Overrides the bar's TabsClosable for this tab when set.</summary>
+    public bool? IsClosable
+    {
+        get => GetValue(IsClosableProperty);
+        set => SetValue(IsClosableProperty, value);
+    }
+
+    public bool IsModified
+    {
+        get => GetValue(IsModifiedProperty);
+        set => SetValue(IsModifiedProperty, value);
+    }
+
+    private bool _canClose;
+
+    public bool CanClose
+    {
+        get => _canClose;
+        private set => SetAndRaise(CanCloseProperty, ref _canClose, value);
+    }
+
+    private Button? _close;
+    private Point? _pressAt;
+
+    protected override Type StyleKeyOverride => typeof(DocumentTab);
+
+    private TabBar? Bar => this.FindLogicalAncestorOfType<TabBar>();
+
+    internal void UpdateCloseButton() => CanClose = IsClosable ?? Bar?.TabsClosable ?? false;
+
+    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        UpdateCloseButton();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsClosableProperty)
+            UpdateCloseButton();
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        if (_close is not null)
+            _close.Click -= OnCloseClick;
+        _close = e.NameScope.Find<Button>("PART_CloseButton");
+        if (_close is not null)
+            _close.Click += OnCloseClick;
+    }
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        Bar?.RequestClose(this);
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(this);
+        if (point.Properties.IsLeftButtonPressed && Bar is { IsMovable: true })
+            _pressAt = point.Position;
+        base.OnPointerPressed(e);
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (_pressAt is not { } start || Bar is not { } bar)
+            return;
+        var position = e.GetPosition(this);
+        if (Math.Abs(position.X - start.X) < 6)
+            return;
+        bar.BeginDrag(this);
+        e.Pointer.Capture(this);
+        bar.DragOver(e.GetPosition(bar));
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        _pressAt = null;
+        Bar?.EndDrag();
+        if (e.InitialPressMouseButton == MouseButton.Middle && CanClose)
+        {
+            e.Handled = true;
+            Bar?.RequestClose(this);
+        }
+    }
+}

@@ -1,0 +1,166 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, createSignal, createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import { IconButton } from "./IconButton";
+
+export type TabBarTab = { key?: string | number; label: string; icon?: string; closable?: boolean; modified?: boolean; disabled?: boolean };
+
+export type TabBarProps = {
+  label: string;
+  tabs: TabBarTab[];
+  currentIndex?: number;
+  defaultIndex?: number;
+  onCurrentChanged?: (index: number) => void;
+  tabsClosable?: boolean;
+  // Without it, the bar removes the tab itself.
+  onTabCloseRequested?: (index: number) => void;
+  movable?: boolean;
+  // Without it, the bar reorders its own list.
+  onTabMoved?: (from: number, to: number) => void;
+  addButton?: boolean;
+  addLabel?: string;
+  onAddRequested?: () => void;
+  // The current tab's page (QTabWidget in document mode); without it, only the bar shows.
+  panel?: (index: number) => JSX.Element;
+  // A widget at the right end of the strip (setCornerWidget).
+  cornerWidget?: JSX.Element;
+};
+
+export function TabBar(props: TabBarProps): JSX.Element {
+  const uid = createUniqueId();
+  const [own, setOwn] = createSignal<TabBarTab[]>(props.tabs);
+  const [ownIndex, setOwnIndex] = createSignal(props.defaultIndex ?? 0);
+  const tabs = () => (props.onTabCloseRequested || props.onTabMoved ? props.tabs : own());
+  const current = () => Math.min(Math.max(props.currentIndex ?? ownIndex(), 0), Math.max(0, tabs().length - 1));
+  let strip: HTMLDivElement | undefined;
+  let drag: { i: number; x: number; moved: boolean } | null = null;
+
+  const select = (i: number) => {
+    if (i === current()) return;
+    setOwnIndex(i);
+    props.onCurrentChanged?.(i);
+  };
+  const focusTab = (i: number) => strip?.querySelector<HTMLElement>(`[data-tab='${i}']`)?.focus();
+  const closes = (t: TabBarTab) => t.closable ?? !!props.tabsClosable;
+  const close = (i: number) => {
+    if (props.onTabCloseRequested) return props.onTabCloseRequested(i);
+    const next = own().slice();
+    next.splice(i, 1);
+    setOwn(next);
+    if (i < current() || (i === current() && current() === next.length)) select(Math.max(0, current() - 1));
+  };
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= tabs().length || from === to) return;
+    if (props.onTabMoved) props.onTabMoved(from, to);
+    else {
+      const next = own().slice();
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      setOwn(next);
+    }
+    const cur = current();
+    if (cur === from) select(to);
+    else if (from < cur && to >= cur) select(cur - 1);
+    else if (from > cur && to <= cur) select(cur + 1);
+  };
+  const keydown = (e: KeyboardEvent, i: number) => {
+    const k = e.key;
+    const n = tabs().length;
+    if ((k === "ArrowRight" || k === "ArrowLeft") && e.ctrlKey && e.shiftKey && props.movable) {
+      e.preventDefault();
+      const to = i + (k === "ArrowRight" ? 1 : -1);
+      move(i, to);
+      setTimeout(() => focusTab(to));
+      return;
+    }
+    if ((k === "Delete" || (k === "w" && e.ctrlKey)) && closes(tabs()[i])) {
+      e.preventDefault();
+      close(i);
+      return;
+    }
+    const next = k === "ArrowRight" ? (i + 1) % n : k === "ArrowLeft" ? (i - 1 + n) % n : k === "Home" ? 0 : k === "End" ? n - 1 : null;
+    if (next === null) return;
+    e.preventDefault();
+    select(next);
+    focusTab(next);
+  };
+
+  return (
+    <div class={["pm-tabwidget", props.panel && "pm-tabwidget--panel"]}>
+      <div class="pm-tabbar">
+        <div ref={strip} role="tablist" aria-label={props.label} class="pm-tabbar__tabs">
+          <For each={tabs()}>
+            {(tab, i) => (
+              <div
+                class={["pm-tabbar__tab", i() === current() && "pm-tabbar__tab--current"]}
+                onPointerDown={(e) => {
+                  if (!props.movable || e.button !== 0 || (e.target as HTMLElement).closest(".pm-tabbar__close")) return;
+                  drag = { i: i(), x: e.clientX, moved: false };
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={(e) => {
+                  if (!drag) return;
+                  if (Math.abs(e.clientX - drag.x) > 4) drag.moved = true;
+                  if (!drag.moved) return;
+                  const els = strip!.querySelectorAll(".pm-tabbar__tab");
+                  for (let j = 0; j < els.length; j++) {
+                    const r = els[j].getBoundingClientRect();
+                    if (j === drag.i || e.clientX <= r.left || e.clientX >= r.right) continue;
+                    const mid = r.left + r.width / 2;
+                    if ((j > drag.i && e.clientX > mid) || (j < drag.i && e.clientX < mid)) {
+                      move(drag.i, j);
+                      drag = { i: j, x: e.clientX, moved: true };
+                    }
+                    break;
+                  }
+                }}
+                onPointerUp={() => (drag = null)}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  data-tab={i()}
+                  id={`pm-tabbar-${uid}-${i()}`}
+                  aria-selected={i() === current() ? "true" : "false"}
+                  aria-controls={props.panel ? `pm-tabbar-${uid}-panel` : undefined}
+                  tabindex={i() === current() ? 0 : -1}
+                  disabled={tab.disabled}
+                  class="pm-tabbar__btn"
+                  onClick={() => select(i())}
+                  onMouseDown={(e) => {
+                    if (e.button === 1 && closes(tab)) {
+                      e.preventDefault();
+                      close(i());
+                    }
+                  }}
+                  onKeyDown={(e) => keydown(e, i())}
+                >
+                  <Show when={tab.icon}><Icon name={tab.icon!} /></Show>
+                  <span class="pm-tabbar__label">{tab.label}</span>
+                  <Show when={tab.modified}><span class="pm-tabbar__modified" role="img" aria-label="Unsaved changes" /></Show>
+                </button>
+                <Show when={closes(tab)}>
+                  <button type="button" tabindex={-1} class="pm-tabbar__close" aria-label={`Close ${tab.label}`} onClick={() => close(i())}>
+                    <Icon name="x" />
+                  </button>
+                </Show>
+              </div>
+            )}
+          </For>
+        </div>
+        <Show when={props.addButton}>
+          <span class="pm-tabbar__add">
+            <IconButton icon="plus" label={props.addLabel ?? "{{ c.spec.props.addLabel.default }}"} variant="invisible" size="small" onClick={() => props.onAddRequested?.()} />
+          </span>
+        </Show>
+        <Show when={props.cornerWidget}><span class="pm-tabbar__corner">{props.cornerWidget}</span></Show>
+      </div>
+      <Show when={props.panel}>
+        <div class="pm-tabbar__panel" role="tabpanel" id={`pm-tabbar-${uid}-panel`} aria-labelledby={`pm-tabbar-${uid}-${current()}`} tabindex={0}>
+          {props.panel!(current())}
+        </div>
+      </Show>
+    </div>
+  );
+}

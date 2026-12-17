@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:TabBar Height="128" Label="Open files" TabsClosable="True" ShowAddButton="True">
+    <pm:DocumentTab Header="README.md" IconName="file" IsModified="True">
+      <TextBlock Text="Install the package, then import the theme once." />
+    </pm:DocumentTab>
+    <pm:DocumentTab Header="theme.ts" IconName="file-code">
+      <TextBlock Text="export const theme = createTheme();" />
+    </pm:DocumentTab>
+    <pm:DocumentTab Header="Notes" IconName="note">
+      <TextBlock Text="Ship the dark palette next week." />
+    </pm:DocumentTab>
+  </pm:TabBar>
+</UserControl>

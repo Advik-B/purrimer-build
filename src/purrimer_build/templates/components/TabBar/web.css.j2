@@ -1,0 +1,82 @@
+.pm-tabwidget { display: flex; flex-direction: column; min-width: 0; }
+.pm-tabwidget--panel {
+  background: {{ "bgColor-default" | tok }};
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-radius: {{ "borderRadius-large" | tok }};
+  box-shadow: {{ "shadow-resting-small" | tok }};
+  overflow: hidden;
+}
+.pm-tabbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 6px 0;
+  background: {{ "bgColor-muted" | tok }};
+  /* An inset line instead of a border, so the current tab can paint over it. */
+  box-shadow: inset 0 calc({{ "borderWidth-thin" | tok }} * -1) 0 {{ "borderColor-default" | tok }};
+}
+.pm-tabbar__tabs { display: flex; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.pm-tabbar__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  max-width: 220px;
+  height: 32px;
+  box-sizing: border-box;
+  border: {{ "borderWidth-thin" | tok }} solid transparent;
+  border-bottom: 0;
+  border-radius: {{ "borderRadius-medium" | tok }} {{ "borderRadius-medium" | tok }} 0 0;
+  transition: background-color {{ "duration-fast" | tok }} {{ "easing-standard" | tok }};
+}
+.pm-tabbar__tab:hover { background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-tabbar__tab--current, .pm-tabbar__tab--current:hover { background: {{ "bgColor-default" | tok }}; border-color: {{ "borderColor-default" | tok }}; }
+@supports (corner-shape: squircle) {
+  .pm-tabbar__tab {
+    border-top-left-radius: calc({{ "borderRadius-medium" | tok }} * 1.6);
+    border-top-right-radius: calc({{ "borderRadius-medium" | tok }} * 1.6);
+    corner-shape: squircle;
+  }
+}
+.pm-tabbar__btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  font: 600 14px/20px var(--font-sans);
+  color: {{ "fgColor-muted" | tok }};
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.pm-tabbar__btn:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -2px; }
+.pm-tabbar__btn:disabled { color: {{ "fgColor-disabled" | tok }}; cursor: not-allowed; }
+.pm-tabbar__tab--current .pm-tabbar__btn { color: {{ "fgColor-default" | tok }}; }
+.pm-tabbar__tab--current .pm-tabbar__btn .pm-icon { color: {{ "fgColor-accent" | tok }}; }
+.pm-tabbar__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-tabbar__modified { flex: none; width: 6px; height: 6px; background: {{ "fgColor-attention" | tok }}; border-radius: {{ "borderRadius-full" | tok }}; }
+.pm-tabbar__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 6px 0 -6px;
+  padding: 0;
+  color: {{ "fgColor-muted" | tok }};
+  background: transparent;
+  border: 0;
+  border-radius: {{ "borderRadius-small" | tok }};
+  cursor: pointer;
+}
+.pm-tabbar__close .pm-icon { width: 12px; height: 12px; }
+.pm-tabbar__close:hover { color: {{ "fgColor-default" | tok }}; background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-tabbar__add { align-self: center; margin-bottom: 4px; }
+.pm-tabbar__corner { align-self: center; margin: 0 0 4px auto; }
+.pm-tabbar__panel { padding: {{ "stack-padding-normal" | tok }}; overflow: auto; flex: 1; min-height: 0; }
+.pm-tabbar__panel:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -2px; }
