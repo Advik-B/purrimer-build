@@ -10,6 +10,7 @@ import re
 from PySide6.QtCore import QElapsedTimer, QTimer
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import effective_kind
 from ..theme import theme
 from .motion import Motion
@@ -21,9 +22,9 @@ class TextReveal(QWidget):
     """Reveals one line by word or by letter with any entrance (`name`), each piece one stagger step after the
     last, or untangles it from scrambled letters (effect="tangle"). Screen readers hear the whole line."""
 
-    def __init__(self, text: str = "", by: str = "{{ c.spec.props.by.default }}", effect: str = "reveal",
-                 name: str = "{{ c.spec.props.name.default }}", step: int = 0, trigger: str = "mount",
-                 kind: str = "", text_style: str = "{{ c.spec.props.textStyle.default }}",
+    def __init__(self, text: str = "", by: {{ etype(c, "by") }} = {{ edefault(c, "by") }}, effect: {{ etype(c, "effect") }} = {{ ev(c, "effect", "reveal") }},
+                 name: str = "{{ c.spec.props.name.default }}", step: int = 0, trigger: {{ etype(c, "trigger") }} = {{ ev(c, "trigger", "mount") }},
+                 kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }}, text_style: str = "{{ c.spec.props.textStyle.default }}",
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.text = text

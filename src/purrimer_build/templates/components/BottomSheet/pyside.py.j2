@@ -8,6 +8,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, 
 from PySide6.QtGui import QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..motion import Spring, VelocityTracker, rubber_band
 from ..theme import theme
@@ -32,7 +33,7 @@ ALERT_ICONS = {"information": ("info", "info"), "warning": ("alert", "attention"
 class IconTile(QWidget):
     """A 32px rounded tile holding a 16px Octicon in a tone's colours."""
 
-    def __init__(self, icon: str, tone: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, icon: str, tone: {{ etype(c, "tone") }} = {{ ev(c, "tone", "") }}, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         known = ALERT_ICONS.get(icon)
         self.icon = known[0] if known else icon
@@ -106,8 +107,8 @@ class BottomSheet(QWidget):
 
     closed = Signal()
 
-    def __init__(self, parent: QWidget, title: str = "", description: str = "", icon: str = "", tone: str = "",
-                 size: str = "auto",
+    def __init__(self, parent: QWidget, title: str = "", description: str = "", icon: str = "", tone: {{ etype(c, "tone") }} = {{ ev(c, "tone", "") }},
+                 size: {{ etype(c, "size") }} = {{ ev(c, "size", "auto") }},
                  dismissible: bool = True, grabber: bool = True, inline: bool = False,
                  sheet_height: int | None = None) -> None:
         super().__init__(parent)

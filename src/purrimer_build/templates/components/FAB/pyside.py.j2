@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, QSize, Qt, QVariantAnimation, Signal
 from PySide6.QtGui import QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QAbstractButton, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..motion import PressFeedback
 from ..theme import theme
@@ -27,7 +28,7 @@ class FAB(QAbstractButton):
     action_selected = Signal(int)
 
     def __init__(self, icon: str = "plus", label: str = "", extended: bool = False,
-                 actions: list[HoldMenuItem] | None = None, actions_layout: str = "stack", tap_opens: bool = False,
+                 actions: list[HoldMenuItem] | None = None, actions_layout: {{ etype(c, "actionsLayout") }} = {{ ev(c, "actionsLayout", "stack") }}, tap_opens: bool = False,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._press = PressFeedback(self)

@@ -11,6 +11,7 @@ from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, QTimer, QVarian
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..motion import Spring
 from ..theme import theme
@@ -239,7 +240,7 @@ class _HoldLayer(QWidget):
         p.drawText(pill, Qt.AlignmentFlag.AlignCenter, text)
 
 
-def arc_angles(n: int, direction: str, align: str) -> list[float]:
+def arc_angles(n: int, direction: {{ etype(c, "direction") }}, align: {{ etype(c, "align") }}) -> list[float]:
     start = 270.0 if direction == "down" else 90.0
     end = (180.0 if align == "end" else 360.0) if direction == "down" else (180.0 if align == "end" else 0.0)
     return [start if n == 1 else start + (end - start) * i / (n - 1) for i in range(n)]
@@ -255,8 +256,8 @@ class HoldMenu(QObject):
 
     selected = Signal(int)
 
-    def __init__(self, trigger: QWidget, items: list[HoldMenuItem], layout: str = "stack", direction: str = "up",
-                 align: str = "end", tap_opens: bool = False, hold_delay: int = {{ ms("duration-hold") }}, radius: int = 0,
+    def __init__(self, trigger: QWidget, items: list[HoldMenuItem], layout: {{ etype(c, "layout") }} = {{ ev(c, "layout", "stack") }}, direction: {{ etype(c, "direction") }} = {{ ev(c, "direction", "up") }},
+                 align: {{ etype(c, "align") }} = {{ ev(c, "align", "end") }}, tap_opens: bool = False, hold_delay: int = {{ ms("duration-hold") }}, radius: int = 0,
                  hint: str = "Slide to choose", accessible_name: str = "More options", default_open: bool = False) -> None:
         super().__init__(trigger)
         self.trigger = trigger

@@ -8,6 +8,7 @@ from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QLinearGradient, QPainter
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import loop_kind
 from ..theme import theme
 
@@ -49,8 +50,8 @@ def beam_gradient(rect: QRectF, base: QColor, beam: QColor, left: float) -> QLin
 class Skeleton(QWidget):
     """Placeholder shapes for content that is loading. They animate while visible."""
 
-    def __init__(self, variant: str = "text", effect: str = "sunbeam", lines: int = 1, width: int | None = None,
-                 height: int | None = None, kind: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, variant: {{ etype(c, "variant") }} = {{ ev(c, "variant", "text") }}, effect: {{ etype(c, "effect") }} = {{ ev(c, "effect", "sunbeam") }}, lines: int = 1, width: int | None = None,
+                 height: int | None = None, kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }}, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._variant = variant if variant in ("text", "block", "circle") else "text"
         self._effect = effect if effect in ("sunbeam", "snore") else "sunbeam"

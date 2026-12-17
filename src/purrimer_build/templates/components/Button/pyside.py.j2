@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QFontMetrics, QPainter
 from PySide6.QtWidgets import QPushButton, QSizePolicy, QStyle, QStyleOptionButton, QStylePainter, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..motion import ControlPress
 from ..theme import theme
@@ -27,7 +28,7 @@ class Button(QPushButton):
     """A labelled button. The stylesheet draws the frame from variant and size; icons are painted here. In a playful
     scope it presses to 95% and pops back."""
 
-    def __init__(self, text: str = "", variant: str = "default", size: str = "medium", leading_icon: str | None = None,
+    def __init__(self, text: str = "", variant: {{ etype(c, "variant") }} = {{ ev(c, "variant", "default") }}, size: {{ etype(c, "size") }} = {{ ev(c, "size", "medium") }}, leading_icon: str | None = None,
                  trailing_icon: str | None = None, block: bool = False, parent: QWidget | None = None) -> None:
         super().__init__(text, parent)
         self._leading = leading_icon
@@ -40,13 +41,13 @@ class Button(QPushButton):
             self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         theme.changed.connect(self.update)
 
-    def set_variant(self, variant: str) -> None:
+    def set_variant(self, variant: {{ etype(c, "variant") }}) -> None:
         if variant not in VARIANTS:
             raise ValueError(f"variant must be one of {VARIANTS}")
         self.setProperty("variant", variant)
         _repolish(self)
 
-    def set_size(self, size: str) -> None:
+    def set_size(self, size: {{ etype(c, "size") }}) -> None:
         if size not in SIZES:
             raise ValueError(f"size must be one of {SIZES}")
         # "size" would shadow QWidget.size, so the stylesheet reads pmSize.

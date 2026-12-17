@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import Tween, motion_reduced
 from ..theme import theme
 from .widget import Widget, draw_line, text_font, wrap
@@ -22,7 +23,7 @@ class ProgressWidget(Widget):
     Widget argument."""
 
     def __init__(self, value: float, max: float = 100, label: str = "", caption: str = "", value_text: str = "",
-                 display: str = "ring", **frame) -> None:
+                 display: {{ etype(c, "display") }} = {{ ev(c, "display", "ring") }}, **frame) -> None:
         self.value = value
         self.max = max or 100
         self.label = label

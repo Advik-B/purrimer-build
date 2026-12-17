@@ -7,6 +7,7 @@ from __future__ import annotations
 from PySide6.QtCore import QElapsedTimer, Qt, QTimer, Signal
 from PySide6.QtWidgets import QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import EASINGS, ease
 from ..theme import theme
 from .motion import Motion
@@ -22,7 +23,7 @@ class Presence(Motion):
     exited = Signal()
 
     def __init__(self, show: bool = True, enter: str = "{{ c.spec.props.enter.default }}",
-                 exit: str = "{{ c.spec.props.exit.default }}", collapse: bool = False, kind: str = "",
+                 exit: str = "{{ c.spec.props.exit.default }}", collapse: bool = False, kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }},
                  duration: int = 0, delay: int = 0, index: int = 0, parent: QWidget | None = None) -> None:
         super().__init__(enter, trigger="mount" if show else "manual", kind=kind, index=index, delay=delay,
                          duration=duration, play=False, parent=parent)

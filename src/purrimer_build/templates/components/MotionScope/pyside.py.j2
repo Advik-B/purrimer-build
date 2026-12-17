@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import motion_kind_of
 
 
@@ -14,7 +15,7 @@ class MotionScope(QWidget):
     content to `body`. The closest scope wins: it sets the pmMotion and pmMotionReduce properties that motion
     components and springs look up."""
 
-    def __init__(self, kind: str = "{{ c.spec.props.kind.default }}", reduce: bool = False,
+    def __init__(self, kind: {{ etype(c, "kind") }} = {{ edefault(c, "kind") }}, reduce: bool = False,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.body = QVBoxLayout(self)
@@ -27,7 +28,7 @@ class MotionScope(QWidget):
     def kind(self) -> str:
         return motion_kind_of(self)
 
-    def set_kind(self, kind: str) -> None:
+    def set_kind(self, kind: {{ etype(c, "kind") }}) -> None:
         self.setProperty("pmMotion", kind if kind in ("sleepy", "playful") else "sleepy")
 
     def set_reduce(self, reduce: bool) -> None:

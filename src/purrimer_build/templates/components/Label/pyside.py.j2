@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 
 # (border, ink) per tone, from component.toml.
@@ -24,7 +25,7 @@ BORDER = {{ sraw(c, "root", "borderWidth") if sraw(c, "root", "borderWidth") is 
 class Label(QWidget):
     """A small outlined pill for metadata."""
 
-    def __init__(self, text: str, tone: str = "default", parent: QWidget | None = None) -> None:
+    def __init__(self, text: str, tone: {{ etype(c, "tone") }} = {{ ev(c, "tone", "default") }}, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         if tone not in TONES:
             raise ValueError(f"tone must be one of {tuple(TONES)}")

@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 
 
@@ -16,7 +17,7 @@ class Frame(QWidget):
 
     shape: box, panel, styledPanel, hLine, vLine or noFrame. shadow: plain, raised or sunken."""
 
-    def __init__(self, shape: str = "styledPanel", shadow: str = "plain", parent: QWidget | None = None) -> None:
+    def __init__(self, shape: {{ etype(c, "shape") }} = {{ ev(c, "shape", "styledPanel") }}, shadow: {{ etype(c, "shadow") }} = {{ ev(c, "shadow", "plain") }}, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._shape = shape
         self._shadow = shadow
