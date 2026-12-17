@@ -50,3 +50,32 @@ jobs:
           uv run purrimer build --clean --out dist --targets avalonia
       - name: Pack
         run: dotnet pack dist/avalonia -c Release -o nupkg -p:Version=0.0.0-ci.${{ github.run_number }}
+
+  # Lays out and packs the npm, PyPI and crate packages the way the release workflow does.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packaging/package-lock.json
+      - name: Generate and lay out the packages
+        run: |
+          uv sync --locked
+          uv run purrimer build --clean --out dist
+          uv run purrimer package dist --out packages --version 0.0.0-ci.${{ github.run_number }}
+      - name: Pack the npm packages
+        run: |
+          npm ci --prefix packaging
+          packaging/compile.sh packages
+      - name: Build the Python package
+        run: uv build packages/pypi/purrimer-qtwidgets -o packages/python
+      - name: Package the crate
+        working-directory: packages/crate/advik
+        run: cargo package --allow-dirty

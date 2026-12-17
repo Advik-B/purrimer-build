@@ -195,7 +195,8 @@ system; copy its `tokens.json` and fonts into `tokens/` when they change.
 | `<article>` with an optional `<header>` and `<footer>` | Card |
 | `<dialog>` with `<header>`, content and a `<footer>` of buttons | Dialog; open it with `showModal()` for the scrim |
 
-**Svelte and Solid.** Copy the folder into your source tree, import `purrimer.css` and `purrimer-components.css` once
+**Svelte and Solid.** Install `@advik-b/purrimer-svelte` or `@advik-b/purrimer-solid` (see [Releases](#releases)) or
+copy the folder into your source tree, import `purrimer.css` and `purrimer-components.css` once
 at the app root, and import components from its `index.ts`. Solid targets 2.x (`jsxImportSource: "@solidjs/web"`).
 
 **PySide6.**
@@ -220,7 +221,8 @@ and Dialog shadows use `RectangularShadow`, so Qt 6.9 or later is required.
 `RequestedThemeVariant = PurrimerThemes.Noir`. The built-in Button, CheckBox, RadioButton, ToggleSwitch, ProgressBar
 and TabControl get Purrimer as their default theme; the other components are `pm:` controls.
 
-**Slint.** Import from `slint/purrimer-components.slint` and set `Purrimer.theme = PurrimerTheme.noir` (or `latte`,
+**Slint.** Rust projects can add the `advik` crate with `features = ["purrimer-slint"]` and register
+`advik::purrimer_slint::library()` in `build.rs`. Import from `slint/purrimer-components.slint` and set `Purrimer.theme = PurrimerTheme.noir` (or `latte`,
 `mocha`). Icons are path commands such as `PurrimerIcons.search-16`. Set
 `default-font-family: Purrimer.text-body-medium.font-family` on your `Window` so plain `Text` uses Mona Sans.
 
@@ -278,22 +280,44 @@ turned up.
 
 ## Releases
 
-Pushing a tag such as `v1.2.3` runs [release-avalonia.yml](.github/workflows/release-avalonia.yml): it builds the
-avalonia target, runs `dotnet pack` on the generated project and publishes `Advik.Purrimer.Avalonia` 1.2.3 to GitHub
-Packages, attaches the `.nupkg` to the GitHub release, and also pushes to NuGet.org when the repository has a
-`NUGET_API_KEY` secret. A tag with a suffix, such as `v1.2.3-preview.1`, makes a prerelease. CI packs the project on
-every pull request, so a tag does not find it broken.
+Pushing a tag such as `v1.2.3` (or merging a version bump in `pyproject.toml`) runs
+[release.yml](.github/workflows/release.yml). It builds every target and publishes version 1.2.3 of each package:
+
+| Target | Package | Where |
+| --- | --- | --- |
+| `avalonia` | `Advik.Purrimer.Avalonia` | GitHub Packages; NuGet.org when the `NUGET_API_KEY` secret is set |
+| `css` | `@advik-b/purrimer-css` | GitHub Packages; npmjs.com when the `NPM_TOKEN` secret is set |
+| `svelte` | `@advik-b/purrimer-svelte` | (same) |
+| `solid` | `@advik-b/purrimer-solid` | (same) |
+| `qtwidgets` | `advik-ui[purrimer-qt]` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` (trusted publishing) |
+| `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CARGO_REGISTRY_TOKEN` secret is set |
+| `qtquick` | `advik-purrimer-qtquick-1.2.3.zip` | GitHub release only: Qt has no package registry |
+
+Every file also goes on the GitHub release. A tag with a suffix, such as `v1.2.3-preview.1`, makes a prerelease
+(npm dist-tag `next`, PyPI `1.2.3rc1`). Package names carry the owner, so the bare name "Purrimer" stays free.
 
 ```sh
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-To install from GitHub Packages, add the feed with a personal access token that has `read:packages` (GitHub asks for
-one even for public packages):
+`purrimer package` does the layout step on its own: it takes a build folder and writes one folder per package
+(`package.json`, `pyproject.toml` or `Cargo.toml` and a README around the generated files) plus the zips.
+[packaging/compile.sh](packaging/compile.sh) then compiles the Svelte and Solid packages and runs `npm pack`. CI runs
+both on every pull request, so a tag does not find a package broken.
+
+```sh
+uv run purrimer build --clean
+uv run purrimer package --version 0.1.0-dev.1      # dist/ -> packages/
+npm ci --prefix packaging && packaging/compile.sh  # packages/tarballs/*.tgz
+```
+
+GitHub Packages asks for a personal access token with `read:packages` even for public packages:
 
 ```sh
 dotnet nuget add source https://nuget.pkg.github.com/Advik-B/index.json -n purrimer -u <github-user> -p <token> --store-password-in-clear-text
 dotnet add package Advik.Purrimer.Avalonia
+echo "@advik-b:registry=https://npm.pkg.github.com" >> .npmrc   # plus //npm.pkg.github.com/:_authToken=<token>
+npm install @advik-b/purrimer-svelte
 ```
 
 ## Examples and screenshots
