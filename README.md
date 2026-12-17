@@ -289,7 +289,7 @@ Pushing a tag such as `v1.2.3` (or merging a version bump in `pyproject.toml`) r
 | `css` | `@advik-b/purrimer-css` | GitHub Packages; npmjs.com when the `NPM_TOKEN` secret is set |
 | `svelte` | `@advik-b/purrimer-svelte` | (same) |
 | `solid` | `@advik-b/purrimer-solid` | (same) |
-| `qtwidgets` | `advik-purrimer-qtwidgets` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` (trusted publishing) |
+| `qtwidgets` | `advik-ui[purrimer-qt]` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` (trusted publishing) |
 | `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CARGO_REGISTRY_TOKEN` secret is set |
 | `qtquick` | `advik-purrimer-qtquick-1.2.3.zip` | GitHub release only: Qt has no package registry |
 
