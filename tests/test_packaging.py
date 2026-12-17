@@ -18,7 +18,7 @@ def packaged(built: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.mark.parametrize("name", ["css", "svelte", "solid"])
 def test_npm_packages_carry_the_owner_scope_and_version(packaged: Path, name: str) -> None:
     manifest = json.loads((packaged / "npm" / f"purrimer-{name}" / "package.json").read_text(encoding="utf-8"))
-    assert manifest["name"] == f"@advik-b/purrimer-{name}"
+    assert manifest["name"] == f"@advikwastaken/purrimer-{name}"
     assert manifest["version"] == "1.2.3-preview.4"
     for target in manifest["files"]:
         if target != "dist":  # svelte-package or tsc makes dist/ later
