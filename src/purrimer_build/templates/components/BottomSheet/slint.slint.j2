@@ -3,11 +3,12 @@
 import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
 import { Button } from "button.slint";
 import { Icon } from "icon.slint";
+import { BottomSheetSize, ButtonVariant, SheetTone } from "../enums.slint";
 
-// A full-width button under the body. variant is "default", "primary" or "danger"; put the accepting one last.
+// A full-width button under the body: a ButtonVariant; put the accepting one last.
 export struct BottomSheetAction {
     label: string,
-    variant: string,
+    variant: ButtonVariant,
 }
 
 // Place it last in the window so it covers the screen; it shows while open is true. With inline it is drawn in place
@@ -18,10 +19,10 @@ export component BottomSheet inherits Rectangle {
     in property <string> description;
     // Octicon path commands (PurrimerIcons.alert-16) for a 32px tile before the title, coloured by tone.
     in property <string> icon;
-    in property <string> tone: "accent";
+    in property <SheetTone> tone: SheetTone.accent;
     in property <[BottomSheetAction]> actions;
     // "auto" fits the content; "half" and "full" set the height.
-    in property <string> size: "auto";
+    in property <BottomSheetSize> size: BottomSheetSize.auto;
     in property <bool> dismissible: true;
     in property <bool> grabber: true;
     in property <bool> inline;
@@ -80,7 +81,7 @@ export component BottomSheet inherits Rectangle {
 
     sheet := Rectangle {
         width: root.inline ? parent.width : min(parent.width, {{ "mobile-sheet-maxWidth" | tok }});
-        height: root.inline ? column.preferred-height : root.size == "half" ? root.height / 2 : root.size == "full" ? root.limit : root.natural;
+        height: root.inline ? column.preferred-height : root.size == BottomSheetSize.half ? root.height / 2 : root.size == BottomSheetSize.full ? root.limit : root.natural;
         x: (parent.width - self.width) / 2;
         y: root.inline ? 0px
             : root.sprung ? parent.height - self.height + Math.max(drag.value, -48) * 1px
@@ -100,7 +101,7 @@ export component BottomSheet inherits Rectangle {
         drop-shadow-offset-y: root.inline ? {{ "shadow-floating-small" | tok }}.offset-y : {{ "shadow-floating-large" | tok }}.offset-y;
         drop-shadow-blur: root.inline ? {{ "shadow-floating-small" | tok }}.blur : {{ "shadow-floating-large" | tok }}.blur;
         drop-shadow-color: root.inline ? {{ "shadow-floating-small" | tok }}.color : {{ "shadow-floating-large" | tok }}.color;
-        clip: root.size != "auto";
+        clip: root.size != BottomSheetSize.auto;
         accessible-role: groupbox;
         accessible-label: root.title;
 
@@ -128,10 +129,10 @@ export component BottomSheet inherits Rectangle {
                             height: 32px;
                             y: (parent.height - self.height) / 2;
                             border-radius: {{ "borderRadius-medium" | tok }};
-                            background: {% for t in ["info", "success", "attention", "danger"] %}root.tone == "{{ t }}" ? {{ ("bgColor-" ~ t ~ "-muted") | tok }} : {% endfor %}root.tone == "neutral" ? {{ "bgColor-neutral-muted" | tok }} : {{ "bgColor-accent-muted" | tok }};
+                            background: {% for t in ["info", "success", "attention", "danger"] %}root.tone == {{ ev(c, "tone", t) }} ? {{ ("bgColor-" ~ t ~ "-muted") | tok }} : {% endfor %}root.tone == SheetTone.neutral ? {{ "bgColor-neutral-muted" | tok }} : {{ "bgColor-accent-muted" | tok }};
                             Icon {
                                 path: root.icon;
-                                color: {% for t in ["info", "success", "attention", "danger"] %}root.tone == "{{ t }}" ? {{ ("fgColor-" ~ t) | tok }} : {% endfor %}root.tone == "neutral" ? {{ "fgColor-muted" | tok }} : {{ "fgColor-accent" | tok }};
+                                color: {% for t in ["info", "success", "attention", "danger"] %}root.tone == {{ ev(c, "tone", t) }} ? {{ ("fgColor-" ~ t) | tok }} : {% endfor %}root.tone == SheetTone.neutral ? {{ "fgColor-muted" | tok }} : {{ "fgColor-accent" | tok }};
                             }
                         }
                     Text {
@@ -171,7 +172,7 @@ export component BottomSheet inherits Rectangle {
                     spacing: 8px;
                     for item[i] in root.actions: Button {
                         text: item.label;
-                        variant: item.variant == "" ? "default" : item.variant;
+                        variant: item.variant;
                         clicked => { root.action(i); }
                     }
                 }

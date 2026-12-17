@@ -4,6 +4,7 @@ import { Purrimer } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { BottomSheet } from "bottom-sheet.slint";
 import { Icon } from "icon.slint";
+import { ButtonVariant } from "../enums.slint";
 
 // One row: a choice, a divider or a group heading. icon takes path commands (PurrimerIcons.link-16). checkable shows
 // the row as a checkbox item ticked by checked. submenu shows a chevron: Slint structs cannot nest, so choosing it
@@ -35,7 +36,7 @@ export component ActionSheet inherits BottomSheet {
     callback dismissed(string);
     property <bool> has-icons: false;
 
-    actions: root.cancel-label == "" ? [] : [{ label: root.cancel-label, variant: "default" }];
+    actions: root.cancel-label == "" ? [] : [{ label: root.cancel-label, variant: ButtonVariant.default }];
     action(index) => {
         root.close();
         root.dismissed("cancel");

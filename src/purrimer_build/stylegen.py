@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from .components import Component
+from .enums import slint_member
 from .naming import num
 from .style import KEYWORDS, Lang, Pill, Style
 
@@ -214,7 +215,7 @@ def slint_lang(tok: TokFn) -> Lang:
             return num(v)
         return f"{num(v)}px"
 
-    return Lang(fmt)
+    return Lang(fmt, enum_literal=lambda enum, value: f"{enum}.{slint_member(value)}")
 
 
 def py_lang(tok: TokFn, px: Callable[[str], float]) -> Lang:

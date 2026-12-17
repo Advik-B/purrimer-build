@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { ActionList, ActionListEntry } from "action-list.slint";
+import { ActionMenuVariant } from "../enums.slint";
 
 component Face inherits HorizontalLayout {
     in property <string> label;
@@ -31,7 +32,7 @@ export component ActionMenu inherits Rectangle {
     // Path commands for an icon-only anchor, such as PurrimerIcons.kebab-horizontal-16.
     in property <string> icon;
     // default, primary or invisible
-    in property <string> variant: "default";
+    in property <ActionMenuVariant> variant: ActionMenuVariant.default;
     in property <[ActionListEntry]> items;
     in property <bool> close-on-select: true;
     // Opens the menu once the component is shown.
@@ -50,11 +51,11 @@ export component ActionMenu inherits Rectangle {
     min-width: {{ "control-medium-size" | tok }};
     preferred-width: root.icon != "" ? {{ "control-medium-size" | tok }} : face.preferred-width + 24px;
     border-radius: root.r;
-    background: root.variant == "primary" ? (root.hovered ? {{ "button-primary-bgColor-hover" | tok }} : {{ "button-primary-bgColor-rest" | tok }})
-        : root.variant == "invisible" ? (root.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : transparent)
+    background: root.variant == ActionMenuVariant.primary ? (root.hovered ? {{ "button-primary-bgColor-hover" | tok }} : {{ "button-primary-bgColor-rest" | tok }})
+        : root.variant == ActionMenuVariant.invisible ? (root.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : transparent)
         : (root.hovered ? {{ "button-default-bgColor-hover" | tok }} : {{ "button-default-bgColor-rest" | tok }});
-    border-width: root.variant == "invisible" ? 0px : {{ "borderWidth-thin" | tok }};
-    border-color: root.variant == "primary" ? self.background : {{ "button-default-borderColor-rest" | tok }};
+    border-width: root.variant == ActionMenuVariant.invisible ? 0px : {{ "borderWidth-thin" | tok }};
+    border-color: root.variant == ActionMenuVariant.primary ? self.background : {{ "button-default-borderColor-rest" | tok }};
     animate background { duration: {{ "duration-fast" | tok }}; }
     accessible-role: button;
     accessible-label: root.label;
@@ -69,7 +70,7 @@ export component ActionMenu inherits Rectangle {
     face := Face {
         label: root.label;
         icon: root.icon;
-        ink: root.variant == "primary" ? {{ "fgColor-onEmphasis" | tok }} : root.icon != "" ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }};
+        ink: root.variant == ActionMenuVariant.primary ? {{ "fgColor-onEmphasis" | tok }} : root.icon != "" ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }};
     }
 
     touch := TouchArea {

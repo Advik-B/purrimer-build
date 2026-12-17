@@ -1,6 +1,7 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { MotionKind, SkeletonEffect, SkeletonVariant } from "../enums.slint";
 
 component Bone inherits Rectangle {
     in property <bool> sunbeam;
@@ -29,16 +30,16 @@ component Bone inherits Rectangle {
 
 export component Skeleton {
     // text, block or circle
-    in property <string> variant: "text";
+    in property <SkeletonVariant> variant: SkeletonVariant.text;
     // sunbeam or snore
-    in property <string> effect: "sunbeam";
+    in property <SkeletonEffect> effect: SkeletonEffect.sunbeam;
     in property <int> lines: 1;
     // sleepy or playful
     // sleepy or playful; empty follows PurrimerMotion.playful (Slint cannot see a MotionScope).
-    in property <string> kind: "";
-    property <bool> loop-playful: root.kind == "" ? PurrimerMotion.playful && !PurrimerMotion.reduce : root.kind == "playful";
+    in property <MotionKind> kind: MotionKind.auto;
+    property <bool> loop-playful: root.kind == MotionKind.auto ? PurrimerMotion.playful && !PurrimerMotion.reduce : root.kind == MotionKind.playful;
 
-    property <int> count: root.variant == "text" ? max(1, root.lines) : 1;
+    property <int> count: root.variant == SkeletonVariant.text ? max(1, root.lines) : 1;
     property <duration> loop: root.loop-playful ? {{ ms("duration-playful-loop") }}ms : {{ ms("duration-sleepy-loop") }}ms;
     property <float> t: mod(PurrimerMotion.loop-tick / (root.loop * 0.55), 1);
     // Paused, the band rests at the left edge as it does on the web.
@@ -47,19 +48,19 @@ export component Skeleton {
     property <float> breath-t: root.breath-phase < 0.5 ? root.breath-phase * 2 : 2 - root.breath-phase * 2;
     property <color> beam: Purrimer.dark ? {{ "borderColor-default" | tok }} : {{ "bgColor-default" | tok }};
 
-    preferred-width: root.variant == "circle" ? 40px : 240px;
-    horizontal-stretch: root.variant == "circle" ? 0 : 1;
-    height: root.variant == "text" ? 20px * root.count : root.variant == "circle" ? self.width : 64px;
-    opacity: root.effect == "snore" ? 1 - 0.5 * root.breath-t * root.breath-t * (3 - 2 * root.breath-t) : 1;
+    preferred-width: root.variant == SkeletonVariant.circle ? 40px : 240px;
+    horizontal-stretch: root.variant == SkeletonVariant.circle ? 0 : 1;
+    height: root.variant == SkeletonVariant.text ? 20px * root.count : root.variant == SkeletonVariant.circle ? self.width : 64px;
+    opacity: root.effect == SkeletonEffect.snore ? 1 - 0.5 * root.breath-t * root.breath-t * (3 - 2 * root.breath-t) : 1;
     accessible-role: none;
 
     for i in root.count: Bone {
         x: 0;
-        y: root.variant == "text" ? i * 20px + 4px : 0;
+        y: root.variant == SkeletonVariant.text ? i * 20px + 4px : 0;
         width: root.count > 1 && i == root.count - 1 ? root.width * 0.6 : root.width;
-        height: root.variant == "text" ? 12px : root.height;
-        border-radius: root.variant == "block" ? {{ "borderRadius-large" | tok }} : min(self.width, self.height) / 2;
-        sunbeam: root.effect == "sunbeam";
+        height: root.variant == SkeletonVariant.text ? 12px : root.height;
+        border-radius: root.variant == SkeletonVariant.block ? {{ "borderRadius-large" | tok }} : min(self.width, self.height) / 2;
+        sunbeam: root.effect == SkeletonEffect.sunbeam;
         sweep: root.sweep;
         beam: root.beam;
     }

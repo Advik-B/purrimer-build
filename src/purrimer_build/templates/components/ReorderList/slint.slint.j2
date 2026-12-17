@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { IconButton } from "icon-button.slint";
 import { Icon } from "icon.slint";
+import { IconButtonVariant, ReorderListVariant } from "../enums.slint";
 
 // One row. icon takes path commands (PurrimerIcons.inbox-16); leave supporting empty for a one-line row.
 export struct ReorderItem {
@@ -137,21 +138,21 @@ component ReorderRow inherits Rectangle {
                 IconButton {
                     icon: PurrimerIcons.arrow-up-16;
                     label: "Move up";
-                    variant: "invisible";
+                    variant: IconButtonVariant.invisible;
                     enabled: root.index > 0;
                     clicked => { root.step(-1); }
                 }
                 IconButton {
                     icon: PurrimerIcons.arrow-down-16;
                     label: "Move down";
-                    variant: "invisible";
+                    variant: IconButtonVariant.invisible;
                     enabled: root.index < root.count - 1;
                     clicked => { root.step(1); }
                 }
                 IconButton {
                     icon: PurrimerIcons.check-16;
                     label: "Done";
-                    variant: "invisible";
+                    variant: IconButtonVariant.invisible;
                     clicked => { root.done(); }
                 }
             }
@@ -201,7 +202,7 @@ component ReorderRow inherits Rectangle {
 export component ReorderList inherits FocusScope {
     in property <[ReorderItem]> items;
     // "inset" draws a card for settings; "plain" runs edge to edge.
-    in property <string> variant: "inset";
+    in property <ReorderListVariant> variant: ReorderListVariant.inset;
     in property <bool> disabled;
     in property <string> accessible-name;
     callback reordered(int, int);
@@ -214,7 +215,7 @@ export component ReorderList inherits FocusScope {
     property <int> passed-down;
     property <int> passed-up;
     property <int> target: root.dragging + root.passed-down - root.passed-up;
-    property <bool> inset: root.variant == "inset";
+    property <bool> inset: root.variant == ReorderListVariant.inset;
 
     accessible-role: list;
     accessible-label: root.accessible-name;

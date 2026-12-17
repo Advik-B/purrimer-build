@@ -4,6 +4,7 @@
 // new one arrives. Both share one cell; the width settles to the wider of the two.
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { Motion } from "motion.slint";
+import { MotionKind, MotionTrigger } from "../enums.slint";
 
 export component Swap {
     in property <string> text;
@@ -11,7 +12,7 @@ export component Swap {
     in property <string> exit: "{{ c.spec.props.exit.default }}";
     in property <duration> duration: 0ms;
     // sleepy or playful; empty follows PurrimerMotion.playful.
-    in property <string> kind: "";
+    in property <MotionKind> kind: MotionKind.auto;
     in property <bool> reduce: false;
     in property <color> color: Purrimer.fg-color-default;
     in property <length> font-size: Purrimer.text-body-medium.font-size;
@@ -41,7 +42,7 @@ export component Swap {
         height: self.preferred-height;
         visible: root.leaving;
         name: root.exit;
-        trigger: "presence";
+        trigger: MotionTrigger.presence;
         kind: root.kind;
         reduce: root.reduce;
         done => { root.leaving = false; }
@@ -60,7 +61,7 @@ export component Swap {
         width: self.preferred-width;
         height: self.preferred-height;
         name: root.enter;
-        trigger: "presence";
+        trigger: MotionTrigger.presence;
         duration: root.duration;
         kind: root.kind;
         reduce: root.reduce;

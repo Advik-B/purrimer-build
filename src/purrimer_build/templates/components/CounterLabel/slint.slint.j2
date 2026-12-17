@@ -2,11 +2,12 @@
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PmMotionCatalog, PmMotionFrame } from "../motion.slint";
+import { CounterLabelVariant } from "../enums.slint";
 
 export component CounterLabel inherits Rectangle {
     in property <string> text;
     // secondary or primary
-    in property <string> variant: "secondary";
+    in property <CounterLabelVariant> variant: CounterLabelVariant.secondary;
     // sleepy or playful; empty follows PurrimerMotion.playful. Slint cannot see a MotionScope, so set it by hand.
     in property <string> kind: "";
     in property <bool> reduce: false;
@@ -51,11 +52,11 @@ export component CounterLabel inherits Rectangle {
         transform-scale-y: root.frame.sy;
         transform-rotation: root.frame.rot * 1deg;
         border-radius: 9px;
-        background: root.variant == "primary" ? {{ "bgColor-neutral-emphasis" | tok }} : {{ "bgColor-neutral-muted" | tok }};
+        background: root.variant == CounterLabelVariant.primary ? {{ "bgColor-neutral-emphasis" | tok }} : {{ "bgColor-neutral-muted" | tok }};
 
         label := Text {
             text: root.text;
-            color: root.variant == "primary" ? {{ "fgColor-onEmphasis" | tok }} : {{ "fgColor-default" | tok }};
+            color: root.variant == CounterLabelVariant.primary ? {{ "fgColor-onEmphasis" | tok }} : {{ "fgColor-default" | tok }};
             font-family: {{ "text-caption" | tok }}.font-family;
             font-size: 12px;
             font-weight: 600;

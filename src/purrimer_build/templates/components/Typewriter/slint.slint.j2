@@ -3,6 +3,7 @@
 // Slint cannot split a string, so pass the text twice: `text` for screen readers and `parts`, its characters, to
 // type. Playful's jitter is a fixed pattern rather than random.
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { MotionKind, TypewriterCaret } from "../enums.slint";
 
 export component Typewriter {
     in property <string> text;
@@ -11,9 +12,9 @@ export component Typewriter {
     in property <duration> speed: 0ms;
     in property <duration> delay: 0ms;
     // "true" hides the caret when done, "always" keeps it blinking, "false" never shows it.
-    in property <string> caret: "true";
+    in property <TypewriterCaret> caret: TypewriterCaret.true;
     // sleepy or playful; empty follows PurrimerMotion.playful.
-    in property <string> kind: "";
+    in property <MotionKind> kind: MotionKind.auto;
     in property <bool> reduce: false;
     // Change it to type again.
     in property <int> replay: 0;
@@ -22,7 +23,7 @@ export component Typewriter {
     in property <color> color: Purrimer.fg-color-default;
     callback done();
 
-    property <bool> playful: root.kind == "" ? PurrimerMotion.playful : root.kind == "playful";
+    property <bool> playful: root.kind == MotionKind.auto ? PurrimerMotion.playful : root.kind == MotionKind.playful;
     property <bool> still: (root.reduce || PurrimerMotion.reduce) && !root.playful;
     property <bool> brisk: root.playful && !(root.reduce || PurrimerMotion.reduce);
     property <int> count: root.parts.length;
@@ -84,7 +85,7 @@ export component Typewriter {
                 height: root.font-size * 1.1;
                 border-radius: 1px;
                 background: {{ "fgColor-accent" | tok }};
-                visible: root.caret != "false" && (root.shown < root.parts.length || root.caret == "always")
+                visible: root.caret != TypewriterCaret.false && (root.shown < root.parts.length || root.caret == TypewriterCaret.always)
                     && (PurrimerMotion.pause-loops || mod(PurrimerMotion.loop-tick / 1ms, (root.brisk ? {{ ms("duration-playful-loop") }} : {{ ms("duration-sleepy-loop") }}) * 0.3) < (root.brisk ? {{ ms("duration-playful-loop") }} : {{ ms("duration-sleepy-loop") }}) * 0.15);
             }
         }

@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { IconButton } from "icon-button.slint";
+import { IconButtonVariant } from "../enums.slint";
 
 export component SearchBar inherits Rectangle {
     in-out property <string> text;
@@ -54,7 +55,7 @@ export component SearchBar inherits Rectangle {
             IconButton {
                 icon: PurrimerIcons.x-16;
                 label: "Clear";
-                variant: "invisible";
+                variant: IconButtonVariant.invisible;
                 clicked => {
                     root.text = "";
                     root.edited("");

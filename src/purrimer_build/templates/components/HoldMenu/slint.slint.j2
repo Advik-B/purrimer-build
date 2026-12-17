@@ -2,6 +2,7 @@
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { Icon } from "icon.slint";
+import { HoldMenuAlign, HoldMenuDirection, HoldMenuLayout } from "../enums.slint";
 
 // One option. icon takes 24px path commands (PurrimerIcons.note-24).
 export struct HoldMenuItem {
@@ -117,9 +118,9 @@ component HoldOption {
 export component HoldMenu inherits FocusScope {
     in property <[HoldMenuItem]> items;
     // "stack": labelled options in a column. "arc": two to four icon-only options fanned around a corner button.
-    in property <string> layout: "stack";
-    in property <string> direction: "up";
-    in property <string> align: "end";
+    in property <HoldMenuLayout> layout: HoldMenuLayout.stack;
+    in property <HoldMenuDirection> direction: HoldMenuDirection.up;
+    in property <HoldMenuAlign> align: HoldMenuAlign.end;
     in property <bool> tap-opens;
     in property <duration> hold-delay: {{ "duration-hold" | tok }};
     in property <length> radius;
@@ -138,9 +139,9 @@ export component HoldMenu inherits FocusScope {
     out property <bool> hovered: touch.has-hover;
     callback clicked();
     callback selected(int);
-    property <bool> arc: root.layout == "arc";
-    property <bool> start: root.align == "start";
-    property <bool> up: root.direction == "up";
+    property <bool> arc: root.layout == HoldMenuLayout.arc;
+    property <bool> start: root.align == HoldMenuAlign.start;
+    property <bool> up: root.direction == HoldMenuDirection.up;
     property <length> arc-radius: root.radius > 0 ? root.radius : max(96px, 72px + root.items.length * 12px);
     property <float> from: root.up ? 90 : 270;
     property <float> to: root.up ? (root.start ? 0 : 180) : (root.start ? 360 : 180);

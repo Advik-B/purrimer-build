@@ -1,6 +1,7 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { LCDNumberMode, LCDNumberSegmentStyle } from "../enums.slint";
 
 {## Segment masks: a=1 b=2 c=4 d=8 e=16 f=32 g=64, for the digits 0 to F. ##}
 {% set bits = {"a": 1, "b": 2, "c": 4, "d": 8, "e": 16, "f": 32, "g": 64} %}
@@ -8,7 +9,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 {% for ch in "0123456789ABCDEF" %}{% set m = namespace(v=0) %}{% for s in c.spec.glyphs[ch] %}{% set m.v = m.v + bits[s] %}{% endfor %}{% set _ = masks.append(m.v) %}{% endfor %}
 component PmLcdCell inherits Rectangle {
     in property <int> mask;
-    in property <string> segment-style;
+    in property <LCDNumberSegmentStyle> segment-style: LCDNumberSegmentStyle.filled;
     in property <brush> on-color;
     in property <brush> off-color;
     width: self.height * 0.68;
@@ -16,15 +17,15 @@ component PmLcdCell inherits Rectangle {
     {## The 6 degree slant is baked into the points: x - 0.105 y. ##}
     {% set cmds = [] %}{% for p in pts.split() %}{% set xy = p.split(",") %}{% set _ = cmds.append(("M " if loop.first else "L ") ~ ((xy[0] | float) - 0.105 * (xy[1] | float) + 10) | round(2) ~ " " ~ xy[1]) %}{% endfor %}
     property <bool> {{ name }}-on: mod(floor(mask / {{ bits[name] }}), 2) == 1;
-    if {{ name }}-on || segment-style != "flat": Path {
+    if {{ name }}-on || segment-style != LCDNumberSegmentStyle.flat: Path {
         width: parent.width;
         height: parent.height;
         viewbox-width: 68;
         viewbox-height: 100;
         commands: "{{ cmds | join(" ") }} Z";
-        fill: root.{{ name }}-on && root.segment-style != "outline" ? root.on-color : root.{{ name }}-on ? transparent : root.off-color;
-        stroke: root.{{ name }}-on && root.segment-style == "outline" ? root.on-color : transparent;
-        stroke-width: root.{{ name }}-on && root.segment-style == "outline" ? 1px : 0px;
+        fill: root.{{ name }}-on && root.segment-style != LCDNumberSegmentStyle.outline ? root.on-color : root.{{ name }}-on ? transparent : root.off-color;
+        stroke: root.{{ name }}-on && root.segment-style == LCDNumberSegmentStyle.outline ? root.on-color : transparent;
+        stroke-width: root.{{ name }}-on && root.segment-style == LCDNumberSegmentStyle.outline ? 1px : 0px;
     }
 {% endfor %}
 }
@@ -35,10 +36,10 @@ export component LCDNumber inherits Rectangle {
     in property <int> value;
     in property <string> label;
     in property <int> digit-count: 5;
-    in property <string> mode: "dec";
-    in property <string> segment-style: "filled";
+    in property <LCDNumberMode> mode: LCDNumberMode.dec;
+    in property <LCDNumberSegmentStyle> segment-style: LCDNumberSegmentStyle.filled;
     property <[int]> masks: {{ masks | tojson }};
-    property <int> base: mode == "hex" ? 16 : mode == "oct" ? 8 : mode == "bin" ? 2 : 10;
+    property <int> base: mode == LCDNumberMode.hex ? 16 : mode == LCDNumberMode.oct ? 8 : mode == LCDNumberMode.bin ? 2 : 10;
     property <int> magnitude: abs(value);
     property <int> width-needed: magnitude == 0 ? 1 : floor(log(magnitude, base)) + 1 + (value < 0 ? 1 : 0);
     out property <bool> overflowed: width-needed > digit-count;

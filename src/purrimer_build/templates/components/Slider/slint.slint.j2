@@ -1,6 +1,7 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
+import { SliderOrientation, SliderTickPosition } from "../enums.slint";
 
 // A named detent: the thumb snaps to it within 10px and its label sits under the track.
 export struct SliderMark {
@@ -396,9 +397,9 @@ export component Slider inherits VerticalLayout {
     in property <float> step: {{ c.spec.props.step.default }};
     in property <float> page-step: {{ c.spec.props.pageStep.default }};
     // horizontal or vertical
-    in property <string> orientation: "horizontal";
+    in property <SliderOrientation> orientation: SliderOrientation.horizontal;
     // none, above, below or both; vertical sliders use left and right
-    in property <string> tick-position: "none";
+    in property <SliderTickPosition> tick-position: SliderTickPosition.none;
     in property <float> tick-interval: 0;
     in property <length> length: 0px;
     in property <bool> show-value;
@@ -416,14 +417,14 @@ export component Slider inherits VerticalLayout {
     callback range-changed(float, float);
     property <bool> touch: root.range || root.marks.length > 0 || root.touch-scope;
 
-    property <bool> vertical: root.orientation == "vertical";
-    property <bool> before: root.tick-position == "both" || root.tick-position == (root.vertical ? "left" : "above");
-    property <bool> after: root.tick-position == "both" || root.tick-position == (root.vertical ? "right" : "below");
+    property <bool> vertical: root.orientation == SliderOrientation.vertical;
+    property <bool> before: root.tick-position == SliderTickPosition.both || root.tick-position == (root.vertical ? SliderTickPosition.left : SliderTickPosition.above);
+    property <bool> after: root.tick-position == SliderTickPosition.both || root.tick-position == (root.vertical ? SliderTickPosition.right : SliderTickPosition.below);
     // The track and its tick rows are centred together across the 28px control.
     property <length> centre: (28px - (4px + 10px * ((root.before ? 1 : 0) + (root.after ? 1 : 0)))) / 2 + (root.before ? 10px : 0px) + 2px;
     property <float> fraction: root.maximum > root.minimum ? (clamp(root.value, root.minimum, root.maximum) - root.minimum) / (root.maximum - root.minimum) : 0;
     property <float> every: root.tick-interval > 0 ? root.tick-interval : root.page-step;
-    property <int> tick-count: root.tick-position == "none" || root.every <= 0 || root.maximum <= root.minimum ? 0 : floor((root.maximum - root.minimum) / root.every + 0.000001) + 1;
+    property <int> tick-count: root.tick-position == SliderTickPosition.none || root.every <= 0 || root.maximum <= root.minimum ? 0 : floor((root.maximum - root.minimum) / root.every + 0.000001) + 1;
     property <string> low-text: root.format(root.range ? root.low : root.value);
     property <string> high-text: root.format(root.high);
 

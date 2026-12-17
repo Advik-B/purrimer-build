@@ -2,11 +2,12 @@
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
+import { ListSectionVariant } from "../enums.slint";
 
 export component ListSection inherits VerticalLayout {
     in property <string> header;
     // "inset" or "plain"
-    in property <string> variant: "inset";
+    in property <ListSectionVariant> variant: ListSectionVariant.inset;
 
     spacing: 6px;
     padding-bottom: {{ "mobile-section-gap" | tok }};
@@ -23,12 +24,12 @@ export component ListSection inherits VerticalLayout {
     }
 
     HorizontalLayout {
-        padding-left: root.variant == "inset" ? {{ "mobile-gutter" | tok }} : 0px;
+        padding-left: root.variant == ListSectionVariant.inset ? {{ "mobile-gutter" | tok }} : 0px;
         padding-right: self.padding-left;
         Rectangle {
-            border-radius: root.variant == "inset" ? {{ "borderRadius-large" | tok }} : 0px;
-            background: root.variant == "inset" ? {{ "bgColor-default" | tok }} : transparent;
-            border-width: root.variant == "inset" ? {{ "borderWidth-thin" | tok }} : 0px;
+            border-radius: root.variant == ListSectionVariant.inset ? {{ "borderRadius-large" | tok }} : 0px;
+            background: root.variant == ListSectionVariant.inset ? {{ "bgColor-default" | tok }} : transparent;
+            border-width: root.variant == ListSectionVariant.inset ? {{ "borderWidth-thin" | tok }} : 0px;
             border-color: {{ "borderColor-default" | tok }};
             clip: true;
             VerticalLayout {

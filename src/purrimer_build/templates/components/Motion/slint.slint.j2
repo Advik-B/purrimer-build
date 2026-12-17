@@ -5,12 +5,13 @@
 // The software renderer (used for screenshots) does not draw rotation or scale; the GPU renderers do.
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PmMotionCatalog, PmMotionFrame, PmMotionEntry } from "../motion.slint";
+import { MotionKind, MotionTrigger } from "../enums.slint";
 
 export component Motion {
     // Any catalog animation: rise, pounce, ear-twitch, dialog...
     in property <string> name: "{{ c.spec.props.name.default }}";
     // mount, inView (Slint cannot tell, so it plays on mount), hover or manual
-    in property <string> trigger: "mount";
+    in property <MotionTrigger> trigger: MotionTrigger.mount;
     // With trigger manual: plays while true.
     in property <bool> play: true;
     // Change it to play again.
@@ -26,7 +27,7 @@ export component Motion {
     // Holds the first frame until false.
     in property <bool> paused: false;
     // sleepy or playful; empty follows PurrimerMotion.playful.
-    in property <string> kind: "";
+    in property <MotionKind> kind: MotionKind.auto;
     // Reduced motion for this element (PurrimerMotion.reduce covers the whole app).
     in property <bool> reduce: false;
     // Corner radius of the content, for the bask halo, meow ring and warm-spot wash.
@@ -37,7 +38,7 @@ export component Motion {
     out property <bool> running: root.active;
     callback done();
 
-    property <bool> playful: root.kind == "" ? PurrimerMotion.playful : root.kind == "playful";
+    property <bool> playful: root.kind == MotionKind.auto ? PurrimerMotion.playful : root.kind == MotionKind.playful;
     property <bool> reduced: root.reduce || PurrimerMotion.reduce;
     // 0 sleepy, 1 playful, 2 reduced (sleepy only fades): the catalog's kinds.
     property <int> kind-index: root.reduced ? (root.playful ? 0 : 2) : (root.playful ? 1 : 0);
@@ -91,13 +92,13 @@ export component Motion {
     }
 
     init => {
-        if root.trigger == "mount" || root.trigger == "inView" || (root.trigger == "manual" && root.play) {
+        if root.trigger == MotionTrigger.mount || root.trigger == MotionTrigger.in-view || (root.trigger == MotionTrigger.manual && root.play) {
             root.start();
         }
     }
     changed replay => { root.start(); }
     changed play => {
-        if root.trigger == "manual" {
+        if root.trigger == MotionTrigger.manual {
             if root.play {
                 root.start();
             } else {
@@ -106,7 +107,7 @@ export component Motion {
         }
     }
     changed paused => {
-        if !root.paused && root.trigger != "manual" {
+        if !root.paused && root.trigger != MotionTrigger.manual {
             root.start();
         }
     }
@@ -129,9 +130,9 @@ export component Motion {
     min-height: inner.min-height;
 
     hover := TouchArea {
-        enabled: root.trigger == "hover";
+        enabled: root.trigger == MotionTrigger.hover;
         changed has-hover => {
-            if root.trigger == "hover" {
+            if root.trigger == MotionTrigger.hover {
                 if self.has-hover {
                     root.start();
                 } else {

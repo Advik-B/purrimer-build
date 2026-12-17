@@ -3,6 +3,7 @@
 import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { IconButton } from "icon-button.slint";
+import { IconButtonVariant } from "../enums.slint";
 
 // One slide: a photo, or a coloured panel with a caption. Slint cannot repeat arbitrary children, so slides are data.
 export struct CarouselItem {
@@ -126,7 +127,7 @@ export component Carousel inherits Rectangle {
         IconButton {
             icon: PurrimerIcons.chevron-left-16;
             label: "Previous";
-            variant: "invisible";
+            variant: IconButtonVariant.invisible;
             width: 44px;
             height: 44px;
             opacity: root.index > 0 ? 1 : 0;
@@ -148,7 +149,7 @@ export component Carousel inherits Rectangle {
         IconButton {
             icon: PurrimerIcons.chevron-right-16;
             label: "Next";
-            variant: "invisible";
+            variant: IconButtonVariant.invisible;
             width: 44px;
             height: 44px;
             opacity: root.index < root.items.length - 1 ? 1 : 0;

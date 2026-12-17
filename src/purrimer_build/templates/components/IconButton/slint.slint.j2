@@ -4,13 +4,14 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { PmMotionCatalog, PmMotionControls, PmTween } from "../motion.slint";
+import { IconButtonSize, IconButtonVariant } from "../enums.slint";
 
 export component IconButton inherits Rectangle {
     in property <string> icon;
     in property <float> box: 16;
     in property <string> label;
-    in property <string> variant: "default";
-    in property <string> size: "medium";
+    in property <IconButtonVariant> variant: IconButtonVariant.default;
+    in property <IconButtonSize> size: IconButtonSize.medium;
     in property <bool> enabled: true;
     callback clicked();
     // sleepy or playful; empty follows PurrimerMotion.playful. Slint cannot see a MotionScope, so set it by hand.
@@ -21,16 +22,16 @@ export component IconButton inherits Rectangle {
     out property <bool> has-focus: focus.has-focus;
     property <bool> hovered: touch.has-hover;
     property <bool> down: touch.pressed;
-    property <bool> emphasised: variant == "primary" || (variant == "danger" && (hovered || down));
-    property <brush> ink: !enabled ? {{ "fgColor-disabled" | tok }} : emphasised ? {{ "fgColor-onEmphasis" | tok }} : variant == "danger" ? {{ "fgColor-danger" | tok }} : {{ "fgColor-default" | tok }};
+    property <bool> emphasised: variant == IconButtonVariant.primary || (variant == IconButtonVariant.danger && (hovered || down));
+    property <brush> ink: !enabled ? {{ "fgColor-disabled" | tok }} : emphasised ? {{ "fgColor-onEmphasis" | tok }} : variant == IconButtonVariant.danger ? {{ "fgColor-danger" | tok }} : {{ "fgColor-default" | tok }};
 
     border-radius: {{ "borderRadius-medium" | tok }};
-    border-width: variant == "invisible" ? 0px : {{ "borderWidth-thin" | tok }};
+    border-width: variant == IconButtonVariant.invisible ? 0px : {{ "borderWidth-thin" | tok }};
     border-color: !enabled ? {{ "bgColor-disabled" | tok }} : emphasised ? self.background : {{ "button-default-borderColor-rest" | tok }};
-    background: !enabled ? (variant == "invisible" ? transparent : {{ "bgColor-disabled" | tok }})
-        : variant == "primary" ? (down ? {{ "button-primary-bgColor-active" | tok }} : hovered ? {{ "button-primary-bgColor-hover" | tok }} : {{ "button-primary-bgColor-rest" | tok }})
-        : variant == "danger" && (hovered || down) ? {{ "bgColor-danger-emphasis" | tok }}
-        : variant == "invisible" ? (down ? {{ "control-transparent-bgColor-selected" | tok }} : hovered ? {{ "control-transparent-bgColor-hover" | tok }} : transparent)
+    background: !enabled ? (variant == IconButtonVariant.invisible ? transparent : {{ "bgColor-disabled" | tok }})
+        : variant == IconButtonVariant.primary ? (down ? {{ "button-primary-bgColor-active" | tok }} : hovered ? {{ "button-primary-bgColor-hover" | tok }} : {{ "button-primary-bgColor-rest" | tok }})
+        : variant == IconButtonVariant.danger && (hovered || down) ? {{ "bgColor-danger-emphasis" | tok }}
+        : variant == IconButtonVariant.invisible ? (down ? {{ "control-transparent-bgColor-selected" | tok }} : hovered ? {{ "control-transparent-bgColor-hover" | tok }} : transparent)
         : (down ? {{ "button-default-bgColor-active" | tok }} : hovered ? {{ "button-default-bgColor-hover" | tok }} : {{ "button-default-bgColor-rest" | tok }});
     animate background { duration: {{ "duration-fast" | tok }}; }
 
@@ -64,7 +65,7 @@ export component IconButton inherits Rectangle {
         }
     }
 
-    width: size == "small" ? {{ "control-small-size" | tok }} : size == "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
+    width: size == IconButtonSize.small ? {{ "control-small-size" | tok }} : size == IconButtonSize.large ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
     height: self.width;
     accessible-label: label;
 
@@ -72,7 +73,7 @@ export component IconButton inherits Rectangle {
         path: root.icon;
         box: root.box;
         size: root.box >= 24 ? 24px : 16px;
-        color: (root.variant == "default" || root.variant == "invisible") && !root.hovered && root.enabled ? {{ "fgColor-muted" | tok }} : root.ink;
+        color: (root.variant == IconButtonVariant.default || root.variant == IconButtonVariant.invisible) && !root.hovered && root.enabled ? {{ "fgColor-muted" | tok }} : root.ink;
     }
 
         if root.has-focus: Rectangle {

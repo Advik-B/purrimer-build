@@ -1,17 +1,18 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { MotionKind, SpinnerSize } from "../enums.slint";
 
 export component Spinner {
     // small, medium or large
-    in property <string> size: "medium";
+    in property <SpinnerSize> size: SpinnerSize.medium;
     in property <string> label: "{{ c.spec.props.label.default }}";
     // sleepy or playful
     // sleepy or playful; empty follows PurrimerMotion.playful (Slint cannot see a MotionScope).
-    in property <string> kind: "";
-    property <bool> loop-playful: root.kind == "" ? PurrimerMotion.playful && !PurrimerMotion.reduce : root.kind == "playful";
+    in property <MotionKind> kind: MotionKind.auto;
+    property <bool> loop-playful: root.kind == MotionKind.auto ? PurrimerMotion.playful && !PurrimerMotion.reduce : root.kind == MotionKind.playful;
 
-    property <length> px: root.size == "small" ? {{ c.spec.sizes.small }}px : root.size == "large" ? {{ c.spec.sizes.large }}px : {{ c.spec.sizes.medium }}px;
+    property <length> px: root.size == SpinnerSize.small ? {{ c.spec.sizes.small }}px : root.size == SpinnerSize.large ? {{ c.spec.sizes.large }}px : {{ c.spec.sizes.medium }}px;
     property <float> box: root.px / 1px;
     property <float> stroke: root.box / 8;
     property <float> r: (root.box - root.stroke) / 2;

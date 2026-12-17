@@ -3,6 +3,7 @@
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
+import { ToolButtonSize, ToolButtonStyle } from "../enums.slint";
 
 // QToolButton: flat until hovered (auto-raise), accent when checked, with a menu arrow when has-menu is set.
 // button-style: "iconOnly", "textOnly", "textBesideIcon" or "textUnderIcon". icon is a PurrimerIcons path.
@@ -11,21 +12,21 @@ export component ToolButton inherits Rectangle {
     in property <string> icon;
     // The 24px path for textUnderIcon; falls back to icon.
     in property <string> icon-large;
-    in property <string> button-style: "iconOnly";
+    in property <ToolButtonStyle> button-style: ToolButtonStyle.icon-only;
     in property <bool> checkable;
     in-out property <bool> checked;
     in property <bool> auto-raise: true;
     in property <bool> has-menu;
-    in property <string> size: "medium";
+    in property <ToolButtonSize> size: ToolButtonSize.medium;
     in property <bool> enabled: true;
     callback clicked();
     callback toggled(bool);
     // Fires on click when has-menu is set; open a menu under the button from here.
     callback menu-requested();
 
-    property <string> shown-style: icon == "" ? "textOnly" : button-style;
-    property <bool> under: shown-style == "textUnderIcon";
-    property <length> side: size == "small" ? {{ "control-small-size" | tok }} : size == "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
+    property <ToolButtonStyle> shown-style: icon == "" ? ToolButtonStyle.text-only : button-style;
+    property <bool> under: shown-style == ToolButtonStyle.text-under-icon;
+    property <length> side: size == ToolButtonSize.small ? {{ "control-small-size" | tok }} : size == ToolButtonSize.large ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
     property <brush> ink: !enabled ? {{ "fgColor-disabled" | tok }} : checkable && checked ? {{ "fgColor-accent" | tok }} : {{ "fgColor-default" | tok }};
     property <brush> icon-ink: !enabled ? {{ "fgColor-disabled" | tok }} : checkable && checked ? {{ "fgColor-accent" | tok }} : touch.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
 
@@ -59,16 +60,16 @@ export component ToolButton inherits Rectangle {
     VerticalLayout {
         alignment: center;
         if !root.under: HorizontalLayout {
-            padding-left: root.shown-style == "iconOnly" ? 0px : 8px;
-            padding-right: root.shown-style == "iconOnly" ? 0px : 8px;
+            padding-left: root.shown-style == ToolButtonStyle.icon-only ? 0px : 8px;
+            padding-right: root.shown-style == ToolButtonStyle.icon-only ? 0px : 8px;
             spacing: 6px;
             alignment: center;
-            if root.shown-style != "textOnly": Icon { path: root.icon; color: root.icon-ink; y: (parent.height - self.height) / 2; }
-            if root.shown-style != "iconOnly": Text {
+            if root.shown-style != ToolButtonStyle.text-only: Icon { path: root.icon; color: root.icon-ink; y: (parent.height - self.height) / 2; }
+            if root.shown-style != ToolButtonStyle.icon-only: Text {
                 text: root.label;
                 color: root.ink;
                 font-family: {{ "text-body-medium" | tok }}.font-family;
-                font-size: root.size == "small" ? 12px : 14px;
+                font-size: root.size == ToolButtonSize.small ? 12px : 14px;
                 font-weight: 600;
                 vertical-alignment: center;
             }
