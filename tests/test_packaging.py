@@ -43,7 +43,8 @@ def test_solid_stylesheets_skip_the_compiler(packaged: Path) -> None:
 def test_python_package_keeps_the_import_name(packaged: Path) -> None:
     root = packaged / "pypi" / "purrimer-qtwidgets"
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["name"] == "advik-purrimer-qtwidgets"
+    assert project["project"]["name"] == "advik-ui"
+    assert project["project"]["optional-dependencies"]["purrimer-qt"] == ["PySide6>=6.12"]
     assert project["project"]["version"] == "1.2.3rc4"
     assert project["tool"]["uv"]["build-backend"]["module-name"] == "purrimer_qt"
     assert (root / "purrimer_qt" / "__init__.py").is_file()

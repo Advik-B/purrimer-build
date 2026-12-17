@@ -19,7 +19,9 @@ from .engine import package_templates
 
 # Package names carry the owner, so the bare name "Purrimer" stays free on every registry.
 NPM_SCOPE = "advik-b"
-PREFIX = "advik-purrimer"  # PyPI and release archives have no scopes
+PREFIX = "advik-purrimer"  # release archives
+# PyPI: one distribution named after the owner (plain "advik" is taken); each target is an extra.
+PYPI = "advik-ui"
 # crates.io: one crate named after the owner; each Purrimer target is a feature, e.g. features = ["purrimer-slint"].
 CRATE = "advik"
 
@@ -46,7 +48,7 @@ def packages(scope: str = NPM_SCOPE) -> list[Package]:
         Package("css", "npm", f"@{scope}/purrimer-css", "npm/purrimer-css"),
         Package("svelte", "npm", f"@{scope}/purrimer-svelte", "npm/purrimer-svelte"),
         Package("solid", "npm", f"@{scope}/purrimer-solid", "npm/purrimer-solid"),
-        Package("qtwidgets", "pypi", f"{PREFIX}-qtwidgets", "pypi/purrimer-qtwidgets"),
+        Package("qtwidgets", "pypi", PYPI, "pypi/purrimer-qtwidgets"),
         Package("qtquick", "archive", f"{PREFIX}-qtquick", "archive/purrimer-qtquick"),
         Package("slint", "crate", CRATE, f"crate/{CRATE}"),
         Package("slint", "archive", f"{PREFIX}-slint", "archive/purrimer-slint"),
