@@ -1,0 +1,41 @@
+name = "ComboBox"
+group = "Forms"
+order = 28
+summary = "An editable field with a filtered list of suggestions; the open list joins the field."
+requires = ["Select"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Label above the field."
+
+[props.options]
+type = "list"
+default = []
+doc = "Suggested values."
+
+[props.value]
+type = "string"
+default = ""
+doc = "Current text."
+
+[props.placeholder]
+type = "string"
+default = ""
+doc = "Hint shown while empty."
+
+[props.filterMode]
+type = "enum"
+default = "startsWith"
+doc = "How typing filters the list. Slint only has startsWith."
+values = ["startsWith", "contains"]
+
+[props.allowCustom]
+type = "bool"
+default = true
+doc = "Accepts text that matches no option."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the field."

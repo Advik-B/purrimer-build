@@ -1,0 +1,87 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+
+  let { label = "", options = [], value = $bindable(""), placeholder = "", filterMode = "startsWith", allowCustom = true, disabled = false, name, onchange, oninput }: {
+    label?: string;
+    options?: string[];
+    value?: string;
+    placeholder?: string;
+    filterMode?: {{ c.spec.props.filterMode["values"] | map("tojson") | join(" | ") }};
+    allowCustom?: boolean;
+    disabled?: boolean;
+    name?: string;
+    onchange?: (value: string) => void;
+    oninput?: (text: string) => void;
+  } = $props();
+
+  const uid = $props.id();
+  let text = $state(value);
+  let open = $state(false);
+  let filtering = $state(false);
+  let active = $state(-1);
+
+  const at = (option: string) => {
+    const q = text.toLowerCase();
+    return filterMode === "contains" ? option.toLowerCase().indexOf(q) : option.toLowerCase().startsWith(q) ? 0 : -1;
+  };
+  const shown = $derived(filtering && text ? options.filter((o) => at(o) >= 0) : options);
+
+  function choose(next: string) {
+    text = next;
+    open = false;
+    filtering = false;
+    if (next !== value) {
+      value = next;
+      onchange?.(next);
+    }
+  }
+  function commit() {
+    if (allowCustom || options.includes(text)) choose(text);
+    else text = value;
+  }
+  function keydown(e: KeyboardEvent) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      open = true;
+      const n = shown.length;
+      if (n) active = (active + (e.key === "ArrowDown" ? 1 : n - 1) + (active < 0 && e.key === "ArrowUp" ? 1 : 0)) % n;
+    } else if (e.key === "Enter") {
+      if (open && active >= 0 && shown[active] !== undefined) choose(shown[active]);
+      else if (shown.length === 1 && filtering) choose(shown[0]);
+      else commit();
+    } else if (e.key === "Escape") {
+      if (open) open = false;
+      else text = value;
+    }
+  }
+</script>
+
+<div class={["pm-select", open && "pm-select--open", disabled && "pm-select--disabled"]}>
+  {#if label}<label class="pm-select__label" for="{uid}-input">{label}</label>{/if}
+  <div class="pm-select__field pm-combo__field">
+    <input id="{uid}-input" {name} {disabled} {placeholder} class="pm-combo__input" role="combobox" autocomplete="off"
+      aria-expanded={open} aria-controls="{uid}-list" aria-autocomplete="list"
+      aria-activedescendant={open && active >= 0 ? `${uid}-${active}` : undefined}
+      bind:value={text}
+      oninput={() => { open = true; filtering = true; active = -1; oninput?.(text); }}
+      onkeydown={keydown}
+      onblur={() => { open = false; commit(); }} />
+    <button type="button" class="pm-combo__toggle" tabindex="-1" aria-label="Show options" {disabled}
+      onpointerdown={(e) => e.preventDefault()} onclick={() => { filtering = false; open = !open; }}><Icon name="chevron-down" /></button>
+  </div>
+  {#if open && shown.length}
+    <ul class="pm-select__list" id="{uid}-list" role="listbox">
+      {#each shown as option, i (option)}
+        {@const start = filtering && text ? at(option) : -1}
+        <!-- svelte-ignore a11y_click_events_have_key_events (the input handles the keyboard through aria-activedescendant) -->
+        <li id="{uid}-{i}" role="option" aria-selected={option === value} class={["pm-select__option", i === active && "pm-select__option--active"]}
+          onpointerenter={() => (active = i)} onpointerdown={(e) => e.preventDefault()} onclick={() => choose(option)}>
+          <span>{#if start >= 0}{option.slice(0, start)}<span class="pm-combo__match">{option.slice(start, start + text.length)}</span>{option.slice(start + text.length)}{:else}{option}{/if}</span>
+          {#if option === value}<Icon name="check" />{/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</div>

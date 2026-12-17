@@ -1,0 +1,10 @@
+import { ComboBox } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    ComboBox {
+        label: "Language";
+        options: ["Go", "Python", "Rust", "TypeScript", "Zig"];
+        value: "Python";
+    }
+}

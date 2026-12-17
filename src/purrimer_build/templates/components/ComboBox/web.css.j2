@@ -1,0 +1,21 @@
+.pm-combo__field { position: relative; padding-right: 4px; cursor: text; }
+.pm-combo__field:focus-within { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -1px; }
+.pm-select--open .pm-combo__field:focus-within { outline: 0; }
+.pm-combo__input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+.pm-combo__input::placeholder { color: {{ "fgColor-muted" | tok }}; }
+.pm-combo__toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: {{ "borderRadius-small" | tok }};
+  background: transparent;
+  color: {{ "fgColor-muted" | tok }};
+  cursor: pointer;
+}
+.pm-combo__toggle:hover { background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-combo__match { font-weight: 600; color: {{ "fgColor-accent" | tok }}; }
