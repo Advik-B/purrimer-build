@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QEasingCurve, QObject, QPointF, Signal
+from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPointF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication, QGraphicsDropShadowEffect, QWidget
 
@@ -17,6 +17,59 @@ FONT_FILES = {{ fonts | map(attribute="filename") | list | tojson }}
 WEIGHTS = {100: QFont.Weight.Thin, 200: QFont.Weight.ExtraLight, 300: QFont.Weight.Light, 400: QFont.Weight.Normal,
            500: QFont.Weight.Medium, 600: QFont.Weight.DemiBold, 700: QFont.Weight.Bold, 800: QFont.Weight.ExtraBold,
            900: QFont.Weight.Black}
+
+
+KEYBOARD_REASONS = (Qt.FocusReason.TabFocusReason, Qt.FocusReason.BacktabFocusReason, Qt.FocusReason.ShortcutFocusReason)
+POINTER_PRESSES = (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick, QEvent.Type.TouchBegin,
+                   QEvent.Type.TabletPress)
+CHORD_MODIFIERS = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier
+
+
+class FocusVisible(QObject):
+    """Decides when focus rings show, like CSS :focus-visible: after keyboard input (Tab, arrows, typing) and not after
+    a mouse, touch or pen press. The focused widget carries the pmFocusVisible property while its ring should show, so
+    the stylesheet can match [pmFocusVisible="true"]; painted widgets ask theme.focus_visible(self)."""
+
+    def __init__(self, app: QApplication) -> None:
+        super().__init__(app)
+        self.keyboard = False
+        self._widget: QWidget | None = None
+        app.installEventFilter(self)
+        app.focusChanged.connect(self._refresh)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        kind = event.type()
+        if kind in POINTER_PRESSES:
+            self._set(False)
+        elif kind == QEvent.Type.KeyPress:
+            # Ctrl, Alt and Cmd chords are shortcuts, not navigation; a bare modifier press is often half a click.
+            if not event.modifiers() & CHORD_MODIFIERS and event.key() not in (Qt.Key.Key_Control, Qt.Key.Key_Alt,
+                                                                              Qt.Key.Key_Meta, Qt.Key.Key_Shift):
+                self._set(True)
+        elif kind == QEvent.Type.FocusIn and event.reason() in KEYBOARD_REASONS:
+            self._set(True)
+        return False
+
+    def _set(self, keyboard: bool) -> None:
+        if keyboard != self.keyboard:
+            self.keyboard = keyboard
+            self._refresh()
+
+    def _refresh(self, *_) -> None:
+        widget = QApplication.focusWidget() if self.keyboard else None
+        if widget is self._widget:
+            return
+        for target, on in ((self._widget, False), (widget, True)):
+            if target is None:
+                continue
+            try:
+                target.setProperty("pmFocusVisible", on)
+                target.style().unpolish(target)
+                target.style().polish(target)
+                target.update()
+            except RuntimeError:  # The widget was deleted while it had focus.
+                pass
+        self._widget = widget
 
 
 class Theme(QObject):
@@ -36,6 +89,7 @@ class Theme(QObject):
         # An in-app "Reduce motion" setting: playful plays as sleepy, and sleepy only fades. A MotionScope with
         # reduce (the pmMotionReduce property) does the same for its subtree.
         self.reduce_motion = False
+        self._focus: FocusVisible | None = None
 
     @property
     def name(self) -> str:
@@ -97,6 +151,17 @@ class Theme(QObject):
         widget.setGraphicsEffect(effect)
         return effect
 
+    def focus_visible(self, widget: QWidget) -> bool:
+        """True when widget has focus and its focus ring should show: focus came from the keyboard, not a click."""
+        self.track_focus()
+        return widget.hasFocus() and self._focus is not None and self._focus.keyboard
+
+    def track_focus(self, app: QApplication | None = None) -> None:
+        """Start telling keyboard focus from pointer focus. apply() calls this; until then no ring shows."""
+        app = app or QApplication.instance()
+        if self._focus is None and app is not None:
+            self._focus = FocusVisible(app)
+
     def stylesheet(self, name: str | None = None) -> str:
         text = (HERE / "qss" / f"purrimer-{name or self._name}.qss").read_text(encoding="utf-8")
         return text.replace("url(:/purrimer/icons/", "url(" + (HERE / "icons").as_posix() + "/")
@@ -115,6 +180,7 @@ class Theme(QObject):
         self._name = name
         app = app or QApplication.instance()
         if app is not None:
+            self.track_focus(app)
             app.setStyleSheet(self.stylesheet(name))
         self.changed.emit(name)
 
