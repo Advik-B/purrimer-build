@@ -1,4 +1,4 @@
-import { Purrimer, TextReveal } from "purrimer-components.slint";
+import { Purrimer, TextReveal, TextRevealBy, TextRevealEffect } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;
@@ -10,8 +10,8 @@ export component Example inherits VerticalLayout {
     TextReveal {
         text: "Branch ready";
         pieces: ["B", "r", "a", "n", "c", "h", " ", "r", "e", "a", "d", "y"];
-        by: "letter";
-        effect: "tangle";
+        by: TextRevealBy.letter;
+        effect: TextRevealEffect.tangle;
         font-size: Purrimer.text-title-medium.font-size;
     }
 }

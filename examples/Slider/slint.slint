@@ -1,10 +1,10 @@
-import { Slider, SliderMark } from "purrimer-components.slint";
+import { Slider, SliderMark, SliderTickPosition } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 12px;
     alignment: start;
     Slider { label: "Volume"; value: 40; show-value: true; suffix: "%"; changed(value) => { debug("volume", value); } }
-    Slider { label: "Zoom"; value: 50; step: 5; page-step: 25; tick-position: "below"; }
+    Slider { label: "Zoom"; value: 50; step: 5; page-step: 25; tick-position: SliderTickPosition.below; }
     Slider { label: "Balance"; value: 70; enabled: false; }
     Slider {
         label: "Price";

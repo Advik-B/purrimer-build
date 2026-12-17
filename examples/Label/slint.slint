@@ -1,12 +1,12 @@
-import { Label } from "purrimer-components.slint";
+import { Label, LabelTone } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     spacing: 8px;
     alignment: start;
     Label { text: "Draft"; }
-    Label { text: "New"; tone: "accent"; }
-    Label { text: "Merged"; tone: "success"; }
-    Label { text: "Pending"; tone: "attention"; }
-    Label { text: "Failed"; tone: "danger"; }
-    Label { text: "Closed"; tone: "done"; }
+    Label { text: "New"; tone: LabelTone.accent; }
+    Label { text: "Merged"; tone: LabelTone.success; }
+    Label { text: "Pending"; tone: LabelTone.attention; }
+    Label { text: "Failed"; tone: LabelTone.danger; }
+    Label { text: "Closed"; tone: LabelTone.done; }
 }

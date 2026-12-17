@@ -1,4 +1,4 @@
-import { Widget, Purrimer, PurrimerIcons } from "purrimer-components.slint";
+import { Purrimer, PurrimerIcons, Widget, WidgetSize, WidgetTone } from "purrimer-components.slint";
 
 component Summary inherits VerticalLayout {
     in property <string> headline;
@@ -35,7 +35,7 @@ export component Example inherits VerticalLayout {
             Summary { headline: "Design review"; detail: "14:30 · Room 2"; }
         }
         Widget {
-            tone: "tinted";
+            tone: WidgetTone.tinted;
             title: "Streak";
             icon: PurrimerIcons.star-16;
             interactive: true;
@@ -45,7 +45,7 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         Widget {
-            size: "medium";
+            size: WidgetSize.medium;
             title: "Purrimer";
             icon: PurrimerIcons.repo-16;
             header-trailing: "Updated 9:41";

@@ -1,10 +1,10 @@
-import { Burst, Card, MotionScope, Purrimer } from "purrimer-components.slint";
+import { Burst, Card, MotionKind, MotionScope, Purrimer } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;
     in-out property <int> merged;
     scope := MotionScope {
-        kind: "playful";
+        kind: MotionKind.playful;
         Burst {
             fire: root.merged;
             kind: scope.kind;

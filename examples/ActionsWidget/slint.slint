@@ -1,4 +1,4 @@
-import { ActionsWidget, WidgetAction, PurrimerIcons } from "purrimer-components.slint";
+import { ActionsWidget, PurrimerIcons, WidgetAction, WidgetSize, WidgetTone } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     property <[WidgetAction]> actions: [
@@ -20,8 +20,8 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         ActionsWidget {
-            size: "medium";
-            tone: "tinted";
+            size: WidgetSize.medium;
+            tone: WidgetTone.tinted;
             title: "Notes";
             icon: PurrimerIcons.pencil-16;
             actions: root.actions;

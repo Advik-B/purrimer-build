@@ -1,4 +1,4 @@
-import { ListItem, MobileNavigator, MobileScreen, NavScreen, PurrimerIcons, PurrimerNavigator, Purrimer } from "purrimer-components.slint";
+import { ListItem, MobileNavigator, MobileScreen, MobileScreenSurface, NavScreen, Purrimer, PurrimerIcons, PurrimerNavigator } from "purrimer-components.slint";
 
 export component Example inherits Rectangle {
     // Screens read their params from the app: here, the thread that was opened.
@@ -35,7 +35,7 @@ export component Example inherits Rectangle {
             MobileScreen {
                 title: "Settings";
                 large: true;
-                surface: "inset";
+                surface: MobileScreenSurface.inset;
                 ListItem { icon: PurrimerIcons.bell-16; headline: "Notifications"; trailing: "On"; chevron: true; }
             }
         }
