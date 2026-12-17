@@ -94,3 +94,11 @@ def test_every_component_has_an_example_per_target(comp: str) -> None:
     assert (folder / "example.toml").is_file(), comp
     for name in EXAMPLE_FILES:
         assert (folder / name).is_file(), f"{comp}/{name}"
+
+
+def test_qt_widgets_with_baked_colours_follow_theme_changes(built: Path) -> None:
+    # TextReveal baked the colour into its labels once, so a later apply() left the old theme's colour.
+    for path in (built / "qtwidgets" / "purrimer_qt" / "components").glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"setStyleSheet\([^\n]*theme\.color\(", text):
+            assert "theme.changed.connect" in text, path
