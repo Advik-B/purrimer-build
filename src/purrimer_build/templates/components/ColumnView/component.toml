@@ -1,0 +1,31 @@
+name = "ColumnView"
+group = "Item views"
+order = 123
+summary = "Browses a hierarchy as side-by-side columns, Finder style: the path keeps a selected fill and a leaf gets a preview pane."
+requires = ["TreeView"]
+slint_exports = ["ColumnView", "ColumnNode"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name of the view."
+
+[props.nodes]
+type = "list"
+default = []
+doc = "Nodes as in TreeView: { id?, label, icon?, columns?, children?, disabled? }."
+
+[props.path]
+type = "list"
+default = []
+doc = "Ids of the selected node in each column, from the left."
+
+[props.columnWidth]
+type = "int"
+default = 200
+doc = "Width of each column in pixels."
+
+[props.preview]
+type = "bool"
+default = true
+doc = "Show a preview pane (icon, label and the node's columns) when the path ends on a leaf."

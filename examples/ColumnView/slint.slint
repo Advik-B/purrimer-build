@@ -1,0 +1,25 @@
+import { ColumnView, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        ColumnView {
+            label: "Project";
+            width: 648px;
+            height: 168px;
+            column-width: 160px;
+            current: 2;
+            nodes: [
+                { label: "src", icon: PurrimerIcons.file-directory-16, parent: -1, selected: true },
+                { label: "components", icon: PurrimerIcons.file-directory-16, depth: 1, parent: 0, selected: true },
+                { label: "button.slint", icon: PurrimerIcons.file-code-16, depth: 2, parent: 1, selected: true, meta: ["Slint component", "4 KB"] },
+                { label: "dial.slint", icon: PurrimerIcons.file-code-16, depth: 2, parent: 1 },
+                { label: "lib.rs", icon: PurrimerIcons.file-code-16, depth: 1, parent: 0 },
+                { label: "docs", icon: PurrimerIcons.file-directory-16, parent: -1 },
+                { label: "guide.md", icon: PurrimerIcons.file-16, depth: 1, parent: 5 },
+                { label: "README.md", icon: PurrimerIcons.file-16, parent: -1 },
+            ];
+        }
+    }
+}

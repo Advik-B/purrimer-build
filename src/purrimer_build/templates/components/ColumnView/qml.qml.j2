@@ -1,0 +1,237 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QColumnView. nodes as in TreeView: { id, label, icon, columns, children, disabled }; `path` holds the id of the
+// selected node in each column. A leaf at the end of the path gets a preview pane (icon, label, columns).
+// activated(path) fires on Enter or double-click.
+Item {
+    id: root
+    property string label
+    property var nodes: []
+    property var path: []
+    property int columnWidth: 200
+    property bool preview: true
+    property int focusColumn: 0
+    signal activated(var path)
+
+    function itemsOf(list: var, prefix: string): var {
+        const out = [];
+        for (let i = 0; i < list.length; ++i) {
+            const node = list[i];
+            out.push({ id: node.id !== undefined ? String(node.id) : (prefix === "" ? String(i) : prefix + "." + i), node: node });
+        }
+        return out;
+    }
+    readonly property var view: {
+        const cols = [itemsOf(nodes, "")];
+        let leaf = null;
+        for (let k = 0; k < path.length; ++k) {
+            const col = cols[k];
+            if (!col) break;
+            let hit = null;
+            for (const it of col) if (it.id === path[k]) hit = it;
+            if (!hit) break;
+            if (hit.node.children && hit.node.children.length) cols.push(itemsOf(hit.node.children, hit.id));
+            else leaf = k === path.length - 1 ? hit : null;
+        }
+        return { cols: cols, leaf: leaf };
+    }
+
+    function choose(k: int, it: var) {
+        if (it.node.disabled) return;
+        path = path.slice(0, k).concat([it.id]);
+        focusColumn = k;
+    }
+    function indexIn(k: int): int {
+        const col = view.cols[k];
+        for (let i = 0; i < col.length; ++i) if (col[i].id === path[k]) return i;
+        return -1;
+    }
+
+    implicitWidth: 600
+    implicitHeight: 200
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Tree
+    Accessible.name: label
+    Keys.onPressed: event => {
+        const k = focusColumn;
+        const col = view.cols[k];
+        if (!col) return;
+        const i = indexIn(k);
+        if (event.key === Qt.Key_Down) choose(k, col[Math.min(i + 1, col.length - 1)]);
+        else if (event.key === Qt.Key_Up) choose(k, col[Math.max(i - 1, 0)]);
+        else if (event.key === Qt.Key_Right) {
+            if (i < 0) choose(k, col[0]);
+            else if (view.cols[k + 1] && view.cols[k + 1].length) choose(k + 1, view.cols[k + 1][0]);
+        } else if (event.key === Qt.Key_Left) {
+            if (k > 0) {
+                path = path.slice(0, k);
+                focusColumn = k - 1;
+            }
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) activated(path);
+        else return;
+        event.accepted = true;
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        radius: {{ "borderRadius-large" | tok }}
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.margins: {{ "borderWidth-thin" | tok }}
+        clip: true
+        contentWidth: strip.width
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
+
+        Row {
+            id: strip
+            height: flick.height
+
+            Repeater {
+                model: root.view.cols
+                Item {
+                    id: column
+                    required property var modelData
+                    required property int index
+                    width: root.columnWidth
+                    height: strip.height
+                    Rectangle {
+                        anchors.right: parent.right
+                        width: {{ "borderWidth-thin" | tok }}
+                        height: parent.height
+                        color: {{ "borderColor-muted" | tok }}
+                    }
+                    Flickable {
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        anchors.rightMargin: 5
+                        clip: true
+                        contentHeight: list.height
+                        boundsBehavior: Flickable.StopAtBounds
+                        Column {
+                            id: list
+                            width: parent.width
+                            spacing: 2
+                            Repeater {
+                                model: column.modelData
+                                Rectangle {
+                                    id: row
+                                    required property var modelData
+                                    required property int index
+                                    readonly property bool onPath: root.path[column.index] === modelData.id
+                                    readonly property bool last: onPath && column.index === root.path.length - 1
+                                    readonly property bool parentNode: !!modelData.node.children && modelData.node.children.length > 0
+                                    width: list.width
+                                    height: 28
+                                    radius: {{ "borderRadius-medium" | tok }}
+                                    color: last ? {{ "bgColor-accent-muted" | tok }}
+                                        : onPath ? {{ "control-transparent-bgColor-selected" | tok }}
+                                        : hover.hovered && !modelData.node.disabled ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                                    Accessible.role: Accessible.TreeItem
+                                    Accessible.name: modelData.node.label
+                                    Accessible.selected: onPath
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        visible: root.activeFocus && row.onPath && root.focusColumn === column.index
+                                        color: "transparent"
+                                        radius: parent.radius
+                                        border.width: {{ "borderWidth-thick" | tok }}
+                                        border.color: {{ "focus-outlineColor" | tok }}
+                                    }
+                                    Row {
+                                        x: 8
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - 8 - (row.parentNode ? 28 : 6)
+                                        spacing: 8
+                                        Icon {
+                                            visible: (row.modelData.node.icon ?? "") !== ""
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: row.modelData.node.icon ?? ""
+                                            color: row.last ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: parent.width - x
+                                            text: row.modelData.node.label
+                                            elide: Text.ElideRight
+                                            color: row.modelData.node.disabled ? {{ "fgColor-disabled" | tok }} : {{ "fgColor-default" | tok }}
+                                            font.family: {{ "text-body-medium" | tok }}.family
+                                            font.pixelSize: 14
+                                        }
+                                    }
+                                    Icon {
+                                        visible: row.parentNode
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 6
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        name: "chevron-right"
+                                        color: {{ "fgColor-muted" | tok }}
+                                    }
+                                    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler {
+                                        onTapped: {
+                                            root.forceActiveFocus();
+                                            root.choose(column.index, row.modelData);
+                                        }
+                                        onDoubleTapped: if (!row.modelData.node.disabled) root.activated(root.path)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: root.preview && root.view.leaf !== null
+                width: Math.max(160, flick.width - root.view.cols.length * root.columnWidth)
+                height: strip.height
+                topRightRadius: {{ "borderRadius-large" | tok }} - 1
+                bottomRightRadius: topRightRadius
+                color: {{ "bgColor-muted" | tok }}
+                Column {
+                    anchors.centerIn: parent
+                    width: parent.width - 32
+                    spacing: 8
+                    Icon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        name: root.view.leaf ? (root.view.leaf.node.icon ?? "file") : "file"
+                        size: 24
+                        color: {{ "fgColor-muted" | tok }}
+                    }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        text: root.view.leaf ? root.view.leaf.node.label : ""
+                        color: {{ "fgColor-default" | tok }}
+                        font.family: {{ "text-body-medium" | tok }}.family
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                    }
+                    Repeater {
+                        model: root.view.leaf ? (root.view.leaf.node.columns ?? []) : []
+                        Text {
+                            required property var modelData
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: modelData
+                            color: {{ "fgColor-muted" | tok }}
+                            font.family: {{ "text-body-medium" | tok }}.family
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,269 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Metadata;
+
+namespace {{ ns }};
+
+// A node of a ColumnView: nest child nodes inside. Meta lines show in the preview pane of a leaf.
+public class ColumnNode : AvaloniaObject
+{
+    public static readonly StyledProperty<string?> HeaderProperty =
+        AvaloniaProperty.Register<ColumnNode, string?>(nameof(Header));
+
+    public static readonly StyledProperty<string?> IconNameProperty =
+        AvaloniaProperty.Register<ColumnNode, string?>(nameof(IconName));
+
+    public static readonly StyledProperty<bool> IsDisabledProperty =
+        AvaloniaProperty.Register<ColumnNode, bool>(nameof(IsDisabled));
+
+    public string? Header { get => GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
+    public string? IconName { get => GetValue(IconNameProperty); set => SetValue(IconNameProperty, value); }
+    public bool IsDisabled { get => GetValue(IsDisabledProperty); set => SetValue(IsDisabledProperty, value); }
+
+    public AvaloniaList<string> Meta { get; } = new();
+
+    [Content]
+    public AvaloniaList<ColumnNode> Children { get; } = new();
+}
+
+// QColumnView: put pm:ColumnNode trees in. Path holds the chosen node of each column; IndexPath ("0.1.0")
+// sets it from XAML. A leaf at the end gets a preview pane. Up and Down move in a column, Right enters the
+// next, Left goes back, Enter raises Activated.
+public class ColumnView : TemplatedControl
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<ColumnView, string?>(nameof(Label));
+
+    public static readonly StyledProperty<double> ColumnWidthProperty =
+        AvaloniaProperty.Register<ColumnView, double>(nameof(ColumnWidth), 200);
+
+    public static readonly StyledProperty<bool> ShowPreviewProperty =
+        AvaloniaProperty.Register<ColumnView, bool>(nameof(ShowPreview), true);
+
+    public static readonly StyledProperty<string?> IndexPathProperty =
+        AvaloniaProperty.Register<ColumnView, string?>(nameof(IndexPath));
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public double ColumnWidth { get => GetValue(ColumnWidthProperty); set => SetValue(ColumnWidthProperty, value); }
+    public bool ShowPreview { get => GetValue(ShowPreviewProperty); set => SetValue(ShowPreviewProperty, value); }
+
+    /// <summary>The path as child indexes joined by dots, such as "0.1.0".</summary>
+    public string? IndexPath { get => GetValue(IndexPathProperty); set => SetValue(IndexPathProperty, value); }
+
+    [Content]
+    public AvaloniaList<ColumnNode> Nodes { get; } = new();
+
+    /// <summary>The chosen node in each column, from the left.</summary>
+    public IReadOnlyList<ColumnNode> Path => _path;
+
+    public event EventHandler<IReadOnlyList<ColumnNode>>? PathChanged;
+    public event EventHandler<IReadOnlyList<ColumnNode>>? Activated;
+
+    private readonly List<ColumnNode> _path = new();
+    private StackPanel? _strip;
+    private int _focusColumn;
+    private bool _pendingIndexPath;
+
+    public ColumnView()
+    {
+        Focusable = true;
+        Nodes.CollectionChanged += (_, _) => Rebuild();
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _strip = e.NameScope.Find<StackPanel>("PART_Strip");
+        Rebuild();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == LabelProperty)
+            AutomationProperties.SetName(this, Label);
+        else if (change.Property == IndexPathProperty)
+        {
+            // XAML may set IndexPath before the nodes arrive, so resolve it on the next rebuild.
+            _pendingIndexPath = true;
+            Rebuild();
+        }
+        else if (change.Property == ColumnWidthProperty || change.Property == ShowPreviewProperty)
+            Rebuild();
+    }
+
+    private void ApplyIndexPath()
+    {
+        _path.Clear();
+        IList<ColumnNode> level = Nodes;
+        foreach (var part in (IndexPath ?? "").Split('.', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) || i < 0 || i >= level.Count)
+                break;
+            _path.Add(level[i]);
+            level = level[i].Children;
+        }
+        _focusColumn = Math.Max(0, _path.Count - 1);
+    }
+
+    /// <summary>Chooses a node in column k, dropping the columns after it.</summary>
+    public void Choose(int k, ColumnNode node)
+    {
+        if (node.IsDisabled)
+            return;
+        if (_path.Count > k)
+            _path.RemoveRange(k, _path.Count - k);
+        _path.Add(node);
+        _focusColumn = k;
+        Rebuild();
+        PathChanged?.Invoke(this, _path);
+    }
+
+    private IList<ColumnNode> ColumnAt(int k) => k == 0 ? Nodes : _path[k - 1].Children;
+
+    private void Rebuild()
+    {
+        if (_strip is null)
+            return;
+        if (_pendingIndexPath && Nodes.Count > 0)
+        {
+            _pendingIndexPath = false;
+            ApplyIndexPath();
+        }
+        _strip.Children.Clear();
+        var columns = 1 + _path.Count(n => n.Children.Count > 0);
+        for (var k = 0; k < columns && k <= _path.Count; k++)
+            _strip.Children.Add(BuildColumn(k));
+        var leaf = _path.Count > 0 && _path[^1].Children.Count == 0 ? _path[^1] : null;
+        if (ShowPreview && leaf is not null)
+            _strip.Children.Add(BuildPreview(leaf));
+    }
+
+    private Control BuildColumn(int k)
+    {
+        var list = new StackPanel { Spacing = 2, Margin = new Thickness(4) };
+        var nodes = ColumnAt(k);
+        foreach (var node in nodes)
+        {
+            var onPath = k < _path.Count && _path[k] == node;
+            var last = onPath && k == _path.Count - 1;
+            var row = new DockPanel();
+            if (node.Children.Count > 0)
+            {
+                var arrow = new Icon { IconName = "chevron-right", VerticalAlignment = VerticalAlignment.Center };
+                arrow.Bind(Icon.ForegroundProperty, this.GetResourceObservable("PmFgColorMuted"));
+                DockPanel.SetDock(arrow, Dock.Right);
+                row.Children.Add(arrow);
+            }
+            if (!string.IsNullOrEmpty(node.IconName))
+            {
+                var icon = new Icon { IconName = node.IconName, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                icon.Bind(Icon.ForegroundProperty, this.GetResourceObservable(last ? "PmFgColorAccent" : "PmFgColorMuted"));
+                DockPanel.SetDock(icon, Dock.Left);
+                row.Children.Add(icon);
+            }
+            var text = new TextBlock { Text = node.Header, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            text.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable(node.IsDisabled ? "PmFgColorDisabled" : "PmFgColorDefault"));
+            row.Children.Add(text);
+            var item = new Border
+            {
+                Height = 28,
+                Padding = new Thickness(8, 0, 6, 0),
+                CornerRadius = new CornerRadius({{ px("borderRadius-medium") | num }}),
+                Background = Brushes.Transparent,
+                Cursor = new Cursor(node.IsDisabled ? StandardCursorType.Arrow : StandardCursorType.Hand),
+                Child = row,
+            };
+            var fill = last ? "PmBgColorAccentMuted" : onPath ? "PmControlTransparentBgColorSelected" : null;
+            if (fill is not null)
+                item.Bind(Border.BackgroundProperty, this.GetResourceObservable(fill));
+            else
+            {
+                item.PointerEntered += (_, _) => { if (!node.IsDisabled) item.Bind(Border.BackgroundProperty, this.GetResourceObservable("PmControlTransparentBgColorHover")); };
+                item.PointerExited += (_, _) => item.Background = Brushes.Transparent;
+            }
+            var column = k;
+            item.PointerReleased += (_, _) => { Focus(); Choose(column, node); };
+            item.DoubleTapped += (_, _) => { if (!node.IsDisabled) Activated?.Invoke(this, _path); };
+            list.Children.Add(item);
+        }
+        var box = new Border
+        {
+            Width = ColumnWidth,
+            BorderThickness = new Thickness(0, 0, 1, 0),
+            Child = new ScrollViewer { Content = list, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled },
+        };
+        box.Bind(Border.BorderBrushProperty, this.GetResourceObservable("PmBorderColorMuted"));
+        return box;
+    }
+
+    private Control BuildPreview(ColumnNode leaf)
+    {
+        var stack = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16) };
+        var icon = new Icon { IconName = leaf.IconName ?? "file", Size = 24, HorizontalAlignment = HorizontalAlignment.Center };
+        icon.Bind(Icon.ForegroundProperty, this.GetResourceObservable("PmFgColorMuted"));
+        stack.Children.Add(icon);
+        var title = new TextBlock { Text = leaf.Header, FontWeight = FontWeight.SemiBold, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        stack.Children.Add(title);
+        foreach (var line in leaf.Meta)
+        {
+            var meta = new TextBlock { Text = line, FontSize = 12, TextAlignment = TextAlignment.Center };
+            meta.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("PmFgColorMuted"));
+            stack.Children.Add(meta);
+        }
+        var used = (_strip?.Children.Count ?? 0) * ColumnWidth;
+        var pane = new Border { MinWidth = Math.Max(160, Bounds.Width - 2 - used), Child = stack };
+        pane.Bind(Border.BackgroundProperty, this.GetResourceObservable("PmBgColorMuted"));
+        return pane;
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        Rebuild();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        var k = _focusColumn;
+        var nodes = ColumnAt(Math.Min(k, _path.Count));
+        var at = k < _path.Count ? nodes.IndexOf(_path[k]) : -1;
+        switch (e.Key)
+        {
+            case Key.Down when nodes.Count > 0:
+                Choose(k, nodes[Math.Min(at + 1, nodes.Count - 1)]);
+                break;
+            case Key.Up when nodes.Count > 0:
+                Choose(k, nodes[Math.Max(at - 1, 0)]);
+                break;
+            case Key.Right when k < _path.Count && _path[k].Children.Count > 0:
+                Choose(k + 1, _path[k].Children[0]);
+                break;
+            case Key.Left when k > 0:
+                _path.RemoveRange(k, _path.Count - k);
+                _focusColumn = k - 1;
+                Rebuild();
+                PathChanged?.Invoke(this, _path);
+                break;
+            case Key.Enter when _path.Count > 0:
+                Activated?.Invoke(this, _path);
+                break;
+            default:
+                base.OnKeyDown(e);
+                return;
+        }
+        e.Handled = true;
+    }
+}

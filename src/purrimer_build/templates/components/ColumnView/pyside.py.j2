@@ -1,0 +1,198 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from PySide6.QtCore import QModelIndex, QRectF, QSize, Qt
+from PySide6.QtGui import QPainter, QPainterPath, QPen, QStandardItem, QStandardItemModel
+from PySide6.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QColumnView, QLabel, QStyle, QStyledItemDelegate,
+                               QStyleOptionViewItem, QVBoxLayout, QWidget)
+
+from ..icons import icon_pixmap
+from ..theme import theme
+
+ICON = Qt.ItemDataRole.UserRole + 1
+META = Qt.ItemDataRole.UserRole + 2
+
+
+class _Delegate(QStyledItemDelegate):
+    """A 28px row: icon, label and a chevron on parents. The current item of the last column is accent-muted;
+    earlier columns keep theirs on the transparent selected fill."""
+
+    def __init__(self, view: ColumnView) -> None:
+        super().__init__(view)
+        self._view = view
+
+    def sizeHint(self, option: QStyleOptionViewItem, index: QModelIndex) -> QSize:
+        return QSize(option.rect.width(), 30)
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(option.rect).adjusted(0, 1, 0, -1)
+        enabled = bool(index.flags() & Qt.ItemFlag.ItemIsEnabled)
+        on_path = self._view.on_path(index)
+        last = on_path and not self._view.model().hasChildren(index)
+        last = last or (on_path and index == self._view.currentIndex())
+        path = QPainterPath()
+        path.addRoundedRect(rect, {{ px("borderRadius-medium") | num }}, {{ px("borderRadius-medium") | num }})
+        if last:
+            painter.fillPath(path, theme.color({{ "bgColor-accent-muted" | tok }}))
+        elif on_path:
+            painter.fillPath(path, theme.color({{ "control-transparent-bgColor-selected" | tok }}))
+        elif option.state & QStyle.StateFlag.State_MouseOver and enabled:
+            painter.fillPath(path, theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+        muted = theme.color({{ "fgColor-muted" | tok }})
+        ink = theme.color({{ "fgColor-default" | tok }}) if enabled else theme.color({{ "fgColor-disabled" | tok }})
+        ratio = self._view.devicePixelRatioF()
+        x = rect.x() + 8
+        name = index.data(ICON) or ""
+        if name:
+            color = theme.color({{ "fgColor-accent" | tok }}) if last else muted
+            painter.drawPixmap(QRectF(x, rect.center().y() - 8, 16, 16), icon_pixmap(name, 16, color, ratio), QRectF())
+            x += 24
+        right = rect.right() - 6
+        if self._view.model().hasChildren(index):
+            painter.drawPixmap(QRectF(right - 16, rect.center().y() - 8, 16, 16),
+                               icon_pixmap("chevron-right", 16, muted, ratio), QRectF())
+            right -= 24
+        painter.setFont(theme.font({{ "text-body-medium" | tok }}))
+        painter.setPen(ink)
+        text = index.data(Qt.ItemDataRole.DisplayRole) or ""
+        painter.drawText(QRectF(x, rect.y(), right - x, rect.height()), Qt.AlignmentFlag.AlignVCenter,
+                         painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, int(right - x)))
+        painter.restore()
+
+
+class _Preview(QWidget):
+    """The muted pane after a leaf: a 24px icon, the label and the node's extra columns."""
+
+    def __init__(self, view: ColumnView) -> None:
+        super().__init__()
+        self._view = view
+        layout = QVBoxLayout(self)
+        # QColumnView makes the preview at least as tall as its sizeHint, so keep the content at the top.
+        layout.setContentsMargins(16, 32, 16, 16)
+        layout.setSpacing(8)
+        self.icon = QLabel()
+        self.icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title = QLabel()
+        self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title.setWordWrap(True)
+        self.meta = QLabel()
+        self.meta.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        for widget in (self.icon, self.title, self.meta):
+            layout.addWidget(widget)
+        layout.addStretch(1)
+        self.setAutoFillBackground(False)
+
+    def show_node(self, index: QModelIndex) -> None:
+        name = index.data(ICON) or ""
+        self.icon.setPixmap(icon_pixmap(name, 24, theme.color({{ "fgColor-muted" | tok }}), self.devicePixelRatioF())
+                            if name else icon_pixmap("file", 24, theme.color({{ "fgColor-muted" | tok }}),
+                                                     self.devicePixelRatioF()))
+        self.title.setText(index.data(Qt.ItemDataRole.DisplayRole) or "")
+        self.meta.setText("\n".join(index.data(META) or []))
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setWeight(font.Weight.DemiBold)
+        self.title.setFont(font)
+        self.title.setStyleSheet("color: %s; background: transparent;" % theme.color({{ "fgColor-default" | tok }}).name())
+        small = theme.font({{ "text-body-medium" | tok }})
+        small.setPixelSize(12)
+        self.meta.setFont(small)
+        self.meta.setStyleSheet("color: %s; background: transparent;" % theme.color({{ "fgColor-muted" | tok }}).name())
+        self.icon.setStyleSheet("background: transparent;")
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), theme.color({{ "bgColor-muted" | tok }}))
+
+
+class ColumnView(QColumnView):
+    """QColumnView with Purrimer columns: 28px rows, muted rules between columns, a selected fill along the path
+    and a preview pane for leaves. add_node(label, icon, parent, columns, disabled) returns the QStandardItem;
+    set_path(items) selects a path. clicked, activated and updatePreviewWidget come from QColumnView."""
+
+    def __init__(self, label: str = "", column_width: int = 200, preview: bool = True,
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAccessibleName(label)
+        self._model = QStandardItemModel(self)
+        self.setModel(self._model)
+        self._width = column_width
+        self.setResizeGripsVisible(False)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        # Installed with the first node: on an empty model QColumnView takes the preview for its first column.
+        self._preview = _Preview(self) if preview else None
+        self._preview_installed = False
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self._widths()
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def add_node(self, label: str, icon: str = "", parent: QStandardItem | None = None, columns: Sequence[str] = (),
+                 disabled: bool = False) -> QStandardItem:
+        item = QStandardItem(label)
+        item.setEditable(False)
+        item.setData(icon, ICON)
+        item.setData(list(columns), META)
+        item.setEnabled(not disabled)
+        (parent if parent is not None else self._model.invisibleRootItem()).appendRow(item)
+        if self._preview is not None and not self._preview_installed:
+            self._preview_installed = True
+            self.setPreviewWidget(self._preview)
+            self.updatePreviewWidget.connect(self._preview.show_node)
+            holder = self._preview.parentWidget()
+            while holder is not None and not isinstance(holder, QAbstractScrollArea):
+                holder = holder.parentWidget()
+            if holder is not None:
+                holder.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+                holder.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        return item
+
+    def set_path(self, items: Sequence[QStandardItem]) -> None:
+        if items:
+            self.setCurrentIndex(items[-1].index())
+            if self._preview is not None and not self._model.hasChildren(items[-1].index()):
+                self._preview.show_node(items[-1].index())
+
+    def on_path(self, index: QModelIndex) -> bool:
+        current = self.currentIndex()
+        while current.isValid():
+            if current == index:
+                return True
+            current = current.parent()
+        return False
+
+    def createColumn(self, index: QModelIndex) -> QAbstractItemView:  # noqa: N802 - Qt override
+        column = super().createColumn(index)
+        column.setItemDelegate(_Delegate(self))
+        column.setMouseTracking(True)
+        column.setFrameShape(column.Shape.NoFrame)
+        column.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        column.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        column.setStyleSheet("QListView { background: transparent; border: none; border-right: 1px solid %s;"
+                             " padding: 4px; } QListView::item { border: none; }" % theme.color(
+                                 {{ "borderColor-muted" | tok }}).name())
+        return column
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._widths()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._widths()
+
+    def _widths(self) -> None:
+        count = 32
+        self.setColumnWidths([self._width] * count)
+
+    def _restyle(self) -> None:
+        self.setStyleSheet("ColumnView { background: %s; border: 1px solid %s; border-radius: {{ px("borderRadius-large") | int }}px; }" % (
+            theme.color({{ "bgColor-default" | tok }}).name(), theme.color({{ "borderColor-default" | tok }}).name()))
+        if self._preview is not None and self.currentIndex().isValid():
+            self._preview.show_node(self.currentIndex())

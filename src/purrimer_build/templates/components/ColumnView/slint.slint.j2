@@ -1,0 +1,240 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+
+// One node of the flattened hierarchy, parents directly before their children. parent is the index of the
+// parent (-1 at the top) and depth its column; icon is a PurrimerIcons path; meta lines show in the preview.
+// selected marks the path and is written back, so bind `nodes` two-way.
+export struct ColumnNode {
+    label: string,
+    icon: string,
+    meta: [string],
+    depth: int,
+    parent: int,
+    selected: bool,
+    disabled: bool,
+}
+
+// QColumnView. current is the index of the node the path ends on (-1: none); a leaf there gets a preview
+// pane. Up and Down move in a column, Right enters the next one, Left goes back.
+export component ColumnView inherits Rectangle {
+    in property <string> label;
+    in-out property <[ColumnNode]> nodes;
+    in-out property <int> current: -1;
+    in property <length> column-width: 200px;
+    in property <bool> preview: true;
+    callback current-changed(int);
+    callback activated(int);
+
+    property <bool> current-has-children: root.has-children(root.current);
+    property <int> column-count: root.current < 0 ? 1 : root.nodes[root.current].depth + (root.current-has-children ? 2 : 1);
+    // Slint functions cannot loop, so choosing a node asks every row to update its own `selected`.
+    property <int> pick-index: -1;
+    property <int> pick-depth;
+    property <int> pick-serial;
+    // Keyboard moves: each candidate row offers itself and the nearest wins.
+    property <int> seek-from;
+    property <int> seek-dir;
+    property <int> seek-depth;
+    property <int> seek-serial;
+    property <int> seek-best: -1;
+    changed seek-best => {
+        if (root.seek-best >= 0) {
+            root.choose(root.seek-best);
+        }
+    }
+
+    pure function has-children(i: int) -> bool {
+        i >= 0 && i + 1 < root.nodes.length && root.nodes[i + 1].parent == i
+    }
+    function choose(i: int) {
+        if (i < 0 || root.nodes[i].disabled) {
+            return;
+        }
+        root.pick-index = i;
+        root.pick-depth = root.nodes[i].depth;
+        root.pick-serial += 1;
+        root.current = i;
+        root.current-changed(i);
+    }
+    function seek(dir: int, depth: int, from: int) {
+        root.seek-from = from;
+        root.seek-dir = dir;
+        root.seek-depth = depth;
+        root.seek-best = -1;
+        root.seek-serial += 1;
+    }
+
+    background: {{ "bgColor-default" | tok }};
+    border-radius: {{ "borderRadius-large" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: {{ "borderColor-default" | tok }};
+    clip: true;
+    accessible-role: list;
+    accessible-label: root.label;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (root.current < 0) {
+                if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+                    root.seek(1, 0, -1);
+                    return accept;
+                }
+                return reject;
+            }
+            if (event.text == Key.DownArrow) { root.seek(1, root.nodes[root.current].depth, root.current); return accept; }
+            if (event.text == Key.UpArrow) { root.seek(-1, root.nodes[root.current].depth, root.current); return accept; }
+            if (event.text == Key.RightArrow) {
+                if (root.current-has-children) {
+                    root.choose(root.current + 1);
+                }
+                return accept;
+            }
+            if (event.text == Key.LeftArrow) {
+                if (root.nodes[root.current].parent >= 0) {
+                    root.choose(root.nodes[root.current].parent);
+                }
+                return accept;
+            }
+            if (event.text == Key.Return) { root.activated(root.current); return accept; }
+            reject
+        }
+    }
+
+    Flickable {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: root.height - 2px;
+        content-width: strip.preferred-width;
+
+        strip := HorizontalLayout {
+            alignment: start;
+            for k in root.column-count: Rectangle {
+                width: root.column-width;
+                Rectangle {
+                    x: parent.width - self.width;
+                    width: {{ "borderWidth-thin" | tok }};
+                    background: {{ "borderColor-muted" | tok }};
+                }
+                VerticalLayout {
+                    padding: 4px;
+                    padding-right: 5px;
+                    spacing: 0px;
+                    alignment: start;
+                    for node[i] in root.nodes: Rectangle {
+                        property <bool> shown: node.depth == k && (k == 0 || root.nodes[node.parent].selected);
+                        property <bool> last: node.selected && i == root.current;
+                        property <bool> parent-node: root.has-children(i);
+                        visible: self.shown;
+                        height: self.shown ? 30px : 0px;
+                        property <int> pick-serial: root.pick-serial;
+                        changed pick-serial => {
+                            if (node.depth >= root.pick-depth) {
+                                root.nodes[i].selected = i == root.pick-index;
+                            }
+                        }
+                        property <int> seek-serial: root.seek-serial;
+                        changed seek-serial => {
+                            if (self.shown && !node.disabled && node.depth == root.seek-depth
+                                && (i - root.seek-from) * root.seek-dir > 0
+                                && (root.seek-best < 0 || (i - root.seek-best) * root.seek-dir < 0)) {
+                                root.seek-best = i;
+                            }
+                        }
+                        Rectangle {
+                            y: 1px;
+                            height: parent.height - 2px;
+                            border-radius: {{ "borderRadius-medium" | tok }};
+                            background: parent.last ? {{ "bgColor-accent-muted" | tok }}
+                                : node.selected ? {{ "control-transparent-bgColor-selected" | tok }}
+                                : touch.has-hover && !node.disabled ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+                            accessible-role: list-item;
+                            accessible-label: node.label;
+                            accessible-item-selected: node.selected;
+                            touch := TouchArea {
+                                mouse-cursor: node.disabled ? default : pointer;
+                                clicked => {
+                                    keys.focus();
+                                    root.choose(i);
+                                }
+                                double-clicked => {
+                                    if (!node.disabled) {
+                                        root.activated(i);
+                                    }
+                                }
+                            }
+                            HorizontalLayout {
+                                padding-left: 8px;
+                                padding-right: 6px;
+                                spacing: 8px;
+                                if node.icon != "": VerticalLayout {
+                                    alignment: center;
+                                    Icon {
+                                        path: node.icon;
+                                        color: i == root.current ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+                                    }
+                                }
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: node.label;
+                                    overflow: elide;
+                                    vertical-alignment: center;
+                                    color: node.disabled ? {{ "fgColor-disabled" | tok }} : {{ "fgColor-default" | tok }};
+                                    font-family: {{ "text-body-medium" | tok }}.font-family;
+                                    font-size: 14px;
+                                }
+                                if root.has-children(i): VerticalLayout {
+                                    alignment: center;
+                                    Icon { path: PurrimerIcons.chevron-right-16; color: {{ "fgColor-muted" | tok }}; }
+                                }
+                            }
+                            if keys.has-focus && i == root.current: Rectangle {
+                                border-radius: parent.border-radius;
+                                border-width: {{ "borderWidth-thick" | tok }};
+                                border-color: {{ "focus-outlineColor" | tok }};
+                            }
+                        }
+                    }
+                }
+            }
+            if root.preview && root.current >= 0 && !root.current-has-children: Rectangle {
+                min-width: 160px;
+                horizontal-stretch: 1;
+                background: {{ "bgColor-muted" | tok }};
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    alignment: center;
+                    HorizontalLayout {
+                        alignment: center;
+                        Icon {
+                            path: root.nodes[root.current].icon != "" ? root.nodes[root.current].icon : PurrimerIcons.file-24;
+                            size: 24px;
+                            color: {{ "fgColor-muted" | tok }};
+                        }
+                    }
+                    Text {
+                        text: root.nodes[root.current].label;
+                        horizontal-alignment: center;
+                        wrap: word-wrap;
+                        color: {{ "fgColor-default" | tok }};
+                        font-family: {{ "text-body-medium" | tok }}.font-family;
+                        font-size: 14px;
+                        font-weight: 600;
+                    }
+                    for line in root.nodes[root.current].meta: Text {
+                        text: line;
+                        horizontal-alignment: center;
+                        color: {{ "fgColor-muted" | tok }};
+                        font-family: {{ "text-body-medium" | tok }}.font-family;
+                        font-size: 12px;
+                    }
+                }
+            }
+        }
+    }
+}
