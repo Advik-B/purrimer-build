@@ -26,8 +26,8 @@ public class Swap : Panel
     public static readonly StyledProperty<double> DurationProperty =
         AvaloniaProperty.Register<Swap, double>(nameof(Duration));
 
-    public static readonly StyledProperty<string> KindProperty =
-        AvaloniaProperty.Register<Swap, string>(nameof(Kind), "");
+    public static readonly StyledProperty<MotionKind> KindProperty =
+        AvaloniaProperty.Register<Swap, MotionKind>(nameof(Kind), MotionKind.Auto);
 
     private Motion? _current;
 
@@ -49,14 +49,14 @@ public class Swap : Panel
     public double Duration { get => GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
 
     // Empty follows the scope.
-    public string Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
+    public MotionKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
 
     private void Add(bool animate)
     {
         var layer = new Motion
         {
             MotionName = Enter,
-            Trigger = "presence",
+            Trigger = MotionTrigger.Presence,
             Duration = Duration,
             Kind = Kind,
             Child = new ContentControl { Content = Content, ContentTemplate = ContentTemplate },

@@ -148,8 +148,8 @@ public class Slider : RangeBase
     public static readonly StyledProperty<Orientation> OrientationProperty =
         AvaloniaProperty.Register<Slider, Orientation>(nameof(Orientation), Orientation.Horizontal);
 
-    public static readonly StyledProperty<string> TickPositionProperty =
-        AvaloniaProperty.Register<Slider, string>(nameof(TickPosition), "none");
+    public static readonly StyledProperty<SliderTickPosition> TickPositionProperty =
+        AvaloniaProperty.Register<Slider, SliderTickPosition>(nameof(TickPosition), SliderTickPosition.None);
 
     public static readonly StyledProperty<double> TickIntervalProperty =
         AvaloniaProperty.Register<Slider, double>(nameof(TickInterval));
@@ -193,7 +193,7 @@ public class Slider : RangeBase
     }
 
     // none, above, below or both; vertical sliders use left and right.
-    public string TickPosition
+    public SliderTickPosition TickPosition
     {
         get => GetValue(TickPositionProperty);
         set => SetValue(TickPositionProperty, value);
@@ -560,8 +560,8 @@ public class SliderBar : Control
     private void OnOwnerChanged(object? sender, AvaloniaPropertyChangedEventArgs e) => InvalidateVisual();
 
     private bool Vertical => _owner?.Orientation == Orientation.Vertical;
-    private bool Before => _owner != null && (_owner.TickPosition == "both" || _owner.TickPosition == (Vertical ? "left" : "above"));
-    private bool After => _owner != null && (_owner.TickPosition == "both" || _owner.TickPosition == (Vertical ? "right" : "below"));
+    private bool Before => _owner != null && (_owner.TickPosition == SliderTickPosition.Both || _owner.TickPosition == (Vertical ? SliderTickPosition.Left : SliderTickPosition.Above));
+    private bool After => _owner != null && (_owner.TickPosition == SliderTickPosition.Both || _owner.TickPosition == (Vertical ? SliderTickPosition.Right : SliderTickPosition.Below));
 
     // The track and its tick rows are centred together across the 28px control.
     private double Centre

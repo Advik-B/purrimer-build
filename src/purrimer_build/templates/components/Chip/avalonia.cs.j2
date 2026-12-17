@@ -18,8 +18,8 @@ public class Chip : TemplatedControl
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<Chip, string?>(nameof(Text));
 
-    public static readonly StyledProperty<string> ToneProperty =
-        AvaloniaProperty.Register<Chip, string>(nameof(Tone), "accent");
+    public static readonly StyledProperty<ChipTone> ToneProperty =
+        AvaloniaProperty.Register<Chip, ChipTone>(nameof(Tone), ChipTone.Accent);
 
     public string? Text
     {
@@ -28,7 +28,7 @@ public class Chip : TemplatedControl
     }
 
     // neutral, accent, success, attention, severe, danger, done or info
-    public string Tone
+    public ChipTone Tone
     {
         get => GetValue(ToneProperty);
         set => SetValue(ToneProperty, value);

@@ -30,8 +30,8 @@ public class ProgressWidget : Widget
     public static readonly StyledProperty<string?> ValueTextProperty =
         AvaloniaProperty.Register<ProgressWidget, string?>(nameof(ValueText));
 
-    public static readonly StyledProperty<string> DisplayProperty =
-        AvaloniaProperty.Register<ProgressWidget, string>(nameof(Display), "ring");
+    public static readonly StyledProperty<ProgressWidgetDisplay> DisplayProperty =
+        AvaloniaProperty.Register<ProgressWidget, ProgressWidgetDisplay>(nameof(Display), ProgressWidgetDisplay.Ring);
 
     // The drawn fraction, which follows Value through a transition.
     public static readonly StyledProperty<double> FillProperty =
@@ -92,7 +92,7 @@ public class ProgressWidget : Widget
     }
 
     // ring or bar.
-    public string Display
+    public ProgressWidgetDisplay Display
     {
         get => GetValue(DisplayProperty);
         set => SetValue(DisplayProperty, value);
@@ -152,13 +152,13 @@ public class ProgressWidget : Widget
 
     protected internal override void RenderBody(DrawingContext context, Rect rect)
     {
-        if (Display == "bar")
+        if (Display == ProgressWidgetDisplay.Bar)
         {
             RenderBar(context, rect);
             return;
         }
-        var box = Rings.GetValueOrDefault(Size, Rings["medium"]);
-        if (Size == "small")
+        var box = Rings.GetValueOrDefault(Size.ToValue(), Rings["medium"]);
+        if (Size == WidgetSize.Small)
         {
             var ring = new Rect(rect.Left, rect.Top, box, box);
             RenderRing(context, ring);
@@ -231,7 +231,7 @@ public class ProgressWidget : Widget
             }
             context.DrawGeometry(null, pen, geometry);
         }
-        var text = Text(ShownText, "PmFontNumeric", Size == "large" ? 20 : 16, FontWeight.Medium, Ink(), figures: true);
+        var text = Text(ShownText, "PmFontNumeric", Size == WidgetSize.Large ? 20 : 16, FontWeight.Medium, Ink(), figures: true);
         context.DrawText(text, new Point(c.X - text.WidthIncludingTrailingWhitespace / 2, c.Y - text.Height / 2));
     }
 

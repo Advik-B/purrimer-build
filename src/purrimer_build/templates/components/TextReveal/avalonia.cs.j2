@@ -20,11 +20,11 @@ public class TextReveal : StackPanel
     private const string Alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
 
     public static readonly StyledProperty<string> TextProperty = AvaloniaProperty.Register<TextReveal, string>(nameof(Text), "");
-    public static readonly StyledProperty<string> ByProperty = AvaloniaProperty.Register<TextReveal, string>(nameof(By), "{{ c.spec.props.by.default }}");
-    public static readonly StyledProperty<string> EffectNameProperty = AvaloniaProperty.Register<TextReveal, string>(nameof(EffectName), "reveal");
+    public static readonly StyledProperty<TextRevealBy> ByProperty = AvaloniaProperty.Register<TextReveal, TextRevealBy>(nameof(By), TextRevealBy.Word);
+    public static readonly StyledProperty<TextRevealEffect> EffectNameProperty = AvaloniaProperty.Register<TextReveal, TextRevealEffect>(nameof(EffectName), TextRevealEffect.Reveal);
     public static readonly StyledProperty<string> MotionNameProperty = AvaloniaProperty.Register<TextReveal, string>(nameof(MotionName), "{{ c.spec.props.name.default }}");
     public static readonly StyledProperty<double> StepProperty = AvaloniaProperty.Register<TextReveal, double>(nameof(Step));
-    public static readonly StyledProperty<string> KindProperty = AvaloniaProperty.Register<TextReveal, string>(nameof(Kind), "");
+    public static readonly StyledProperty<MotionKind> KindProperty = AvaloniaProperty.Register<TextReveal, MotionKind>(nameof(Kind), MotionKind.Auto);
     public static readonly StyledProperty<FontFamily> FontFamilyProperty =
         global::Avalonia.Controls.Documents.TextElement.FontFamilyProperty.AddOwner<TextReveal>();
     public static readonly StyledProperty<double> FontSizeProperty =
@@ -47,15 +47,15 @@ public class TextReveal : StackPanel
 
     public string Text { get => GetValue(TextProperty); set => SetValue(TextProperty, value); }
     // word or letter
-    public string By { get => GetValue(ByProperty); set => SetValue(ByProperty, value); }
+    public TextRevealBy By { get => GetValue(ByProperty); set => SetValue(ByProperty, value); }
     // reveal, or tangle: scrambled letters settle left to right.
-    public string EffectName { get => GetValue(EffectNameProperty); set => SetValue(EffectNameProperty, value); }
+    public TextRevealEffect EffectName { get => GetValue(EffectNameProperty); set => SetValue(EffectNameProperty, value); }
     // Any entrance.
     public string MotionName { get => GetValue(MotionNameProperty); set => SetValue(MotionNameProperty, value); }
     // ms between pieces; 0 uses the kind's stagger (tangle: 48 sleepy, 22 playful per letter).
     public double Step { get => GetValue(StepProperty); set => SetValue(StepProperty, value); }
     // Empty follows the scope.
-    public string Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
+    public MotionKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
     public FontFamily FontFamily { get => GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
     public double FontSize { get => GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public FontWeight FontWeight { get => GetValue(FontWeightProperty); set => SetValue(FontWeightProperty, value); }
@@ -75,7 +75,7 @@ public class TextReveal : StackPanel
     {
         Build();
         base.OnAttachedToVisualTree(e);
-        if (EffectName == "tangle")
+        if (EffectName == TextRevealEffect.Tangle)
             StartTangle();
     }
 
@@ -83,13 +83,13 @@ public class TextReveal : StackPanel
     {
         Children.Clear();
         AutomationProperties.SetName(this, Text);
-        if (EffectName == "tangle")
+        if (EffectName == TextRevealEffect.Tangle)
         {
             _tangle = Piece(Text);
             Children.Add(_tangle);
             return;
         }
-        var parts = By == "letter"
+        var parts = By == TextRevealBy.Letter
             ? Text.Select(ch => ch.ToString()).ToArray()
             : Regex.Split(Text, @"(\s+)").Where(p => p.Length > 0).ToArray();
         var index = 0;

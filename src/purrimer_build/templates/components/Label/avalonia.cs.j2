@@ -17,8 +17,8 @@ public class Label : TemplatedControl
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<Label, string?>(nameof(Text));
 
-    public static readonly StyledProperty<string> ToneProperty =
-        AvaloniaProperty.Register<Label, string>(nameof(Tone), "default");
+    public static readonly StyledProperty<LabelTone> ToneProperty =
+        AvaloniaProperty.Register<Label, LabelTone>(nameof(Tone), LabelTone.Default);
 
     public string? Text
     {
@@ -27,7 +27,7 @@ public class Label : TemplatedControl
     }
 
     // default, accent, success, attention, severe, danger, done or info
-    public string Tone
+    public LabelTone Tone
     {
         get => GetValue(ToneProperty);
         set => SetValue(ToneProperty, value);

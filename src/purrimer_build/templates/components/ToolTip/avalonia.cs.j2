@@ -22,8 +22,8 @@ public class ToolTip : ContentControl
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<ToolTip, string?>(nameof(Text));
 
-    public static readonly StyledProperty<string> PlacementProperty =
-        AvaloniaProperty.Register<ToolTip, string>(nameof(Placement), "top");
+    public static readonly StyledProperty<ToolTipPlacement> PlacementProperty =
+        AvaloniaProperty.Register<ToolTip, ToolTipPlacement>(nameof(Placement), ToolTipPlacement.Top);
 
     public static readonly StyledProperty<int> DelayProperty =
         AvaloniaProperty.Register<ToolTip, int>(nameof(Delay), {{ c.spec.props.delay.default }});
@@ -50,7 +50,7 @@ public class ToolTip : ContentControl
     public string? Text { get => GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
     // top, bottom, left or right
-    public string Placement { get => GetValue(PlacementProperty); set => SetValue(PlacementProperty, value); }
+    public ToolTipPlacement Placement { get => GetValue(PlacementProperty); set => SetValue(PlacementProperty, value); }
 
     public int Delay { get => GetValue(DelayProperty); set => SetValue(DelayProperty, value); }
 
@@ -84,15 +84,15 @@ public class ToolTip : ContentControl
         _popup.VerticalOffset = 0;
         switch (Placement)
         {
-            case "bottom":
+            case ToolTipPlacement.Bottom:
                 _popup.Placement = PlacementMode.Bottom;
                 _popup.VerticalOffset = gap;
                 break;
-            case "left":
+            case ToolTipPlacement.Left:
                 _popup.Placement = PlacementMode.Left;
                 _popup.HorizontalOffset = -gap;
                 break;
-            case "right":
+            case ToolTipPlacement.Right:
                 _popup.Placement = PlacementMode.Right;
                 _popup.HorizontalOffset = gap;
                 break;

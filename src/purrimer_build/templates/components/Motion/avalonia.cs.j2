@@ -17,8 +17,8 @@ public class Motion : Decorator
     public static readonly StyledProperty<string> MotionNameProperty =
         AvaloniaProperty.Register<Motion, string>(nameof(MotionName), "{{ c.spec.props.name.default }}");
 
-    public static readonly StyledProperty<string> TriggerProperty =
-        AvaloniaProperty.Register<Motion, string>(nameof(Trigger), "mount");
+    public static readonly StyledProperty<MotionTrigger> TriggerProperty =
+        AvaloniaProperty.Register<Motion, MotionTrigger>(nameof(Trigger), MotionTrigger.Mount);
 
     public static readonly StyledProperty<bool> IsPlayingProperty =
         AvaloniaProperty.Register<Motion, bool>(nameof(IsPlaying), true);
@@ -44,8 +44,8 @@ public class Motion : Decorator
     public static readonly StyledProperty<bool> PausedProperty =
         AvaloniaProperty.Register<Motion, bool>(nameof(Paused));
 
-    public static readonly StyledProperty<string> KindProperty =
-        AvaloniaProperty.Register<Motion, string>(nameof(Kind), "");
+    public static readonly StyledProperty<MotionKind> KindProperty =
+        AvaloniaProperty.Register<Motion, MotionKind>(nameof(Kind), MotionKind.Auto);
 
     public static readonly StyledProperty<double> RadiusProperty =
         AvaloniaProperty.Register<Motion, double>(nameof(Radius));
@@ -73,14 +73,14 @@ public class Motion : Decorator
         ReplayProperty.Changed.AddClassHandler<Motion>((m, _) => { if (m._attached) m.Start(); });
         IsPlayingProperty.Changed.AddClassHandler<Motion>((m, _) =>
         {
-            if (!m._attached || m.Trigger != "manual")
+            if (!m._attached || m.Trigger != MotionTrigger.Manual)
                 return;
             if (m.IsPlaying)
                 m.Start();
             else
                 m.Stop();
         });
-        PausedProperty.Changed.AddClassHandler<Motion>((m, _) => { if (m._attached && !m.Paused && m.Trigger != "manual") m.Start(); });
+        PausedProperty.Changed.AddClassHandler<Motion>((m, _) => { if (m._attached && !m.Paused && m.Trigger != MotionTrigger.Manual) m.Start(); });
     }
 
     public Motion()
@@ -96,7 +96,7 @@ public class Motion : Decorator
     public string MotionName { get => GetValue(MotionNameProperty); set => SetValue(MotionNameProperty, value); }
 
     // mount, inView, hover or manual
-    public string Trigger { get => GetValue(TriggerProperty); set => SetValue(TriggerProperty, value); }
+    public MotionTrigger Trigger { get => GetValue(TriggerProperty); set => SetValue(TriggerProperty, value); }
 
     // With Trigger manual: plays while true.
     public bool IsPlaying { get => GetValue(IsPlayingProperty); set => SetValue(IsPlayingProperty, value); }
@@ -122,7 +122,7 @@ public class Motion : Decorator
     public bool Paused { get => GetValue(PausedProperty); set => SetValue(PausedProperty, value); }
 
     // Empty follows the scope.
-    public string Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
+    public MotionKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
 
     // Corner radius of the child, for the bask halo, meow ring and warm-spot wash.
     public double Radius { get => GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
@@ -152,9 +152,9 @@ public class Motion : Decorator
     {
         base.OnAttachedToVisualTree(e);
         _attached = true;
-        if (Trigger == "mount" || (Trigger == "manual" && IsPlaying))
+        if (Trigger == MotionTrigger.Mount || (Trigger == MotionTrigger.Manual && IsPlaying))
             Start();
-        else if (Trigger == "inView")
+        else if (Trigger == MotionTrigger.InView)
         {
             _player.Play(MotionName, EffectiveKind, paused: true);
             _view = new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Background, (_, _) => CheckView());
@@ -186,28 +186,28 @@ public class Motion : Decorator
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        if (Trigger == "hover")
+        if (Trigger == MotionTrigger.Hover)
             Start();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        if (Trigger == "hover")
+        if (Trigger == MotionTrigger.Hover)
             Stop();
     }
 
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
-        if (Trigger == "hover")
+        if (Trigger == MotionTrigger.Hover)
             Start();
     }
 
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        if (Trigger == "hover")
+        if (Trigger == MotionTrigger.Hover)
             Stop();
     }
 

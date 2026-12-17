@@ -25,10 +25,10 @@ public class CountUp : Control
     public static readonly StyledProperty<int> DecimalsProperty = AvaloniaProperty.Register<CountUp, int>(nameof(Decimals));
     public static readonly StyledProperty<string> PrefixProperty = AvaloniaProperty.Register<CountUp, string>(nameof(Prefix), "");
     public static readonly StyledProperty<string> SuffixProperty = AvaloniaProperty.Register<CountUp, string>(nameof(Suffix), "");
-    public static readonly StyledProperty<string> ModeProperty = AvaloniaProperty.Register<CountUp, string>(nameof(Mode), "{{ c.spec.props.mode.default }}");
+    public static readonly StyledProperty<CountUpMode> ModeProperty = AvaloniaProperty.Register<CountUp, CountUpMode>(nameof(Mode), CountUpMode.Count);
     public static readonly StyledProperty<double> DurationProperty = AvaloniaProperty.Register<CountUp, double>(nameof(Duration));
-    public static readonly StyledProperty<string> TriggerProperty = AvaloniaProperty.Register<CountUp, string>(nameof(Trigger), "mount");
-    public static readonly StyledProperty<string> KindProperty = AvaloniaProperty.Register<CountUp, string>(nameof(Kind), "");
+    public static readonly StyledProperty<CountUpTrigger> TriggerProperty = AvaloniaProperty.Register<CountUp, CountUpTrigger>(nameof(Trigger), CountUpTrigger.Mount);
+    public static readonly StyledProperty<MotionKind> KindProperty = AvaloniaProperty.Register<CountUp, MotionKind>(nameof(Kind), MotionKind.Auto);
     public static readonly StyledProperty<FontFamily> FontFamilyProperty =
         global::Avalonia.Controls.Documents.TextElement.FontFamilyProperty.AddOwner<CountUp>();
     public static readonly StyledProperty<double> FontSizeProperty =
@@ -69,13 +69,13 @@ public class CountUp : Control
     public string Prefix { get => GetValue(PrefixProperty); set => SetValue(PrefixProperty, value); }
     public string Suffix { get => GetValue(SuffixProperty); set => SetValue(SuffixProperty, value); }
     // count, or roll: each digit rolls like an odometer.
-    public string Mode { get => GetValue(ModeProperty); set => SetValue(ModeProperty, value); }
+    public CountUpMode Mode { get => GetValue(ModeProperty); set => SetValue(ModeProperty, value); }
     // ms; 0 uses 900 sleepy, 800 playful.
     public double Duration { get => GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
     // mount or inView
-    public string Trigger { get => GetValue(TriggerProperty); set => SetValue(TriggerProperty, value); }
+    public CountUpTrigger Trigger { get => GetValue(TriggerProperty); set => SetValue(TriggerProperty, value); }
     // Empty follows the scope.
-    public string Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
+    public MotionKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
     public FontFamily FontFamily { get => GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
     public double FontSize { get => GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public double LineHeight { get => GetValue(LineHeightProperty); set => SetValue(LineHeightProperty, value); }
@@ -123,7 +123,7 @@ public class CountUp : Control
         get
         {
             var kind = Effective;
-            if (Mode == "roll")
+            if (Mode == CountUpMode.Roll)
                 return PurrimerMotionCatalog.Entry("emerge", kind).Duration + Format(To).Count(char.IsDigit) * PurrimerMotionCatalog.Stagger(kind);
             return Duration > 0 ? Duration : kind == "playful" ? 800 : 900;
         }
@@ -141,7 +141,7 @@ public class CountUp : Control
     private void Tick()
     {
         var elapsed = _clock.Elapsed.TotalMilliseconds;
-        if (Mode != "roll")
+        if (Mode != CountUpMode.Roll)
         {
             var p = Math.Min(1, elapsed / Math.Max(1, Length));
             var f = Math.Pow(10, Decimals);
@@ -158,7 +158,7 @@ public class CountUp : Control
     // Each character with its roll position: a digit's column offset (0 to 9, fractional while rolling), else -1.
     private List<(char Ch, double Roll)> Cells()
     {
-        if (Mode != "roll")
+        if (Mode != CountUpMode.Roll)
             return Format(_value).Select(ch => (ch, -1.0)).ToList();
         var final = Format(To);
         var start = Math.Abs(Math.Round(_start)).ToString(CultureInfo.InvariantCulture).Reverse().ToArray();

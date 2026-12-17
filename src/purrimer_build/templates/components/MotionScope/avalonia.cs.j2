@@ -9,8 +9,8 @@ namespace {{ ns }};
 // inside follows them. The closest scope wins.
 public class MotionScope : Decorator
 {
-    public static readonly StyledProperty<string> KindProperty =
-        AvaloniaProperty.Register<MotionScope, string>(nameof(Kind), "{{ c.spec.props.kind.default }}");
+    public static readonly StyledProperty<MotionKind> KindProperty =
+        AvaloniaProperty.Register<MotionScope, MotionKind>(nameof(Kind), MotionKind.Sleepy);
 
     public static readonly StyledProperty<bool> ReduceProperty =
         AvaloniaProperty.Register<MotionScope, bool>(nameof(Reduce));
@@ -27,7 +27,7 @@ public class MotionScope : Decorator
     }
 
     // sleepy or playful
-    public string Kind
+    public MotionKind Kind
     {
         get => GetValue(KindProperty);
         set => SetValue(KindProperty, value);
@@ -42,7 +42,7 @@ public class MotionScope : Decorator
 
     private void Apply()
     {
-        PurrimerMotionScope.SetKind(this, Kind is "playful" ? "playful" : "sleepy");
+        PurrimerMotionScope.SetKind(this, Kind is MotionKind.Playful ? "playful" : "sleepy");
         PurrimerMotionScope.SetReduce(this, Reduce);
     }
 }

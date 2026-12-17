@@ -18,11 +18,11 @@ public class Spinner : Control
     private const double SleepyTurn = {{ ms("duration-sleepy-loop") * 0.4 }};
     private const double PlayfulTurn = {{ ms("duration-playful-loop") * 0.6 }};
 
-    public static readonly StyledProperty<string> SizeProperty =
-        AvaloniaProperty.Register<Spinner, string>(nameof(Size), "medium");
+    public static readonly StyledProperty<SpinnerSize> SizeProperty =
+        AvaloniaProperty.Register<Spinner, SpinnerSize>(nameof(Size), SpinnerSize.Medium);
 
-    public static readonly StyledProperty<string> KindProperty =
-        AvaloniaProperty.Register<Spinner, string>(nameof(Kind), "");
+    public static readonly StyledProperty<MotionKind> KindProperty =
+        AvaloniaProperty.Register<Spinner, MotionKind>(nameof(Kind), MotionKind.Auto);
 
     public static readonly StyledProperty<string> LabelProperty =
         AvaloniaProperty.Register<Spinner, string>(nameof(Label), "{{ c.spec.props.label.default }}");
@@ -44,7 +44,7 @@ public class Spinner : Control
     }
 
     // small (16px), medium (32px) or large (64px)
-    public string Size
+    public SpinnerSize Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
@@ -52,9 +52,9 @@ public class Spinner : Control
 
     // sleepy or playful
     // Empty follows the closest MotionScope; reduced motion keeps loops going, at sleepy speed.
-    private string LoopKind => Kind is "sleepy" or "playful" ? Kind : PurrimerMotion.Reduced(this) ? "sleepy" : PurrimerMotion.KindOf(this);
+    private string LoopKind => Kind is MotionKind.Sleepy or MotionKind.Playful ? Kind.ToValue() : PurrimerMotion.Reduced(this) ? "sleepy" : PurrimerMotion.KindOf(this);
 
-    public string Kind
+    public MotionKind Kind
     {
         get => GetValue(KindProperty);
         set => SetValue(KindProperty, value);
@@ -81,8 +81,8 @@ public class Spinner : Control
 
     private double PixelSize => Size switch
     {
-        "small" => {{ c.spec.sizes.small }},
-        "large" => {{ c.spec.sizes.large }},
+        SpinnerSize.Small => {{ c.spec.sizes.small }},
+        SpinnerSize.Large => {{ c.spec.sizes.large }},
         _ => {{ c.spec.sizes.medium }},
     };
 

@@ -18,8 +18,8 @@ namespace {{ ns }};
 // "stack" or the icon-only "arc".
 public class FAB : Button
 {
-    public static readonly StyledProperty<string> ActionsLayoutProperty =
-        AvaloniaProperty.Register<FAB, string>(nameof(ActionsLayout), "stack");
+    public static readonly StyledProperty<HoldMenuLayout> ActionsLayoutProperty =
+        AvaloniaProperty.Register<FAB, HoldMenuLayout>(nameof(ActionsLayout), HoldMenuLayout.Stack);
 
     public static readonly StyledProperty<bool> TapOpensProperty =
         AvaloniaProperty.Register<FAB, bool>(nameof(TapOpens));
@@ -69,7 +69,7 @@ public class FAB : Button
     }
 
     public AvaloniaList<HoldMenuItem> Actions { get; } = new();
-    public string ActionsLayout { get => GetValue(ActionsLayoutProperty); set => SetValue(ActionsLayoutProperty, value); }
+    public HoldMenuLayout ActionsLayout { get => GetValue(ActionsLayoutProperty); set => SetValue(ActionsLayoutProperty, value); }
     public bool TapOpens { get => GetValue(TapOpensProperty); set => SetValue(TapOpensProperty, value); }
 
     public event EventHandler<HoldMenuSelectedEventArgs>? ActionSelected

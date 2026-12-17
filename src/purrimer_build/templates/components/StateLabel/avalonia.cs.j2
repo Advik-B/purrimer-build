@@ -26,11 +26,11 @@ public class StateLabel : TemplatedControl
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<StateLabel, string?>(nameof(Text));
 
-    public static readonly StyledProperty<string> StatusProperty =
-        AvaloniaProperty.Register<StateLabel, string>(nameof(Status), "open");
+    public static readonly StyledProperty<StateLabelStatus> StatusProperty =
+        AvaloniaProperty.Register<StateLabel, StateLabelStatus>(nameof(Status), StateLabelStatus.Open);
 
-    public static readonly StyledProperty<string> SizeProperty =
-        AvaloniaProperty.Register<StateLabel, string>(nameof(Size), "medium");
+    public static readonly StyledProperty<StateLabelSize> SizeProperty =
+        AvaloniaProperty.Register<StateLabel, StateLabelSize>(nameof(Size), StateLabelSize.Medium);
 
     public static readonly DirectProperty<StateLabel, string> IconNameProperty =
         AvaloniaProperty.RegisterDirect<StateLabel, string>(nameof(IconName), o => o.IconName);
@@ -48,14 +48,14 @@ public class StateLabel : TemplatedControl
     }
 
     // open, closed, merged, draft, pullOpen or pullClosed
-    public string Status
+    public StateLabelStatus Status
     {
         get => GetValue(StatusProperty);
         set => SetValue(StatusProperty, value);
     }
 
     // medium (32px) or small (28px)
-    public string Size
+    public StateLabelSize Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
@@ -79,8 +79,8 @@ public class StateLabel : TemplatedControl
         base.OnPropertyChanged(change);
         if (change.Property == StatusProperty)
         {
-            IconName = Icons.GetValueOrDefault(Status, Icons["open"]);
-            Tone = Tones.GetValueOrDefault(Status, "neutral");
+            IconName = Icons.GetValueOrDefault(Status.ToValue(), Icons["open"]);
+            Tone = Tones.GetValueOrDefault(Status.ToValue(), "neutral");
         }
     }
 }

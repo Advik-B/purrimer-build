@@ -36,7 +36,7 @@ public class ListWidget : Widget
 
     public ListWidget()
     {
-        Size = "medium";
+        Size = WidgetSize.Medium;
         Content = new WidgetBody(this);
         Items.CollectionChanged += (_, _) => Refresh();
     }
@@ -58,7 +58,7 @@ public class ListWidget : Widget
         set => SetValue(EmptyTextProperty, value);
     }
 
-    private List<ListWidgetItem> Shown => Items.Take(MaxItems > 0 ? MaxItems : Rows.GetValueOrDefault(Size, 3)).ToList();
+    private List<ListWidgetItem> Shown => Items.Take(MaxItems > 0 ? MaxItems : Rows.GetValueOrDefault(Size.ToValue(), 3)).ToList();
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -85,14 +85,14 @@ public class ListWidget : Widget
                 rect.Left, rect.Center.Y - 10, 20);
             return;
         }
-        var pad = RowPad.GetValueOrDefault(Size, 6);
+        var pad = RowPad.GetValueOrDefault(Size.ToValue(), 6);
         var y = rect.Top;
         for (var i = 0; i < shown.Count; i++)
         {
             var item = shown[i];
             if (i > 0)
             {
-                if (Tone == "default")
+                if (Tone == WidgetTone.Default)
                     context.FillRectangle(Brush("PmBorderColorMuted"), new Rect(rect.Left, y, rect.Width, 1));
                 y += 1;
             }

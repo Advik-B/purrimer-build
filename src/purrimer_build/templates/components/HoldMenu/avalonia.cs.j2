@@ -45,14 +45,14 @@ public class HoldMenuSelectedEventArgs : RoutedEventArgs
 // arrow towards the menu open it for the keyboard; arrows move between options, Enter chooses and Escape closes.
 public class HoldMenu : ContentControl
 {
-    public static readonly StyledProperty<string> LayoutProperty =
-        AvaloniaProperty.Register<HoldMenu, string>(nameof(Layout), "stack");
+    public static readonly StyledProperty<HoldMenuLayout> LayoutProperty =
+        AvaloniaProperty.Register<HoldMenu, HoldMenuLayout>(nameof(Layout), HoldMenuLayout.Stack);
 
-    public static readonly StyledProperty<string> DirectionProperty =
-        AvaloniaProperty.Register<HoldMenu, string>(nameof(Direction), "up");
+    public static readonly StyledProperty<HoldMenuDirection> DirectionProperty =
+        AvaloniaProperty.Register<HoldMenu, HoldMenuDirection>(nameof(Direction), HoldMenuDirection.Up);
 
-    public static readonly StyledProperty<string> AlignProperty =
-        AvaloniaProperty.Register<HoldMenu, string>(nameof(Align), "end");
+    public static readonly StyledProperty<HoldMenuAlign> AlignProperty =
+        AvaloniaProperty.Register<HoldMenu, HoldMenuAlign>(nameof(Align), HoldMenuAlign.End);
 
     public static readonly StyledProperty<bool> TapOpensProperty =
         AvaloniaProperty.Register<HoldMenu, bool>(nameof(TapOpens));
@@ -119,11 +119,11 @@ public class HoldMenu : ContentControl
     }
 
     // stack: labelled options in a column. arc: two to four icon-only options fanned around a corner button.
-    public string Layout { get => GetValue(LayoutProperty); set => SetValue(LayoutProperty, value); }
+    public HoldMenuLayout Layout { get => GetValue(LayoutProperty); set => SetValue(LayoutProperty, value); }
     // up or down: which side of the button the options open on.
-    public string Direction { get => GetValue(DirectionProperty); set => SetValue(DirectionProperty, value); }
+    public HoldMenuDirection Direction { get => GetValue(DirectionProperty); set => SetValue(DirectionProperty, value); }
     // end or start: the button edge the options line up with.
-    public string Align { get => GetValue(AlignProperty); set => SetValue(AlignProperty, value); }
+    public HoldMenuAlign Align { get => GetValue(AlignProperty); set => SetValue(AlignProperty, value); }
     public bool TapOpens { get => GetValue(TapOpensProperty); set => SetValue(TapOpensProperty, value); }
     public int HoldDelay { get => GetValue(HoldDelayProperty); set => SetValue(HoldDelayProperty, value); }
     public double Radius { get => GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
@@ -221,7 +221,7 @@ public class HoldMenu : ContentControl
     {
         if (_layer != null)
             return;
-        var towards = Direction == "up" ? Key.Up : Key.Down;
+        var towards = Direction == HoldMenuDirection.Up ? Key.Up : Key.Down;
         if (e.Key == towards)
         {
             Open(false);
@@ -264,7 +264,7 @@ public class HoldMenuLayer : Control
     }
 
     internal bool IsHeld { get; private set; }
-    private bool Arc => _menu.Layout == "arc";
+    private bool Arc => _menu.Layout == HoldMenuLayout.Arc;
     private double ArcRadius => _menu.Radius > 0 ? _menu.Radius : Math.Max(96, 72 + _menu.Items.Count * 12);
     private IBrush? Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var v) ? v as IBrush : null;
 
@@ -299,7 +299,7 @@ public class HoldMenuLayer : Control
         var rects = new List<Rect>();
         if (Arc)
         {
-            foreach (var angle in Angles(_menu.Items.Count, _menu.Direction, _menu.Align))
+            foreach (var angle in Angles(_menu.Items.Count, _menu.Direction.ToValue(), _menu.Align.ToValue()))
             {
                 var a = angle * Math.PI / 180;
                 var c = t.Center + new Point(Math.Cos(a) * ArcRadius, -Math.Sin(a) * ArcRadius);
@@ -307,20 +307,20 @@ public class HoldMenuLayer : Control
             }
             return rects;
         }
-        var y = _menu.Direction == "up" ? t.Top - 12 - Icon : t.Bottom + 12;
+        var y = _menu.Direction == HoldMenuDirection.Up ? t.Top - 12 - Icon : t.Bottom + 12;
         foreach (var item in _menu.Items)
         {
             var width = Text(item.Label, null).Width + 24 + 12 + Icon;
-            var x = _menu.Align == "end" ? t.Right - width : t.Left;
+            var x = _menu.Align == HoldMenuAlign.End ? t.Right - width : t.Left;
             x = Math.Max(8, Math.Min(x, Bounds.Width - width - 8));
             rects.Add(new Rect(x, Math.Max(8, Math.Min(y, Bounds.Height - Icon - 8)), width, Icon));
-            y += _menu.Direction == "up" ? -(Icon + 8) : Icon + 8;
+            y += _menu.Direction == HoldMenuDirection.Up ? -(Icon + 8) : Icon + 8;
         }
         return rects;
     }
 
     private Rect IconRect(Rect rect) =>
-        Arc || _menu.Align == "end" ? new Rect(rect.Right - Icon, rect.Top, Icon, Icon) : new Rect(rect.Left, rect.Top, Icon, Icon);
+        Arc || _menu.Align == HoldMenuAlign.End ? new Rect(rect.Right - Icon, rect.Top, Icon, Icon) : new Rect(rect.Left, rect.Top, Icon, Icon);
 
     internal int ItemAt(Point p)
     {
@@ -399,10 +399,10 @@ public class HoldMenuLayer : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        var outward = _menu.Direction == "up" ? Key.Up : Key.Down;
-        var inward = _menu.Direction == "up" ? Key.Down : Key.Up;
-        var away = _menu.Align == "end" ? Key.Left : Key.Right;
-        var back = _menu.Align == "end" ? Key.Right : Key.Left;
+        var outward = _menu.Direction == HoldMenuDirection.Up ? Key.Up : Key.Down;
+        var inward = _menu.Direction == HoldMenuDirection.Up ? Key.Down : Key.Up;
+        var away = _menu.Align == HoldMenuAlign.End ? Key.Left : Key.Right;
+        var back = _menu.Align == HoldMenuAlign.End ? Key.Right : Key.Left;
         var step = e.Key == outward || (Arc && e.Key == away) ? 1 : e.Key == inward || (Arc && e.Key == back) ? -1 : 0;
         var enabled = Enumerable.Range(0, _menu.Items.Count).Where(i => !_menu.Items[i].IsDisabled).ToList();
         if (step != 0 && enabled.Count > 0)
@@ -455,7 +455,7 @@ public class HoldMenuLayer : Control
         {
             var text = Text(item.Label, Brush(item.IsDisabled ? "PmFgColorDisabled" : "PmFgColorDefault"));
             var width = text.Width + 24;
-            var x = _menu.Align == "end" ? rect.Left : rect.Right - width;
+            var x = _menu.Align == HoldMenuAlign.End ? rect.Left : rect.Right - width;
             var pill = new Rect(x, rect.Center.Y - 16, width, 32);
             context.DrawRectangle(Brush("PmOverlayBgColor"), new Pen(Brush(active ? "PmBorderColorAccentEmphasis" : "PmBorderColorDefault"), thin),
                 new RoundedRect(pill.Deflate(thin / 2), medium), _menu.OptionShadow);
@@ -486,8 +486,8 @@ public class HoldMenuLayer : Control
         var label = _active >= 0 ? _menu.Items[_active].Label : _menu.Hint;
         var text = Text(label, Brush("PmFgColorOnEmphasis"));
         var width = text.Width + 24;
-        var x = _menu.Align == "end" ? t.Right - width : t.Left;
-        var y = _menu.Direction == "up" ? t.Center.Y - ArcRadius - 36 - 32 : t.Center.Y + ArcRadius + 36;
+        var x = _menu.Align == HoldMenuAlign.End ? t.Right - width : t.Left;
+        var y = _menu.Direction == HoldMenuDirection.Up ? t.Center.Y - ArcRadius - 36 - 32 : t.Center.Y + ArcRadius + 36;
         var pill = new Rect(Math.Max(8, Math.Min(x, Bounds.Width - width - 8)), y, width, 32);
         context.DrawRectangle(Brush("PmBgColorEmphasis"), null, new RoundedRect(pill, {{ px("borderRadius-medium") | num }}));
         context.DrawText(text, new Point(pill.X + 12, pill.Y + (32 - text.Height) / 2));

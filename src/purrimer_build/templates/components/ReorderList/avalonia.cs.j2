@@ -45,8 +45,8 @@ public class ReorderedEventArgs : RoutedEventArgs
 // Move down and Done buttons instead; the arrow keys, Home and End move it too and Escape puts it back.
 public class ReorderList : Control
 {
-    public static readonly StyledProperty<string> VariantProperty =
-        AvaloniaProperty.Register<ReorderList, string>(nameof(Variant), "inset");
+    public static readonly StyledProperty<ReorderListVariant> VariantProperty =
+        AvaloniaProperty.Register<ReorderList, ReorderListVariant>(nameof(Variant), ReorderListVariant.Inset);
 
     public static readonly StyledProperty<FontFamily> FontFamilyProperty =
         TextElement.FontFamilyProperty.AddOwner<ReorderList>();
@@ -102,7 +102,7 @@ public class ReorderList : Control
     public AvaloniaList<ReorderItem> Items { get; } = new();
 
     // inset draws a card for settings; plain runs edge to edge.
-    public string Variant { get => GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
+    public ReorderListVariant Variant { get => GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
     public FontFamily FontFamily { get => GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
     public BoxShadows LiftShadow { get => GetValue(LiftShadowProperty); set => SetValue(LiftShadowProperty, value); }
 
@@ -112,7 +112,7 @@ public class ReorderList : Control
         remove => RemoveHandler(ReorderedEvent, value);
     }
 
-    private bool Inset => Variant == "inset";
+    private bool Inset => Variant == ReorderListVariant.Inset;
     private double HeightOf(int i) => string.IsNullOrEmpty(Items[i].Supporting) ? OneLine : TwoLine;
     private double TopOf(int i) => 1 + Enumerable.Range(0, i).Sum(HeightOf);
     private Rect Card => Inset ? new Rect(Gutter, 0, Math.Max(0, Bounds.Width - 2 * Gutter), Bounds.Height) : new Rect(Bounds.Size);

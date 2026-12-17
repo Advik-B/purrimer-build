@@ -20,8 +20,8 @@ namespace {{ ns }};
 [PseudoClasses(":pressed", ":head", ":foot")]
 public class Widget : ContentControl
 {
-    public static readonly StyledProperty<string> SizeProperty =
-        AvaloniaProperty.Register<Widget, string>(nameof(Size), "small");
+    public static readonly StyledProperty<WidgetSize> SizeProperty =
+        AvaloniaProperty.Register<Widget, WidgetSize>(nameof(Size), WidgetSize.Small);
 
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<Widget, string?>(nameof(Title));
@@ -35,8 +35,8 @@ public class Widget : ContentControl
     public static readonly StyledProperty<string?> FooterProperty =
         AvaloniaProperty.Register<Widget, string?>(nameof(Footer));
 
-    public static readonly StyledProperty<string> ToneProperty =
-        AvaloniaProperty.Register<Widget, string>(nameof(Tone), "default");
+    public static readonly StyledProperty<WidgetTone> ToneProperty =
+        AvaloniaProperty.Register<Widget, WidgetTone>(nameof(Tone), WidgetTone.Default);
 
     public static readonly StyledProperty<bool> IsFluidProperty =
         AvaloniaProperty.Register<Widget, bool>(nameof(IsFluid));
@@ -57,7 +57,7 @@ public class Widget : ContentControl
         ActualThemeVariantChanged += (_, _) => InvalidateBody();
     }
 
-    public string Size
+    public WidgetSize Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
@@ -89,7 +89,7 @@ public class Widget : ContentControl
     }
 
     // default, tinted or accent; use accent once per set, for a figure or a ring.
-    public string Tone
+    public WidgetTone Tone
     {
         get => GetValue(ToneProperty);
         set => SetValue(ToneProperty, value);
@@ -113,12 +113,12 @@ public class Widget : ContentControl
         remove => RemoveHandler(ClickEvent, value);
     }
 
-    public bool IsAccent => Tone == "accent";
+    public bool IsAccent => Tone == WidgetTone.Accent;
 
     private AvSize BaseSize => Size switch
     {
-        "medium" => new AvSize({{ px("widget-medium-width") | num }}, {{ px("widget-small-size") | num }}),
-        "large" => new AvSize({{ px("widget-medium-width") | num }}, {{ px("widget-large-height") | num }}),
+        WidgetSize.Medium => new AvSize({{ px("widget-medium-width") | num }}, {{ px("widget-small-size") | num }}),
+        WidgetSize.Large => new AvSize({{ px("widget-medium-width") | num }}, {{ px("widget-large-height") | num }}),
         _ => new AvSize({{ px("widget-small-size") | num }}, {{ px("widget-small-size") | num }}),
     };
 
