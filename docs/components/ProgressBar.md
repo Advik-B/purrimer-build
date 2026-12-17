@@ -129,7 +129,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <!-- IsIndeterminate="True" sweeps while the amount is unknown. -->
   <StackPanel Spacing="16">
     <ProgressBar Value="40" />

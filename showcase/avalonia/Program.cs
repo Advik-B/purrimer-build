@@ -14,7 +14,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Purrimer.Avalonia;
+using Advik.Purrimer.Avalonia;
 using Purrimer.Showcase;
 
 var manifest = JsonDocument.Parse(File.ReadAllText(args[0])).RootElement;

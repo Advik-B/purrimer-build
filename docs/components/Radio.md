@@ -130,7 +130,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <RadioButton GroupName="plan" Content="Free" />
     <RadioButton GroupName="plan" Content="Pro" IsChecked="True" />

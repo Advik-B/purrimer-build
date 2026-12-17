@@ -301,7 +301,7 @@ MobileNavigator {
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:MobileNavigator>
     <pm:MobileNavigator.Tabs>
       <pm:MobileNavigatorTab Screen="inbox" Label="Inbox" IconName="inbox" Badge="3" />

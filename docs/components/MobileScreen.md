@@ -254,7 +254,7 @@ MobileScreen {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:MobileScreen IsRefreshable="True">
     <pm:MobileScreen.AppBar>
       <pm:AppBar Title="Inbox" IsLarge="True">

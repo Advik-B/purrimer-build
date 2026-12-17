@@ -179,7 +179,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <StackPanel Orientation="Horizontal" Spacing="8">
       <Button Classes="primary" Content="Save" pm:ButtonAssist.LeadingIcon="check" />

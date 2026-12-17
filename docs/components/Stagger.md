@@ -117,7 +117,7 @@ Stagger {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:Stagger MotionName="pounce" Orientation="Horizontal" Spacing="8">
     <pm:Chip Text="Design" />
     <pm:Chip Text="Shipped" Tone="success" />

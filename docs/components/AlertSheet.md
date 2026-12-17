@@ -150,7 +150,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <!-- IsInline draws the sheet in place, for docs; in an app, put it last in a panel that covers the screen. -->
   <pm:AlertSheet IsInline="True" IconName="critical" Title="Delete 3 photos?"
                  Message="They stay in Recently deleted for 30 days, then they are gone for good.">

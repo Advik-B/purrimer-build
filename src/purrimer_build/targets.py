@@ -17,6 +17,9 @@ ALL_TARGETS = ("css", "svelte", "solid", "qtwidgets", "qtquick", "avalonia", "sl
 # Avalonia: Blanc and Noir are the built-in Light and Dark variants; Latte and Mocha inherit from them.
 AVALONIA_KEYS = {"blanc": "Light", "noir": "Dark", "light": "Latte", "dark": "Mocha"}
 AVALONIA_INHERITS = {"light": "Light", "dark": "Dark"}
+# The Avalonia package the generated project references. Keep it in step with showcase/avalonia/Showcase.csproj.
+AVALONIA_VERSION = "12.1.5"
+DOTNET_TFM = "net10.0"
 
 SLINT_SPRING_FALLBACK = {
     "easing-playful-spring": "ease-out-back",
@@ -271,6 +274,8 @@ def build_avalonia(build: Build, namespace: str, assembly: str) -> None:
             "ava_keys": AVALONIA_KEYS,
             "ava_inherits": AVALONIA_INHERITS,
             "ava_shadow": _ava_shadow,
+            "avalonia_version": AVALONIA_VERSION,
+            "dotnet_tfm": DOTNET_TFM,
         },
     )
     base = "avalonia/Purrimer"
@@ -288,6 +293,9 @@ def build_avalonia(build: Build, namespace: str, assembly: str) -> None:
         else:
             _missing(build, comp, "avalonia")
     build.render(env, "t/styles/avalonia/Controls.axaml.j2", f"{base}/Controls.axaml", done=done)
+    # A class library around Purrimer/, so `dotnet pack avalonia/` makes the NuGet package.
+    build.render(env, "t/styles/avalonia/Purrimer.Avalonia.csproj.j2", f"avalonia/{assembly}.csproj")
+    build.render(env, "t/styles/avalonia/README.md.j2", "avalonia/README.md")
 
 
 def _ava_shadow(layers) -> str:

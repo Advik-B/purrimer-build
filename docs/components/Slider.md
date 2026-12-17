@@ -229,7 +229,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <pm:Slider Label="Volume" Value="40" ShowValue="True" Suffix="%" />
     <pm:Slider Label="Zoom" Value="50" SmallChange="5" LargeChange="25" TickPosition="below" />

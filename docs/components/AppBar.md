@@ -133,7 +133,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:AppBar Title="Inbox" ShowBack="True" IsLarge="True" VerticalAlignment="Top">
     <StackPanel Orientation="Horizontal">
       <pm:IconButton IconName="search" Label="Search" Classes="invisible large" IconSize="24" />

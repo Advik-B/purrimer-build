@@ -183,7 +183,7 @@ Carousel {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:Carousel IsPeeking="True" SlideHeight="220" VerticalAlignment="Top" AutomationProperties.Name="Highlights">
     <Border Background="{DynamicResource PmBgColorAccentMuted}" Padding="16">
       <TextBlock Text="Morning walk" FontSize="16" VerticalAlignment="Bottom" />

@@ -175,7 +175,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <!-- IsInline draws the sheet in place, for docs; in an app, put it last in a panel that covers the screen. -->
   <pm:ActionSheet IsInline="True" Title="Photo.jpg">
     <pm:ActionSheet.Items>

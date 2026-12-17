@@ -10,7 +10,7 @@ templates.
 | `solid` | `solid/` | Solid 2 components (`@solidjs/web`), theme helpers, tokens and icons as TypeScript |
 | `qtwidgets` | `qtwidgets/purrimer_qt/` | A PySide6 package: one QSS file per theme, `theme`, `icons`, `tokens` and widget classes |
 | `qtquick` | `qtquick/Purrimer/` | A QML module: `Purrimer` and `Octicons` singletons and one `.qml` file per component |
-| `avalonia` | `avalonia/Purrimer/` | Avalonia 12 resources, theme variants, icon geometries, control themes and control classes |
+| `avalonia` | `avalonia/` | `Advik.Purrimer.Avalonia.csproj` around `Purrimer/`: Avalonia 12 resources, theme variants, icon geometries, control themes and control classes |
 | `slint` | `slint/` | Slint globals (`Purrimer`, `PurrimerMotion`, `PurrimerIcons`) and one `.slint` file per component |
 
 Every target covers the same 25 components: Icon, Button, IconButton, TextField, Checkbox, Radio, Toggle, Select,
@@ -165,8 +165,8 @@ uv run purrimer build --only Button,Card --targets qtquick
 | `--targets` | `all` | Comma-separated targets |
 | `--only` | | Comma-separated component names |
 | `--clean` | | Delete the output folder first |
-| `--avalonia-namespace` | `Purrimer.Avalonia` | C# namespace of the generated Avalonia classes |
-| `--avalonia-assembly` | `Purrimer.Avalonia` | Assembly name in `avares://` URIs |
+| `--avalonia-namespace` | `Advik.Purrimer.Avalonia` | C# namespace of the generated Avalonia classes |
+| `--avalonia-assembly` | `Advik.Purrimer.Avalonia` | Assembly name in `avares://` URIs |
 
 `purrimer components` prints which targets each component supports. The source of truth for tokens is the design
 system; copy its `tokens.json` and fonts into `tokens/` when they change.
@@ -214,7 +214,8 @@ Painted widgets repaint when `theme.changed` fires. Native widgets get their loo
 `"light"` or `"dark"`. Card, FAB
 and Dialog shadows use `RectangularShadow`, so Qt 6.9 or later is required.
 
-**Avalonia.** Add `avalonia/Purrimer/` to the project (fonts as `AvaloniaResource`), then merge
+**Avalonia.** Install the `Advik.Purrimer.Avalonia` NuGet package (see [Releases](#releases)), reference
+`avalonia/Advik.Purrimer.Avalonia.csproj`, or add `avalonia/Purrimer/` to your own project (fonts as `AvaloniaResource`). Then merge
 `Purrimer.axaml`, `Icons.axaml` and `Controls.axaml` into `Application.Resources`. Switch themes with
 `RequestedThemeVariant = PurrimerThemes.Noir`. The built-in Button, CheckBox, RadioButton, ToggleSwitch, ProgressBar
 and TabControl get Purrimer as their default theme; the other components are `pm:` controls.
@@ -274,6 +275,26 @@ uv run pytest
 
 The tests build every target once and check names, coverage and output, plus the bugs that the examples below
 turned up.
+
+## Releases
+
+Pushing a tag such as `v1.2.3` runs [release-avalonia.yml](.github/workflows/release-avalonia.yml): it builds the
+avalonia target, runs `dotnet pack` on the generated project and publishes `Advik.Purrimer.Avalonia` 1.2.3 to GitHub
+Packages, attaches the `.nupkg` to the GitHub release, and also pushes to NuGet.org when the repository has a
+`NUGET_API_KEY` secret. A tag with a suffix, such as `v1.2.3-preview.1`, makes a prerelease. CI packs the project on
+every pull request, so a tag does not find it broken.
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+To install from GitHub Packages, add the feed with a personal access token that has `read:packages` (GitHub asks for
+one even for public packages):
+
+```sh
+dotnet nuget add source https://nuget.pkg.github.com/Advik-B/index.json -n purrimer -u <github-user> -p <token> --store-password-in-clear-text
+dotnet add package Advik.Purrimer.Avalonia
+```
 
 ## Examples and screenshots
 

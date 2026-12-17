@@ -209,7 +209,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <UserControl.Styles>
     <Style Selector="StackPanel.summary">
       <Setter Property="VerticalAlignment" Value="Bottom" />
