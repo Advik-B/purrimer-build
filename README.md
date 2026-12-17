@@ -25,7 +25,8 @@ Every release publishes one package per target. Pick the one for your toolkit:
 | Avalonia 12 (C#) | [Advik.Purrimer.Avalonia](https://www.nuget.org/packages/Advik.Purrimer.Avalonia) on NuGet | `dotnet add package Advik.Purrimer.Avalonia` |
 | Slint (Rust) | [advik](https://crates.io/crates/advik) on crates.io, feature `purrimer-slint` | `cargo add advik --build --features purrimer-slint` |
 | Qt Widgets (PySide6) | [advik-ui](https://pypi.org/project/advik-ui/) on PyPI, extra `purrimer-qt` | `pip install "advik-ui[purrimer-qt]"` |
-| Qt Quick (QML) | `advik-purrimer-qtquick-<version>.zip` on [GitHub Releases](https://github.com/Advik-B/purrimer-build/releases/latest) | Download and unzip |
+| Qt Quick (PySide6) | [advik-ui](https://pypi.org/project/advik-ui/) on PyPI, extra `purrimer-quick` | `pip install "advik-ui[purrimer-quick]"` |
+| Qt Quick (C++) | `advik-purrimer-qtquick-<version>.zip` on [GitHub Releases](https://github.com/Advik-B/purrimer-build/releases/latest) | Download and unzip |
 | Svelte 5 | [@advikwastaken/purrimer-svelte](https://www.npmjs.com/package/@advikwastaken/purrimer-svelte) on npm | `npm install @advikwastaken/purrimer-svelte` |
 | Solid 2 | [@advikwastaken/purrimer-solid](https://www.npmjs.com/package/@advikwastaken/purrimer-solid) on npm | `npm install @advikwastaken/purrimer-solid` |
 | Plain CSS | [@advikwastaken/purrimer-css](https://www.npmjs.com/package/@advikwastaken/purrimer-css) on npm | `npm install @advikwastaken/purrimer-css` |
@@ -171,7 +172,9 @@ sys.exit(app.exec())
 
 ### QML (Qt Quick)
 
-Unzip the release file; `qtquick/Purrimer/` is the module. It needs Qt 6.9 or later.
+From Python, install `advik-ui[purrimer-quick]` and call `purrimer_quick.register(engine)`, which adds the bundled
+module to the import path. Otherwise unzip the release file; `qtquick/Purrimer/` is the module. It needs Qt 6.9 or
+later.
 
 ```qml
 import QtQuick
@@ -195,11 +198,13 @@ Window {
 }
 ```
 
-Add the unzipped `qtquick/` folder to the import path. From Python:
+Add the module to the import path. From Python, with the package:
 
 ```python
+import purrimer_quick
+
 engine = QQmlApplicationEngine()
-engine.addImportPath("path/to/qtquick")
+purrimer_quick.register(engine)  # or engine.addImportPath("path/to/qtquick") for the unzipped folder
 engine.load("main.qml")
 ```
 
@@ -558,7 +563,7 @@ Pushing a tag such as `v1.2.3` (or merging a version bump in `pyproject.toml`) r
 | `solid` | `@advikwastaken/purrimer-solid` | (same) |
 | `qtwidgets` | `advik-ui[purrimer-qt]` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` |
 | `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CRATES_PUBLISH` variable is `true` |
-| `qtquick` | `advik-purrimer-qtquick-1.2.3.zip` | GitHub release only: Qt has no package registry |
+| `qtquick` | `advik-ui[purrimer-quick]` (imports as `purrimer_quick`), and `advik-purrimer-qtquick-1.2.3.zip` | PyPI as above; the zip is on the GitHub release for C++ |
 
 All four registries use trusted publishing, so the repository stores no registry tokens. Add a trusted publisher
 for `release.yml` on each registry: NuGet.org (your profile, Trusted Publishing), npmjs.com (each package's

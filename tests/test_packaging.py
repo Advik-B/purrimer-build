@@ -46,8 +46,19 @@ def test_python_package_keeps_the_import_name(packaged: Path) -> None:
     assert project["project"]["name"] == "advik-ui"
     assert project["project"]["optional-dependencies"]["purrimer-qt"] == ["PySide6>=6.12"]
     assert project["project"]["version"] == "1.2.3rc4"
-    assert project["tool"]["uv"]["build-backend"]["module-name"] == "purrimer_qt"
+    assert "purrimer_qt" in project["tool"]["uv"]["build-backend"]["module-name"]
     assert (root / "purrimer_qt" / "__init__.py").is_file()
+
+
+def test_python_package_ships_the_qml_module(packaged: Path) -> None:
+    root = packaged / "pypi" / "purrimer-qtwidgets"
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    assert project["project"]["optional-dependencies"]["purrimer-quick"] == ["PySide6>=6.12"]
+    assert project["tool"]["uv"]["build-backend"]["module-name"] == ["purrimer_qt", "purrimer_quick"]
+    assert (root / "purrimer_quick" / "qml" / "Purrimer" / "qmldir").is_file()
+    helper = (root / "purrimer_quick" / "__init__.py").read_text(encoding="utf-8")
+    compile(helper, "purrimer_quick/__init__.py", "exec")
+    assert 'QML_DIR = Path(__file__).resolve().parent / "qml"' in helper
 
 
 def test_crate_puts_slint_behind_a_feature(packaged: Path) -> None:
