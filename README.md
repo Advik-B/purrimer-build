@@ -287,13 +287,19 @@ Pushing a tag such as `v1.2.3` (or merging a version bump in `pyproject.toml`) r
 
 | Target | Package | Where |
 | --- | --- | --- |
-| `avalonia` | `Advik.Purrimer.Avalonia` | GitHub Packages; NuGet.org when the `NUGET_API_KEY` secret is set |
-| `css` | `@advik-b/purrimer-css` | GitHub Packages; npmjs.com when the `NPM_TOKEN` secret is set |
+| `avalonia` | `Advik.Purrimer.Avalonia` | GitHub Packages; NuGet.org when the `NUGET_USER` variable is set |
+| `css` | `@advik-b/purrimer-css` | GitHub Packages; npmjs.com when the `NPM_PUBLISH` variable is `true` |
 | `svelte` | `@advik-b/purrimer-svelte` | (same) |
 | `solid` | `@advik-b/purrimer-solid` | (same) |
-| `qtwidgets` | `advik-ui[purrimer-qt]` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` (trusted publishing) |
-| `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CARGO_REGISTRY_TOKEN` secret is set |
+| `qtwidgets` | `advik-ui[purrimer-qt]` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` |
+| `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CRATES_PUBLISH` variable is `true` |
 | `qtquick` | `advik-purrimer-qtquick-1.2.3.zip` | GitHub release only: Qt has no package registry |
+
+All four registries use trusted publishing, so the repository stores no registry tokens. Add a trusted publisher
+for `release.yml` on each registry: NuGet.org (your profile, Trusted Publishing), npmjs.com (each package's
+settings), PyPI (a pending publisher works before the project exists) and crates.io (the crate's settings). npm and
+crates.io only take a trusted publisher on a package that exists, so the first release of a package there needs a
+short-lived `NPM_TOKEN` or `CARGO_REGISTRY_TOKEN` secret. Delete it once the trusted publisher is in place.
 
 Every file also goes on the GitHub release. A tag with a suffix, such as `v1.2.3-preview.1`, makes a prerelease
 (npm dist-tag `next`, PyPI `1.2.3rc1`). Package names carry the owner, so the bare name "Purrimer" stays free.
