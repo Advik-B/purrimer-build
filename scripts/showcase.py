@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tomllib
@@ -99,7 +100,12 @@ def load_examples(only: set[str] | None = None) -> tuple[list[Example], list[str
 def run(cmd: list[str], cwd: Path = ROOT, env: dict | None = None) -> bool:
     exe = shutil.which(cmd[0]) or cmd[0]
     print("$", " ".join(cmd), flush=True)
-    return subprocess.run([exe, *cmd[1:]], cwd=cwd, env={**os.environ, **(env or {})}).returncode == 0
+    code = subprocess.run([exe, *cmd[1:]], cwd=cwd, env={**os.environ, **(env or {})}).returncode
+    if code < 0:
+        print(f"{cmd[0]} was killed by {signal.Signals(-code).name}", file=sys.stderr, flush=True)
+    elif code:
+        print(f"{cmd[0]} exited with code {code}", file=sys.stderr, flush=True)
+    return code == 0
 
 
 def manifest(examples: list[Example], targets: list[str], themes: list[str], name: str) -> Path:
