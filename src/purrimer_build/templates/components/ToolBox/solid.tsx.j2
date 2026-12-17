@@ -1,0 +1,62 @@
+// {{ note }}
+// {{ c.summary }}
+import { createSignal, createUniqueId, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Collapse } from "./Collapse";
+import { CounterLabel } from "./CounterLabel";
+import { Icon } from "./Icon";
+
+export type ToolBoxItem = { label: string; icon?: string; count?: number | string; disabled?: boolean };
+
+export type ToolBoxProps = {
+  items: ToolBoxItem[];
+  currentIndex?: number;
+  defaultIndex?: number;
+  onCurrentChanged?: (index: number) => void;
+  // The page under tab i.
+  page?: (index: number) => JSX.Element;
+};
+
+export function ToolBox(props: ToolBoxProps): JSX.Element {
+  const uid = createUniqueId();
+  const [own, setOwn] = createSignal(props.defaultIndex ?? {{ c.spec.props.currentIndex.default }});
+  const current = () => props.currentIndex ?? own();
+  let root: HTMLDivElement | undefined;
+
+  function open(i: number) {
+    if (i === current()) return;
+    setOwn(i);
+    props.onCurrentChanged?.(i);
+  }
+  function keydown(e: KeyboardEvent) {
+    const k = e.key;
+    if (k !== "ArrowDown" && k !== "ArrowUp" && k !== "Home" && k !== "End") return;
+    e.preventDefault();
+    const tabs = Array.from(root!.querySelectorAll<HTMLButtonElement>(":scope > .pm-toolbox__page > .pm-toolbox__tab:not(:disabled)"));
+    const at = tabs.indexOf(e.currentTarget as HTMLButtonElement);
+    const next = k === "Home" ? tabs[0] : k === "End" ? tabs[tabs.length - 1] : tabs[(at + (k === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length];
+    next?.focus();
+  }
+
+  return (
+    <div ref={root} class="pm-toolbox">
+      <For each={props.items}>
+        {(item, i) => (
+          <div class={["pm-toolbox__page", i() === current() && "pm-toolbox__page--open"]}>
+            <button type="button" id={`pm-toolbox-${uid}-tab-${i()}`} class="pm-toolbox__tab"
+              aria-expanded={i() === current() ? "true" : "false"} aria-controls={`pm-toolbox-${uid}-panel-${i()}`}
+              disabled={item.disabled} onClick={() => open(i())} onKeyDown={keydown}>
+              <span class="pm-toolbox__chevron" aria-hidden="true"><Icon name="chevron-right" /></span>
+              <Show when={item.icon}><Icon name={item.icon!} /></Show>
+              <span class="pm-toolbox__label">{item.label}</span>
+              <Show when={item.count != null}><CounterLabel text={item.count} /></Show>
+            </button>
+            <Collapse open={i() === current()} id={`pm-toolbox-${uid}-panel-${i()}`}>
+              <div role="region" aria-labelledby={`pm-toolbox-${uid}-tab-${i()}`} class="pm-toolbox__content">{props.page?.(i())}</div>
+            </Collapse>
+          </div>
+        )}
+      </For>
+    </div>
+  );
+}

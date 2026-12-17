@@ -1,0 +1,17 @@
+import { ToolBox, PurrimerIcons, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    box := ToolBox {
+        items: [
+            { label: "Layers", icon: PurrimerIcons.stack-16, count: "3" },
+            { label: "Assets", icon: PurrimerIcons.image-16 },
+            { label: "History", icon: PurrimerIcons.history-16 },
+        ];
+        Text {
+            text: ["Background, Cat, Shadow", "12 images, 4 icons", "Last saved 2 minutes ago"][box.current-index];
+            color: Purrimer.fg-color-default;
+            font-size: 14px;
+        }
+    }
+}

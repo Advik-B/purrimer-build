@@ -1,0 +1,183 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QFont, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QAbstractButton, QHBoxLayout, QVBoxLayout, QWidget
+
+from ..icons import icon_pixmap
+from ..theme import theme
+from .collapse import Collapse
+from .counter_label import CounterLabel
+
+
+class _Tab(QAbstractButton):
+    """One 40px tab row. The ToolBox paints its background, so the frame's corners clip it."""
+
+    def __init__(self, box: ToolBox, label: str, icon: str, count: str | int | None) -> None:
+        super().__init__(box)
+        self._box = box
+        self._icon = icon
+        self.open = False
+        self.setText(label)
+        self.setAccessibleName(label)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setMinimumHeight(40)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 12, 0)
+        layout.addStretch()
+        self.counter = None
+        if count is not None:
+            self.counter = CounterLabel(count)
+            layout.addWidget(self.counter, 0, Qt.AlignmentFlag.AlignVCenter)
+
+    def sizeHint(self) -> QSize:
+        return QSize(160, 40)
+
+    def enterEvent(self, event) -> None:
+        super().enterEvent(event)
+        self._box.update()
+
+    def leaveEvent(self, event) -> None:
+        super().leaveEvent(event)
+        self._box.update()
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        ratio = self.devicePixelRatioF()
+        if not self.isEnabled():
+            color = theme.color({{ "fgColor-disabled" | tok }})
+            icon_color = color
+        elif self.open:
+            color = icon_color = theme.color({{ "fgColor-accent" | tok }})
+        else:
+            color = theme.color({{ "fgColor-default" | tok }})
+            icon_color = theme.color({{ "fgColor-muted" | tok }})
+        x = 12
+        top = (self.height() - 16) / 2
+        chevron = "chevron-down" if self.open else "chevron-right"
+        painter.drawPixmap(QRectF(x, top, 16, 16), icon_pixmap(chevron, 16, icon_color, ratio), QRectF())
+        x += 24
+        if self._icon:
+            painter.drawPixmap(QRectF(x, top, 16, 16), icon_pixmap(self._icon, 16, icon_color, ratio), QRectF())
+            x += 24
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setPixelSize(14)
+        font.setWeight(QFont.Weight.DemiBold)
+        painter.setFont(font)
+        painter.setPen(color)
+        right = self.width() - 12 - (self.counter.width() + 8 if self.counter is not None else 0)
+        text = painter.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, int(right - x))
+        painter.drawText(QRectF(x, 0, right - x, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
+        if self.hasFocus() and self.focusPolicy() != Qt.FocusPolicy.NoFocus:
+            painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
+            painter.drawRect(QRectF(self.rect()).adjusted(1, 1, -1, -1))
+
+
+class ToolBox(QWidget):
+    """QToolBox: a column of tabs where exactly one page is open. add_item(label, page, icon, count) returns the
+    index; currentChanged(index) fires when another page opens. Up and Down move between tabs."""
+
+    currentChanged = Signal(int)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._tabs: list[_Tab] = []
+        self._pages: list[Collapse] = []
+        self._current = -1
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(1, 1, 1, 1)
+        self._layout.setSpacing(0)
+        self._layout.addStretch()
+        theme.changed.connect(self.update)
+
+    def add_item(self, label: str, page: QWidget | None = None, icon: str = "", count: str | int | None = None,
+                 disabled: bool = False) -> int:
+        index = len(self._tabs)
+        tab = _Tab(self, label, icon, count)
+        tab.setEnabled(not disabled)
+        tab.clicked.connect(lambda: self.set_current_index(self._tabs.index(tab)))
+        collapse = Collapse(False)
+        holder = QWidget()
+        body = QVBoxLayout(holder)
+        body.setContentsMargins(12, 4, 12, 12)
+        if page is not None:
+            body.addWidget(page)
+        collapse.add_widget(holder)
+        self._layout.insertWidget(self._layout.count() - 1, tab)
+        self._layout.insertWidget(self._layout.count() - 1, collapse)
+        self._tabs.append(tab)
+        self._pages.append(collapse)
+        if self._current < 0 and not disabled:
+            self.set_current_index(index)
+        return index
+
+    def count(self) -> int:
+        return len(self._tabs)
+
+    def current_index(self) -> int:
+        return self._current
+
+    def set_current_index(self, index: int) -> None:
+        if index == self._current or not 0 <= index < len(self._tabs):
+            return
+        self._current = index
+        for i, (tab, collapse) in enumerate(zip(self._tabs, self._pages)):
+            tab.open = i == index
+            tab.setAccessibleDescription("expanded" if tab.open else "collapsed")
+            collapse.set_open(tab.open)
+            tab.update()
+        self.update()
+        self.currentChanged.emit(index)
+
+    def set_item_enabled(self, index: int, enabled: bool) -> None:
+        self._tabs[index].setEnabled(enabled)
+        self.update()
+
+    def keyPressEvent(self, event) -> None:
+        tabs = [t for t in self._tabs if t.isEnabled()]
+        focused = self.focusWidget()
+        if focused in tabs and event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_Home, Qt.Key.Key_End):
+            at = tabs.index(focused)
+            if event.key() == Qt.Key.Key_Home:
+                at = 0
+            elif event.key() == Qt.Key.Key_End:
+                at = len(tabs) - 1
+            else:
+                at = (at + (1 if event.key() == Qt.Key.Key_Down else -1)) % len(tabs)
+            tabs[at].setFocus(Qt.FocusReason.TabFocusReason)
+            return
+        super().keyPressEvent(event)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        radius = {{ px("borderRadius-large") | num }}
+        frame = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        path = QPainterPath()
+        path.addRoundedRect(frame, radius, radius)
+        painter.fillPath(path, theme.color({{ "bgColor-default" | tok }}))
+        painter.save()
+        painter.setClipPath(path)
+        divider = theme.color({{ "borderColor-muted" | tok }})
+        for i, tab in enumerate(self._tabs):
+            g = QRectF(tab.geometry())
+            if tab.open:
+                fill = theme.color({{ "bgColor-default" | tok }})
+            elif tab.isEnabled() and tab.underMouse():
+                fill = theme.color({{ "control-transparent-bgColor-hover" | tok }})
+                painter.fillRect(g, theme.color({{ "bgColor-muted" | tok }}))
+            else:
+                fill = theme.color({{ "bgColor-muted" | tok }})
+            painter.fillRect(g, fill)
+            if i > 0:
+                painter.fillRect(QRectF(0, g.top() - 1, self.width(), 1), divider)
+        painter.restore()
+        painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1))
+        painter.drawPath(path)

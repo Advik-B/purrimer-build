@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:ToolBox VerticalAlignment="Top">
+    <pm:ToolBoxPage Header="Layers" IconName="stack" Count="3">
+      <TextBlock Text="Background, Cat, Shadow" />
+    </pm:ToolBoxPage>
+    <pm:ToolBoxPage Header="Assets" IconName="image">
+      <TextBlock Text="12 images, 4 icons" />
+    </pm:ToolBoxPage>
+    <pm:ToolBoxPage Header="History" IconName="history">
+      <TextBlock Text="Last saved 2 minutes ago" />
+    </pm:ToolBoxPage>
+  </pm:ToolBox>
+</UserControl>
