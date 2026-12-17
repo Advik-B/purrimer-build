@@ -1,0 +1,55 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+
+  let {
+    label = "", value = $bindable(0), min = 0, max = 99, step = 1, decimals = 0, prefix = "", suffix = "",
+    wrapping = false, specialValueText = "", caption = "", disabled = false, name, onchange,
+  }: {
+    label?: string; value?: number; min?: number; max?: number; step?: number; decimals?: number;
+    prefix?: string; suffix?: string; wrapping?: boolean; specialValueText?: string; caption?: string;
+    disabled?: boolean; name?: string; onchange?: (value: number) => void;
+  } = $props();
+
+  const id = $props.id();
+  const show = (v: number) => (specialValueText && v === min ? specialValueText : `${prefix}${v.toFixed(decimals)}${suffix}`);
+  let text = $state("");
+  $effect.pre(() => {
+    text = show(value);
+  });
+
+  function set(next: number) {
+    if (Number.isNaN(next)) next = value;
+    if (wrapping && next > max) next = min;
+    else if (wrapping && next < min) next = max;
+    next = Number(Math.min(max, Math.max(min, next)).toFixed(decimals));
+    text = show(next);
+    if (next !== value) {
+      value = next;
+      onchange?.(next);
+    }
+  }
+  const commit = () => set(text === specialValueText && specialValueText ? min : parseFloat(text.replace(prefix, "").replace(suffix, "")));
+  function keydown(e: KeyboardEvent) {
+    const by = { ArrowUp: step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key];
+    if (by !== undefined) {
+      e.preventDefault();
+      set(value + by);
+    } else if (e.key === "Enter") commit();
+  }
+</script>
+
+<div class={["pm-field", disabled && "pm-field--disabled"]}>
+  {#if label}<label class="pm-field__label" for={id}>{label}</label>{/if}
+  <div class="pm-field__control">
+    <input {id} {name} {disabled} class="pm-field__input pm-spin__input" role="spinbutton" inputmode={decimals ? "decimal" : "numeric"}
+      aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={show(value)}
+      bind:value={text} onkeydown={keydown} onblur={commit} />
+    <div class="pm-spin__buttons">
+      <button type="button" class="pm-spin__btn" tabindex="-1" aria-label="Increase" disabled={disabled || (!wrapping && value >= max)} onclick={() => set(value + step)}><Icon name="chevron-up" /></button>
+      <button type="button" class="pm-spin__btn" tabindex="-1" aria-label="Decrease" disabled={disabled || (!wrapping && value <= min)} onclick={() => set(value - step)}><Icon name="chevron-down" /></button>
+    </div>
+  </div>
+  {#if caption}<span class="pm-field__caption">{caption}</span>{/if}
+</div>

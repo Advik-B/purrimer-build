@@ -1,0 +1,148 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QSpinBox and QDoubleSpinBox: a field with a stepper column inside its right edge.
+Column {
+    id: root
+    property string label
+    property real value: 0
+    property real from: 0
+    property real to: 99
+    property real stepSize: 1
+    property int decimals: 0
+    property string prefix
+    property string suffix
+    property bool wrapping: false
+    property string specialValueText
+    property string caption
+    property bool disabled: false
+    signal valueModified(real value)
+
+    function display(v: real): string {
+        return specialValueText !== "" && v === from ? specialValueText : prefix + v.toFixed(decimals) + suffix;
+    }
+    function setValue(wanted: real) {
+        let next = isNaN(wanted) ? value : wanted;
+        if (wrapping && next > to) next = from;
+        else if (wrapping && next < from) next = to;
+        next = Number(Math.min(to, Math.max(from, next)).toFixed(decimals));
+        input.text = display(next);
+        if (next !== value) {
+            value = next;
+            valueModified(next);
+        }
+    }
+    function commit() {
+        if (specialValueText !== "" && input.text === specialValueText) setValue(from);
+        else setValue(parseFloat(input.text.replace(prefix, "").replace(suffix, "")));
+    }
+
+    spacing: 4
+    onValueChanged: if (!input.activeFocus) input.text = display(value)
+
+    Text {
+        visible: root.label !== ""
+        text: root.label
+        font.family: {{ "text-body-medium" | tok }}.family
+        font.pixelSize: 14
+        font.weight: Font.DemiBold
+        color: {{ "fgColor-default" | tok }}
+    }
+
+    Rectangle {
+        id: field
+        width: root.width > 0 ? root.width : implicitWidth
+        implicitWidth: 160
+        implicitHeight: {{ "control-medium-size" | tok }}
+        radius: {{ "borderRadius-medium" | tok }}
+        color: root.disabled ? {{ "bgColor-disabled" | tok }} : {{ "control-bgColor-rest" | tok }}
+        border.width: input.activeFocus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }}
+        border.color: root.disabled ? {{ "bgColor-disabled" | tok }} : input.activeFocus ? {{ "focus-outlineColor" | tok }} : {{ "control-borderColor-rest" | tok }}
+
+        TextInput {
+            id: input
+            anchors.fill: parent
+            anchors.leftMargin: {{ "control-medium-paddingInline-normal" | tok }}
+            anchors.rightMargin: 32
+            verticalAlignment: TextInput.AlignVCenter
+            enabled: !root.disabled
+            font: {{ "text-body-medium" | tok }}
+            color: enabled ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }}
+            selectionColor: {{ "bgColor-accent-muted" | tok }}
+            selectedTextColor: {{ "fgColor-default" | tok }}
+            inputMethodHints: root.decimals > 0 ? Qt.ImhFormattedNumbersOnly : Qt.ImhDigitsOnly
+            text: root.display(root.value)
+            onEditingFinished: root.commit()
+            Keys.onPressed: event => {
+                const by = event.key === Qt.Key_Up ? 1 : event.key === Qt.Key_Down ? -1
+                         : event.key === Qt.Key_PageUp ? 10 : event.key === Qt.Key_PageDown ? -10 : 0;
+                if (by !== 0) {
+                    root.setValue(root.value + by * root.stepSize);
+                    event.accepted = true;
+                }
+            }
+        }
+
+        Item {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.margins: {{ "borderWidth-thin" | tok }}
+            width: 22
+            Rectangle {
+                anchors.left: parent.left
+                height: parent.height
+                width: {{ "borderWidth-thin" | tok }}
+                color: {{ "borderColor-muted" | tok }}
+            }
+            Repeater {
+                model: [1, -1]
+                Rectangle {
+                    id: stepper
+                    required property int modelData
+                    required property int index
+                    readonly property bool usable: !root.disabled && (root.wrapping || (modelData > 0 ? root.value < root.to : root.value > root.from))
+                    y: index * height
+                    width: 22
+                    height: field.height / 2 - {{ "borderWidth-thin" | tok }}
+                    topRightRadius: index === 0 ? {{ "borderRadius-medium" | tok }} - 1 : 0
+                    bottomRightRadius: index === 1 ? {{ "borderRadius-medium" | tok }} - 1 : 0
+                    color: tap.pressed && usable ? {{ "control-transparent-bgColor-selected" | tok }}
+                         : hover.hovered && usable ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                    Rectangle {
+                        visible: stepper.index === 0
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: {{ "borderWidth-thin" | tok }}
+                        color: {{ "borderColor-muted" | tok }}
+                    }
+                    Icon {
+                        anchors.centerIn: parent
+                        name: stepper.modelData > 0 ? "chevron-up" : "chevron-down"
+                        size: 16
+                        scale: 0.75
+                        color: !stepper.usable ? {{ "fgColor-disabled" | tok }} : hover.hovered ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+                    }
+                    HoverHandler { id: hover }
+                    TapHandler {
+                        id: tap
+                        enabled: stepper.usable
+                        onTapped: root.setValue(root.value + stepper.modelData * root.stepSize)
+                    }
+                }
+            }
+        }
+    }
+
+    Text {
+        visible: root.caption !== ""
+        text: root.caption
+        font: {{ "text-caption" | tok }}
+        color: {{ "fgColor-muted" | tok }}
+    }
+
+    Accessible.role: Accessible.SpinBox
+    Accessible.name: label
+}

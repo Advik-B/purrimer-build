@@ -1,0 +1,65 @@
+name = "SpinBox"
+group = "Forms"
+order = 27
+summary = "A number field with stepper buttons, a range, and optional prefix, suffix and decimals."
+requires = ["TextField"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Label above the field."
+
+[props.value]
+type = "number"
+default = 0
+doc = "Current value."
+
+[props.min]
+type = "number"
+default = 0
+doc = "Lowest value."
+
+[props.max]
+type = "number"
+default = 99
+doc = "Highest value."
+
+[props.step]
+type = "number"
+default = 1
+doc = "Arrow keys and the steppers move by this; Page Up and Page Down by ten steps."
+
+[props.decimals]
+type = "number"
+default = 0
+doc = "Digits after the point."
+
+[props.prefix]
+type = "string"
+default = ""
+doc = "Text before the number."
+
+[props.suffix]
+type = "string"
+default = ""
+doc = "Text after the number, such as a unit."
+
+[props.wrapping]
+type = "bool"
+default = false
+doc = "Stepping past one end goes to the other."
+
+[props.specialValueText]
+type = "string"
+default = ""
+doc = "Shown instead of the minimum, such as Never or Auto."
+
+[props.caption]
+type = "string"
+default = ""
+doc = "Helper text under the field."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the field."

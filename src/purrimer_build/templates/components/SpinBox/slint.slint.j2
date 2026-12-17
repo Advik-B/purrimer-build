@@ -1,0 +1,156 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+
+component PmSpinStep inherits Rectangle {
+    in property <bool> usable;
+    in property <string> icon;
+    callback pressed();
+    background: touch.pressed && usable ? {{ "control-transparent-bgColor-selected" | tok }}
+        : touch.has-hover && usable ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+    Icon {
+        path: root.icon;
+        size: 12px;
+        color: !root.usable ? {{ "fgColor-disabled" | tok }} : touch.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+    touch := TouchArea {
+        enabled: root.usable;
+        clicked => { root.pressed(); }
+    }
+}
+
+// QSpinBox and QDoubleSpinBox: a field with a stepper column inside its right edge.
+export component SpinBox inherits VerticalLayout {
+    in property <string> label;
+    in-out property <float> value;
+    in property <float> minimum: 0;
+    in property <float> maximum: 99;
+    in property <float> step: 1;
+    in property <int> decimals: 0;
+    in property <string> prefix;
+    in property <string> suffix;
+    in property <bool> wrapping;
+    in property <string> special-value-text;
+    in property <string> caption;
+    in property <bool> enabled: true;
+    callback edited(float);
+
+    pure function display(v: float) -> string {
+        if (root.special-value-text != "" && v == root.minimum) {
+            return root.special-value-text;
+        }
+        return root.prefix + v.to-fixed(root.decimals) + root.suffix;
+    }
+    function set(wanted: float) {
+        if (root.wrapping && wanted > root.maximum) {
+            root.apply(root.minimum);
+        } else if (root.wrapping && wanted < root.minimum) {
+            root.apply(root.maximum);
+        } else {
+            root.apply(clamp(wanted, root.minimum, root.maximum));
+        }
+    }
+    function apply(next: float) {
+        input.text = root.display(next);
+        if (next != root.value) {
+            root.value = next;
+            root.edited(next);
+        }
+    }
+    function commit() {
+        if (root.special-value-text != "" && input.text == root.special-value-text) {
+            root.set(root.minimum);
+        } else {
+            root.set(input.text.to-float());
+        }
+    }
+
+    spacing: 4px;
+    alignment: start;
+
+    if root.label != "": Text {
+        text: root.label;
+        color: {{ "fgColor-default" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    field := Rectangle {
+        height: {{ "control-medium-size" | tok }};
+        min-width: 120px;
+        border-radius: {{ "borderRadius-medium" | tok }};
+        background: root.enabled ? {{ "control-bgColor-rest" | tok }} : {{ "bgColor-disabled" | tok }};
+        border-width: input.has-focus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }};
+        border-color: !root.enabled ? {{ "bgColor-disabled" | tok }} : input.has-focus ? {{ "focus-outlineColor" | tok }} : {{ "control-borderColor-rest" | tok }};
+        accessible-role: spinbox;
+        accessible-label: root.label;
+        accessible-value: root.display(root.value);
+
+        input := TextInput {
+            x: {{ "control-medium-paddingInline-normal" | tok }};
+            width: parent.width - self.x - 32px;
+            vertical-alignment: center;
+            enabled: root.enabled;
+            text: root.display(root.value);
+            color: root.enabled ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }};
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: {{ "text-body-medium" | tok }}.font-size;
+            selection-background-color: {{ "bgColor-accent-muted" | tok }};
+            input-type: decimal;
+            accepted => { root.commit(); }
+            key-pressed(event) => {
+                if (event.text == Key.UpArrow) { root.set(root.value + root.step); return accept; }
+                if (event.text == Key.DownArrow) { root.set(root.value - root.step); return accept; }
+                if (event.text == Key.PageUp) { root.set(root.value + 10 * root.step); return accept; }
+                if (event.text == Key.PageDown) { root.set(root.value - 10 * root.step); return accept; }
+                reject
+            }
+        }
+
+        Rectangle {
+            x: parent.width - 23px;
+            y: {{ "borderWidth-thin" | tok }};
+            width: {{ "borderWidth-thin" | tok }};
+            height: parent.height - 2px;
+            background: {{ "borderColor-muted" | tok }};
+        }
+        PmSpinStep {
+            x: parent.width - 22px;
+            y: 1px;
+            width: 21px;
+            height: parent.height / 2 - 1px;
+            border-top-right-radius: {{ "borderRadius-medium" | tok }} - 1px;
+            icon: PurrimerIcons.chevron-up-16;
+            usable: root.enabled && (root.wrapping || root.value < root.maximum);
+            pressed => { root.set(root.value + root.step); }
+        }
+        Rectangle {
+            x: parent.width - 22px;
+            y: parent.height / 2 - 0.5px;
+            width: 21px;
+            height: {{ "borderWidth-thin" | tok }};
+            background: {{ "borderColor-muted" | tok }};
+        }
+        PmSpinStep {
+            x: parent.width - 22px;
+            y: parent.height / 2;
+            width: 21px;
+            height: parent.height / 2 - 1px;
+            border-bottom-right-radius: {{ "borderRadius-medium" | tok }} - 1px;
+            icon: PurrimerIcons.chevron-down-16;
+            usable: root.enabled && (root.wrapping || root.value > root.minimum);
+            pressed => { root.set(root.value - root.step); }
+        }
+    }
+
+    if root.caption != "": Text {
+        text: root.caption;
+        color: {{ "fgColor-muted" | tok }};
+        font-size: 12px;
+    }
+}

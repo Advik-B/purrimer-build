@@ -1,0 +1,137 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data.Converters;
+
+namespace {{ ns }};
+
+// QSpinBox and QDoubleSpinBox: a NumericUpDown with a label, a caption, decimals, a prefix and suffix,
+// and text for the minimum (SpecialValueText).
+public class SpinBox : NumericUpDown
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<SpinBox, string?>(nameof(Label));
+
+    public static readonly StyledProperty<string?> CaptionProperty =
+        AvaloniaProperty.Register<SpinBox, string?>(nameof(Caption));
+
+    public static readonly StyledProperty<int> DecimalsProperty =
+        AvaloniaProperty.Register<SpinBox, int>(nameof(Decimals));
+
+    public static readonly StyledProperty<string> PrefixProperty =
+        AvaloniaProperty.Register<SpinBox, string>(nameof(Prefix), "");
+
+    public static readonly StyledProperty<string> SuffixProperty =
+        AvaloniaProperty.Register<SpinBox, string>(nameof(Suffix), "");
+
+    public static readonly StyledProperty<string> SpecialValueTextProperty =
+        AvaloniaProperty.Register<SpinBox, string>(nameof(SpecialValueText), "");
+
+    public static readonly StyledProperty<bool> WrappingProperty =
+        AvaloniaProperty.Register<SpinBox, bool>(nameof(Wrapping));
+
+    public SpinBox()
+    {
+        Minimum = 0;
+        Maximum = 99;
+        Value = 0;
+        TextConverter = new SpinText(this);
+    }
+
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public string? Caption
+    {
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
+
+    public int Decimals
+    {
+        get => GetValue(DecimalsProperty);
+        set => SetValue(DecimalsProperty, value);
+    }
+
+    public string Prefix
+    {
+        get => GetValue(PrefixProperty);
+        set => SetValue(PrefixProperty, value);
+    }
+
+    public string Suffix
+    {
+        get => GetValue(SuffixProperty);
+        set => SetValue(SuffixProperty, value);
+    }
+
+    public string SpecialValueText
+    {
+        get => GetValue(SpecialValueTextProperty);
+        set => SetValue(SpecialValueTextProperty, value);
+    }
+
+    // Stepping past one end goes to the other.
+    public bool Wrapping
+    {
+        get => GetValue(WrappingProperty);
+        set => SetValue(WrappingProperty, value);
+    }
+
+    protected override Type StyleKeyOverride => typeof(SpinBox);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == DecimalsProperty || change.Property == PrefixProperty || change.Property == SuffixProperty
+            || change.Property == SpecialValueTextProperty)
+        {
+            // A new converter makes NumericUpDown write the text again.
+            TextConverter = new SpinText(this);
+            Text = (string?)TextConverter.ConvertBack(Value, typeof(string), null, CultureInfo.CurrentCulture);
+        }
+    }
+
+    protected override void OnSpin(SpinEventArgs e)
+    {
+        if (Wrapping && e.Direction == SpinDirection.Increase && Value >= Maximum)
+            Value = Minimum;
+        else if (Wrapping && e.Direction == SpinDirection.Decrease && Value <= Minimum)
+            Value = Maximum;
+        else
+            base.OnSpin(e);
+    }
+
+    // NumericUpDown calls Convert for text to value and ConvertBack for value to text.
+    private sealed class SpinText(SpinBox owner) : IValueConverter
+    {
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            if (value is not decimal number)
+                return "";
+            if (owner.SpecialValueText.Length > 0 && number == owner.Minimum)
+                return owner.SpecialValueText;
+            return owner.Prefix + number.ToString("F" + owner.Decimals, culture) + owner.Suffix;
+        }
+
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            var text = (value as string ?? "").Trim();
+            if (owner.SpecialValueText.Length > 0 && text == owner.SpecialValueText)
+                return owner.Minimum;
+            if (owner.Prefix.Length > 0 && text.StartsWith(owner.Prefix, StringComparison.Ordinal))
+                text = text[owner.Prefix.Length..];
+            if (owner.Suffix.Length > 0 && text.EndsWith(owner.Suffix, StringComparison.Ordinal))
+                text = text[..^owner.Suffix.Length];
+            return decimal.TryParse(text.Trim(), NumberStyles.Number, culture, out var number)
+                ? Math.Round(number, owner.Decimals)
+                : owner.Value;
+        }
+    }
+}

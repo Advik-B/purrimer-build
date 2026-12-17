@@ -1,0 +1,14 @@
+import { SpinBox } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    spacing: 16px;
+    HorizontalLayout {
+        alignment: start;
+        SpinBox { width: 200px; label: "Copies"; value: 3; minimum: 1; maximum: 20; }
+    }
+    HorizontalLayout {
+        alignment: start;
+        SpinBox { width: 200px; label: "Snooze"; value: 15; maximum: 60; step: 5; suffix: " min"; special-value-text: "Never"; }
+    }
+}
