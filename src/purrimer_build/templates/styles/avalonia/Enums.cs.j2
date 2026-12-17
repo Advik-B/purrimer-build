@@ -13,3 +13,20 @@ public enum {{ e.name }}
 {% endfor %}
 }
 {% endfor %}
+
+// The string each member stands for in the spec, for code that keys on it: WidgetSize.Small.ToValue() is "small".
+public static class PurrimerEnumValues
+{
+{% for e in enums.values() %}
+    public static string ToValue(this {{ e.name }} value) => value switch
+    {
+{% for member, v in e.members(cs_member) %}
+        {{ e.name }}.{{ member }} => {{ v | tojson }},
+{% endfor %}
+        _ => "",
+    };
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+}

@@ -74,6 +74,11 @@ public static class PurrimerMotion
             return kind;
         return kind == "playful" ? "sleepy" : "still";
     }
+{% if "MotionKind" in enums %}
+
+    public static string EffectiveKind(AvaloniaObject? element, MotionKind explicitKind) =>
+        EffectiveKind(element, explicitKind.ToValue());
+{% endif %}
 
     public const double PressScale = 0.96;
     public const int LongPressMs = 450;
