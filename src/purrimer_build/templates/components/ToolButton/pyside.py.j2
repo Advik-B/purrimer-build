@@ -1,0 +1,91 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QMenu, QToolButton, QWidget
+
+from ..icons import icon_pixmap
+from ..theme import theme
+
+_STYLES = {
+    "iconOnly": Qt.ToolButtonStyle.ToolButtonIconOnly,
+    "textOnly": Qt.ToolButtonStyle.ToolButtonTextOnly,
+    "textBesideIcon": Qt.ToolButtonStyle.ToolButtonTextBesideIcon,
+    "textUnderIcon": Qt.ToolButtonStyle.ToolButtonTextUnderIcon,
+}
+_HEIGHTS = {"small": {{ px("control-small-size") | int }}, "medium": {{ px("control-medium-size") | int }}, "large": {{ px("control-large-size") | int }}}
+
+
+def _rgba(token: str) -> str:
+    color = theme.color(token)
+    return "rgba(%d, %d, %d, %d)" % (color.red(), color.green(), color.blue(), color.alpha())
+
+
+class ToolButton(QToolButton):
+    """QToolButton with an Octicon that follows the theme: muted at rest, accent when checked.
+
+    Pass `menu` (a QMenu) to get the split arrow; popup_mode picks QToolButton's menuButton, instant or delayed."""
+
+    def __init__(self, label: str = "", icon: str = "", button_style: str = "iconOnly", checkable: bool = False,
+                 checked: bool = False, auto_raise: bool = True, menu: QMenu | None = None,
+                 popup_mode: str = "menuButton", size: str = "medium", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._icon = icon
+        self.setText(label)
+        self.setToolTip(label if button_style == "iconOnly" else "")
+        self.setAccessibleName(label)
+        self.setToolButtonStyle(_STYLES[button_style if icon else "textOnly"])
+        self.setCheckable(checkable)
+        self.setChecked(checked)
+        self.setAutoRaise(auto_raise)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        side = 24 if button_style == "textUnderIcon" else 16
+        self.setIconSize(QSize(side, side))
+        if button_style == "textUnderIcon":
+            self.setMinimumHeight(52)
+        else:
+            self.setFixedHeight(_HEIGHTS[size])
+            if button_style == "iconOnly":
+                self.setMinimumWidth(_HEIGHTS[size])
+        if menu is not None:
+            self.setMenu(menu)
+            self.setPopupMode({
+                "menuButton": QToolButton.ToolButtonPopupMode.MenuButtonPopup,
+                "instant": QToolButton.ToolButtonPopupMode.InstantPopup,
+                "delayed": QToolButton.ToolButtonPopupMode.DelayedPopup,
+            }[popup_mode])
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setWeight(font.Weight.DemiBold)
+        if size == "small":
+            font.setPixelSize(12)
+        self.setFont(font)
+        self.toggled.connect(self._restyle)
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def _restyle(self, *_args) -> None:
+        if self._icon:
+            side = self.iconSize().width()
+            ratio = self.devicePixelRatioF()
+            icon = QIcon()
+            rest = {{ "fgColor-accent" | tok }} if self.isChecked() else {{ "fgColor-muted" | tok }}
+            icon.addPixmap(icon_pixmap(self._icon, side, theme.color(rest), ratio), QIcon.Mode.Normal)
+            icon.addPixmap(icon_pixmap(self._icon, side, theme.color({{ "fgColor-disabled" | tok }}), ratio), QIcon.Mode.Disabled)
+            self.setIcon(icon)
+        sheet = []
+        if not self.autoRaise():
+            sheet.append(
+                "QToolButton { background-color: %s; border-color: %s; } QToolButton:hover { background-color: %s; }"
+                % (_rgba({{ "button-default-bgColor-rest" | tok }}), _rgba({{ "button-default-borderColor-rest" | tok }}),
+                   _rgba({{ "button-default-bgColor-hover" | tok }}))
+            )
+        if self.isCheckable():
+            sheet.append(
+                "QToolButton:checked { color: %s; background-color: %s; border-color: transparent; }"
+                % (_rgba({{ "fgColor-accent" | tok }}), _rgba({{ "bgColor-accent-muted" | tok }}))
+            )
+        self.setStyleSheet(" ".join(sheet))

@@ -1,0 +1,52 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+
+export type ToolButtonProps = {
+  label: string;
+  icon?: string;
+  buttonStyle?: {{ c.spec.props.buttonStyle["values"] | map("tojson") | join(" | ") }};
+  checkable?: boolean;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  autoRaise?: boolean;
+  hasMenu?: boolean;
+  size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+  disabled?: boolean;
+  onClick?: () => void;
+  onToggle?: (checked: boolean) => void;
+  onMenu?: (anchor: HTMLElement) => void;
+};
+
+export function ToolButton(props: ToolButtonProps): JSX.Element {
+  const [own, setOwn] = createSignal(props.defaultChecked ?? false);
+  const checked = () => props.checked ?? own();
+  const style = () => (props.icon ? (props.buttonStyle ?? "iconOnly") : "textOnly");
+  const size = () => props.size ?? "medium";
+  return (
+    <button
+      type="button"
+      disabled={props.disabled}
+      title={style() === "iconOnly" ? props.label : undefined}
+      aria-label={style() === "iconOnly" ? props.label : undefined}
+      aria-pressed={props.checkable ? (checked() ? "true" : "false") : undefined}
+      aria-haspopup={props.hasMenu ? "menu" : undefined}
+      class={["pm-tbtn", `pm-tbtn--${style()}`, size() !== "medium" && `pm-tbtn--${size()}`, props.autoRaise === false && "pm-tbtn--raised", props.checkable && checked() && "pm-tbtn--checked"]}
+      onClick={(e) => {
+        if (props.checkable) {
+          const next = !checked();
+          setOwn(next);
+          props.onToggle?.(next);
+        }
+        if (props.hasMenu) props.onMenu?.(e.currentTarget);
+        props.onClick?.();
+      }}
+    >
+      <Show when={style() !== "textOnly" && props.icon}><Icon name={props.icon ?? ""} size={style() === "textUnderIcon" ? 24 : 16} /></Show>
+      <Show when={style() !== "iconOnly"}><span>{props.label}</span></Show>
+      <Show when={props.hasMenu}><span class="pm-tbtn__indicator"><Icon name="triangle-down" /></span></Show>
+    </button>
+  );
+}
