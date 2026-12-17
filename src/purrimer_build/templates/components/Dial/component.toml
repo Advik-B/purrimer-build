@@ -1,0 +1,49 @@
+name = "Dial"
+group = "Forms"
+order = 29
+summary = "A rotary control for tools that imitate hardware, with an accent value arc."
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name."
+
+[props.value]
+type = "number"
+default = 0
+doc = "Current value."
+
+[props.min]
+type = "number"
+default = 0
+doc = "Lowest value."
+
+[props.max]
+type = "number"
+default = 99
+doc = "Highest value."
+
+[props.step]
+type = "number"
+default = 1
+doc = "Arrow keys move by this."
+
+[props.wrapping]
+type = "bool"
+default = false
+doc = "A full turn instead of 300 degrees."
+
+[props.notchesVisible]
+type = "bool"
+default = false
+doc = "Draws tick marks around the edge."
+
+[props.size]
+type = "number"
+default = 64
+doc = "Diameter in pixels."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the value arc and pointer."

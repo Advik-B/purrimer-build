@@ -1,0 +1,7 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <StackPanel Orientation="Horizontal" Spacing="24" Margin="8">
+    <pm:Dial Value="40" Maximum="100" NotchesVisible="True" VerticalAlignment="Center" />
+    <pm:Dial Value="70" Maximum="100" Size="80" VerticalAlignment="Center" />
+  </StackPanel>
+</UserControl>
