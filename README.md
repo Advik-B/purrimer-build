@@ -205,6 +205,67 @@ engine.load("main.qml")
 
 From C++ call `engine.addImportPath(...)` the same way, or set `QML_IMPORT_PATH`.
 
+### Svelte
+
+Import the two stylesheets once, at the app root:
+
+```svelte
+<script lang="ts">
+  import "@advikwastaken/purrimer-svelte/purrimer.css";
+  import "@advikwastaken/purrimer-svelte/purrimer-components.css";
+  import { Button, Chip, applyTheme, theme } from "@advikwastaken/purrimer-svelte";
+</script>
+
+<Chip text="Shipped" tone="success" />
+<Button
+  variant="primary"
+  leadingIcon="check"
+  label={theme.current === "noir" ? "Back to Blanc" : "Switch to Noir"}
+  onclick={() => applyTheme(theme.current === "noir" ? "blanc" : "noir")}
+/>
+```
+
+`applyTheme()` sets `data-theme` on `<html>` and remembers the choice; call `restoreTheme()` once on start-up to
+bring it back.
+
+### Solid
+
+The package ships JSX, so build with `@solidjs/vite-plugin` (or another Solid-aware bundler):
+
+```tsx
+import "@advikwastaken/purrimer-solid/purrimer.css";
+import "@advikwastaken/purrimer-solid/purrimer-components.css";
+import { Button, Chip, applyTheme, currentTheme } from "@advikwastaken/purrimer-solid";
+
+export default function App() {
+  const toggle = () => applyTheme(currentTheme() === "noir" ? "blanc" : "noir");
+  return (
+    <>
+      <Chip text="Shipped" tone="success" />
+      <Button variant="primary" leadingIcon="check" label="Toggle theme" onClick={toggle} />
+    </>
+  );
+}
+```
+
+### Plain CSS
+
+With a bundler such as Vite:
+
+```css
+@import "@advikwastaken/purrimer-css/purrimer.css";            /* tokens, themes and fonts */
+@import "@advikwastaken/purrimer-css/purrimer-components.css"; /* pm-* classes */
+```
+
+```html
+<!-- Set data-theme="noir", "light" (Latte) or "dark" (Mocha) on <html>; without it you get Blanc. -->
+<span class="pm-chip pm-chip--success">Shipped</span>
+<button class="pm-button pm-button--primary">Save</button>
+```
+
+Or import `purrimer-classless.css` on its own to style plain HTML with no classes; see
+[Using the output](#using-the-output) for which elements it covers.
+
 ## Components
 
 Each component has a page in [docs/components](docs/components/README.md) with its props and a working example for
