@@ -119,7 +119,10 @@ def build_package(dist: Path, out: Path, pkg: Package, version: str, context: di
         _render(env, f"npm/{pkg.target}.package.json.j2", root / "package.json", **ctx)
         _render(env, f"npm/{pkg.target}.README.md.j2", root / "README.md", **ctx)
     elif pkg.kind == "pypi":
+        # One distribution, one import package per Qt target; extras only pull in PySide6.
         _copy(dist / "qtwidgets" / "purrimer_qt", root / "purrimer_qt")
+        _copy(dist / "qtquick" / "Purrimer", root / "purrimer_quick" / "qml" / "Purrimer")
+        _render(env, "pypi/purrimer_quick.py.j2", root / "purrimer_quick" / "__init__.py", **ctx)
         _render(env, "pypi/pyproject.toml.j2", root / "pyproject.toml", **ctx)
         _render(env, "pypi/README.md.j2", root / "README.md", **ctx)
     elif pkg.kind == "crate":

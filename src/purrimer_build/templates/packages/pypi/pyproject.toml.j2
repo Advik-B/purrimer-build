@@ -1,17 +1,19 @@
 [project]
 name = "{{ pkg.name }}"
 version = "{{ pypi_version }}"
-description = "Advik's UI packages for Python. Extra purrimer-qt: the Purrimer design system for Qt Widgets (PySide6)."
+description = "Advik's UI packages for Python. Extras: purrimer-qt (Purrimer for Qt Widgets) and purrimer-quick (Purrimer for Qt Quick), both PySide6."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Advik" }]
 requires-python = ">=3.12"
 dependencies = []
-keywords = ["purrimer", "pyside6", "qt", "design-system", "theme"]
+keywords = ["purrimer", "pyside6", "qt", "qml", "qtquick", "design-system", "theme"]
 
 [project.optional-dependencies]
 # Purrimer for Qt Widgets: QSS themes, widgets, icons and tokens in the purrimer_qt package.
 purrimer-qt = ["PySide6{{ pyside_range }}"]
+# Purrimer for Qt Quick: the Purrimer QML module in the purrimer_quick package, plus an import-path helper.
+purrimer-quick = ["PySide6{{ pyside_range }}"]
 
 [project.urls]
 Repository = "{{ repository }}"
@@ -20,8 +22,8 @@ Repository = "{{ repository }}"
 requires = ["uv_build>=0.11.32,<0.12.0"]
 build-backend = "uv_build"
 
-# The import name stays purrimer_qt; only the distribution name carries the owner.
+# The import names stay purrimer_qt and purrimer_quick; only the distribution name carries the owner.
 # Add more import packages to module-name as other Python targets join.
 [tool.uv.build-backend]
-module-name = "purrimer_qt"
+module-name = ["purrimer_qt", "purrimer_quick"]
 module-root = ""
