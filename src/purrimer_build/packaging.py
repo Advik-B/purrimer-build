@@ -18,7 +18,7 @@ import jinja2
 from .engine import package_templates
 
 # Package names carry the owner, so the bare name "Purrimer" stays free on every registry.
-NPM_SCOPE = "advik-b"
+NPM_SCOPE = "advikwastaken"  # the npm username; the GitHub owner advik-b has no npm scope
 PREFIX = "advik-purrimer"  # release archives
 # PyPI: one distribution named after the owner (plain "advik" is taken); each target is an extra.
 PYPI = "advik-ui"

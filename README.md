@@ -197,7 +197,7 @@ that lands on master, the Release workflow tags the version and attaches a zip p
 | `<article>` with an optional `<header>` and `<footer>` | Card |
 | `<dialog>` with `<header>`, content and a `<footer>` of buttons | Dialog; open it with `showModal()` for the scrim |
 
-**Svelte and Solid.** Install `@advik-b/purrimer-svelte` or `@advik-b/purrimer-solid` (see [Releases](#releases)) or
+**Svelte and Solid.** Install `@advikwastaken/purrimer-svelte` or `@advikwastaken/purrimer-solid` (see [Releases](#releases)) or
 copy the folder into your source tree, import `purrimer.css` and `purrimer-components.css` once
 at the app root, and import components from its `index.ts`. Solid targets 2.x (`jsxImportSource: "@solidjs/web"`).
 
@@ -288,9 +288,9 @@ Pushing a tag such as `v1.2.3` (or merging a version bump in `pyproject.toml`) r
 | Target | Package | Where |
 | --- | --- | --- |
 | `avalonia` | `Advik.Purrimer.Avalonia` | GitHub Packages; NuGet.org when the `NUGET_USER` variable is set |
-| `css` | `@advik-b/purrimer-css` | GitHub Packages; npmjs.com when the `NPM_PUBLISH` variable is `true` |
-| `svelte` | `@advik-b/purrimer-svelte` | (same) |
-| `solid` | `@advik-b/purrimer-solid` | (same) |
+| `css` | `@advikwastaken/purrimer-css` | npmjs.com when the `NPM_PUBLISH` variable is `true` |
+| `svelte` | `@advikwastaken/purrimer-svelte` | (same) |
+| `solid` | `@advikwastaken/purrimer-solid` | (same) |
 | `qtwidgets` | `advik-ui[purrimer-qt]` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` |
 | `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CRATES_PUBLISH` variable is `true` |
 | `qtquick` | `advik-purrimer-qtquick-1.2.3.zip` | GitHub release only: Qt has no package registry |
@@ -324,8 +324,6 @@ GitHub Packages asks for a personal access token with `read:packages` even for p
 ```sh
 dotnet nuget add source https://nuget.pkg.github.com/Advik-B/index.json -n purrimer -u <github-user> -p <token> --store-password-in-clear-text
 dotnet add package Advik.Purrimer.Avalonia
-echo "@advik-b:registry=https://npm.pkg.github.com" >> .npmrc   # plus //npm.pkg.github.com/:_authToken=<token>
-npm install @advik-b/purrimer-svelte
 ```
 
 ## Examples and screenshots
