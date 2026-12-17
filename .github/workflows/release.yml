@@ -1,0 +1,89 @@
+name: Release Avalonia
+
+# Pushing a tag such as v1.2.3 builds the avalonia target, packs it as Purrimer.Avalonia 1.2.3 and publishes it to
+# GitHub Packages. It is also pushed to NuGet.org when the repository has a NUGET_API_KEY secret.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Package version, such as 1.2.3-preview.1"
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-avalonia-${{ github.ref }}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$version' is not a SemVer version such as 1.2.3 or 1.2.3-preview.1"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Generate the Avalonia project
+        run: |
+          uv sync --locked
+          uv run purrimer build --clean --out dist --targets avalonia
+      - name: Pack
+        run: >-
+          dotnet pack dist/avalonia -c Release -o nupkg
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:Authors=${{ github.repository_owner }}
+          -p:RepositoryUrl=${{ github.server_url }}/${{ github.repository }}
+          -p:PackageProjectUrl=${{ github.server_url }}/${{ github.repository }}
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: nupkg
+          path: nupkg/
+
+      - name: Publish to GitHub Packages
+        run: >-
+          dotnet nuget push "nupkg/*.nupkg"
+          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          --api-key "${{ secrets.GITHUB_TOKEN }}"
+          --skip-duplicate
+
+      - name: Publish to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        if: env.NUGET_API_KEY != ''
+        run: >-
+          dotnet nuget push "nupkg/*.nupkg"
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY"
+          --skip-duplicate
+
+      - name: Attach the package to the GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+              ${{ contains(steps.version.outputs.version, '-') && '--prerelease' || '' }}
+          gh release upload "$GITHUB_REF_NAME" nupkg/* --clobber
