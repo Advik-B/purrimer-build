@@ -4,8 +4,8 @@
     <pm:ToolButton Label="Bold" IconName="bold" IsCheckable="True" IsChecked="True" />
     <pm:ToolButton Label="Italic" IconName="italic" IsCheckable="True" />
     <pm:ToolButton Label="Link" IconName="link" />
-    <pm:ToolButton Label="Paste" IconName="paste" ButtonStyle="textBesideIcon" HasMenu="True" />
-    <pm:ToolButton Label="Copy" IconName="copy" ButtonStyle="textUnderIcon" />
+    <pm:ToolButton Label="Paste" IconName="paste" ButtonStyle="TextBesideIcon" HasMenu="True" />
+    <pm:ToolButton Label="Copy" IconName="copy" ButtonStyle="TextUnderIcon" />
     <pm:ToolButton Label="Undo" IconName="undo" AutoRaise="False" />
     <pm:ToolButton Label="Redo" IconName="redo" IsEnabled="False" />
   </StackPanel>

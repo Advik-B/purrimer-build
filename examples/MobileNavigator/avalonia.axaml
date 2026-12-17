@@ -37,7 +37,7 @@
       </pm:MobileNavigatorScreen>
       <pm:MobileNavigatorScreen Name="settings">
         <DataTemplate x:DataType="pm:MobileNavigatorContext">
-          <pm:MobileScreen Surface="inset">
+          <pm:MobileScreen Surface="Inset">
             <pm:MobileScreen.AppBar>
               <pm:AppBar Title="Settings" IsLarge="True" />
             </pm:MobileScreen.AppBar>
