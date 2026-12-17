@@ -3,13 +3,17 @@ name: Release
 # One release for every target. Pushing a tag such as v1.2.3, or merging a version bump in pyproject.toml into master
 # (token syncs do this), builds all targets and publishes version 1.2.3 of each package:
 #
-#   Advik.Purrimer.Avalonia     NuGet: GitHub Packages, plus NuGet.org with a NUGET_API_KEY secret
-#   @advik-b/purrimer-css       npm: GitHub Packages, plus npmjs.com with an NPM_TOKEN secret
+#   Advik.Purrimer.Avalonia     NuGet: GitHub Packages, plus NuGet.org when the NUGET_USER variable is set
+#   @advik-b/purrimer-css       npm: GitHub Packages, plus npmjs.com when the NPM_PUBLISH variable is "true"
 #   @advik-b/purrimer-svelte    (same)
 #   @advik-b/purrimer-solid     (same)
-#   advik-purrimer-qtwidgets    PyPI, when the PYPI_PUBLISH variable is "true" (trusted publishing, no token)
-#   advik (purrimer-slint)      crates.io, with a CARGO_REGISTRY_TOKEN secret
+#   advik-ui[purrimer-qt]       PyPI, when the PYPI_PUBLISH variable is "true"
+#   advik (purrimer-slint)      crates.io, when the CRATES_PUBLISH variable is "true"
 #   qtquick and slint zips      GitHub release only
+#
+# Every registry uses trusted publishing (GitHub OIDC), so no long-lived token is stored. npm and crates.io only
+# accept a trusted publisher on a package that already exists: for the very first publish, set an NPM_TOKEN or
+# CARGO_REGISTRY_TOKEN secret, then set up the trusted publisher and delete the secret.
 #
 # Every file also goes on the GitHub release, so a release works before any registry account exists.
 
@@ -134,10 +138,16 @@ jobs:
           --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
           --api-key "${{ secrets.GITHUB_TOKEN }}"
           --skip-duplicate
+      - name: NuGet.org login (trusted publishing)
+        id: nuget
+        if: steps.version.outputs.skip != 'true' && vars.NUGET_USER != ''
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
       - name: NuGet to NuGet.org
+        if: steps.version.outputs.skip != 'true' && vars.NUGET_USER != ''
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        if: steps.version.outputs.skip != 'true' && env.NUGET_API_KEY != ''
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: >-
           dotnet nuget push "release/*.nupkg"
           --source https://api.nuget.org/v3/index.json
@@ -156,10 +166,16 @@ jobs:
           done
       - name: npm to npmjs.com
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        if: steps.version.outputs.skip != 'true' && env.NODE_AUTH_TOKEN != ''
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        if: steps.version.outputs.skip != 'true' && (vars.NPM_PUBLISH == 'true' || env.NPM_TOKEN != '')
         run: |
-          echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/npmjs.npmrc"
+          # Trusted publishing needs npm 11.5.1 or later; with no token in the userconfig, npm uses GitHub OIDC.
+          npm install -g npm@11
+          : > "$RUNNER_TEMP/npmjs.npmrc"
+          if [ -n "$NPM_TOKEN" ]; then
+            # Only for a package's first publish: npm can't add a trusted publisher to a package that doesn't exist.
+            echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$RUNNER_TEMP/npmjs.npmrc"
+          fi
           for tgz in packages/tarballs/*.tgz; do
             npm publish "$tgz" --userconfig "$RUNNER_TEMP/npmjs.npmrc" --registry https://registry.npmjs.org \
               --access public --provenance --tag "${{ steps.version.outputs.npm_tag }}"
@@ -169,9 +185,16 @@ jobs:
         if: steps.version.outputs.skip != 'true' && vars.PYPI_PUBLISH == 'true'
         run: uv publish --trusted-publishing always packages/python/*
 
-      - name: crates.io
+      - name: crates.io login (trusted publishing)
+        id: crates
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        # A CARGO_REGISTRY_TOKEN secret is only for the crate's first publish; after that, trusted publishing.
+        if: steps.version.outputs.skip != 'true' && vars.CRATES_PUBLISH == 'true' && env.CARGO_REGISTRY_TOKEN == ''
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates.outputs.token || secrets.CARGO_REGISTRY_TOKEN }}
         if: steps.version.outputs.skip != 'true' && env.CARGO_REGISTRY_TOKEN != ''
         working-directory: packages/crate/advik
         run: cargo publish --allow-dirty --no-verify
