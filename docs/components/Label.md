@@ -130,11 +130,11 @@ Flow {
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <WrapPanel ItemSpacing="8" LineSpacing="8">
     <pm:Label Text="Draft" />
-    <pm:Label Text="New" Tone="accent" />
-    <pm:Label Text="Merged" Tone="success" />
-    <pm:Label Text="Pending" Tone="attention" />
-    <pm:Label Text="Failed" Tone="danger" />
-    <pm:Label Text="Closed" Tone="done" />
+    <pm:Label Text="New" Tone="Accent" />
+    <pm:Label Text="Merged" Tone="Success" />
+    <pm:Label Text="Pending" Tone="Attention" />
+    <pm:Label Text="Failed" Tone="Danger" />
+    <pm:Label Text="Closed" Tone="Done" />
   </WrapPanel>
 </UserControl>
 ```
@@ -144,17 +144,17 @@ Flow {
 <img src="../screenshots/slint/Label-blanc.png" width="400" alt="Label, Slint, Blanc"> <img src="../screenshots/slint/Label-noir.png" width="400" alt="Label, Slint, Noir">
 
 ```slint
-import { Label } from "purrimer-components.slint";
+import { Label, LabelTone } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     spacing: 8px;
     alignment: start;
     Label { text: "Draft"; }
-    Label { text: "New"; tone: "accent"; }
-    Label { text: "Merged"; tone: "success"; }
-    Label { text: "Pending"; tone: "attention"; }
-    Label { text: "Failed"; tone: "danger"; }
-    Label { text: "Closed"; tone: "done"; }
+    Label { text: "New"; tone: LabelTone.accent; }
+    Label { text: "Merged"; tone: LabelTone.success; }
+    Label { text: "Pending"; tone: LabelTone.attention; }
+    Label { text: "Failed"; tone: LabelTone.danger; }
+    Label { text: "Closed"; tone: LabelTone.done; }
 }
 ```
 

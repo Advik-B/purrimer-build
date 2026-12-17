@@ -12,7 +12,7 @@ A playful moment, with a sleepy scope inside it: the closest scope wins.
 
 | Prop | Type | Default | Values | Description |
 | --- | --- | --- | --- | --- |
-| `kind` | enum | `"sleepy"` | `sleepy`, `playful` | sleepy or playful. The closest scope wins, so a sleepy scope inside a playful one is calm again. |
+| `kind` | enum | `"sleepy"` | ``, `sleepy`, `playful` | sleepy or playful; empty follows the outer scope. The closest scope wins, so a sleepy scope inside a playful one is calm again. |
 | `reduce` | bool | `false` |  | An in-app reduced motion setting for everything inside: playful plays as sleepy, and sleepy only fades. |
 | `contents` | bool | `true` |  | Web: renders display: contents and adds no box, unless a class or style is given. Pass false to keep a box. |
 
@@ -105,6 +105,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Card, Motion, MotionScope
+from purrimer_qt.enums import MotionKind
 from PySide6.QtWidgets import QLabel, QWidget
 
 
@@ -117,13 +118,13 @@ def card(title: str, text: str) -> Card:
 
 
 def example() -> QWidget:
-    playful = MotionScope("playful")
+    playful = MotionScope(MotionKind.PLAYFUL)
     playful.body.setSpacing(12)
     merged = Motion("pounce")
     merged.add_widget(card("Pull request merged", "All checks passed. Enjoy the quiet."))
     playful.add_widget(merged)
     # The closest scope wins: this one is calm again.
-    sleepy = MotionScope("sleepy")
+    sleepy = MotionScope(MotionKind.SLEEPY)
     billing = Motion("rise", index=1)
     billing.add_widget(card("Billing stays sleepy", "Settings and errors never bounce."))
     sleepy.add_widget(billing)
@@ -176,7 +177,7 @@ MotionScope {
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
-  <pm:MotionScope Kind="playful">
+  <pm:MotionScope Kind="Playful">
     <StackPanel Spacing="12">
       <pm:Motion MotionName="pounce">
         <pm:Card Title="Pull request merged">
@@ -184,7 +185,7 @@ MotionScope {
         </pm:Card>
       </pm:Motion>
       <!-- The closest scope wins: this one is calm again. -->
-      <pm:MotionScope Kind="sleepy">
+      <pm:MotionScope Kind="Sleepy">
         <pm:Motion MotionName="rise" Index="1">
           <pm:Card Title="Billing stays sleepy">
             <TextBlock Text="Settings and errors never bounce." TextWrapping="Wrap" />
@@ -201,7 +202,7 @@ MotionScope {
 <img src="../screenshots/slint/MotionScope-blanc.png" width="360" alt="MotionScope, Slint, Blanc"> <img src="../screenshots/slint/MotionScope-noir.png" width="360" alt="MotionScope, Slint, Noir">
 
 ```slint
-import { Card, Motion, MotionScope, Purrimer } from "purrimer-components.slint";
+import { Card, Motion, MotionKind, MotionScope, Purrimer } from "purrimer-components.slint";
 
 component Note inherits Text {
     wrap: word-wrap;
@@ -212,7 +213,7 @@ export component Example inherits VerticalLayout {
     alignment: start;
     // Slint cannot pass a scope down by itself, so each Motion binds its kind to the closest scope's.
     playful := MotionScope {
-        kind: "playful";
+        kind: MotionKind.playful;
         VerticalLayout {
             spacing: 12px;
             Motion {
@@ -221,7 +222,7 @@ export component Example inherits VerticalLayout {
                 Card { title: "Pull request merged"; Note { text: "All checks passed. Enjoy the quiet."; } }
             }
             sleepy := MotionScope {
-                kind: "sleepy";
+                kind: MotionKind.sleepy;
                 Motion {
                     name: "rise";
                     index: 1;

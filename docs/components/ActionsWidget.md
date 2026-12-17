@@ -102,6 +102,7 @@ export default function Example() {
 ```python
 from purrimer_qt.components import ActionsWidget
 from purrimer_qt.components.actions_widget import WidgetAction
+from purrimer_qt.enums import WidgetSize
 from PySide6.QtWidgets import QGridLayout, QWidget
 
 ACTIONS = [
@@ -121,7 +122,9 @@ def example() -> QWidget:
     shortcuts = ActionsWidget(ACTIONS, accessible_name="Notes shortcuts")
     shortcuts.triggered.connect(lambda index: print("run", ACTIONS[index].label))
     grid.addWidget(shortcuts, 0, 0)
-    grid.addWidget(ActionsWidget(ACTIONS, size="medium", tone="tinted", title="Notes", icon="pencil"), 1, 0, 1, 2)
+    grid.addWidget(
+        ActionsWidget(ACTIONS, size=WidgetSize.MEDIUM, tone="tinted", title="Notes", icon="pencil"), 1, 0, 1, 2
+    )
     grid.setRowStretch(2, 1)
     grid.setColumnStretch(2, 1)
     return home
@@ -176,7 +179,7 @@ Column {
         <pm:WidgetAction IconName="bell" Label="Reminder" />
       </pm:ActionsWidget.Actions>
     </pm:ActionsWidget>
-    <pm:ActionsWidget Size="medium" Tone="tinted" Title="Notes" IconName="pencil">
+    <pm:ActionsWidget Size="Medium" Tone="Tinted" Title="Notes" IconName="pencil">
       <pm:ActionsWidget.Actions>
         <pm:WidgetAction IconName="plus" Label="New note" />
         <pm:WidgetAction IconName="search" Label="Search" />
@@ -193,7 +196,7 @@ Column {
 <img src="../screenshots/slint/ActionsWidget-blanc.png" width="370" alt="ActionsWidget, Slint, Blanc"> <img src="../screenshots/slint/ActionsWidget-noir.png" width="370" alt="ActionsWidget, Slint, Noir">
 
 ```slint
-import { ActionsWidget, WidgetAction, PurrimerIcons } from "purrimer-components.slint";
+import { ActionsWidget, PurrimerIcons, WidgetAction, WidgetSize, WidgetTone } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     property <[WidgetAction]> actions: [
@@ -215,8 +218,8 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         ActionsWidget {
-            size: "medium";
-            tone: "tinted";
+            size: WidgetSize.medium;
+            tone: WidgetTone.tinted;
             title: "Notes";
             icon: PurrimerIcons.pencil-16;
             actions: root.actions;

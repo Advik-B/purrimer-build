@@ -138,7 +138,7 @@ Timeline {
 <img src="../screenshots/slint/Timeline-blanc.png" width="400" alt="Timeline, Slint, Blanc"> <img src="../screenshots/slint/Timeline-noir.png" width="400" alt="Timeline, Slint, Noir">
 
 ```slint
-import { Timeline, PurrimerIcons } from "purrimer-components.slint";
+import { PurrimerIcons, Timeline } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;

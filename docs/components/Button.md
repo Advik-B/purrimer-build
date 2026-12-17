@@ -113,6 +113,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Button
+from purrimer_qt.enums import ButtonSize, ButtonVariant
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
@@ -125,11 +126,11 @@ def example() -> QWidget:
 
     variants = QHBoxLayout()
     variants.setSpacing(8)
-    save = Button("Save", "primary", leading_icon="check")
+    save = Button("Save", ButtonVariant.PRIMARY, leading_icon="check")
     save.clicked.connect(lambda: print("saved"))
     variants.addWidget(save)
     variants.addWidget(Button("Cancel"))
-    variants.addWidget(Button("Delete", "danger"))
+    variants.addWidget(Button("Delete", ButtonVariant.DANGER))
     disabled = Button("Disabled")
     disabled.setEnabled(False)
     variants.addWidget(disabled)
@@ -139,9 +140,9 @@ def example() -> QWidget:
     sizes = QHBoxLayout()
     sizes.setSpacing(8)
     sizes.setAlignment(Qt.AlignmentFlag.AlignVCenter)
-    sizes.addWidget(Button("Small", size="small"))
+    sizes.addWidget(Button("Small", size=ButtonSize.SMALL))
     sizes.addWidget(Button("Medium"))
-    sizes.addWidget(Button("Large", size="large"))
+    sizes.addWidget(Button("Large", size=ButtonSize.LARGE))
     sizes.addStretch()
     layout.addLayout(sizes)
     return column
@@ -201,7 +202,7 @@ Column {
 <img src="../screenshots/slint/Button-blanc.png" width="400" alt="Button, Slint, Blanc"> <img src="../screenshots/slint/Button-noir.png" width="400" alt="Button, Slint, Noir">
 
 ```slint
-import { Button, PurrimerIcons } from "purrimer-components.slint";
+import { Button, ButtonSize, ButtonVariant, PurrimerIcons } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 12px;
@@ -209,17 +210,17 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         spacing: 8px;
         alignment: start;
-        Button { text: "Save"; variant: "primary"; leading-icon: PurrimerIcons.check-16; clicked => { debug("saved"); } }
+        Button { text: "Save"; variant: ButtonVariant.primary; leading-icon: PurrimerIcons.check-16; clicked => { debug("saved"); } }
         Button { text: "Cancel"; }
-        Button { text: "Delete"; variant: "danger"; }
+        Button { text: "Delete"; variant: ButtonVariant.danger; }
         Button { text: "Disabled"; enabled: false; }
     }
     HorizontalLayout {
         spacing: 8px;
         alignment: start;
-        Button { text: "Small"; size: "small"; y: 6px; }
+        Button { text: "Small"; size: ButtonSize.small; y: 6px; }
         Button { text: "Medium"; y: 4px; }
-        Button { text: "Large"; size: "large"; }
+        Button { text: "Large"; size: ButtonSize.large; }
     }
 }
 ```

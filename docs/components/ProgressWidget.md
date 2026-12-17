@@ -171,6 +171,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import ProgressWidget
+from purrimer_qt.enums import ProgressWidgetDisplay
 from PySide6.QtWidgets import QGridLayout, QWidget
 
 
@@ -221,7 +222,7 @@ def example() -> QWidget:
             label="of 50 GB used",
             caption="Photos take the most space.",
             value_text="38 GB",
-            display="bar",
+            display=ProgressWidgetDisplay.BAR,
             size="medium",
             title="Storage",
             icon="database",
@@ -305,12 +306,12 @@ Column {
   <StackPanel Spacing="16">
     <StackPanel Orientation="Horizontal" Spacing="22">
       <pm:ProgressWidget Title="Backup" IconName="database" Value="64" Label="Photos" IsInteractive="True" />
-      <pm:ProgressWidget Tone="accent" Title="Reading" IconName="repo" Value="182" Max="240" ValueText="76%"
+      <pm:ProgressWidget Tone="Accent" Title="Reading" IconName="repo" Value="182" Max="240" ValueText="76%"
                          Label="58 pages left" IsInteractive="True" />
     </StackPanel>
-    <pm:ProgressWidget Size="medium" Title="Release 2.4" IconName="package" Value="7" Max="9" ValueText="7/9"
+    <pm:ProgressWidget Size="Medium" Title="Release 2.4" IconName="package" Value="7" Max="9" ValueText="7/9"
                        Label="Tasks done" Caption="Two reviews left before Friday." IsInteractive="True" />
-    <pm:ProgressWidget Size="medium" Display="bar" Title="Storage" IconName="database" Value="38" Max="50"
+    <pm:ProgressWidget Size="Medium" Display="Bar" Title="Storage" IconName="database" Value="38" Max="50"
                        ValueText="38 GB" Label="of 50 GB used" Caption="Photos take the most space." IsInteractive="True" />
   </StackPanel>
 </UserControl>
@@ -321,7 +322,7 @@ Column {
 <img src="../screenshots/slint/ProgressWidget-blanc.png" width="370" alt="ProgressWidget, Slint, Blanc"> <img src="../screenshots/slint/ProgressWidget-noir.png" width="370" alt="ProgressWidget, Slint, Noir">
 
 ```slint
-import { ProgressWidget, PurrimerIcons } from "purrimer-components.slint";
+import { ProgressWidget, ProgressWidgetDisplay, PurrimerIcons, WidgetSize, WidgetTone } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 16px;
@@ -338,7 +339,7 @@ export component Example inherits VerticalLayout {
             clicked => { debug("open backup"); }
         }
         ProgressWidget {
-            tone: "accent";
+            tone: WidgetTone.accent;
             title: "Reading";
             icon: PurrimerIcons.repo-16;
             value: 182;
@@ -351,7 +352,7 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         ProgressWidget {
-            size: "medium";
+            size: WidgetSize.medium;
             title: "Release 2.4";
             icon: PurrimerIcons.package-16;
             value: 7;
@@ -365,8 +366,8 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         ProgressWidget {
-            size: "medium";
-            display: "bar";
+            size: WidgetSize.medium;
+            display: ProgressWidgetDisplay.bar;
             title: "Storage";
             icon: PurrimerIcons.database-16;
             value: 38;

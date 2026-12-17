@@ -71,6 +71,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Frame
+from purrimer_qt.enums import FrameShadow, FrameShape
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 
@@ -79,11 +80,11 @@ def example() -> QWidget:
     layout = QVBoxLayout(page)
     layout.setContentsMargins(4, 4, 4, 4)
     layout.setSpacing(12)
-    raised = Frame(shadow="raised")
+    raised = Frame(shadow=FrameShadow.RAISED)
     raised.body.addWidget(QLabel("Raised panel"))
     layout.addWidget(raised)
-    layout.addWidget(Frame("hLine"))
-    sunken = Frame("panel", "sunken")
+    layout.addWidget(Frame(FrameShape.H_LINE))
+    sunken = Frame(FrameShape.PANEL, FrameShadow.SUNKEN)
     sunken.body.addWidget(QLabel("Sunken well"))
     layout.addWidget(sunken)
     layout.addStretch()
@@ -124,11 +125,11 @@ Column {
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
-    <pm:Frame Shadow="raised">
+    <pm:Frame Shadow="Raised">
       <TextBlock Text="Raised panel" />
     </pm:Frame>
-    <pm:Frame Shape="hLine" />
-    <pm:Frame Shape="panel" Shadow="sunken">
+    <pm:Frame Shape="HLine" />
+    <pm:Frame Shape="Panel" Shadow="Sunken">
       <TextBlock Text="Sunken well" />
     </pm:Frame>
   </StackPanel>
@@ -140,19 +141,19 @@ Column {
 <img src="../screenshots/slint/Frame-blanc.png" width="360" alt="Frame, Slint, Blanc"> <img src="../screenshots/slint/Frame-noir.png" width="360" alt="Frame, Slint, Noir">
 
 ```slint
-import { Frame, Purrimer } from "purrimer-components.slint";
+import { Frame, FrameShadow, FrameShape, Purrimer } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;
     spacing: 12px;
     Frame {
-        shadow: "raised";
+        shadow: FrameShadow.raised;
         Text { text: "Raised panel"; color: Purrimer.fg-color-default; }
     }
-    Frame { shape: "hLine"; }
+    Frame { shape: FrameShape.h-line; }
     Frame {
-        shape: "panel";
-        shadow: "sunken";
+        shape: FrameShape.panel;
+        shadow: FrameShadow.sunken;
         Text { text: "Sunken well"; color: Purrimer.fg-color-default; }
     }
 }

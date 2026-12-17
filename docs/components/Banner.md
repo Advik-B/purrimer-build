@@ -102,6 +102,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Banner
+from purrimer_qt.enums import BannerTone
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 
@@ -110,10 +111,10 @@ def example() -> QWidget:
     layout = QVBoxLayout(column)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(12)
-    deployed = Banner("success", "Deployed", "Version 2.4 is live for everyone.", dismissible=True)
+    deployed = Banner(BannerTone.SUCCESS, "Deployed", "Version 2.4 is live for everyone.", dismissible=True)
     deployed.dismissed.connect(deployed.hide)
     layout.addWidget(deployed)
-    layout.addWidget(Banner("danger", text="The build failed on two checks."))
+    layout.addWidget(Banner(BannerTone.DANGER, text="The build failed on two checks."))
     return column
 ```
 
@@ -147,8 +148,8 @@ Column {
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
-    <pm:Banner Tone="success" Title="Deployed" Text="Version 2.4 is live for everyone." IsDismissible="True" />
-    <pm:Banner Tone="danger" Text="The build failed on two checks." />
+    <pm:Banner Tone="Success" Title="Deployed" Text="Version 2.4 is live for everyone." IsDismissible="True" />
+    <pm:Banner Tone="Danger" Text="The build failed on two checks." />
   </StackPanel>
 </UserControl>
 ```
@@ -158,20 +159,20 @@ Column {
 <img src="../screenshots/slint/Banner-blanc.png" width="400" alt="Banner, Slint, Blanc"> <img src="../screenshots/slint/Banner-noir.png" width="400" alt="Banner, Slint, Noir">
 
 ```slint
-import { Banner } from "purrimer-components.slint";
+import { Banner, BannerTone } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     in-out property <bool> shown: true;
     spacing: 12px;
     alignment: start;
     if shown: Banner {
-        tone: "success";
+        tone: BannerTone.success;
         title: "Deployed";
         text: "Version 2.4 is live for everyone.";
         dismissible: true;
         dismissed => { shown = false; }
     }
-    Banner { tone: "danger"; text: "The build failed on two checks."; }
+    Banner { tone: BannerTone.danger; text: "The build failed on two checks."; }
 }
 ```
 

@@ -192,7 +192,7 @@ Column {
 <img src="../screenshots/slint/TextField-blanc.png" width="360" alt="TextField, Slint, Blanc"> <img src="../screenshots/slint/TextField-noir.png" width="360" alt="TextField, Slint, Noir">
 
 ```slint
-import { TextField, PurrimerIcons } from "purrimer-components.slint";
+import { PurrimerIcons, TextField } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 16px;

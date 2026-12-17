@@ -180,6 +180,7 @@ export default function Example() {
 ```python
 from purrimer_qt.components import AppBar, ListItem, MobileNavigator, MobileScreen
 from purrimer_qt.components.mobile_navigator import NavTab
+from purrimer_qt.enums import MobileScreenSurface
 from PySide6.QtWidgets import QLabel, QWidget
 
 THREADS = [
@@ -210,7 +211,7 @@ def thread(nav: MobileNavigator, params: object) -> QWidget:
 
 
 def settings(_nav: MobileNavigator, _params: object) -> QWidget:
-    screen = MobileScreen(app_bar=AppBar("Settings", large=True), surface="inset")
+    screen = MobileScreen(app_bar=AppBar("Settings", large=True), surface=MobileScreenSurface.INSET)
     screen.body.addWidget(ListItem("Notifications", icon="bell", trailing="On", chevron=True))
     return screen
 
@@ -338,7 +339,7 @@ MobileNavigator {
       </pm:MobileNavigatorScreen>
       <pm:MobileNavigatorScreen Name="settings">
         <DataTemplate x:DataType="pm:MobileNavigatorContext">
-          <pm:MobileScreen Surface="inset">
+          <pm:MobileScreen Surface="Inset">
             <pm:MobileScreen.AppBar>
               <pm:AppBar Title="Settings" IsLarge="True" />
             </pm:MobileScreen.AppBar>
@@ -356,7 +357,7 @@ MobileNavigator {
 <img src="../screenshots/slint/MobileNavigator-blanc.png" width="390" alt="MobileNavigator, Slint, Blanc"> <img src="../screenshots/slint/MobileNavigator-noir.png" width="390" alt="MobileNavigator, Slint, Noir">
 
 ```slint
-import { ListItem, MobileNavigator, MobileScreen, NavScreen, PurrimerIcons, PurrimerNavigator, Purrimer } from "purrimer-components.slint";
+import { ListItem, MobileNavigator, MobileScreen, MobileScreenSurface, NavScreen, Purrimer, PurrimerIcons, PurrimerNavigator } from "purrimer-components.slint";
 
 export component Example inherits Rectangle {
     // Screens read their params from the app: here, the thread that was opened.
@@ -393,7 +394,7 @@ export component Example inherits Rectangle {
             MobileScreen {
                 title: "Settings";
                 large: true;
-                surface: "inset";
+                surface: MobileScreenSurface.inset;
                 ListItem { icon: PurrimerIcons.bell-16; headline: "Notifications"; trailing: "On"; chevron: true; }
             }
         }

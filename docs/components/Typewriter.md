@@ -64,11 +64,12 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Typewriter
+from purrimer_qt.enums import TypewriterCaret
 from PySide6.QtWidgets import QWidget
 
 
 def example() -> QWidget:
-    return Typewriter("Good morning. Ready when you are.", caret="always", text_style="text-body-large")
+    return Typewriter("Good morning. Ready when you are.", caret=TypewriterCaret.ALWAYS, text_style="text-body-large")
 ```
 
 ### Qt Quick
@@ -93,7 +94,7 @@ Typewriter {
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
-  <pm:Typewriter Text="Good morning. Ready when you are." Caret="always"
+  <pm:Typewriter Text="Good morning. Ready when you are." Caret="Always"
                  FontSize="{StaticResource PmTextBodyLargeFontSize}" LineHeight="{StaticResource PmTextBodyLargeLineHeight}" />
 </UserControl>
 ```
@@ -103,14 +104,14 @@ Typewriter {
 <img src="../screenshots/slint/Typewriter-blanc.png" width="360" alt="Typewriter, Slint, Blanc"> <img src="../screenshots/slint/Typewriter-noir.png" width="360" alt="Typewriter, Slint, Noir">
 
 ```slint
-import { Purrimer, Typewriter } from "purrimer-components.slint";
+import { Purrimer, Typewriter, TypewriterCaret } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;
     Typewriter {
         text: "Good morning. Ready when you are.";
         parts: ["G", "o", "o", "d", " ", "m", "o", "r", "n", "i", "n", "g", ".", " ", "R", "e", "a", "d", "y", " ", "w", "h", "e", "n", " ", "y", "o", "u", " ", "a", "r", "e", "."];
-        caret: "always";
+        caret: TypewriterCaret.always;
         font-size: Purrimer.text-body-large.font-size;
     }
 }

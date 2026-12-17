@@ -14,7 +14,7 @@ Mobile · [All components](README.md)
 | `title` | string |  |  | Sheet title. |
 | `description` | string |  |  | A line under the title in fgColor-muted. |
 | `icon` | icon |  |  | An Octicon in a 32px tile before the title. |
-| `tone` | enum | `"accent"` | `accent`, `info`, `success`, `attention`, `danger`, `neutral` | Colours the icon tile. |
+| `tone` | enum |  | ``, `accent`, `info`, `success`, `attention`, `danger`, `neutral` | Colours the icon tile; empty picks the named icon's tone, or accent. |
 | `size` | enum | `"auto"` | `auto`, `half`, `full` | auto fits the content; half and full set the height. |
 | `dismissible` | bool | `true` |  | Dragging, the scrim and Escape close the sheet. Off, only an action closes it. |
 | `grabber` | bool | `true` |  | Shows the drag handle. |
@@ -107,6 +107,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import BottomSheet, Button
+from purrimer_qt.enums import ButtonVariant
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
@@ -123,7 +124,7 @@ def example() -> QWidget:
     note = QLabel("Anyone with the link can view this photo.")
     note.setWordWrap(True)
     sheet.body.addWidget(note)
-    copy = Button("Copy link", "primary", block=True)
+    copy = Button("Copy link", ButtonVariant.PRIMARY, block=True)
     copy.clicked.connect(sheet.close_sheet)
     sheet.add_action(copy)
     QTimer.singleShot(0, sheet.open)  # open once the screen is shown and has its size
@@ -194,7 +195,7 @@ Item {
 <img src="../screenshots/slint/BottomSheet-blanc.png" width="360" alt="BottomSheet, Slint, Blanc"> <img src="../screenshots/slint/BottomSheet-noir.png" width="360" alt="BottomSheet, Slint, Noir">
 
 ```slint
-import { BottomSheet, Purrimer } from "purrimer-components.slint";
+import { BottomSheet, ButtonVariant, Purrimer } from "purrimer-components.slint";
 
 // The sheet draws over its parent: put it last in an element that covers the screen.
 export component Example inherits Rectangle {
@@ -209,7 +210,7 @@ export component Example inherits Rectangle {
         open: true;
         title: "Share";
         description: "Photo.jpg, 2.4 MB";
-        actions: [{ label: "Copy link", variant: "primary" }];
+        actions: [{ label: "Copy link", variant: ButtonVariant.primary }];
         action(index) => { sheet.close(); }
         Text {
             text: "Anyone with the link can view this photo.";

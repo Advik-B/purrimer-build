@@ -167,7 +167,7 @@ Item {
 <img src="../screenshots/slint/AlertSheet-blanc.png" width="390" alt="AlertSheet, Slint, Blanc"> <img src="../screenshots/slint/AlertSheet-noir.png" width="390" alt="AlertSheet, Slint, Noir">
 
 ```slint
-import { AlertSheet, PurrimerIcons } from "purrimer-components.slint";
+import { AlertSheet, ButtonVariant, PurrimerIcons, SheetTone } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;
@@ -175,10 +175,10 @@ export component Example inherits VerticalLayout {
     AlertSheet {
         inline: true;
         icon: PurrimerIcons.stop-16;
-        tone: "danger";
+        tone: SheetTone.danger;
         title: "Delete 3 photos?";
         message: "They stay in Recently deleted for 30 days, then they are gone for good.";
-        actions: [{ label: "Cancel" }, { label: "Delete", variant: "danger" }];
+        actions: [{ label: "Cancel" }, { label: "Delete", variant: ButtonVariant.danger }];
     }
 }
 ```

@@ -132,7 +132,7 @@ Row {
     <TextBlock Text="Pull requests" Margin="10,0,0,0" VerticalAlignment="Center" />
     <pm:CounterLabel Text="1.2k" />
     <TextBlock Text="Review" Margin="10,0,0,0" VerticalAlignment="Center" />
-    <pm:CounterLabel Text="3" Variant="primary" />
+    <pm:CounterLabel Text="3" Variant="Primary" />
   </StackPanel>
 </UserControl>
 ```
@@ -142,12 +142,12 @@ Row {
 <img src="../screenshots/slint/CounterLabel-blanc.png" width="360" alt="CounterLabel, Slint, Blanc"> <img src="../screenshots/slint/CounterLabel-noir.png" width="360" alt="CounterLabel, Slint, Noir">
 
 ```slint
-import { CounterLabel, Purrimer } from "purrimer-components.slint";
+import { CounterLabel, CounterLabelVariant, Purrimer } from "purrimer-components.slint";
 
 component Count inherits HorizontalLayout {
     in property <string> label;
     in property <string> count;
-    in property <string> variant: "secondary";
+    in property <CounterLabelVariant> variant: CounterLabelVariant.secondary;
     spacing: 6px;
     Text { text: root.label; color: Purrimer.fg-color-default; font-size: 14px; vertical-alignment: center; }
     CounterLabel { text: root.count; variant: root.variant; y: (parent.height - self.height) / 2; }
@@ -158,7 +158,7 @@ export component Example inherits HorizontalLayout {
     alignment: start;
     Count { label: "Issues"; count: "12"; }
     Count { label: "Pull requests"; count: "1.2k"; }
-    Count { label: "Review"; count: "3"; variant: "primary"; }
+    Count { label: "Review"; count: "3"; variant: CounterLabelVariant.primary; }
 }
 ```
 

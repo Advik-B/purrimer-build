@@ -129,6 +129,7 @@ export default function Example() {
 ```python
 from purrimer_qt.components import ListWidget
 from purrimer_qt.components.list_widget import ListWidgetItem
+from purrimer_qt.enums import WidgetSize
 from PySide6.QtWidgets import QGridLayout, QWidget
 
 
@@ -153,8 +154,12 @@ def example() -> QWidget:
     today.clicked.connect(lambda: print("open today"))
     grid.addWidget(today, 0, 0, 1, 2)
     errands = [ListWidgetItem("Cat food", done=True), ListWidgetItem("Train pass"), ListWidgetItem("Post office")]
-    grid.addWidget(ListWidget(errands, size="small", title="Errands", icon="list-unordered", interactive=True), 1, 0)
-    inbox = ListWidget([], empty_text="All caught up.", size="small", title="Inbox", icon="bell", interactive=True)
+    grid.addWidget(
+        ListWidget(errands, size=WidgetSize.SMALL, title="Errands", icon="list-unordered", interactive=True), 1, 0
+    )
+    inbox = ListWidget(
+        [], empty_text="All caught up.", size=WidgetSize.SMALL, title="Inbox", icon="bell", interactive=True
+    )
     grid.addWidget(inbox, 1, 1)
     grid.setRowStretch(2, 1)
     grid.setColumnStretch(2, 1)
@@ -224,14 +229,14 @@ Column {
       </pm:ListWidget.Items>
     </pm:ListWidget>
     <StackPanel Orientation="Horizontal" Spacing="22">
-      <pm:ListWidget Size="small" Title="Errands" IconName="list-unordered" IsInteractive="True">
+      <pm:ListWidget Size="Small" Title="Errands" IconName="list-unordered" IsInteractive="True">
         <pm:ListWidget.Items>
           <pm:ListWidgetItem Label="Cat food" IsDone="True" />
           <pm:ListWidgetItem Label="Train pass" />
           <pm:ListWidgetItem Label="Post office" />
         </pm:ListWidget.Items>
       </pm:ListWidget>
-      <pm:ListWidget Size="small" Title="Inbox" IconName="bell" EmptyText="All caught up." IsInteractive="True" />
+      <pm:ListWidget Size="Small" Title="Inbox" IconName="bell" EmptyText="All caught up." IsInteractive="True" />
     </StackPanel>
   </StackPanel>
 </UserControl>
@@ -242,7 +247,7 @@ Column {
 <img src="../screenshots/slint/ListWidget-blanc.png" width="370" alt="ListWidget, Slint, Blanc"> <img src="../screenshots/slint/ListWidget-noir.png" width="370" alt="ListWidget, Slint, Noir">
 
 ```slint
-import { ListWidget, PurrimerIcons } from "purrimer-components.slint";
+import { ListWidget, PurrimerIcons, WidgetSize } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 16px;
@@ -267,14 +272,14 @@ export component Example inherits VerticalLayout {
         spacing: 22px;
         alignment: start;
         ListWidget {
-            size: "small";
+            size: WidgetSize.small;
             title: "Errands";
             icon: PurrimerIcons.list-unordered-16;
             interactive: true;
             items: [{ label: "Cat food", done: true }, { label: "Train pass" }, { label: "Post office" }];
         }
         ListWidget {
-            size: "small";
+            size: WidgetSize.small;
             title: "Inbox";
             icon: PurrimerIcons.bell-16;
             interactive: true;

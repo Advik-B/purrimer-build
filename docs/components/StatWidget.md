@@ -235,10 +235,10 @@ Column {
     <StackPanel Orientation="Horizontal" Spacing="22">
       <pm:StatWidget Title="Reviews" IconName="git-pull-request" Label="Waiting on you" Value="3"
                      Caption="Oldest: 2 hours" IsInteractive="True" />
-      <pm:StatWidget Tone="accent" Title="Focus" IconName="clock" Label="Today" Value="4.5" Unit="h"
+      <pm:StatWidget Tone="Accent" Title="Focus" IconName="clock" Label="Today" Value="4.5" Unit="h"
                      DeltaValue="40 min" DeltaTrend="up" IsInteractive="True" />
     </StackPanel>
-    <pm:StatWidget Size="medium" Title="Build time" IconName="terminal" Label="Median this week" Value="48" Unit="s"
+    <pm:StatWidget Size="Medium" Title="Build time" IconName="terminal" Label="Median this week" Value="48" Unit="s"
                    DeltaValue="12%" DeltaTrend="down" DeltaTone="success"
                    Sparkline="72 68 70 61 58 55 52 50 49 48" IsInteractive="True" />
   </StackPanel>
@@ -250,7 +250,7 @@ Column {
 <img src="../screenshots/slint/StatWidget-blanc.png" width="370" alt="StatWidget, Slint, Blanc"> <img src="../screenshots/slint/StatWidget-noir.png" width="370" alt="StatWidget, Slint, Noir">
 
 ```slint
-import { StatWidget, PurrimerIcons } from "purrimer-components.slint";
+import { PurrimerIcons, StatWidget, WidgetSize, WidgetTone } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 16px;
@@ -268,7 +268,7 @@ export component Example inherits VerticalLayout {
             clicked => { debug("open reviews"); }
         }
         StatWidget {
-            tone: "accent";
+            tone: WidgetTone.accent;
             title: "Focus";
             icon: PurrimerIcons.clock-16;
             label: "Today";
@@ -281,7 +281,7 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         StatWidget {
-            size: "medium";
+            size: WidgetSize.medium;
             title: "Build time";
             icon: PurrimerIcons.terminal-16;
             label: "Median this week";

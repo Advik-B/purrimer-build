@@ -80,6 +80,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import IconButton
+from purrimer_qt.enums import IconButtonSize, IconButtonVariant
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
@@ -91,10 +92,10 @@ def example() -> QWidget:
     layout.setSpacing(8)
     layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
     layout.addWidget(IconButton("pencil", "Edit"))
-    layout.addWidget(IconButton("plus", "Add", "primary"))
-    layout.addWidget(IconButton("trash", "Delete", "danger"))
-    layout.addWidget(IconButton("kebab-horizontal", "More", "invisible"))
-    layout.addWidget(IconButton("x", "Close", size="small"))
+    layout.addWidget(IconButton("plus", "Add", IconButtonVariant.PRIMARY))
+    layout.addWidget(IconButton("trash", "Delete", IconButtonVariant.DANGER))
+    layout.addWidget(IconButton("kebab-horizontal", "More", IconButtonVariant.INVISIBLE))
+    layout.addWidget(IconButton("x", "Close", size=IconButtonSize.SMALL))
     layout.addStretch()
     return row
 ```
@@ -139,16 +140,16 @@ Row {
 <img src="../screenshots/slint/IconButton-blanc.png" width="360" alt="IconButton, Slint, Blanc"> <img src="../screenshots/slint/IconButton-noir.png" width="360" alt="IconButton, Slint, Noir">
 
 ```slint
-import { IconButton, PurrimerIcons } from "purrimer-components.slint";
+import { IconButton, IconButtonSize, IconButtonVariant, PurrimerIcons } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     spacing: 8px;
     alignment: start;
     IconButton { icon: PurrimerIcons.pencil-16; label: "Edit"; }
-    IconButton { icon: PurrimerIcons.plus-16; label: "Add"; variant: "primary"; }
-    IconButton { icon: PurrimerIcons.trash-16; label: "Delete"; variant: "danger"; }
-    IconButton { icon: PurrimerIcons.kebab-horizontal-16; label: "More"; variant: "invisible"; }
-    IconButton { icon: PurrimerIcons.x-16; label: "Close"; size: "small"; y: 4px; }
+    IconButton { icon: PurrimerIcons.plus-16; label: "Add"; variant: IconButtonVariant.primary; }
+    IconButton { icon: PurrimerIcons.trash-16; label: "Delete"; variant: IconButtonVariant.danger; }
+    IconButton { icon: PurrimerIcons.kebab-horizontal-16; label: "More"; variant: IconButtonVariant.invisible; }
+    IconButton { icon: PurrimerIcons.x-16; label: "Close"; size: IconButtonSize.small; y: 4px; }
 }
 ```
 

@@ -91,6 +91,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import ProgressBar
+from purrimer_qt.enums import ProgressBarTone
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 
@@ -101,8 +102,8 @@ def example() -> QWidget:
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(16)
     layout.addWidget(ProgressBar(40))
-    layout.addWidget(ProgressBar(75, "success"))
-    layout.addWidget(ProgressBar(95, "danger"))
+    layout.addWidget(ProgressBar(75, ProgressBarTone.SUCCESS))
+    layout.addWidget(ProgressBar(95, ProgressBarTone.DANGER))
     return column
 ```
 
@@ -144,15 +145,15 @@ Column {
 <img src="../screenshots/slint/ProgressBar-blanc.png" width="360" alt="ProgressBar, Slint, Blanc"> <img src="../screenshots/slint/ProgressBar-noir.png" width="360" alt="ProgressBar, Slint, Noir">
 
 ```slint
-import { ProgressBar } from "purrimer-components.slint";
+import { ProgressBar, ProgressBarTone } from "purrimer-components.slint";
 
 // Set indeterminate: true to sweep while the amount is unknown.
 export component Example inherits VerticalLayout {
     spacing: 16px;
     alignment: start;
     ProgressBar { value: 40; }
-    ProgressBar { value: 75; tone: "success"; }
-    ProgressBar { value: 95; tone: "danger"; }
+    ProgressBar { value: 75; tone: ProgressBarTone.success; }
+    ProgressBar { value: 95; tone: ProgressBarTone.danger; }
 }
 ```
 

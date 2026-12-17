@@ -73,6 +73,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import LoadingDots
+from purrimer_qt.enums import LoadingDotsVariant, MotionKind
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 
@@ -93,8 +94,8 @@ def example() -> QWidget:
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(12)
     layout.addWidget(row("Connecting", LoadingDots(), 8))
-    layout.addWidget(row("Mona is typing", LoadingDots("snooze"), 4))
-    layout.addWidget(row("Fetching treats", LoadingDots(kind="playful"), 8))
+    layout.addWidget(row("Mona is typing", LoadingDots(LoadingDotsVariant.SNOOZE), 4))
+    layout.addWidget(row("Fetching treats", LoadingDots(kind=MotionKind.PLAYFUL), 8))
     return column
 ```
 
@@ -140,11 +141,11 @@ Column {
     </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="4">
       <TextBlock Text="Mona is typing" VerticalAlignment="Center" />
-      <pm:LoadingDots Variant="snooze" />
+      <pm:LoadingDots Variant="Snooze" />
     </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="8">
       <TextBlock Text="Fetching treats" VerticalAlignment="Center" />
-      <pm:LoadingDots Kind="playful" />
+      <pm:LoadingDots Kind="Playful" />
     </StackPanel>
   </StackPanel>
 </UserControl>
@@ -155,13 +156,13 @@ Column {
 <img src="../screenshots/slint/LoadingDots-blanc.png" width="360" alt="LoadingDots, Slint, Blanc"> <img src="../screenshots/slint/LoadingDots-noir.png" width="360" alt="LoadingDots, Slint, Noir">
 
 ```slint
-import { LoadingDots, Purrimer } from "purrimer-components.slint";
+import { LoadingDots, LoadingDotsVariant, MotionKind, Purrimer } from "purrimer-components.slint";
 
 component Waiting inherits HorizontalLayout {
     in property <string> text;
-    in property <string> variant: "steps";
-    in property <string> kind: "sleepy";
-    spacing: root.variant == "snooze" ? 4px : 8px;
+    in property <LoadingDotsVariant> variant: LoadingDotsVariant.steps;
+    in property <MotionKind> kind: MotionKind.sleepy;
+    spacing: root.variant == LoadingDotsVariant.snooze ? 4px : 8px;
     alignment: start;
     Text { text: root.text; color: Purrimer.fg-color-default; vertical-alignment: center; }
     LoadingDots { variant: root.variant; kind: root.kind; y: (parent.height - self.height) / 2; }
@@ -171,8 +172,8 @@ export component Example inherits VerticalLayout {
     spacing: 12px;
     alignment: start;
     Waiting { text: "Connecting"; }
-    Waiting { text: "Mona is typing"; variant: "snooze"; }
-    Waiting { text: "Fetching treats"; kind: "playful"; }
+    Waiting { text: "Mona is typing"; variant: LoadingDotsVariant.snooze; }
+    Waiting { text: "Fetching treats"; kind: MotionKind.playful; }
 }
 ```
 

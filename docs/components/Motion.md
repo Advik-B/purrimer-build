@@ -13,7 +13,7 @@ Three cards that rise, pounce and bask in turn, each one stagger step after the 
 | Prop | Type | Default | Values | Description |
 | --- | --- | --- | --- | --- |
 | `name` | string | `"rise"` |  | Any catalog animation: an entrance (rise, pounce...), an exit, attention, feedback, ambient loop or choreography preset. |
-| `trigger` | enum | `"mount"` | `mount`, `inView`, `hover`, `manual` | mount plays once when shown; inView waits until scrolled into view; hover plays while hovered or focused; manual plays while play is true. |
+| `trigger` | enum | `"mount"` | `mount`, `inView`, `hover`, `manual`, `presence` | mount plays once when shown; inView waits until scrolled into view; hover plays while hovered or focused; manual plays while play is true; presence plays the entrance when shown and the exit before hiding (Presence and Swap use it). |
 | `play` | bool | `true` |  | With trigger manual: plays while true, and returns to rest when false. |
 | `replay` | int | `0` |  | Change it to play again (the web takes any value): an error counter is a good replay for hiss. |
 | `index` | int | `0` |  | Stagger position: the delay grows by the kind's stagger (90ms sleepy, 45ms playful) per step. |

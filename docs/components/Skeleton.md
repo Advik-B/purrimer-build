@@ -84,6 +84,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Skeleton
+from purrimer_qt.enums import SkeletonEffect, SkeletonVariant
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 
@@ -94,10 +95,10 @@ def example() -> QWidget:
     layout.setSpacing(16)
     row = QHBoxLayout()
     row.setSpacing(12)
-    row.addWidget(Skeleton("circle"))
+    row.addWidget(Skeleton(SkeletonVariant.CIRCLE))
     row.addWidget(Skeleton(lines=2), 1)
     layout.addLayout(row)
-    layout.addWidget(Skeleton("block", effect="snore"))
+    layout.addWidget(Skeleton(SkeletonVariant.BLOCK, effect=SkeletonEffect.SNORE))
     return column
 ```
 
@@ -131,10 +132,10 @@ Column {
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="16">
     <Grid ColumnDefinitions="Auto,*">
-      <pm:Skeleton Variant="circle" VerticalAlignment="Center" />
+      <pm:Skeleton Variant="Circle" VerticalAlignment="Center" />
       <pm:Skeleton Grid.Column="1" Lines="2" Margin="12,0,0,0" VerticalAlignment="Center" />
     </Grid>
-    <pm:Skeleton Variant="block" LoadingEffect="snore" />
+    <pm:Skeleton Variant="Block" LoadingEffect="Snore" />
   </StackPanel>
 </UserControl>
 ```
@@ -144,17 +145,17 @@ Column {
 <img src="../screenshots/slint/Skeleton-blanc.png" width="360" alt="Skeleton, Slint, Blanc"> <img src="../screenshots/slint/Skeleton-noir.png" width="360" alt="Skeleton, Slint, Noir">
 
 ```slint
-import { Skeleton } from "purrimer-components.slint";
+import { Skeleton, SkeletonEffect, SkeletonVariant } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 16px;
     alignment: start;
     HorizontalLayout {
         spacing: 12px;
-        Skeleton { variant: "circle"; }
+        Skeleton { variant: SkeletonVariant.circle; }
         Skeleton { lines: 2; y: (parent.height - self.height) / 2; }
     }
-    Skeleton { variant: "block"; effect: "snore"; }
+    Skeleton { variant: SkeletonVariant.block; effect: SkeletonEffect.snore; }
 }
 ```
 

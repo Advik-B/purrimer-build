@@ -76,6 +76,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import TextReveal
+from purrimer_qt.enums import TextRevealEffect
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 
@@ -85,7 +86,7 @@ def example() -> QWidget:
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(12)
     layout.addWidget(TextReveal("All caught up today."))
-    layout.addWidget(TextReveal("Branch ready", effect="tangle", text_style="text-title-medium"))
+    layout.addWidget(TextReveal("Branch ready", effect=TextRevealEffect.TANGLE, text_style="text-title-medium"))
     layout.addStretch()
     return column
 ```
@@ -114,7 +115,7 @@ Column {
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <pm:TextReveal Text="All caught up today." />
-    <pm:TextReveal Text="Branch ready" EffectName="tangle" FontSize="{StaticResource PmTextTitleMediumFontSize}" />
+    <pm:TextReveal Text="Branch ready" EffectName="Tangle" FontSize="{StaticResource PmTextTitleMediumFontSize}" />
   </StackPanel>
 </UserControl>
 ```
@@ -124,7 +125,7 @@ Column {
 <img src="../screenshots/slint/TextReveal-blanc.png" width="400" alt="TextReveal, Slint, Blanc"> <img src="../screenshots/slint/TextReveal-noir.png" width="400" alt="TextReveal, Slint, Noir">
 
 ```slint
-import { Purrimer, TextReveal } from "purrimer-components.slint";
+import { Purrimer, TextReveal, TextRevealBy, TextRevealEffect } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;
@@ -136,8 +137,8 @@ export component Example inherits VerticalLayout {
     TextReveal {
         text: "Branch ready";
         pieces: ["B", "r", "a", "n", "c", "h", " ", "r", "e", "a", "d", "y"];
-        by: "letter";
-        effect: "tangle";
+        by: TextRevealBy.letter;
+        effect: TextRevealEffect.tangle;
         font-size: Purrimer.text-title-medium.font-size;
     }
 }

@@ -175,7 +175,7 @@ Item {
 <img src="../screenshots/slint/ReorderList-blanc.png" width="390" alt="ReorderList, Slint, Blanc"> <img src="../screenshots/slint/ReorderList-noir.png" width="390" alt="ReorderList, Slint, Noir">
 
 ```slint
-import { ReorderList, PurrimerIcons } from "purrimer-components.slint";
+import { PurrimerIcons, ReorderList } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;

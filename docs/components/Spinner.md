@@ -75,6 +75,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Spinner
+from purrimer_qt.enums import MotionKind, SpinnerSize
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
@@ -84,10 +85,10 @@ def example() -> QWidget:
     layout = QHBoxLayout(row)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(24)
-    layout.addWidget(Spinner("small"), alignment=Qt.AlignmentFlag.AlignVCenter)
+    layout.addWidget(Spinner(SpinnerSize.SMALL), alignment=Qt.AlignmentFlag.AlignVCenter)
     layout.addWidget(Spinner(), alignment=Qt.AlignmentFlag.AlignVCenter)
-    layout.addWidget(Spinner("large", label="Loading the report"), alignment=Qt.AlignmentFlag.AlignVCenter)
-    layout.addWidget(Spinner(kind="playful"), alignment=Qt.AlignmentFlag.AlignVCenter)
+    layout.addWidget(Spinner(SpinnerSize.LARGE, label="Loading the report"), alignment=Qt.AlignmentFlag.AlignVCenter)
+    layout.addWidget(Spinner(kind=MotionKind.PLAYFUL), alignment=Qt.AlignmentFlag.AlignVCenter)
     layout.addStretch()
     return row
 ```
@@ -117,10 +118,10 @@ Row {
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="24">
-    <pm:Spinner Size="small" VerticalAlignment="Center" />
+    <pm:Spinner Size="Small" VerticalAlignment="Center" />
     <pm:Spinner VerticalAlignment="Center" />
-    <pm:Spinner Size="large" Label="Loading the report" />
-    <pm:Spinner Kind="playful" VerticalAlignment="Center" />
+    <pm:Spinner Size="Large" Label="Loading the report" />
+    <pm:Spinner Kind="Playful" VerticalAlignment="Center" />
   </StackPanel>
 </UserControl>
 ```
@@ -130,15 +131,15 @@ Row {
 <img src="../screenshots/slint/Spinner-blanc.png" width="360" alt="Spinner, Slint, Blanc"> <img src="../screenshots/slint/Spinner-noir.png" width="360" alt="Spinner, Slint, Noir">
 
 ```slint
-import { Spinner } from "purrimer-components.slint";
+import { MotionKind, Spinner, SpinnerSize } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     spacing: 24px;
     alignment: start;
-    Spinner { size: "small"; y: (parent.height - self.height) / 2; }
+    Spinner { size: SpinnerSize.small; y: (parent.height - self.height) / 2; }
     Spinner { y: (parent.height - self.height) / 2; }
-    Spinner { size: "large"; label: "Loading the report"; }
-    Spinner { kind: "playful"; y: (parent.height - self.height) / 2; }
+    Spinner { size: SpinnerSize.large; label: "Loading the report"; }
+    Spinner { kind: MotionKind.playful; y: (parent.height - self.height) / 2; }
 }
 ```
 

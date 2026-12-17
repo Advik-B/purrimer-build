@@ -92,11 +92,12 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Burst, Card, MotionScope
+from purrimer_qt.enums import MotionKind
 from PySide6.QtWidgets import QLabel, QWidget
 
 
 def example() -> QWidget:
-    scope = MotionScope("playful")
+    scope = MotionScope(MotionKind.PLAYFUL)
     burst = Burst()
     card = Card("Pull request merged")
     card.body.addWidget(QLabel("All checks passed."))
@@ -136,7 +137,7 @@ MotionScope {
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <!-- Bump Fire (or call Throw()) to burst. -->
-  <pm:MotionScope Kind="playful">
+  <pm:MotionScope Kind="Playful">
     <pm:Burst HorizontalAlignment="Stretch">
       <pm:Card Title="Pull request merged">
         <TextBlock Text="All checks passed." />
@@ -151,13 +152,13 @@ MotionScope {
 <img src="../screenshots/slint/Burst-blanc.png" width="360" alt="Burst, Slint, Blanc"> <img src="../screenshots/slint/Burst-noir.png" width="360" alt="Burst, Slint, Noir">
 
 ```slint
-import { Burst, Card, MotionScope, Purrimer } from "purrimer-components.slint";
+import { Burst, Card, MotionKind, MotionScope, Purrimer } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;
     in-out property <int> merged;
     scope := MotionScope {
-        kind: "playful";
+        kind: MotionKind.playful;
         Burst {
             fire: root.merged;
             kind: scope.kind;

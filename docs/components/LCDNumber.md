@@ -161,6 +161,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import LCDNumber
+from purrimer_qt.enums import LCDNumberMode
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 
@@ -170,7 +171,7 @@ def example() -> QWidget:
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(16)
     layout.addWidget(LCDNumber(1234, digit_count=4))
-    layout.addWidget(LCDNumber(255, digit_count=4, mode="hex"))
+    layout.addWidget(LCDNumber(255, digit_count=4, mode=LCDNumberMode.HEX))
     layout.addStretch()
     return row
 ```
@@ -209,7 +210,7 @@ Row {
 <img src="../screenshots/slint/LCDNumber-blanc.png" width="360" alt="LCDNumber, Slint, Blanc"> <img src="../screenshots/slint/LCDNumber-noir.png" width="360" alt="LCDNumber, Slint, Noir">
 
 ```slint
-import { LCDNumber } from "purrimer-components.slint";
+import { LCDNumber, LCDNumberMode } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     alignment: start;
@@ -220,7 +221,7 @@ export component Example inherits HorizontalLayout {
     }
     VerticalLayout {
         alignment: start;
-        LCDNumber { value: 255; digit-count: 4; mode: "hex"; label: "Level"; }
+        LCDNumber { value: 255; digit-count: 4; mode: LCDNumberMode.hex; label: "Level"; }
     }
 }
 ```

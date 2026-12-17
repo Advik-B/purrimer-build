@@ -161,6 +161,7 @@ export default function Example() {
 ```python
 from purrimer_qt.components import Slider
 from purrimer_qt.components.slider import SliderMark
+from purrimer_qt.enums import SliderTickPosition
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 
@@ -172,7 +173,7 @@ def example() -> QWidget:
     volume = Slider("Volume", 40, show_value=True, suffix="%")
     volume.valueChanged.connect(lambda value: print("volume", value))
     layout.addWidget(volume)
-    layout.addWidget(Slider("Zoom", 50, step=5, page_step=25, tick_position="below"))
+    layout.addWidget(Slider("Zoom", 50, step=5, page_step=25, tick_position=SliderTickPosition.BELOW))
     balance = Slider("Balance", 70)
     balance.setEnabled(False)
     layout.addWidget(balance)
@@ -232,7 +233,7 @@ Column {
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <pm:Slider Label="Volume" Value="40" ShowValue="True" Suffix="%" />
-    <pm:Slider Label="Zoom" Value="50" SmallChange="5" LargeChange="25" TickPosition="below" />
+    <pm:Slider Label="Zoom" Value="50" SmallChange="5" LargeChange="25" TickPosition="Below" />
     <pm:Slider Label="Balance" Value="70" IsEnabled="False" />
     <pm:Slider Label="Price" IsRange="True" Maximum="200" SmallChange="10" LowValue="40" HighValue="120"
                ShowValue="True" Suffix=" €" />
@@ -253,13 +254,13 @@ Column {
 <img src="../screenshots/slint/Slider-blanc.png" width="360" alt="Slider, Slint, Blanc"> <img src="../screenshots/slint/Slider-noir.png" width="360" alt="Slider, Slint, Noir">
 
 ```slint
-import { Slider, SliderMark } from "purrimer-components.slint";
+import { Slider, SliderMark, SliderTickPosition } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 12px;
     alignment: start;
     Slider { label: "Volume"; value: 40; show-value: true; suffix: "%"; changed(value) => { debug("volume", value); } }
-    Slider { label: "Zoom"; value: 50; step: 5; page-step: 25; tick-position: "below"; }
+    Slider { label: "Zoom"; value: 50; step: 5; page-step: 25; tick-position: SliderTickPosition.below; }
     Slider { label: "Balance"; value: 70; enabled: false; }
     Slider {
         label: "Price";

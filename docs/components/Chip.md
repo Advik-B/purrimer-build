@@ -87,6 +87,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Chip
+from purrimer_qt.enums import ChipTone
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 
@@ -96,11 +97,11 @@ def example() -> QWidget:
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(8)
     layout.addWidget(Chip("Design", icon="tag"))
-    layout.addWidget(Chip("Shipped", "success"))
-    archive = Chip("Archive", "neutral", removable=True)
+    layout.addWidget(Chip("Shipped", ChipTone.SUCCESS))
+    archive = Chip("Archive", ChipTone.NEUTRAL, removable=True)
     archive.removed.connect(archive.deleteLater)
     layout.addWidget(archive)
-    layout.addWidget(Chip("Docs", "info"))
+    layout.addWidget(Chip("Docs", ChipTone.INFO))
     layout.addStretch()
     return row
 ```
@@ -132,9 +133,9 @@ Flow {
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <WrapPanel ItemSpacing="8" LineSpacing="8">
     <pm:Chip Text="Design" IconName="tag" />
-    <pm:Chip Text="Shipped" Tone="success" />
-    <pm:Chip Text="Archive" Tone="neutral" IsRemovable="True" />
-    <pm:Chip Text="Docs" Tone="info" />
+    <pm:Chip Text="Shipped" Tone="Success" />
+    <pm:Chip Text="Archive" Tone="Neutral" IsRemovable="True" />
+    <pm:Chip Text="Docs" Tone="Info" />
   </WrapPanel>
 </UserControl>
 ```
@@ -144,16 +145,16 @@ Flow {
 <img src="../screenshots/slint/Chip-blanc.png" width="400" alt="Chip, Slint, Blanc"> <img src="../screenshots/slint/Chip-noir.png" width="400" alt="Chip, Slint, Noir">
 
 ```slint
-import { Chip, PurrimerIcons } from "purrimer-components.slint";
+import { Chip, ChipTone, PurrimerIcons } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     in-out property <bool> archived;
     spacing: 8px;
     alignment: start;
     Chip { text: "Design"; icon: PurrimerIcons.tag-16; }
-    Chip { text: "Shipped"; tone: "success"; }
-    if !archived: Chip { text: "Archive"; tone: "neutral"; removable: true; removed => { archived = true; } }
-    Chip { text: "Docs"; tone: "info"; }
+    Chip { text: "Shipped"; tone: ChipTone.success; }
+    if !archived: Chip { text: "Archive"; tone: ChipTone.neutral; removable: true; removed => { archived = true; } }
+    Chip { text: "Docs"; tone: ChipTone.info; }
 }
 ```
 

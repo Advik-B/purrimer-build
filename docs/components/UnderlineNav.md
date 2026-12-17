@@ -136,7 +136,7 @@ UnderlineNav {
 <img src="../screenshots/slint/UnderlineNav-blanc.png" width="400" alt="UnderlineNav, Slint, Blanc"> <img src="../screenshots/slint/UnderlineNav-noir.png" width="400" alt="UnderlineNav, Slint, Noir">
 
 ```slint
-import { UnderlineNav, PurrimerIcons } from "purrimer-components.slint";
+import { PurrimerIcons, UnderlineNav } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     alignment: start;

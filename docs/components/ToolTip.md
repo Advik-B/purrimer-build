@@ -82,6 +82,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import IconButton, ToolTip
+from purrimer_qt.enums import ToolTipPlacement
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 
@@ -101,7 +102,12 @@ def example() -> QWidget:
     ToolTip(edit, "Edit")
     ToolTip(copy, "Copy to clipboard (Ctrl+C)", open=True)
     ToolTip(delete, "Delete")
-    ToolTip(help_button, "Tokens are named design decisions that every target reads.", "bottom", whats_this=True)
+    ToolTip(
+        help_button,
+        "Tokens are named design decisions that every target reads.",
+        ToolTipPlacement.BOTTOM,
+        whats_this=True,
+    )
     return row
 ```
 
@@ -139,7 +145,7 @@ Row {
     <pm:ToolTip Text="Edit"><pm:IconButton IconName="pencil" Label="Edit" /></pm:ToolTip>
     <pm:ToolTip Text="Delete"><pm:IconButton IconName="trash" Label="Delete" /></pm:ToolTip>
     <pm:ToolTip Text="Copy to clipboard (Ctrl+C)" IsOpen="True"><pm:IconButton IconName="copy" Label="Copy" /></pm:ToolTip>
-    <pm:ToolTip Text="Tokens are named design decisions that every target reads." WhatsThis="True" Placement="bottom">
+    <pm:ToolTip Text="Tokens are named design decisions that every target reads." WhatsThis="True" Placement="Bottom">
       <pm:IconButton IconName="question" Label="What is this?" />
     </pm:ToolTip>
   </StackPanel>
@@ -151,7 +157,7 @@ Row {
 <img src="../screenshots/slint/ToolTip-blanc.png" width="360" alt="ToolTip, Slint, Blanc"> <img src="../screenshots/slint/ToolTip-noir.png" width="360" alt="ToolTip, Slint, Noir">
 
 ```slint
-import { IconButton, PurrimerIcons, ToolTip } from "purrimer-components.slint";
+import { IconButton, PurrimerIcons, ToolTip, ToolTipPlacement } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     spacing: 8px;
@@ -163,7 +169,7 @@ export component Example inherits HorizontalLayout {
     help := ToolTip {
         text: "Tokens are named design decisions that every target reads.";
         whats-this: true;
-        placement: "bottom";
+        placement: ToolTipPlacement.bottom;
         IconButton { icon: PurrimerIcons.question-16; label: "What is this?"; clicked => { help.show(); } }
     }
 }

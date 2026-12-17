@@ -215,7 +215,7 @@ Item {
 <img src="../screenshots/slint/HoldMenu-blanc.png" width="390" alt="HoldMenu, Slint, Blanc"> <img src="../screenshots/slint/HoldMenu-noir.png" width="390" alt="HoldMenu, Slint, Noir">
 
 ```slint
-import { FAB, HoldMenu, PurrimerIcons, Purrimer } from "purrimer-components.slint";
+import { FAB, HoldMenu, Purrimer, PurrimerIcons } from "purrimer-components.slint";
 
 export component Example inherits Rectangle {
     width: 390px;

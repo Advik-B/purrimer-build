@@ -120,9 +120,9 @@ Stagger {
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:Stagger MotionName="pounce" Orientation="Horizontal" Spacing="8">
     <pm:Chip Text="Design" />
-    <pm:Chip Text="Shipped" Tone="success" />
-    <pm:Chip Text="Archive" Tone="neutral" />
-    <pm:Chip Text="Docs" Tone="info" />
+    <pm:Chip Text="Shipped" Tone="Success" />
+    <pm:Chip Text="Archive" Tone="Neutral" />
+    <pm:Chip Text="Docs" Tone="Info" />
   </pm:Stagger>
 </UserControl>
 ```
@@ -132,7 +132,7 @@ Stagger {
 <img src="../screenshots/slint/Stagger-blanc.png" width="360" alt="Stagger, Slint, Blanc"> <img src="../screenshots/slint/Stagger-noir.png" width="360" alt="Stagger, Slint, Noir">
 
 ```slint
-import { Chip, Motion, Stagger } from "purrimer-components.slint";
+import { Chip, ChipTone, Motion, Stagger } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     alignment: start;
@@ -141,9 +141,9 @@ export component Example inherits HorizontalLayout {
         HorizontalLayout {
             spacing: 8px;
             Motion { name: s.name; index: s.position(0); Chip { text: "Design"; } }
-            Motion { name: s.name; index: s.position(1); Chip { text: "Shipped"; tone: "success"; } }
-            Motion { name: s.name; index: s.position(2); Chip { text: "Archive"; tone: "neutral"; } }
-            Motion { name: s.name; index: s.position(3); Chip { text: "Docs"; tone: "info"; } }
+            Motion { name: s.name; index: s.position(1); Chip { text: "Shipped"; tone: ChipTone.success; } }
+            Motion { name: s.name; index: s.position(2); Chip { text: "Archive"; tone: ChipTone.neutral; } }
+            Motion { name: s.name; index: s.position(3); Chip { text: "Docs"; tone: ChipTone.info; } }
         }
     }
 }

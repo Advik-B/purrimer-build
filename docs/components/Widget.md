@@ -236,14 +236,14 @@ Column {
           <TextBlock Classes="detail" Text="14:30 · Room 2" />
         </StackPanel>
       </pm:Widget>
-      <pm:Widget Tone="tinted" Title="Streak" IconName="star" IsInteractive="True">
+      <pm:Widget Tone="Tinted" Title="Streak" IconName="star" IsInteractive="True">
         <StackPanel Classes="summary">
           <TextBlock Classes="headline" Text="Nine days" />
           <TextBlock Classes="detail" Text="Keep it going tonight." />
         </StackPanel>
       </pm:Widget>
     </StackPanel>
-    <pm:Widget Size="medium" Title="Purrimer" IconName="repo" HeaderTrailing="Updated 9:41" IsInteractive="True">
+    <pm:Widget Size="Medium" Title="Purrimer" IconName="repo" HeaderTrailing="Updated 9:41" IsInteractive="True">
       <StackPanel Classes="summary">
         <TextBlock Classes="headline" Text="3 reviews wait on you" />
         <TextBlock Classes="detail" Text="The oldest has waited two hours." />
@@ -258,7 +258,7 @@ Column {
 <img src="../screenshots/slint/Widget-blanc.png" width="370" alt="Widget, Slint, Blanc"> <img src="../screenshots/slint/Widget-noir.png" width="370" alt="Widget, Slint, Noir">
 
 ```slint
-import { Widget, Purrimer, PurrimerIcons } from "purrimer-components.slint";
+import { Purrimer, PurrimerIcons, Widget, WidgetSize, WidgetTone } from "purrimer-components.slint";
 
 component Summary inherits VerticalLayout {
     in property <string> headline;
@@ -295,7 +295,7 @@ export component Example inherits VerticalLayout {
             Summary { headline: "Design review"; detail: "14:30 · Room 2"; }
         }
         Widget {
-            tone: "tinted";
+            tone: WidgetTone.tinted;
             title: "Streak";
             icon: PurrimerIcons.star-16;
             interactive: true;
@@ -305,7 +305,7 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         Widget {
-            size: "medium";
+            size: WidgetSize.medium;
             title: "Purrimer";
             icon: PurrimerIcons.repo-16;
             header-trailing: "Updated 9:41";

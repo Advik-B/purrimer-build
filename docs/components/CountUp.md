@@ -78,6 +78,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import CountUp
+from purrimer_qt.enums import CountUpMode
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
@@ -88,7 +89,7 @@ def example() -> QWidget:
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(32)
     layout.addWidget(CountUp(1284), alignment=Qt.AlignmentFlag.AlignBottom)
-    balance = CountUp(3742.5, decimals=2, prefix="€", mode="roll", text_style="text-stat-small")
+    balance = CountUp(3742.5, decimals=2, prefix="€", mode=CountUpMode.ROLL, text_style="text-stat-small")
     layout.addWidget(balance, alignment=Qt.AlignmentFlag.AlignBottom)
     layout.addStretch()
     return row
@@ -126,7 +127,7 @@ Row {
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="32">
     <pm:CountUp To="1284" VerticalAlignment="Bottom" />
-    <pm:CountUp To="3742.5" Decimals="2" Prefix="€" Mode="roll" VerticalAlignment="Bottom"
+    <pm:CountUp To="3742.5" Decimals="2" Prefix="€" Mode="Roll" VerticalAlignment="Bottom"
                 FontSize="{StaticResource PmTextStatSmallFontSize}" LineHeight="{StaticResource PmTextStatSmallLineHeight}" />
   </StackPanel>
 </UserControl>
@@ -137,7 +138,7 @@ Row {
 <img src="../screenshots/slint/CountUp-blanc.png" width="360" alt="CountUp, Slint, Blanc"> <img src="../screenshots/slint/CountUp-noir.png" width="360" alt="CountUp, Slint, Noir">
 
 ```slint
-import { CountUp, Purrimer } from "purrimer-components.slint";
+import { CountUp, CountUpMode, Purrimer } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     alignment: start;
@@ -149,7 +150,7 @@ export component Example inherits HorizontalLayout {
             to: 3742.5;
             decimals: 2;
             prefix: "€";
-            mode: "roll";
+            mode: CountUpMode.roll;
             font-size: Purrimer.text-stat-small.font-size;
             line-height: Purrimer.text-stat-small.line-height;
         }

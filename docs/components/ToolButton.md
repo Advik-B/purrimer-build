@@ -90,6 +90,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import ToolButton
+from purrimer_qt.enums import ToolButtonStyle
 from PySide6.QtWidgets import QHBoxLayout, QMenu, QWidget
 
 
@@ -107,8 +108,8 @@ def example() -> QWidget:
         ToolButton("Bold", "bold", checkable=True, checked=True),
         ToolButton("Italic", "italic", checkable=True),
         ToolButton("Link", "link"),
-        ToolButton("Paste", "paste", "textBesideIcon", menu=menu),
-        ToolButton("Copy", "copy", "textUnderIcon"),
+        ToolButton("Paste", "paste", ToolButtonStyle.TEXT_BESIDE_ICON, menu=menu),
+        ToolButton("Copy", "copy", ToolButtonStyle.TEXT_UNDER_ICON),
         ToolButton("Undo", "undo", auto_raise=False),
         redo,
     ):
@@ -148,8 +149,8 @@ Row {
     <pm:ToolButton Label="Bold" IconName="bold" IsCheckable="True" IsChecked="True" />
     <pm:ToolButton Label="Italic" IconName="italic" IsCheckable="True" />
     <pm:ToolButton Label="Link" IconName="link" />
-    <pm:ToolButton Label="Paste" IconName="paste" ButtonStyle="textBesideIcon" HasMenu="True" />
-    <pm:ToolButton Label="Copy" IconName="copy" ButtonStyle="textUnderIcon" />
+    <pm:ToolButton Label="Paste" IconName="paste" ButtonStyle="TextBesideIcon" HasMenu="True" />
+    <pm:ToolButton Label="Copy" IconName="copy" ButtonStyle="TextUnderIcon" />
     <pm:ToolButton Label="Undo" IconName="undo" AutoRaise="False" />
     <pm:ToolButton Label="Redo" IconName="redo" IsEnabled="False" />
   </StackPanel>
@@ -161,7 +162,7 @@ Row {
 <img src="../screenshots/slint/ToolButton-blanc.png" width="400" alt="ToolButton, Slint, Blanc"> <img src="../screenshots/slint/ToolButton-noir.png" width="400" alt="ToolButton, Slint, Noir">
 
 ```slint
-import { ToolButton, PurrimerIcons } from "purrimer-components.slint";
+import { PurrimerIcons, ToolButton, ToolButtonStyle } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     alignment: start;
@@ -169,8 +170,8 @@ export component Example inherits HorizontalLayout {
     VerticalLayout { alignment: center; ToolButton { label: "Bold"; icon: PurrimerIcons.bold-16; checkable: true; checked: true; } }
     VerticalLayout { alignment: center; ToolButton { label: "Italic"; icon: PurrimerIcons.italic-16; checkable: true; } }
     VerticalLayout { alignment: center; ToolButton { label: "Link"; icon: PurrimerIcons.link-16; } }
-    VerticalLayout { alignment: center; ToolButton { label: "Paste"; icon: PurrimerIcons.paste-16; button-style: "textBesideIcon"; has-menu: true; } }
-    VerticalLayout { alignment: center; ToolButton { label: "Copy"; icon: PurrimerIcons.copy-16; icon-large: PurrimerIcons.copy-24; button-style: "textUnderIcon"; } }
+    VerticalLayout { alignment: center; ToolButton { label: "Paste"; icon: PurrimerIcons.paste-16; button-style: ToolButtonStyle.text-beside-icon; has-menu: true; } }
+    VerticalLayout { alignment: center; ToolButton { label: "Copy"; icon: PurrimerIcons.copy-16; icon-large: PurrimerIcons.copy-24; button-style: ToolButtonStyle.text-under-icon; } }
     VerticalLayout { alignment: center; ToolButton { label: "Undo"; icon: PurrimerIcons.undo-16; auto-raise: false; } }
     VerticalLayout { alignment: center; ToolButton { label: "Redo"; icon: PurrimerIcons.redo-16; enabled: false; } }
 }

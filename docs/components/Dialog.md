@@ -117,6 +117,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import Button, Dialog
+from purrimer_qt.enums import ButtonVariant
 from PySide6.QtWidgets import QLabel, QWidget
 
 
@@ -128,7 +129,7 @@ def example() -> QWidget:
     dialog.body.addWidget(body)
     cancel = Button("Cancel")
     cancel.clicked.connect(dialog.reject)
-    delete = Button("Delete", "danger")
+    delete = Button("Delete", ButtonVariant.DANGER)
     delete.clicked.connect(dialog.accept)
     dialog.footer.addWidget(cancel)
     dialog.footer.addWidget(delete)
@@ -200,7 +201,7 @@ Item {
 <img src="../screenshots/slint/Dialog-blanc.png" width="360" alt="Dialog, Slint, Blanc"> <img src="../screenshots/slint/Dialog-noir.png" width="360" alt="Dialog, Slint, Noir">
 
 ```slint
-import { Button, Dialog, Purrimer } from "purrimer-components.slint";
+import { Button, ButtonVariant, Dialog, Purrimer } from "purrimer-components.slint";
 
 // The dialog draws over its parent: put it last in an element that covers the window.
 export component Example inherits Rectangle {
@@ -223,7 +224,7 @@ export component Example inherits Rectangle {
             spacing: 8px;
             alignment: end;
             Button { text: "Cancel"; clicked => { dialog.open = false; } }
-            Button { text: "Delete"; variant: "danger"; clicked => { dialog.open = false; } }
+            Button { text: "Delete"; variant: ButtonVariant.danger; clicked => { dialog.open = false; } }
         }
     }
 }

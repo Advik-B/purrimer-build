@@ -287,7 +287,7 @@ MobileScreen {
 <img src="../screenshots/slint/MobileScreen-blanc.png" width="390" alt="MobileScreen, Slint, Blanc"> <img src="../screenshots/slint/MobileScreen-noir.png" width="390" alt="MobileScreen, Slint, Noir">
 
 ```slint
-import { MobileScreen, ListItem, PurrimerIcons } from "purrimer-components.slint";
+import { ListItem, MobileScreen, PurrimerIcons } from "purrimer-components.slint";
 
 export component Example inherits Rectangle {
     screen := MobileScreen {

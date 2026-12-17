@@ -75,6 +75,7 @@ export default function Example() {
 
 ```python
 from purrimer_qt.components import StateLabel
+from purrimer_qt.enums import StateLabelSize, StateLabelStatus
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 
@@ -83,10 +84,10 @@ def example() -> QWidget:
     layout = QHBoxLayout(row)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(8)
-    layout.addWidget(StateLabel("Open", "open"))
-    layout.addWidget(StateLabel("Closed", "closed"))
-    layout.addWidget(StateLabel("Merged", "merged"))
-    layout.addWidget(StateLabel("Draft", "draft", size="small"))
+    layout.addWidget(StateLabel("Open", StateLabelStatus.OPEN))
+    layout.addWidget(StateLabel("Closed", StateLabelStatus.CLOSED))
+    layout.addWidget(StateLabel("Merged", StateLabelStatus.MERGED))
+    layout.addWidget(StateLabel("Draft", StateLabelStatus.DRAFT, size=StateLabelSize.SMALL))
     layout.addStretch()
     return row
 ```
@@ -116,10 +117,10 @@ Row {
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="8">
-    <pm:StateLabel Status="open" Text="Open" />
-    <pm:StateLabel Status="closed" Text="Closed" />
-    <pm:StateLabel Status="merged" Text="Merged" />
-    <pm:StateLabel Status="draft" Size="small" Text="Draft" />
+    <pm:StateLabel Status="Open" Text="Open" />
+    <pm:StateLabel Status="Closed" Text="Closed" />
+    <pm:StateLabel Status="Merged" Text="Merged" />
+    <pm:StateLabel Status="Draft" Size="Small" Text="Draft" />
   </StackPanel>
 </UserControl>
 ```
@@ -129,15 +130,15 @@ Row {
 <img src="../screenshots/slint/StateLabel-blanc.png" width="400" alt="StateLabel, Slint, Blanc"> <img src="../screenshots/slint/StateLabel-noir.png" width="400" alt="StateLabel, Slint, Noir">
 
 ```slint
-import { StateLabel } from "purrimer-components.slint";
+import { StateLabel, StateLabelSize, StateLabelStatus } from "purrimer-components.slint";
 
 export component Example inherits HorizontalLayout {
     spacing: 8px;
     alignment: start;
-    StateLabel { status: "open"; text: "Open"; }
-    StateLabel { status: "closed"; text: "Closed"; }
-    StateLabel { status: "merged"; text: "Merged"; }
-    StateLabel { status: "draft"; size: "small"; text: "Draft"; y: (parent.height - self.height) / 2; }
+    StateLabel { status: StateLabelStatus.open; text: "Open"; }
+    StateLabel { status: StateLabelStatus.closed; text: "Closed"; }
+    StateLabel { status: StateLabelStatus.merged; text: "Merged"; }
+    StateLabel { status: StateLabelStatus.draft; size: StateLabelSize.small; text: "Draft"; y: (parent.height - self.height) / 2; }
 }
 ```
 
