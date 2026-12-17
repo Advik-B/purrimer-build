@@ -1,0 +1,15 @@
+import { Dial } from "purrimer-components.slint";
+
+export component Example inherits HorizontalLayout {
+    alignment: start;
+    padding: 8px;
+    spacing: 24px;
+    VerticalLayout {
+        alignment: center;
+        Dial { label: "Volume"; value: 40; maximum: 100; notches-visible: true; }
+    }
+    VerticalLayout {
+        alignment: start;
+        Dial { label: "Gain"; value: 70; maximum: 100; size: 80px; }
+    }
+}

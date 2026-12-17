@@ -1,0 +1,23 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+
+  type Props = HTMLAttributes<HTMLDivElement> & {
+    shape?: {{ c.spec.props.shape["values"] | map("tojson") | join(" | ") }};
+    shadow?: {{ c.spec.props.shadow["values"] | map("tojson") | join(" | ") }};
+    children?: Snippet;
+  };
+
+  let { shape = "styledPanel", shadow = "plain", class: className = "", children, ...rest }: Props = $props();
+</script>
+
+{#if shape === "hLine" || shape === "vLine"}
+  <div {...rest} role="separator" aria-orientation={shape === "vLine" ? "vertical" : "horizontal"}
+    class={["pm-frame-line", shape === "vLine" ? "pm-frame-line--v" : "pm-frame-line--h", shadow === "sunken" && "pm-frame-line--sunken", className]}></div>
+{:else}
+  <div {...rest} class={["pm-frame", `pm-frame--${shape}`, shadow !== "plain" && `pm-frame--${shadow}`, className]}>
+    {@render children?.()}
+  </div>
+{/if}

@@ -1,0 +1,211 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Templates as T
+
+// QComboBox with setEditable(true) and a QCompleter: typing filters the list; the chevron shows every option.
+Column {
+    id: root
+    property string label
+    property var options: []
+    property string value
+    property string placeholder
+    property string filterMode: "startsWith"
+    property bool allowCustom: true
+    property bool disabled: false
+    property bool filtering: false
+    property int active: -1
+    readonly property var shown: filtering && input.text !== "" ? options.filter(o => at(o) >= 0) : options
+    signal valueModified(string value)
+    signal textEdited(string text)
+
+    function at(option: string): int {
+        const q = input.text.toLowerCase();
+        const o = option.toLowerCase();
+        return filterMode === "contains" ? o.indexOf(q) : o.startsWith(q) ? 0 : -1;
+    }
+    function escaped(s: string): string {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    }
+    function marked(option: string): string {
+        const start = filtering && input.text !== "" ? at(option) : -1;
+        if (start < 0)
+            return escaped(option);
+        const end = start + input.text.length;
+        return escaped(option.slice(0, start)) + "<b><font color=\"" + {{ "fgColor-accent" | tok }} + "\">"
+            + escaped(option.slice(start, end)) + "</font></b>" + escaped(option.slice(end));
+    }
+    function choose(next: string) {
+        input.text = next;
+        popup.close();
+        filtering = false;
+        if (next !== value) {
+            value = next;
+            valueModified(next);
+        }
+    }
+    function commit() {
+        if (allowCustom || options.indexOf(input.text) >= 0)
+            choose(input.text);
+        else
+            input.text = value;
+    }
+
+    spacing: 4
+
+    Text {
+        visible: root.label !== ""
+        text: root.label
+        font.family: {{ "text-body-medium" | tok }}.family
+        font.pixelSize: 14
+        font.weight: Font.DemiBold
+        color: {{ "fgColor-default" | tok }}
+    }
+
+    Rectangle {
+        id: field
+        width: root.width > 0 ? root.width : implicitWidth
+        implicitWidth: 240
+        implicitHeight: {{ "control-medium-size" | tok }}
+        radius: {{ "borderRadius-medium" | tok }}
+        bottomLeftRadius: popup.visible ? 0 : radius
+        bottomRightRadius: popup.visible ? 0 : radius
+        color: root.disabled ? {{ "bgColor-disabled" | tok }} : popup.visible ? {{ "overlay-bgColor" | tok }} : {{ "control-bgColor-rest" | tok }}
+        border.width: input.activeFocus && !popup.visible ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }}
+        border.color: input.activeFocus && !popup.visible ? {{ "focus-outlineColor" | tok }} : popup.visible ? {{ "borderColor-default" | tok }} : {{ "control-borderColor-rest" | tok }}
+
+        TextInput {
+            id: input
+            anchors.fill: parent
+            anchors.leftMargin: {{ "control-medium-paddingInline-normal" | tok }}
+            anchors.rightMargin: 32
+            verticalAlignment: TextInput.AlignVCenter
+            enabled: !root.disabled
+            text: root.value
+            font: {{ "text-body-medium" | tok }}
+            color: enabled ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }}
+            selectionColor: {{ "bgColor-accent-muted" | tok }}
+            selectedTextColor: {{ "fgColor-default" | tok }}
+            onTextEdited: {
+                root.filtering = true;
+                root.active = -1;
+                if (!popup.visible) popup.open();
+                root.textEdited(text);
+            }
+            onEditingFinished: if (!popup.visible) root.commit()
+            Keys.onPressed: event => {
+                const n = root.shown.length;
+                if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+                    if (!popup.visible) popup.open();
+                    if (n > 0) {
+                        const step = event.key === Qt.Key_Down ? 1 : -1;
+                        root.active = root.active < 0 ? (step > 0 ? 0 : n - 1) : (root.active + step + n) % n;
+                    }
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    if (popup.visible && root.active >= 0 && root.active < n) root.choose(root.shown[root.active]);
+                    else if (root.filtering && n === 1) root.choose(root.shown[0]);
+                    else root.commit();
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Escape) {
+                    if (popup.visible) popup.close();
+                    else input.text = root.value;
+                    event.accepted = true;
+                }
+            }
+
+            Text {
+                anchors.fill: parent
+                verticalAlignment: Text.AlignVCenter
+                visible: input.text === ""
+                text: root.placeholder
+                font: input.font
+                color: {{ "fgColor-muted" | tok }}
+            }
+        }
+
+        Rectangle {
+            id: toggle
+            x: parent.width - width - 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 24
+            height: 24
+            radius: {{ "borderRadius-small" | tok }}
+            color: toggleHover.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+            Icon {
+                anchors.centerIn: parent
+                name: "chevron-down"
+                color: {{ "fgColor-muted" | tok }}
+                rotation: popup.visible ? 180 : 0
+                Behavior on rotation { NumberAnimation { duration: {{ "duration-base" | tok }} } }
+            }
+            HoverHandler { id: toggleHover; enabled: !root.disabled }
+            TapHandler {
+                enabled: !root.disabled
+                onTapped: {
+                    root.filtering = false;
+                    if (popup.visible) popup.close();
+                    else popup.open();
+                }
+            }
+        }
+
+        T.Popup {
+            id: popup
+            y: field.height - 1
+            width: field.width
+            implicitHeight: Math.min(list.contentHeight + 8, 280)
+            padding: 4
+            visible: false
+            onClosed: root.active = -1
+            contentItem: ListView {
+                id: list
+                clip: true
+                model: root.shown
+                currentIndex: root.active
+                delegate: Rectangle {
+                    id: option
+                    required property int index
+                    required property string modelData
+                    width: ListView.view.width
+                    height: 32
+                    radius: {{ "borderRadius-small" | tok }}
+                    color: option.index === root.active ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                    Text {
+                        x: 8
+                        width: parent.width - 40
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        textFormat: Text.StyledText
+                        text: root.marked(option.modelData)
+                        font.family: {{ "text-body-medium" | tok }}.family
+                        font.pixelSize: 14
+                        font.weight: option.modelData === root.value ? Font.DemiBold : Font.Normal
+                        color: {{ "fgColor-default" | tok }}
+                        elide: Text.ElideRight
+                    }
+                    Icon {
+                        x: parent.width - width - 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "check"
+                        color: {{ "fgColor-accent" | tok }}
+                        visible: option.modelData === root.value
+                    }
+                    HoverHandler { onHoveredChanged: if (hovered) root.active = option.index }
+                    TapHandler { onTapped: root.choose(option.modelData) }
+                }
+            }
+            background: Rectangle {
+                color: {{ "overlay-bgColor" | tok }}
+                border.width: {{ "borderWidth-thin" | tok }}
+                border.color: {{ "borderColor-default" | tok }}
+                bottomLeftRadius: {{ "borderRadius-large" | tok }}
+                bottomRightRadius: {{ "borderRadius-large" | tok }}
+            }
+        }
+    }
+
+    Accessible.role: Accessible.ComboBox
+    Accessible.name: label
+}

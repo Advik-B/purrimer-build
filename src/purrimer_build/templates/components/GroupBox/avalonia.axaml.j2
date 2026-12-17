@@ -1,0 +1,48 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:GroupBox}" TargetType="pm:GroupBox">
+    <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-large" | tok }}" />
+    <Setter Property="Padding" Value="{{ px("stack-padding-normal") | num }},12,{{ px("stack-padding-normal") | num }},{{ px("stack-padding-normal") | num }}" />
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:GroupBox">
+        <Grid RowDefinitions="10,10,*">
+          <Border Name="frame" Grid.Row="1" Grid.RowSpan="2" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+          <Border Name="head" Grid.RowSpan="2" Background="{TemplateBinding Background}" Padding="6,0"
+                  Margin="10,0" HorizontalAlignment="{TemplateBinding TitleAlignment}">
+            <Panel>
+              <TextBlock Text="{TemplateBinding Header}" FontWeight="SemiBold" VerticalAlignment="Center"
+                         IsVisible="{Binding !IsCheckable, RelativeSource={RelativeSource TemplatedParent}}" />
+              <CheckBox Content="{TemplateBinding Header}" FontWeight="SemiBold"
+                        IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                        IsVisible="{TemplateBinding IsCheckable}" />
+            </Panel>
+          </Border>
+          <ContentPresenter Name="PART_ContentPresenter" Grid.Row="2" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"
+                            IsEnabled="{TemplateBinding IsOn}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^[IsOn=False] /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="^[IsFlat=True]">
+      <Setter Property="BorderThickness" Value="0,{{ px("borderWidth-thin") | num }},0,0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="^[IsFlat=True] /template/ Border#head">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,7 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Top">
+    <pm:LCDNumber Value="1234" DigitCount="4" Height="40" />
+    <pm:LCDNumber Value="FF" DigitCount="4" Height="40" />
+  </StackPanel>
+</UserControl>

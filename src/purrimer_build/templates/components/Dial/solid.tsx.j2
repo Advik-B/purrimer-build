@@ -1,0 +1,111 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
+export type DialProps = {
+  label?: string;
+  value?: number;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  pageStep?: number;
+  wrapping?: boolean;
+  notchesVisible?: boolean;
+  size?: number;
+  disabled?: boolean;
+  onChange?: (value: number) => void;
+};
+
+const polar = (c: number, r: number, deg: number): [number, number] => {
+  const a = (deg * Math.PI) / 180;
+  return [c + r * Math.sin(a), c - r * Math.cos(a)];
+};
+const arc = (c: number, r: number, a0: number, a1: number): string => {
+  const [x0, y0] = polar(c, r, a0);
+  const [x1, y1] = polar(c, r, Math.min(a1, a0 + 359.99));
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+// The value under a pointer: 300 degrees from -150 (or a full turn when wrapping), clamped at the gap.
+const fromPointer = (e: PointerEvent, el: Element, value: number, min: number, max: number, wrap: boolean): number => {
+  const r = el.getBoundingClientRect();
+  const deg = (Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180) / Math.PI;
+  if (wrap) return min + (((deg + 360) % 360) / 360) * (max - min);
+  if (deg < -150 || deg > 150) return value - min < (max - min) / 2 ? min : max;
+  return min + ((deg + 150) / 300) * (max - min);
+};
+
+export function Dial(props: DialProps): JSX.Element {
+  const [own, setOwn] = createSignal(props.defaultValue ?? props.min ?? 0);
+  let dragging = false;
+  const min = () => props.min ?? 0;
+  const max = () => props.max ?? 99;
+  const step = () => props.step ?? 1;
+  const value = () => props.value ?? own();
+  const size = () => props.size ?? 64;
+  const span = () => (props.wrapping ? 360 : 300);
+  const start = () => (props.wrapping ? 0 : -150);
+  const mid = () => size() / 2;
+  const r = () => mid() - 6;
+  const angle = () => start() + (max() > min() ? (value() - min()) / (max() - min()) : 0) * span();
+  const knob = () => polar(mid(), r() - 9, angle());
+  const notches = () => {
+    if (!props.notchesVisible) return [];
+    const count = Math.max(2, Math.min(60, Math.round((2 * Math.PI * r() * span()) / 360 / (3.7 * 4))));
+    return Array.from({ length: props.wrapping ? count : count + 1 }, (_, i) => {
+      const a = start() + (span() * i) / count;
+      return [polar(mid(), r() + 3, a), polar(mid(), r() + 6, a)];
+    });
+  };
+  const set = (wanted: number) => {
+    const next = Math.min(max(), Math.max(min(), min() + Math.round((wanted - min()) / step()) * step()));
+    if (next !== value()) {
+      setOwn(next);
+      props.onChange?.(next);
+    }
+  };
+  const keydown = (e: KeyboardEvent) => {
+    const page = props.pageStep ?? Math.max(step(), Math.round((max() - min()) / 10));
+    const by = ({ ArrowUp: step(), ArrowRight: step(), ArrowDown: -step(), ArrowLeft: -step(), PageUp: page, PageDown: -page } as Record<string, number>)[e.key];
+    let next = e.key === "Home" ? min() : e.key === "End" ? max() : by === undefined ? undefined : value() + by;
+    if (next === undefined || props.disabled) return;
+    e.preventDefault();
+    if (props.wrapping) next = next > max() ? min() : next < min() ? max() : next;
+    set(next);
+  };
+  return (
+    <div
+      class={["pm-dial", props.disabled && "pm-dial--disabled"]}
+      role="slider"
+      tabindex={props.disabled ? -1 : 0}
+      aria-label={props.label || undefined}
+      aria-valuemin={min()}
+      aria-valuemax={max()}
+      aria-valuenow={value()}
+      aria-disabled={props.disabled ? "true" : undefined}
+      style={ { width: `${size()}px`, height: `${size()}px` } }
+      onKeyDown={keydown}
+      onPointerDown={(e) => {
+        if (props.disabled || e.button !== 0) return;
+        e.preventDefault();
+        e.currentTarget.focus();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragging = true;
+        set(fromPointer(e, e.currentTarget, value(), min(), max(), !!props.wrapping));
+      }}
+      onPointerMove={(e) => {
+        if (dragging) set(fromPointer(e, e.currentTarget, value(), min(), max(), !!props.wrapping));
+      }}
+      onPointerUp={() => (dragging = false)}
+    >
+      <svg width={size()} height={size()} viewBox={`0 0 ${size()} ${size()}`} aria-hidden="true">
+        <For each={notches()}>{(n) => <line x1={n[0][0]} y1={n[0][1]} x2={n[1][0]} y2={n[1][1]} class="pm-dial__notch" />}</For>
+        <circle cx={mid()} cy={mid()} r={r() - 3} class="pm-dial__face" />
+        <path d={arc(mid(), r(), start(), start() + span())} class="pm-dial__track" />
+        <Show when={angle() > start()}><path d={arc(mid(), r(), start(), angle())} class="pm-dial__value" /></Show>
+        <circle cx={knob()[0]} cy={knob()[1]} r={Math.max(3, size() / 18)} class="pm-dial__knob" />
+      </svg>
+    </div>
+  );
+}

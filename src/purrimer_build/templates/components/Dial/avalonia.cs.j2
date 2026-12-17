@@ -1,0 +1,206 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// QDial: a face the colour of an input, a track arc, an accent value arc and a pointer dot.
+// Minimum, Maximum, Value, SmallChange (step) and LargeChange (page step) come from RangeBase.
+public class Dial : RangeBase
+{
+    public static readonly StyledProperty<bool> IsWrappingProperty =
+        AvaloniaProperty.Register<Dial, bool>(nameof(IsWrapping));
+
+    public static readonly StyledProperty<bool> NotchesVisibleProperty =
+        AvaloniaProperty.Register<Dial, bool>(nameof(NotchesVisible));
+
+    public static readonly StyledProperty<double> SizeProperty =
+        AvaloniaProperty.Register<Dial, double>(nameof(Size), 64);
+
+    public static readonly StyledProperty<IBrush?> FaceBrushProperty =
+        AvaloniaProperty.Register<Dial, IBrush?>(nameof(FaceBrush));
+
+    public static readonly StyledProperty<IBrush?> TrackBrushProperty =
+        AvaloniaProperty.Register<Dial, IBrush?>(nameof(TrackBrush));
+
+    public static readonly StyledProperty<IBrush?> ValueBrushProperty =
+        AvaloniaProperty.Register<Dial, IBrush?>(nameof(ValueBrush));
+
+    public static readonly StyledProperty<IBrush?> PointerBrushProperty =
+        AvaloniaProperty.Register<Dial, IBrush?>(nameof(PointerBrush));
+
+    public static readonly StyledProperty<IBrush?> NotchBrushProperty =
+        AvaloniaProperty.Register<Dial, IBrush?>(nameof(NotchBrush));
+
+    public static readonly StyledProperty<IBrush?> FocusBrushProperty =
+        AvaloniaProperty.Register<Dial, IBrush?>(nameof(FocusBrush));
+
+    private bool _dragging;
+
+    public Dial()
+    {
+        Width = Height = Size;
+    }
+
+    static Dial()
+    {
+        AffectsRender<Dial>(ValueProperty, MinimumProperty, MaximumProperty, IsWrappingProperty, NotchesVisibleProperty,
+            FaceBrushProperty, TrackBrushProperty, ValueBrushProperty, PointerBrushProperty, NotchBrushProperty,
+            BorderBrushProperty, IsFocusedProperty);
+        AffectsMeasure<Dial>(SizeProperty);
+        FocusableProperty.OverrideDefaultValue<Dial>(true);
+        MaximumProperty.OverrideDefaultValue<Dial>(99);
+        SmallChangeProperty.OverrideDefaultValue<Dial>(1);
+    }
+
+    public bool IsWrapping
+    {
+        get => GetValue(IsWrappingProperty);
+        set => SetValue(IsWrappingProperty, value);
+    }
+
+    public bool NotchesVisible
+    {
+        get => GetValue(NotchesVisibleProperty);
+        set => SetValue(NotchesVisibleProperty, value);
+    }
+
+    public double Size
+    {
+        get => GetValue(SizeProperty);
+        set => SetValue(SizeProperty, value);
+    }
+
+    public IBrush? FaceBrush { get => GetValue(FaceBrushProperty); set => SetValue(FaceBrushProperty, value); }
+    public IBrush? TrackBrush { get => GetValue(TrackBrushProperty); set => SetValue(TrackBrushProperty, value); }
+    public IBrush? ValueBrush { get => GetValue(ValueBrushProperty); set => SetValue(ValueBrushProperty, value); }
+    public IBrush? PointerBrush { get => GetValue(PointerBrushProperty); set => SetValue(PointerBrushProperty, value); }
+    public IBrush? NotchBrush { get => GetValue(NotchBrushProperty); set => SetValue(NotchBrushProperty, value); }
+    public IBrush? FocusBrush { get => GetValue(FocusBrushProperty); set => SetValue(FocusBrushProperty, value); }
+
+    private double Span => IsWrapping ? 360 : 300;
+    private double Start => IsWrapping ? 0 : -150;
+
+    private Point Polar(double mid, double radius, double deg)
+    {
+        var a = deg * Math.PI / 180;
+        return new Point(mid + radius * Math.Sin(a), mid - radius * Math.Cos(a));
+    }
+
+    private Geometry Arc(double mid, double r, double a0, double a1)
+    {
+        var geometry = new StreamGeometry();
+        using var ctx = geometry.Open();
+        ctx.BeginFigure(Polar(mid, r, a0), false);
+        ctx.ArcTo(Polar(mid, r, Math.Min(a1, a0 + 359.9)), new Size(r, r), 0, a1 - a0 > 180, SweepDirection.Clockwise);
+        ctx.EndFigure(false);
+        return geometry;
+    }
+
+    protected override Size MeasureOverride(Size availableSize) => new(Size, Size);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SizeProperty)
+            Width = Height = Size;
+    }
+
+    private void Set(double wanted)
+    {
+        var step = SmallChange > 0 ? SmallChange : 1;
+        Value = Math.Clamp(Minimum + Math.Round((wanted - Minimum) / step) * step, Minimum, Maximum);
+    }
+
+    private void FromPoint(Point p)
+    {
+        var mid = Math.Min(Bounds.Width, Bounds.Height) / 2;
+        var deg = Math.Atan2(p.X - mid, mid - p.Y) * 180 / Math.PI;
+        if (IsWrapping)
+            Set(Minimum + (deg + 360) % 360 / 360 * (Maximum - Minimum));
+        else if (deg < -150 || deg > 150)
+            Set(Value - Minimum < (Maximum - Minimum) / 2 ? Minimum : Maximum);
+        else
+            Set(Minimum + (deg + 150) / 300 * (Maximum - Minimum));
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!IsEnabled || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        Focus();
+        _dragging = true;
+        e.Pointer.Capture(this);
+        FromPoint(e.GetPosition(this));
+        e.Handled = true;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (_dragging)
+            FromPoint(e.GetPosition(this));
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        _dragging = false;
+        e.Pointer.Capture(null);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var page = LargeChange > 0 ? LargeChange : Math.Max(SmallChange, Math.Round((Maximum - Minimum) / 10));
+        double? next = e.Key switch
+        {
+            Key.Up or Key.Right => Value + SmallChange,
+            Key.Down or Key.Left => Value - SmallChange,
+            Key.PageUp => Value + page,
+            Key.PageDown => Value - page,
+            Key.Home => Minimum,
+            Key.End => Maximum,
+            _ => null,
+        };
+        if (next is not double n)
+            return;
+        if (IsWrapping)
+            n = n > Maximum ? Minimum : n < Minimum ? Maximum : n;
+        Set(n);
+        e.Handled = true;
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var size = Math.Min(Bounds.Width, Bounds.Height);
+        var mid = size / 2;
+        var r = mid - 6;
+        var f = Maximum > Minimum ? (Value - Minimum) / (Maximum - Minimum) : 0;
+        var angle = Start + f * Span;
+        if (NotchesVisible)
+        {
+            var count = (int)Math.Max(2, Math.Min(60, Math.Round(2 * Math.PI * r * Span / 360 / (3.7 * 4))));
+            var pen = new Pen(NotchBrush, 1);
+            for (var i = 0; i < (IsWrapping ? count : count + 1); i++)
+            {
+                var a = Start + Span * i / count;
+                context.DrawLine(pen, Polar(mid, r + 3, a), Polar(mid, r + 6, a));
+            }
+        }
+        context.DrawEllipse(FaceBrush, new Pen(BorderBrush, 1), new Point(mid, mid), r - 3, r - 3);
+        context.DrawGeometry(null, new Pen(TrackBrush, 4, lineCap: PenLineCap.Round), Arc(mid, r, Start, Start + Span));
+        if (f > 0)
+            context.DrawGeometry(null, new Pen(ValueBrush, 4, lineCap: PenLineCap.Round), Arc(mid, r, Start, angle));
+        var dot = Math.Max(3, size / 18);
+        context.DrawEllipse(PointerBrush, null, Polar(mid, r - 9, angle), dot, dot);
+        if (IsFocused)
+            context.DrawEllipse(null, new Pen(FocusBrush, 2), new Point(mid, mid), mid + 1, mid + 1);
+    }
+}

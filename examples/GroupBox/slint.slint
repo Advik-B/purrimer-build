@@ -1,0 +1,17 @@
+import { Checkbox, GroupBox } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    spacing: 16px;
+    GroupBox {
+        title: "Notifications";
+        checkable: true;
+        Checkbox { text: "Replies"; checked: true; }
+        Checkbox { text: "Weekly digest"; }
+    }
+    GroupBox {
+        title: "Privacy";
+        flat: true;
+        Checkbox { text: "Show my email"; }
+    }
+}

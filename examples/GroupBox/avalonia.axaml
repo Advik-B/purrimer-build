@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <StackPanel Spacing="16">
+    <pm:GroupBox Header="Notifications" IsCheckable="True">
+      <StackPanel Spacing="8">
+        <CheckBox Content="Replies" IsChecked="True" />
+        <CheckBox Content="Weekly digest" />
+      </StackPanel>
+    </pm:GroupBox>
+    <pm:GroupBox Header="Privacy" IsFlat="True">
+      <CheckBox Content="Show my email" />
+    </pm:GroupBox>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,67 @@
+// {{ note }}
+// {{ c.summary }}
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+
+namespace {{ ns }};
+
+// QGroupBox: a titled hairline box. A checkable box disables its contents while unchecked.
+public class GroupBox : HeaderedContentControl
+{
+    public static readonly StyledProperty<bool> IsCheckableProperty =
+        AvaloniaProperty.Register<GroupBox, bool>(nameof(IsCheckable));
+
+    public static readonly StyledProperty<bool> IsCheckedProperty =
+        AvaloniaProperty.Register<GroupBox, bool>(nameof(IsChecked), true, defaultBindingMode: global::Avalonia.Data.BindingMode.TwoWay);
+
+    public static readonly StyledProperty<bool> IsFlatProperty =
+        AvaloniaProperty.Register<GroupBox, bool>(nameof(IsFlat));
+
+    public static readonly StyledProperty<HorizontalAlignment> TitleAlignmentProperty =
+        AvaloniaProperty.Register<GroupBox, HorizontalAlignment>(nameof(TitleAlignment), HorizontalAlignment.Left);
+
+    public static readonly DirectProperty<GroupBox, bool> IsOnProperty =
+        AvaloniaProperty.RegisterDirect<GroupBox, bool>(nameof(IsOn), o => o.IsOn);
+
+    private bool _isOn = true;
+
+    public bool IsCheckable
+    {
+        get => GetValue(IsCheckableProperty);
+        set => SetValue(IsCheckableProperty, value);
+    }
+
+    public bool IsChecked
+    {
+        get => GetValue(IsCheckedProperty);
+        set => SetValue(IsCheckedProperty, value);
+    }
+
+    public bool IsFlat
+    {
+        get => GetValue(IsFlatProperty);
+        set => SetValue(IsFlatProperty, value);
+    }
+
+    public HorizontalAlignment TitleAlignment
+    {
+        get => GetValue(TitleAlignmentProperty);
+        set => SetValue(TitleAlignmentProperty, value);
+    }
+
+    // False while a checkable box is unchecked; the template disables the content then.
+    public bool IsOn
+    {
+        get => _isOn;
+        private set => SetAndRaise(IsOnProperty, ref _isOn, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsCheckableProperty || change.Property == IsCheckedProperty)
+            IsOn = !IsCheckable || IsChecked;
+    }
+}

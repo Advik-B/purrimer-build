@@ -1,0 +1,140 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Shapes
+
+// QDial: a face the colour of an input, a track arc, an accent value arc and a pointer dot.
+Item {
+    id: root
+    property string label
+    property real value: 0
+    property real from: 0
+    property real to: 99
+    property real stepSize: 1
+    property real pageStep: Math.max(stepSize, Math.round((to - from) / 10))
+    property bool wrapping: false
+    property bool notchesVisible: false
+    property real size: 64
+    property bool disabled: false
+    signal moved(real value)
+
+    readonly property real span: wrapping ? 360 : 300
+    readonly property real start: wrapping ? 0 : -150
+    readonly property real mid: size / 2
+    readonly property real r: mid - 6
+    readonly property int notches: Math.max(2, Math.min(60, Math.round(2 * Math.PI * r * span / 360 / (3.7 * 4))))
+    readonly property real angle: start + (to > from ? (value - from) / (to - from) : 0) * span
+
+    function set(wanted: real) {
+        const next = Math.min(to, Math.max(from, from + Math.round((wanted - from) / stepSize) * stepSize));
+        if (next !== value) {
+            value = next;
+            moved(next);
+        }
+    }
+    function fromPoint(x: real, y: real): real {
+        const deg = Math.atan2(x - mid, -(y - mid)) * 180 / Math.PI;
+        if (wrapping) return from + ((deg + 360) % 360) / 360 * (to - from);
+        if (deg < -150 || deg > 150) return value - from < (to - from) / 2 ? from : to;
+        return from + (deg + 150) / 300 * (to - from);
+    }
+
+    implicitWidth: size
+    implicitHeight: size
+    activeFocusOnTab: !disabled
+    Accessible.role: Accessible.Dial
+    Accessible.name: label
+
+    Keys.onPressed: event => {
+        let next;
+        if (event.key === Qt.Key_Up || event.key === Qt.Key_Right) next = value + stepSize;
+        else if (event.key === Qt.Key_Down || event.key === Qt.Key_Left) next = value - stepSize;
+        else if (event.key === Qt.Key_PageUp) next = value + pageStep;
+        else if (event.key === Qt.Key_PageDown) next = value - pageStep;
+        else if (event.key === Qt.Key_Home) next = from;
+        else if (event.key === Qt.Key_End) next = to;
+        else return;
+        if (wrapping) next = next > to ? from : next < from ? to : next;
+        set(next);
+        event.accepted = true;
+    }
+
+    Repeater {
+        model: root.notchesVisible ? root.notches + (root.wrapping ? 0 : 1) : 0
+        Rectangle {
+            id: notch
+            required property int index
+            x: root.mid - 0.5
+            y: root.mid - root.r - 6
+            width: 1
+            height: 3
+            color: {{ "borderColor-emphasis" | tok }}
+            transform: Rotation { origin.x: 0.5; origin.y: root.r + 6; angle: root.start + root.span * notch.index / root.notches }
+        }
+    }
+
+    Rectangle {
+        x: root.mid - width / 2
+        y: root.mid - height / 2
+        width: 2 * (root.r - 3)
+        height: width
+        radius: width / 2
+        color: {{ "control-bgColor-rest" | tok }}
+        border.width: 1
+        border.color: {{ "control-borderColor-rest" | tok }}
+    }
+
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: {{ "controlTrack-bgColor-rest" | tok }}
+            strokeWidth: 4
+            capStyle: ShapePath.RoundCap
+            PathAngleArc { centerX: root.mid; centerY: root.mid; radiusX: root.r; radiusY: root.r; startAngle: root.start - 90; sweepAngle: root.span }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: root.angle > root.start ? (root.disabled ? {{ "fgColor-disabled" | tok }} : {{ "bgColor-accent-emphasis" | tok }}) : "transparent"
+            strokeWidth: 4
+            capStyle: ShapePath.RoundCap
+            PathAngleArc { centerX: root.mid; centerY: root.mid; radiusX: root.r; radiusY: root.r; startAngle: root.start - 90; sweepAngle: Math.max(0.01, root.angle - root.start) }
+        }
+    }
+
+    Rectangle {
+        readonly property real dot: Math.max(3, root.size / 18)
+        x: root.mid + (root.r - 9) * Math.sin(root.angle * Math.PI / 180) - dot
+        y: root.mid - (root.r - 9) * Math.cos(root.angle * Math.PI / 180) - dot
+        width: 2 * dot
+        height: 2 * dot
+        radius: dot
+        color: root.disabled ? {{ "fgColor-disabled" | tok }} : {{ "fgColor-accent" | tok }}
+    }
+
+    Rectangle {
+        visible: root.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2
+        radius: width / 2
+        color: "transparent"
+        border.width: 2
+        border.color: {{ "focus-outlineColor" | tok }}
+    }
+
+    DragHandler {
+        enabled: !root.disabled
+        target: null
+        dragThreshold: 0
+        onCentroidChanged: if (active) root.set(root.fromPoint(centroid.position.x, centroid.position.y))
+    }
+    TapHandler {
+        enabled: !root.disabled
+        onTapped: (point) => {
+            root.forceActiveFocus();
+            root.set(root.fromPoint(point.position.x, point.position.y));
+        }
+    }
+}

@@ -1,0 +1,16 @@
+import { Frame, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    spacing: 12px;
+    Frame {
+        shadow: "raised";
+        Text { text: "Raised panel"; color: Purrimer.fg-color-default; }
+    }
+    Frame { shape: "hLine"; }
+    Frame {
+        shape: "panel";
+        shadow: "sunken";
+        Text { text: "Sunken well"; color: Purrimer.fg-color-default; }
+    }
+}

@@ -1,0 +1,56 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Linq;
+using Avalonia;
+using Avalonia.Collections;
+using Avalonia.Controls;
+
+namespace {{ ns }};
+
+// QComboBox with setEditable(true) and a QCompleter: an AutoCompleteBox with a label and a chevron that opens
+// the list. FilterMode StartsWith (the default) or Contains; IsCustomAllowed false keeps Text to listed values.
+public class ComboBox : AutoCompleteBox
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<ComboBox, string?>(nameof(Label));
+
+    public static readonly StyledProperty<bool> IsCustomAllowedProperty =
+        AvaloniaProperty.Register<ComboBox, bool>(nameof(IsCustomAllowed), true);
+
+    private string? _committed;
+
+    public ComboBox()
+    {
+        FilterMode = AutoCompleteFilterMode.StartsWith;
+        MinimumPrefixLength = 1;
+        LostFocus += (_, _) => Commit();
+        ItemsSource = Options;
+    }
+
+    // The suggestions; ItemsSource starts as this list, so XAML can list them as children.
+    public AvaloniaList<string> Options { get; } = new();
+
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public bool IsCustomAllowed
+    {
+        get => GetValue(IsCustomAllowedProperty);
+        set => SetValue(IsCustomAllowedProperty, value);
+    }
+
+    protected override Type StyleKeyOverride => typeof(ComboBox);
+
+    private void Commit()
+    {
+        var listed = ItemsSource?.Cast<object>().Any(o => o?.ToString() == Text) ?? false;
+        if (!IsCustomAllowed && !listed)
+            Text = _committed;
+        else
+            _committed = Text;
+    }
+}

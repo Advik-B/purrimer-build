@@ -12,7 +12,7 @@ using Avalonia.Media;
 namespace {{ ns }};
 
 // A labelled drop-down list.
-public class Select : ComboBox
+public class Select : global::Avalonia.Controls.ComboBox
 {
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<Select, string?>(nameof(Label));

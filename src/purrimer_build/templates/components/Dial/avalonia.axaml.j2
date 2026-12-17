@@ -1,0 +1,21 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:Dial}" TargetType="pm:Dial">
+    <Setter Property="FaceBrush" Value="{{ "control-bgColor-rest" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "control-borderColor-rest" | tok }}" />
+    <Setter Property="TrackBrush" Value="{{ "controlTrack-bgColor-rest" | tok }}" />
+    <Setter Property="ValueBrush" Value="{{ "bgColor-accent-emphasis" | tok }}" />
+    <Setter Property="PointerBrush" Value="{{ "fgColor-accent" | tok }}" />
+    <Setter Property="NotchBrush" Value="{{ "borderColor-emphasis" | tok }}" />
+    <Setter Property="FocusBrush" Value="{{ "focus-outlineColor" | tok }}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Style Selector="^:disabled">
+      <Setter Property="ValueBrush" Value="{{ "fgColor-disabled" | tok }}" />
+      <Setter Property="PointerBrush" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

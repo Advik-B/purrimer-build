@@ -1,0 +1,40 @@
+.pm-tbtn {
+  --pm-tbtn-h: {{ "control-medium-size" | tok }};
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--pm-tbtn-h);
+  height: var(--pm-tbtn-h);
+  padding: 0 8px;
+  box-sizing: border-box;
+  font: 600 14px/20px var(--font-sans);
+  white-space: nowrap;
+  color: {{ "fgColor-default" | tok }};
+  background: transparent;
+  border: {{ "borderWidth-thin" | tok }} solid transparent;
+  border-radius: {{ "borderRadius-medium" | tok }};
+  cursor: pointer;
+  user-select: none;
+  transition: background-color {{ "duration-fast" | tok }} {{ "easing-standard" | tok }}, border-color {{ "duration-fast" | tok }} {{ "easing-standard" | tok }};
+}
+.pm-tbtn .pm-icon { color: {{ "fgColor-muted" | tok }}; }
+.pm-tbtn:hover { background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-tbtn:hover .pm-icon { color: {{ "fgColor-default" | tok }}; }
+.pm-tbtn:active { background: {{ "control-transparent-bgColor-selected" | tok }}; }
+.pm-tbtn:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -2px; }
+.pm-tbtn--iconOnly { padding: 0; }
+.pm-tbtn--textOnly, .pm-tbtn--textBesideIcon { padding: 0 8px; }
+.pm-tbtn--small { --pm-tbtn-h: {{ "control-small-size" | tok }}; font-size: 12px; }
+.pm-tbtn--large { --pm-tbtn-h: {{ "control-large-size" | tok }}; }
+.pm-tbtn--textUnderIcon { flex-direction: column; gap: 2px; height: auto; min-height: 52px; padding: 6px 10px; font-size: 12px; line-height: 16px; }
+.pm-tbtn--raised { background: {{ "button-default-bgColor-rest" | tok }}; border-color: {{ "button-default-borderColor-rest" | tok }}; box-shadow: {{ "shadow-resting-xsmall" | tok }}; }
+.pm-tbtn--raised:hover { background: {{ "button-default-bgColor-hover" | tok }}; }
+.pm-tbtn--checked, .pm-tbtn--checked:hover { color: {{ "fgColor-accent" | tok }}; background: {{ "bgColor-accent-muted" | tok }}; border-color: transparent; }
+.pm-tbtn--checked .pm-icon, .pm-tbtn--checked:hover .pm-icon { color: {{ "fgColor-accent" | tok }}; }
+.pm-tbtn:disabled { color: {{ "fgColor-disabled" | tok }}; background: transparent; cursor: not-allowed; }
+.pm-tbtn:disabled .pm-icon { color: {{ "fgColor-disabled" | tok }}; }
+.pm-tbtn__indicator { display: inline-flex; margin-left: -2px; }
+.pm-tbtn--iconOnly .pm-tbtn__indicator { margin: 0 2px 0 -4px; }
+.pm-tbtn--textUnderIcon .pm-tbtn__indicator { position: absolute; right: 2px; bottom: 2px; }

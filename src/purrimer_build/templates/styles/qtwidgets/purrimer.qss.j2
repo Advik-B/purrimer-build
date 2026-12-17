@@ -312,14 +312,14 @@ QCheckBox, QRadioButton {
     background: transparent;
 }
 
-QCheckBox::indicator, QRadioButton::indicator {
+QCheckBox::indicator, QRadioButton::indicator, QGroupBox::indicator {
     width: 14px;
     height: 14px;
     background-color: {{ c["control-bgColor-rest"] }};
     border: 1px solid {{ c["control-borderColor-rest"] }};
 }
 
-QCheckBox::indicator {
+QCheckBox::indicator, QGroupBox::indicator {
     border-radius: {{ r_small - 2 }}px;
 }
 
@@ -331,7 +331,7 @@ QCheckBox::indicator:hover, QRadioButton::indicator:hover {
     border-color: {{ c["borderColor-emphasis"] }};
 }
 
-QCheckBox::indicator:checked {
+QCheckBox::indicator:checked, QGroupBox::indicator:checked {
     background-color: {{ c["bgColor-accent-emphasis"] }};
     border-color: {{ c["bgColor-accent-emphasis"] }};
     image: {{ icon("check") }};
@@ -555,12 +555,23 @@ QGroupBox {
     font-weight: 600;
 }
 
+QGroupBox[flat="true"] {
+    border-width: 1px 0 0 0;
+    border-radius: 0;
+    padding: 8px 0 0 0;
+}
+
 QGroupBox::title {
     subcontrol-origin: margin;
     subcontrol-position: top left;
     left: 12px;
     padding: 0 4px;
     color: {{ c["fgColor-default"] }};
+}
+
+QGroupBox[flat="true"]::title {
+    left: 0;
+    padding: 0 4px 0 0;
 }
 
 QAbstractItemView {

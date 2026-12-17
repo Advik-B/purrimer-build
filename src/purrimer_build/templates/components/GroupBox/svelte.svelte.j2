@@ -1,0 +1,30 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import Checkbox from "./Checkbox.svelte";
+
+  let { title, checkable = false, checked = $bindable(true), flat = false, alignment = "left", disabled = false, ontoggle, children }: {
+    title: string;
+    checkable?: boolean;
+    checked?: boolean;
+    flat?: boolean;
+    alignment?: {{ c.spec.props.alignment["values"] | map("tojson") | join(" | ") }};
+    disabled?: boolean;
+    ontoggle?: (checked: boolean) => void;
+    children?: Snippet;
+  } = $props();
+
+  const on = $derived(!checkable || checked);
+</script>
+
+<fieldset class={["pm-groupbox", flat && "pm-groupbox--flat", alignment !== "left" && `pm-groupbox--${alignment}`, !on && "pm-groupbox--off"]} disabled={disabled || !on}>
+  <legend class="pm-groupbox__title">
+    {#if checkable}
+      <Checkbox label={title} bind:checked {disabled} onchange={() => ontoggle?.(checked)} />
+    {:else}
+      {title}
+    {/if}
+  </legend>
+  <div class="pm-groupbox__body">{@render children?.()}</div>
+</fieldset>

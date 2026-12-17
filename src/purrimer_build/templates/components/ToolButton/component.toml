@@ -1,0 +1,51 @@
+name = "ToolButton"
+group = "Actions"
+order = 15
+summary = "A compact toolbar button that raises on hover, can stay checked, and can show a menu arrow."
+
+[props.label]
+type = "string"
+default = ""
+doc = "Text, and the accessible name when only the icon shows."
+
+[props.icon]
+type = "icon"
+default = ""
+doc = "Octicon."
+
+[props.buttonStyle]
+type = "enum"
+default = "iconOnly"
+doc = "What shows: the icon, the text, or both side by side or stacked."
+values = ["iconOnly", "textOnly", "textBesideIcon", "textUnderIcon"]
+
+[props.checkable]
+type = "bool"
+default = false
+doc = "Toggles on click."
+
+[props.checked]
+type = "bool"
+default = false
+doc = "Checked state of a checkable button."
+
+[props.autoRaise]
+type = "bool"
+default = true
+doc = "Flat until hovered; false gives the default Button look."
+
+[props.hasMenu]
+type = "bool"
+default = false
+doc = "Shows a chevron and asks for its menu on click."
+
+[props.size]
+type = "enum"
+default = "medium"
+doc = "Height: 28, 32 or 40px."
+values = ["small", "medium", "large"]
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the button."

@@ -1,0 +1,18 @@
+.pm-spin__input { padding-right: 32px; font-variant-numeric: tabular-nums; }
+.pm-spin__buttons {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 22px;
+  border-left: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-muted" | tok }};
+}
+.pm-spin__btn { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0; color: {{ "fgColor-muted" | tok }}; background: transparent; border: 0; cursor: pointer; }
+.pm-field__control .pm-spin__btn svg { width: 12px; height: 12px; margin: 0; fill: currentColor; }
+.pm-spin__btn:first-child { border-bottom: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-muted" | tok }}; border-top-right-radius: calc({{ "borderRadius-medium" | tok }} - 1px); }
+.pm-spin__btn:last-child { border-bottom-right-radius: calc({{ "borderRadius-medium" | tok }} - 1px); }
+.pm-spin__btn:hover:not(:disabled) { color: {{ "fgColor-default" | tok }}; background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-spin__btn:active:not(:disabled) { background: {{ "control-transparent-bgColor-selected" | tok }}; }
+.pm-spin__btn:disabled { color: {{ "fgColor-disabled" | tok }}; cursor: default; }

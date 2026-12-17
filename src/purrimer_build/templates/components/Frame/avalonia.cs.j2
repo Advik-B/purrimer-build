@@ -1,0 +1,30 @@
+// {{ note }}
+// {{ c.summary }}
+using Avalonia;
+using Avalonia.Controls;
+
+namespace {{ ns }};
+
+// QFrame's shapes: box, panel, styledPanel, hLine, vLine or noFrame, each plain, raised or sunken.
+public class Frame : ContentControl
+{
+    public static readonly StyledProperty<string> ShapeProperty =
+        AvaloniaProperty.Register<Frame, string>(nameof(Shape), "styledPanel");
+
+    public static readonly StyledProperty<string> ShadowProperty =
+        AvaloniaProperty.Register<Frame, string>(nameof(Shadow), "plain");
+
+    // box, panel, styledPanel, hLine, vLine or noFrame
+    public string Shape
+    {
+        get => GetValue(ShapeProperty);
+        set => SetValue(ShapeProperty, value);
+    }
+
+    // plain, raised or sunken
+    public string Shadow
+    {
+        get => GetValue(ShadowProperty);
+        set => SetValue(ShadowProperty, value);
+    }
+}

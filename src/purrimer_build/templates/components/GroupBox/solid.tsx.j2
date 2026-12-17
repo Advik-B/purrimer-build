@@ -1,0 +1,40 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Checkbox } from "./Checkbox";
+
+export type GroupBoxProps = {
+  title: string;
+  checkable?: boolean;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  flat?: boolean;
+  alignment?: {{ c.spec.props.alignment["values"] | map("tojson") | join(" | ") }};
+  disabled?: boolean;
+  onToggle?: (checked: boolean) => void;
+  children?: JSX.Element;
+};
+
+export function GroupBox(props: GroupBoxProps): JSX.Element {
+  const [own, setOwn] = createSignal(props.defaultChecked ?? true);
+  const checked = () => props.checked ?? own();
+  const on = () => !props.checkable || checked();
+  const toggle = (value: boolean) => {
+    setOwn(value);
+    props.onToggle?.(value);
+  };
+  return (
+    <fieldset
+      class={["pm-groupbox", props.flat && "pm-groupbox--flat", props.alignment && props.alignment !== "left" && `pm-groupbox--${props.alignment}`, !on() && "pm-groupbox--off"]}
+      disabled={props.disabled || !on()}
+    >
+      <legend class="pm-groupbox__title">
+        <Show when={props.checkable} fallback={props.title}>
+          <Checkbox label={props.title} checked={checked()} disabled={props.disabled} onChange={toggle} />
+        </Show>
+      </legend>
+      <div class="pm-groupbox__body">{props.children}</div>
+    </fieldset>
+  );
+}

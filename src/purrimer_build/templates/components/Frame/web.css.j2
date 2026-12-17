@@ -1,0 +1,17 @@
+.pm-frame {
+  box-sizing: border-box;
+  padding: {{ "stack-padding-normal" | tok }};
+  color: {{ "fgColor-default" | tok }};
+  font: 400 14px/20px var(--font-sans);
+  border-radius: {{ "borderRadius-large" | tok }};
+}
+.pm-frame--box { border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }}; }
+.pm-frame--panel { background: {{ "bgColor-muted" | tok }}; }
+.pm-frame--styledPanel { background: {{ "bgColor-default" | tok }}; border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }}; }
+.pm-frame--raised { background: {{ "bgColor-default" | tok }}; box-shadow: {{ "shadow-resting-small" | tok }}; }
+.pm-frame--sunken { background: {{ "bgColor-inset" | tok }}; box-shadow: {{ "shadow-inset" | tok }}; }
+.pm-frame--noFrame { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.pm-frame-line { flex: none; border: 0; margin: 0; background: {{ "borderColor-muted" | tok }}; }
+.pm-frame-line--h { width: 100%; height: {{ "borderWidth-thin" | tok }}; }
+.pm-frame-line--v { width: {{ "borderWidth-thin" | tok }}; align-self: stretch; min-height: 16px; }
+.pm-frame-line--sunken { background: {{ "borderColor-default" | tok }}; }

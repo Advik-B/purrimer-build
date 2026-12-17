@@ -1,0 +1,82 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Templates as T
+
+// QToolButton: flat until hovered (autoRaise), accent when checked, with a menu arrow when hasMenu is set.
+// buttonStyle: iconOnly, textOnly, textBesideIcon or textUnderIcon.
+T.AbstractButton {
+    id: control
+    property string label
+    property string iconName
+    property string buttonStyle: "iconOnly"
+    property bool autoRaise: true
+    property bool hasMenu: false
+    property string size: "medium"
+    // Fires on click when hasMenu is set; open a menu under the button from here.
+    signal menuRequested()
+
+    readonly property string shownStyle: iconName === "" ? "textOnly" : buttonStyle
+    readonly property real side: size === "small" ? {{ "control-small-size" | tok }} : size === "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }}
+    readonly property color ink: !enabled ? {{ "fgColor-disabled" | tok }} : checked ? {{ "fgColor-accent" | tok }} : {{ "fgColor-default" | tok }}
+    readonly property color iconInk: !enabled ? {{ "fgColor-disabled" | tok }} : checked ? {{ "fgColor-accent" | tok }} : hovered ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+
+    text: label
+    hoverEnabled: true
+    implicitWidth: Math.max(side, row.implicitWidth + (shownStyle === "iconOnly" ? 0 : shownStyle === "textUnderIcon" ? 20 : 16))
+    implicitHeight: shownStyle === "textUnderIcon" ? Math.max(52, row.implicitHeight + 12) : side
+    onClicked: if (hasMenu) menuRequested()
+    Accessible.role: hasMenu ? Accessible.ButtonMenu : Accessible.Button
+    Accessible.name: label
+
+    background: Rectangle {
+        radius: {{ "borderRadius-medium" | tok }}
+        color: control.checked ? {{ "bgColor-accent-muted" | tok }}
+             : control.down ? {{ "control-transparent-bgColor-selected" | tok }}
+             : !control.autoRaise ? (control.hovered ? {{ "button-default-bgColor-hover" | tok }} : {{ "button-default-bgColor-rest" | tok }})
+             : control.hovered && control.enabled ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+        border.width: control.visualFocus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }}
+        border.color: control.visualFocus ? {{ "focus-outlineColor" | tok }}
+                    : !control.autoRaise && !control.checked ? {{ "button-default-borderColor-rest" | tok }} : "transparent"
+    }
+
+    contentItem: Item {
+        Grid {
+            id: row
+            anchors.centerIn: parent
+            columns: control.shownStyle === "textUnderIcon" ? 1 : 3
+            rowSpacing: 2
+            columnSpacing: 6
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
+            Icon {
+                visible: control.shownStyle !== "textOnly"
+                name: control.iconName
+                size: control.shownStyle === "textUnderIcon" ? 24 : 16
+                color: control.iconInk
+            }
+            Text {
+                visible: control.shownStyle !== "iconOnly"
+                text: control.label
+                font.family: {{ "text-body-medium" | tok }}.family
+                font.pixelSize: control.size === "small" || control.shownStyle === "textUnderIcon" ? 12 : 14
+                font.weight: Font.DemiBold
+                color: control.ink
+            }
+            Icon {
+                visible: control.hasMenu && control.shownStyle !== "textUnderIcon"
+                name: "triangle-down"
+                color: control.iconInk
+            }
+        }
+        Icon {
+            visible: control.hasMenu && control.shownStyle === "textUnderIcon"
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            name: "triangle-down"
+            color: control.iconInk
+        }
+    }
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
+}

@@ -1,0 +1,14 @@
+import { LCDNumber } from "purrimer-components.slint";
+
+export component Example inherits HorizontalLayout {
+    alignment: start;
+    spacing: 16px;
+    VerticalLayout {
+        alignment: start;
+        LCDNumber { value: 1234; digit-count: 4; label: "Count"; }
+    }
+    VerticalLayout {
+        alignment: start;
+        LCDNumber { value: 255; digit-count: 4; mode: "hex"; label: "Level"; }
+    }
+}

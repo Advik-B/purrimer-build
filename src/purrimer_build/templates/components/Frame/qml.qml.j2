@@ -1,0 +1,47 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Effects
+
+// QFrame's shapes. shape: box, panel, styledPanel, hLine, vLine or noFrame; shadow: plain, raised or sunken.
+Rectangle {
+    id: root
+    property string shape: "styledPanel"
+    property string shadow: "plain"
+    property real padding: line || shape === "noFrame" ? 0 : {{ "stack-padding-normal" | tok }}
+    default property alias content: body.data
+    readonly property bool line: shape === "hLine" || shape === "vLine"
+
+    implicitWidth: shape === "vLine" ? {{ "borderWidth-thin" | tok }} : body.childrenRect.width + 2 * padding
+    implicitHeight: shape === "hLine" ? {{ "borderWidth-thin" | tok }} : shape === "vLine" ? 16 : body.childrenRect.height + 2 * padding
+    radius: line || shape === "noFrame" ? 0 : {{ "borderRadius-large" | tok }}
+    color: line ? (shadow === "sunken" ? {{ "borderColor-default" | tok }} : {{ "borderColor-muted" | tok }})
+         : shape === "noFrame" ? "transparent"
+         : shadow === "sunken" ? {{ "bgColor-inset" | tok }}
+         : shadow === "raised" || shape === "styledPanel" ? {{ "bgColor-default" | tok }}
+         : shape === "panel" ? {{ "bgColor-muted" | tok }} : "transparent"
+    border.width: !line && (shape === "box" || shape === "styledPanel") ? {{ "borderWidth-thin" | tok }} : 0
+    border.color: {{ "borderColor-default" | tok }}
+    Accessible.role: line ? Accessible.Separator : Accessible.Pane
+
+    RectangularShadow {
+        readonly property var key: {{ "shadow-resting-small" | tok }}[0]
+        visible: root.shadow === "raised" && !root.line && root.shape !== "noFrame"
+        anchors.fill: parent
+        z: -1
+        radius: root.radius
+        offset.x: key.x
+        offset.y: key.y
+        blur: key.blur
+        spread: key.spread
+        color: key.color
+    }
+
+    Item {
+        id: body
+        visible: !root.line
+        anchors.fill: parent
+        anchors.margins: root.padding
+    }
+}

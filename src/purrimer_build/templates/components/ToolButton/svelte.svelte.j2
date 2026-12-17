@@ -1,0 +1,38 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+
+  let { label, icon = "", buttonStyle = "iconOnly", checkable = false, checked = $bindable(false), autoRaise = true, hasMenu = false, size = "medium", disabled = false, onclick, ontoggle, onmenu }: {
+    label: string;
+    icon?: string;
+    buttonStyle?: {{ c.spec.props.buttonStyle["values"] | map("tojson") | join(" | ") }};
+    checkable?: boolean;
+    checked?: boolean;
+    autoRaise?: boolean;
+    hasMenu?: boolean;
+    size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+    disabled?: boolean;
+    onclick?: () => void;
+    ontoggle?: (checked: boolean) => void;
+    onmenu?: (anchor: HTMLElement) => void;
+  } = $props();
+
+  const style = $derived(icon ? buttonStyle : "textOnly");
+</script>
+
+<button type="button" {disabled} title={style === "iconOnly" ? label : undefined} aria-label={style === "iconOnly" ? label : undefined}
+  aria-pressed={checkable ? checked : undefined} aria-haspopup={hasMenu ? "menu" : undefined}
+  class={["pm-tbtn", `pm-tbtn--${style}`, size !== "medium" && `pm-tbtn--${size}`, !autoRaise && "pm-tbtn--raised", checkable && checked && "pm-tbtn--checked"]}
+  onclick={(e) => {
+    if (checkable) {
+      checked = !checked;
+      ontoggle?.(checked);
+    }
+    if (hasMenu) onmenu?.(e.currentTarget);
+    onclick?.();
+  }}>
+  {#if style !== "textOnly" && icon}<Icon name={icon} size={style === "textUnderIcon" ? 24 : 16} />{/if}
+  {#if style !== "iconOnly"}<span>{label}</span>{/if}
+  {#if hasMenu}<span class="pm-tbtn__indicator"><Icon name="triangle-down" /></span>{/if}
+</button>

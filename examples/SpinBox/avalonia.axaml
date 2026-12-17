@@ -1,0 +1,7 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <StackPanel Spacing="16" Width="200" HorizontalAlignment="Left">
+    <pm:SpinBox Label="Copies" Minimum="1" Maximum="20" Value="3" />
+    <pm:SpinBox Label="Snooze" Maximum="60" Increment="5" Value="15" Suffix=" min" SpecialValueText="Never" />
+  </StackPanel>
+</UserControl>

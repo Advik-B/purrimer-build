@@ -1,0 +1,97 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, createSignal, createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+
+export type SpinBoxProps = {
+  label?: string;
+  value?: number;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  wrapping?: boolean;
+  specialValueText?: string;
+  caption?: string;
+  disabled?: boolean;
+  name?: string;
+  onChange?: (value: number) => void;
+};
+
+export function SpinBox(props: SpinBoxProps): JSX.Element {
+  const id = createUniqueId();
+  const min = () => props.min ?? 0;
+  const max = () => props.max ?? 99;
+  const step = () => props.step ?? 1;
+  const decimals = () => props.decimals ?? 0;
+  const [own, setOwn] = createSignal(props.defaultValue ?? 0);
+  // Text being typed; null shows the formatted value.
+  const [draft, setDraft] = createSignal<string | null>(null);
+  const value = () => props.value ?? own();
+  const show = (v: number) =>
+    props.specialValueText && v === min() ? props.specialValueText : `${props.prefix ?? ""}${v.toFixed(decimals())}${props.suffix ?? ""}`;
+
+  const set = (wanted: number) => {
+    let next = Number.isNaN(wanted) ? value() : wanted;
+    if (props.wrapping && next > max()) next = min();
+    else if (props.wrapping && next < min()) next = max();
+    next = Number(Math.min(max(), Math.max(min(), next)).toFixed(decimals()));
+    setDraft(null);
+    if (next !== value()) {
+      setOwn(next);
+      props.onChange?.(next);
+    }
+  };
+  const commit = () => {
+    const text = draft();
+    if (text === null) return;
+    if (props.specialValueText && text === props.specialValueText) set(min());
+    else set(parseFloat(text.replace(props.prefix ?? "", "").replace(props.suffix ?? "", "")));
+  };
+  const keydown = (e: KeyboardEvent) => {
+    const by = ({ ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 } as Record<string, number>)[e.key];
+    if (by !== undefined) {
+      e.preventDefault();
+      set(value() + by * step());
+    } else if (e.key === "Enter") commit();
+  };
+
+  return (
+    <div class={["pm-field", props.disabled && "pm-field--disabled"]}>
+      <Show when={props.label}><label class="pm-field__label" for={id}>{props.label}</label></Show>
+      <div class="pm-field__control">
+        <input
+          id={id}
+          name={props.name}
+          disabled={props.disabled}
+          class="pm-field__input pm-spin__input"
+          role="spinbutton"
+          inputmode={decimals() ? "decimal" : "numeric"}
+          aria-valuemin={min()}
+          aria-valuemax={max()}
+          aria-valuenow={value()}
+          aria-valuetext={show(value())}
+          value={draft() ?? show(value())}
+          onInput={(e) => setDraft(e.currentTarget.value)}
+          onKeyDown={keydown}
+          onBlur={commit}
+        />
+        <div class="pm-spin__buttons">
+          <button type="button" class="pm-spin__btn" tabindex="-1" aria-label="Increase"
+            disabled={props.disabled || (!props.wrapping && value() >= max())} onClick={() => set(value() + step())}>
+            <Icon name="chevron-up" />
+          </button>
+          <button type="button" class="pm-spin__btn" tabindex="-1" aria-label="Decrease"
+            disabled={props.disabled || (!props.wrapping && value() <= min())} onClick={() => set(value() - step())}>
+            <Icon name="chevron-down" />
+          </button>
+        </div>
+      </div>
+      <Show when={props.caption}><span class="pm-field__caption">{props.caption}</span></Show>
+    </div>
+  );
+}

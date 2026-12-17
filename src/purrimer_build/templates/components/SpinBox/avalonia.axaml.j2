@@ -1,0 +1,122 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="PmSpinBoxStep" TargetType="RepeatButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{{ "fgColor-muted" | tok }}" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="RepeatButton">
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
+      <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-selected" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="PmSpinBoxSpinner" TargetType="ButtonSpinner">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ButtonSpinner">
+        <Grid ColumnDefinitions="*,Auto">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Width="22" BorderBrush="{{ "borderColor-muted" | tok }}" BorderThickness="1,0,0,0"
+                  IsVisible="{TemplateBinding ShowButtonSpinner}">
+            <Grid RowDefinitions="*,Auto,*">
+              <RepeatButton Name="PART_IncreaseButton" Theme="{StaticResource PmSpinBoxStep}"
+                            CornerRadius="0,{{ px("borderRadius-medium") - 1 }},0,0">
+                <pm:Icon IconName="chevron-up" Size="12" Foreground="{Binding $parent[RepeatButton].Foreground}" />
+              </RepeatButton>
+              <Border Grid.Row="1" Height="{{ "borderWidth-thin" | tok }}" Background="{{ "borderColor-muted" | tok }}" />
+              <RepeatButton Name="PART_DecreaseButton" Grid.Row="2" Theme="{StaticResource PmSpinBoxStep}"
+                            CornerRadius="0,0,{{ px("borderRadius-medium") - 1 }},0">
+                <pm:Icon IconName="chevron-down" Size="12" Foreground="{Binding $parent[RepeatButton].Foreground}" />
+              </RepeatButton>
+            </Grid>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="PmSpinBoxText" TargetType="TextBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="{{ px("control-medium-paddingInline-normal") | num }},0,8,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="TextBox">
+        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+          <ScrollViewer Name="PART_ScrollViewer" VerticalAlignment="Center"
+                        HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <TextPresenter Name="PART_TextPresenter"
+                           CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                           CaretBrush="{TemplateBinding CaretBrush}"
+                           CaretIndex="{TemplateBinding CaretIndex}"
+                           SelectionBrush="{TemplateBinding SelectionBrush}"
+                           SelectionEnd="{TemplateBinding SelectionEnd}"
+                           SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                           SelectionStart="{TemplateBinding SelectionStart}"
+                           Text="{TemplateBinding Text, Mode=TwoWay}"
+                           TextAlignment="{TemplateBinding TextAlignment}" />
+          </ScrollViewer>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="{x:Type pm:SpinBox}" TargetType="pm:SpinBox">
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+    <Setter Property="Background" Value="{{ "control-bgColor-rest" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "control-borderColor-rest" | tok }}" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-medium" | tok }}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:SpinBox">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{TemplateBinding Label}" FontWeight="SemiBold"
+                     IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Border Name="PART_Border" Height="{{ "control-medium-size" | tok }}" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
+            <ButtonSpinner Name="PART_Spinner" Theme="{StaticResource PmSpinBoxSpinner}" IsTabStop="False"
+                           AllowSpin="{TemplateBinding AllowSpin}" ShowButtonSpinner="{TemplateBinding ShowButtonSpinner}">
+              <TextBox Name="PART_TextBox" Theme="{StaticResource PmSpinBoxText}" FontFamily="{TemplateBinding FontFamily}"
+                       Foreground="{TemplateBinding Foreground}" CaretBrush="{TemplateBinding Foreground}"
+                       SelectionBrush="{{ "bgColor-accent-muted" | tok }}" SelectionForegroundBrush="{TemplateBinding Foreground}"
+                       IsReadOnly="{TemplateBinding IsReadOnly}" TextAlignment="{TemplateBinding TextAlignment}"
+                       Text="{TemplateBinding Text}" AcceptsReturn="False" TextWrapping="NoWrap" />
+            </ButtonSpinner>
+          </Border>
+          <TextBlock Text="{TemplateBinding Caption}" FontSize="12" Foreground="{{ "fgColor-muted" | tok }}"
+                     IsVisible="{TemplateBinding Caption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ Border#PART_Border">
+      <Setter Property="BorderBrush" Value="{{ "borderColor-emphasis" | tok }}" />
+    </Style>
+    <Style Selector="^:focus-within /template/ Border#PART_Border">
+      <Setter Property="BorderBrush" Value="{{ "focus-outlineColor" | tok }}" />
+      <Setter Property="BorderThickness" Value="{{ "borderWidth-thick" | tokx("Thickness") }}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#PART_Border">
+      <Setter Property="Background" Value="{{ "bgColor-disabled" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "bgColor-disabled" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

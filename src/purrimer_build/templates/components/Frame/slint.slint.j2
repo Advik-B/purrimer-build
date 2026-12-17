@@ -1,0 +1,34 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+
+// QFrame's shapes. shape: "box", "panel", "styledPanel", "hLine", "vLine" or "noFrame"; shadow: "plain", "raised" or "sunken".
+export component Frame inherits Rectangle {
+    in property <string> shape: "styledPanel";
+    in property <string> shadow: "plain";
+    property <bool> line: shape == "hLine" || shape == "vLine";
+    property <bool> raised: shadow == "raised" && !line && shape != "noFrame";
+    property <length> pad: line || shape == "noFrame" ? 0px : {{ "stack-padding-normal" | tok }};
+
+    background: line ? (shadow == "sunken" ? {{ "borderColor-default" | tok }} : {{ "borderColor-muted" | tok }})
+        : shape == "noFrame" ? transparent
+        : shadow == "sunken" ? {{ "bgColor-inset" | tok }}
+        : shadow == "raised" || shape == "styledPanel" ? {{ "bgColor-default" | tok }}
+        : shape == "panel" ? {{ "bgColor-muted" | tok }} : transparent;
+    border-radius: line || shape == "noFrame" ? 0px : {{ "borderRadius-large" | tok }};
+    border-width: !line && (shape == "box" || shape == "styledPanel") ? {{ "borderWidth-thin" | tok }} : 0px;
+    border-color: {{ "borderColor-default" | tok }};
+    drop-shadow-offset-y: raised ? {{ "shadow-resting-small" | tok }}.offset-y : 0px;
+    drop-shadow-blur: raised ? {{ "shadow-resting-small" | tok }}.blur : 0px;
+    drop-shadow-color: raised ? {{ "shadow-resting-small" | tok }}.color : transparent;
+    max-height: shape == "hLine" ? {{ "borderWidth-thin" | tok }} : 100000px;
+    min-height: shape == "hLine" ? {{ "borderWidth-thin" | tok }} : shape == "vLine" ? 16px : 0px;
+    max-width: shape == "vLine" ? {{ "borderWidth-thin" | tok }} : 100000px;
+    min-width: shape == "vLine" ? {{ "borderWidth-thin" | tok }} : 0px;
+
+    VerticalLayout {
+        padding: root.pad;
+        spacing: {{ "stack-gap-condensed" | tok }};
+        @children
+    }
+}

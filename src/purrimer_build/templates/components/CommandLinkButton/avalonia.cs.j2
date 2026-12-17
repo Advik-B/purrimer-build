@@ -1,0 +1,40 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Controls;
+
+namespace {{ ns }};
+
+// QCommandLinkButton: an accent title over a muted description, with a leading arrow that nudges on hover.
+public class CommandLinkButton : Button
+{
+    public static readonly StyledProperty<string?> TitleProperty =
+        AvaloniaProperty.Register<CommandLinkButton, string?>(nameof(Title));
+
+    public static readonly StyledProperty<string?> DescriptionProperty =
+        AvaloniaProperty.Register<CommandLinkButton, string?>(nameof(Description));
+
+    public static readonly StyledProperty<string> IconNameProperty =
+        AvaloniaProperty.Register<CommandLinkButton, string>(nameof(IconName), "{{ c.spec.props.icon.default }}");
+
+    public string? Title
+    {
+        get => GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
+    }
+
+    public string? Description
+    {
+        get => GetValue(DescriptionProperty);
+        set => SetValue(DescriptionProperty, value);
+    }
+
+    public string IconName
+    {
+        get => GetValue(IconNameProperty);
+        set => SetValue(IconNameProperty, value);
+    }
+
+    protected override Type StyleKeyOverride => typeof(CommandLinkButton);
+}
