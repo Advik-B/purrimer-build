@@ -97,7 +97,7 @@ class _Delegate(QStyledItemDelegate):
             painter.drawLine(rect.bottomLeft(), rect.bottomRight())
         if view.showGridLines() and index.column() > 0:
             painter.drawLine(rect.topLeft(), rect.bottomLeft())
-        if option.state & QStyle.StateFlag.State_HasFocus and view.hasFocus():
+        if option.state & QStyle.StateFlag.State_HasFocus and theme.focus_visible(view):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.drawRect(QRectF(rect).adjusted(1, 1, -1, -1))
         font = theme.font({{ "text-body-medium" | tok }})

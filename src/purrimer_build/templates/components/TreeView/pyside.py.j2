@@ -173,7 +173,7 @@ class TreeView(QTreeWidget):
                 painter.fillPath(path, theme.color({{ "bgColor-muted" | tok }}))
             if enabled and QPersistentModelIndex(first) == self._hover:
                 painter.fillPath(path, theme.color({{ "control-transparent-bgColor-hover" | tok }}))
-        if self.hasFocus() and first == self.currentIndex().siblingAtColumn(0):
+        if theme.focus_visible(self) and first == self.currentIndex().siblingAtColumn(0):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius, radius)
         painter.restore()

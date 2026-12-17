@@ -173,7 +173,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        visible: root.activeFocus && root.focusIndex === row.index
+                        visible: rootFocus.shown && root.focusIndex === row.index
                         color: "transparent"
                         radius: parent.radius
                         border.width: {{ "borderWidth-thick" | tok }}
@@ -260,5 +260,10 @@ Item {
                 }
             }
         }
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

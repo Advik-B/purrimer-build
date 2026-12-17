@@ -90,7 +90,7 @@ class _Delegate(QStyledItemDelegate):
                 painter.fillPath(path, theme.color({{ "bgColor-muted" | tok }}))
             if hovered and enabled:
                 painter.fillPath(path, theme.color({{ "control-transparent-bgColor-hover" | tok }}))
-        if option.state & QStyle.StateFlag.State_HasFocus and self._view.hasFocus():
+        if option.state & QStyle.StateFlag.State_HasFocus and theme.focus_visible(self._view):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius, radius)
 

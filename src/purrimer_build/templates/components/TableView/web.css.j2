@@ -46,8 +46,7 @@
 .pm-tableview__row--selected .pm-tableview__cell,
 .pm-tableview__row .pm-tableview__cell--selected { background: {{ "bgColor-accent-muted" | tok }}; }
 .pm-tableview__cell { cursor: default; user-select: none; }
-.pm-tableview__cell:focus { outline: none; box-shadow: inset 0 0 0 {{ "borderWidth-thick" | tok }} {{ "focus-outlineColor" | tok }}; }
-.pm-tableview__cell:focus:not(:focus-visible) { box-shadow: none; }
+.pm-tableview__cell:focus-visible { outline: none; box-shadow: inset 0 0 0 {{ "borderWidth-thick" | tok }} {{ "focus-outlineColor" | tok }}; }
 .pm-tableview__cell--num { font-variant-numeric: tabular-nums; }
 .pm-tableview__rowhead { width: 44px; padding: 0; text-align: center; font-variant-numeric: tabular-nums; }
 tbody .pm-tableview__rowhead { position: static; border-right: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }}; }

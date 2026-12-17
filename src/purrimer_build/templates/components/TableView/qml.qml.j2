@@ -328,7 +328,7 @@ Item {
                                     }
                                     Rectangle {
                                         anchors.fill: parent
-                                        visible: root.activeFocus && root.curRow === line.index && root.curCol === cell.index
+                                        visible: rootFocus.shown && root.curRow === line.index && root.curCol === cell.index
                                         color: "transparent"
                                         border.width: {{ "borderWidth-thick" | tok }}
                                         border.color: {{ "focus-outlineColor" | tok }}
@@ -399,5 +399,10 @@ Item {
                 }
             }
         }
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

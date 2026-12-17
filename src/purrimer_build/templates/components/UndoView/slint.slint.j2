@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { Label } from "label.slint";
@@ -35,7 +35,7 @@ export component UndoView inherits Rectangle {
     accessible-label: root.label;
     forward-focus: keys;
 
-    keys := FocusScope {
+    keys := PmFocusScope {
         key-pressed(event) => {
             if (event.text == Key.DownArrow) { root.go(root.current + 1); return accept; }
             if (event.text == Key.UpArrow) { root.go(root.current - 1); return accept; }
@@ -95,7 +95,7 @@ export component UndoView inherits Rectangle {
                         Label { text: "Saved"; tone: LabelTone.success; }
                     }
                 }
-                if keys.has-focus && self.is-current: Rectangle {
+                if keys.focus-visible && self.is-current: Rectangle {
                     border-radius: parent.border-radius;
                     border-width: {{ "borderWidth-thick" | tok }};
                     border-color: {{ "focus-outlineColor" | tok }};

@@ -141,7 +141,7 @@ Item {
                                     Accessible.selected: onPath
                                     Rectangle {
                                         anchors.fill: parent
-                                        visible: root.activeFocus && row.onPath && root.focusColumn === column.index
+                                        visible: rootFocus.shown && row.onPath && root.focusColumn === column.index
                                         color: "transparent"
                                         radius: parent.radius
                                         border.width: {{ "borderWidth-thick" | tok }}
@@ -233,5 +233,10 @@ Item {
                 }
             }
         }
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

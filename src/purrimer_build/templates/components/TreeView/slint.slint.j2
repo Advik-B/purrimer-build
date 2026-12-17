@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
@@ -176,7 +176,7 @@ export component TreeView inherits Rectangle {
     accessible-label: root.label;
     forward-focus: keys;
 
-    keys := FocusScope {
+    keys := PmFocusScope {
         key-pressed(event) => {
             if (event.text == Key.DownArrow) { root.seek(1); return accept; }
             if (event.text == Key.UpArrow) { root.seek(-1); return accept; }
@@ -272,7 +272,7 @@ export component TreeView inherits Rectangle {
                 leaf: root.leaf(i);
                 selected: root.selection-mode != {{ ev(c, "selectionMode", "none") }} && root.current-index == i;
                 alternate: root.alternating-row-colors && mod(i, 2) == 1;
-                focused: keys.has-focus && root.current-index == i;
+                focused: keys.focus-visible && root.current-index == i;
                 decorated: root.root-is-decorated;
                 indentation: root.indentation;
                 columns: root.columns;

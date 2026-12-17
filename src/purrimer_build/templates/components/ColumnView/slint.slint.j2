@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 
@@ -76,7 +76,7 @@ export component ColumnView inherits Rectangle {
     accessible-label: root.label;
     forward-focus: keys;
 
-    keys := FocusScope {
+    keys := PmFocusScope {
         key-pressed(event) => {
             if (root.current < 0) {
                 if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
@@ -192,7 +192,7 @@ export component ColumnView inherits Rectangle {
                                     Icon { path: PurrimerIcons.chevron-right-16; color: {{ "fgColor-muted" | tok }}; }
                                 }
                             }
-                            if keys.has-focus && i == root.current: Rectangle {
+                            if keys.focus-visible && i == root.current: Rectangle {
                                 border-radius: parent.border-radius;
                                 border-width: {{ "borderWidth-thick" | tok }};
                                 border-color: {{ "focus-outlineColor" | tok }};

@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
@@ -197,7 +197,7 @@ export component TableView inherits Rectangle {
     accessible-label: root.label;
     forward-focus: keys;
 
-    keys := FocusScope {
+    keys := PmFocusScope {
         key-pressed(event) => {
             if (event.text == Key.DownArrow) { root.move(1, 0, event.modifiers.shift, event.modifiers.control); return accept; }
             if (event.text == Key.UpArrow) { root.move(-1, 0, event.modifiers.shift, event.modifiers.control); return accept; }
@@ -342,7 +342,7 @@ export component TableView inherits Rectangle {
                         rule-bottom: r < root.rows.length - 1;
                         background: root.items && root.current-row == r && root.current-column == k && root.selection-mode != {{ ev(c, "selectionMode", "none") }}
                             ? {{ "bgColor-accent-muted" | tok }} : transparent;
-                        focused: keys.has-focus && root.current-row == r && root.current-column == k;
+                        focused: keys.focus-visible && root.current-row == r && root.current-column == k;
                         editing: root.edit-row == r && root.edit-column == k;
                         commit(text) => {
                             root.edit-row = -1;
