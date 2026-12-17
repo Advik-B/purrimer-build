@@ -1,0 +1,179 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+
+component ScrollBarArrow inherits Rectangle {
+    in property <string> icon;
+    in property <bool> enabled: true;
+    callback step();
+    property <bool> fast;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background: touch.has-hover && enabled ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+    Icon {
+        path: root.icon;
+        size: 12px;
+        color: touch.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.step();
+                root.fast = false;
+                repeat.running = true;
+            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                repeat.running = false;
+            }
+        }
+    }
+    repeat := Timer {
+        running: false;
+        interval: root.fast ? 50ms : 300ms;
+        triggered => {
+            root.fast = true;
+            root.step();
+        }
+    }
+}
+
+// QScrollBar as a 14px pill with step arrows and a thumb sized by page-step, for content you scroll yourself.
+// orientation: "vertical" or "horizontal".
+export component ScrollBar inherits Rectangle {
+    in property <string> label;
+    in property <string> orientation: "{{ c.spec.props.orientation.default }}";
+    in-out property <float> value: {{ c.spec.props.value.default }};
+    in property <float> minimum: {{ c.spec.props.min.default }};
+    in property <float> maximum: {{ c.spec.props.max.default }};
+    in property <float> step: {{ c.spec.props.step.default }};
+    in property <float> page-step: {{ c.spec.props.pageStep.default }};
+    in property <length> length: {{ c.spec.props.length.default }}px;
+    in property <bool> arrows: true;
+    in property <bool> enabled: true;
+    callback moved(float);
+
+    property <bool> horizontal: orientation == "horizontal";
+    property <float> range: maximum - minimum;
+    property <float> share: max(range + page-step > 0 ? page-step / (range + page-step) : 1, 0.08);
+    property <float> position: range > 0 ? (value - minimum) / range : 0;
+    property <length> inset: arrows ? 15px : 3px;
+    property <length> extent: (horizontal ? self.width : self.height) - 2 * inset;
+    property <length> thumb-length: max(16px, extent * share);
+    property <length> offset: position * (extent - thumb-length);
+    property <float> drag-from;
+
+    function set(wanted: float) {
+        let next = clamp(round(wanted), root.minimum, root.maximum);
+        if (next != root.value) {
+            root.value = next;
+            root.moved(next);
+        }
+    }
+
+    width: horizontal ? length : 14px;
+    height: horizontal ? 14px : length;
+    border-radius: 7px;
+    background: {{ "bgColor-muted" | tok }};
+    opacity: enabled ? 1 : 0.5;
+    accessible-role: slider;
+    accessible-label: label;
+    accessible-value: value;
+    accessible-value-minimum: minimum;
+    accessible-value-maximum: maximum;
+    accessible-value-step: step;
+
+    if root.arrows: ScrollBarArrow {
+        x: 1px;
+        y: 1px;
+        icon: root.horizontal ? PurrimerIcons.triangle-left-16 : PurrimerIcons.triangle-up-16;
+        enabled: root.enabled;
+        step => { root.set(root.value - root.step); }
+    }
+    if root.arrows: ScrollBarArrow {
+        x: root.horizontal ? root.width - 13px : 1px;
+        y: root.horizontal ? 1px : root.height - 13px;
+        icon: root.horizontal ? PurrimerIcons.triangle-right-16 : PurrimerIcons.triangle-down-16;
+        enabled: root.enabled;
+        step => { root.set(root.value + root.step); }
+    }
+
+    track := TouchArea {
+        x: root.horizontal ? root.inset : 1px;
+        y: root.horizontal ? 1px : root.inset;
+        width: root.horizontal ? root.extent : 12px;
+        height: root.horizontal ? 12px : root.extent;
+        enabled: root.enabled;
+        clicked => {
+            focus.focus();
+            let at = root.horizontal ? self.pressed-x : self.pressed-y;
+            if (at < root.offset) {
+                root.set(root.value - root.page-step);
+            } else if (at > root.offset + root.thumb-length) {
+                root.set(root.value + root.page-step);
+            }
+        }
+
+        Rectangle {
+            x: root.horizontal ? root.offset : 1px;
+            y: root.horizontal ? 1px : root.offset;
+            width: root.horizontal ? root.thumb-length : 10px;
+            height: root.horizontal ? 10px : root.thumb-length;
+            border-radius: 5px;
+            background: thumb.has-hover || thumb.pressed ? {{ "fgColor-muted" | tok }} : {{ "control-borderColor-rest" | tok }};
+            animate background { duration: {{ "duration-fast" | tok }}; }
+
+            thumb := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: pointer;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        root.drag-from = root.value;
+                        focus.focus();
+                    }
+                }
+                moved => {
+                    if (self.pressed && root.extent > root.thumb-length) {
+                        let d = root.horizontal ? self.mouse-x - self.pressed-x : self.mouse-y - self.pressed-y;
+                        root.set(root.drag-from + d / (root.extent - root.thumb-length) * root.range);
+                    }
+                }
+            }
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == (root.horizontal ? Key.LeftArrow : Key.UpArrow)) {
+                root.set(root.value - root.step);
+            } else if (event.text == (root.horizontal ? Key.RightArrow : Key.DownArrow)) {
+                root.set(root.value + root.step);
+            } else if (event.text == Key.PageUp) {
+                root.set(root.value - root.page-step);
+            } else if (event.text == Key.PageDown) {
+                root.set(root.value + root.page-step);
+            } else if (event.text == Key.Home) {
+                root.set(root.minimum);
+            } else if (event.text == Key.End) {
+                root.set(root.maximum);
+            } else {
+                return reject;
+            }
+            accept
+        }
+    }
+    Rectangle {
+        visible: focus.has-focus;
+        x: -3px;
+        y: -3px;
+        width: parent.width + 6px;
+        height: parent.height + 6px;
+        border-radius: 10px;
+        border-width: 2px;
+        border-color: {{ "focus-outlineColor" | tok }};
+    }
+}

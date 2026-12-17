@@ -1,0 +1,119 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="PmScrollBarArrow" TargetType="RepeatButton">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{{ "fgColor-muted" | tok }}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Delay" Value="300" />
+    <Setter Property="Interval" Value="50" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="RepeatButton">
+        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
+      <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="PmScrollBarPage" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Delay" Value="300" />
+    <Setter Property="Interval" Value="50" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="RepeatButton">
+        <Border Background="Transparent" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="PmScrollBarThumb" TargetType="Thumb">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="{{ "control-borderColor-rest" | tok }}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Thumb">
+        <Border Background="{TemplateBinding Background}" CornerRadius="5" Margin="1">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="{{ "duration-fast" | tok }}" />
+            </Transitions>
+          </Border.Transitions>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover, ^:pressed">
+      <Setter Property="Background" Value="{{ "fgColor-muted" | tok }}" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type pm:ScrollBar}" TargetType="pm:ScrollBar">
+    <Setter Property="Background" Value="{{ "bgColor-muted" | tok }}" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:ScrollBar">
+        <Panel>
+          <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="1">
+            <DockPanel Name="grid">
+              <RepeatButton Name="PART_LineUpButton" Theme="{StaticResource PmScrollBarArrow}"
+                            IsVisible="{TemplateBinding ShowArrows}" DockPanel.Dock="Top">
+                <pm:Icon Name="back" IconName="triangle-up" Size="12" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}" />
+              </RepeatButton>
+              <RepeatButton Name="PART_LineDownButton" Theme="{StaticResource PmScrollBarArrow}" IsVisible="{TemplateBinding ShowArrows}" DockPanel.Dock="Bottom">
+                <pm:Icon Name="fwd" IconName="triangle-down" Size="12" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}" />
+              </RepeatButton>
+              <Track Name="PART_Track" Margin="0,2" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                     Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}"
+                     Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+                <Track.DecreaseButton>
+                  <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource PmScrollBarPage}" />
+                </Track.DecreaseButton>
+                <Track.IncreaseButton>
+                  <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource PmScrollBarPage}" />
+                </Track.IncreaseButton>
+                <Thumb Name="thumb" Theme="{StaticResource PmScrollBarThumb}" MinHeight="16" />
+              </Track>
+            </DockPanel>
+          </Border>
+          <Border Name="focusRing" IsVisible="False" IsHitTestVisible="False" Margin="-3" BorderThickness="2"
+                  BorderBrush="{{ "focus-outlineColor" | tok }}" CornerRadius="10" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:horizontal /template/ RepeatButton#PART_LineUpButton">
+      <Setter Property="DockPanel.Dock" Value="Left" />
+    </Style>
+    <Style Selector="^:horizontal /template/ Track#PART_Track">
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="IsDirectionReversed" Value="False" />
+    </Style>
+    <Style Selector="^:horizontal /template/ Thumb#thumb">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="16" />
+    </Style>
+    <Style Selector="^:horizontal /template/ RepeatButton#PART_LineDownButton">
+      <Setter Property="DockPanel.Dock" Value="Right" />
+    </Style>
+    <Style Selector="^:horizontal /template/ pm|Icon#back">
+      <Setter Property="IconName" Value="triangle-left" />
+    </Style>
+    <Style Selector="^:horizontal /template/ pm|Icon#fwd">
+      <Setter Property="IconName" Value="triangle-right" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#focusRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

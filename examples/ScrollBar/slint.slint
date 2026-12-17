@@ -1,0 +1,13 @@
+import { ScrollBar } from "purrimer-components.slint";
+
+export component Example inherits HorizontalLayout {
+    alignment: start;
+    spacing: 24px;
+    VerticalLayout { alignment: start; ScrollBar { label: "Canvas, vertical"; value: 30; } }
+    VerticalLayout {
+        alignment: start;
+        spacing: 16px;
+        ScrollBar { label: "Timeline"; orientation: "horizontal"; length: 240px; maximum: 100; page-step: 50; value: 50; }
+        ScrollBar { label: "Zoom"; orientation: "horizontal"; length: 240px; arrows: false; }
+    }
+}

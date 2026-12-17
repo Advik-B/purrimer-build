@@ -1,0 +1,126 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+
+export type ScrollBarProps = {
+  label?: string;
+  orientation?: "vertical" | "horizontal";
+  value?: number;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  pageStep?: number;
+  length?: number;
+  arrows?: boolean;
+  disabled?: boolean;
+  // The id of the region this bar scrolls.
+  controls?: string;
+  onChange?: (value: number) => void;
+};
+
+export function ScrollBar(props: ScrollBarProps): JSX.Element {
+  const [own, setOwn] = createSignal(props.defaultValue ?? props.min ?? {{ c.spec.props.min.default }});
+  const min = () => props.min ?? {{ c.spec.props.min.default }};
+  const max = () => props.max ?? {{ c.spec.props.max.default }};
+  const step = () => props.step ?? {{ c.spec.props.step.default }};
+  const page = () => props.pageStep ?? {{ c.spec.props.pageStep.default }};
+  const value = () => props.value ?? own();
+  const horizontal = () => props.orientation === "horizontal";
+  const range = () => max() - min();
+  const thumb = () => Math.max((range() + page() > 0 ? page() / (range() + page()) : 1) * 100, 8);
+  const offset = () => (range() > 0 ? (value() - min()) / range() : 0) * (100 - thumb());
+  let track: HTMLDivElement | undefined;
+  let drag: { at: number; from: number } | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const set = (v: number) => {
+    const next = Math.min(Math.max(Math.round(v), min()), max());
+    if (next !== value()) {
+      setOwn(next);
+      props.onChange?.(next);
+    }
+  };
+  // Steps once, then repeats while the arrow is held, like QAbstractSlider's auto-repeat.
+  const hold = (by: number) => {
+    set(value() + by);
+    const again = () => {
+      set(value() + by);
+      timer = setTimeout(again, 50);
+    };
+    timer = setTimeout(again, 300);
+  };
+  const release = () => clearTimeout(timer);
+  const keydown = (e: KeyboardEvent) => {
+    const back = horizontal() ? "ArrowLeft" : "ArrowUp";
+    const fwd = horizontal() ? "ArrowRight" : "ArrowDown";
+    const next =
+      e.key === back ? value() - step()
+      : e.key === fwd ? value() + step()
+      : e.key === "PageUp" ? value() - page()
+      : e.key === "PageDown" ? value() + page()
+      : e.key === "Home" ? min()
+      : e.key === "End" ? max()
+      : null;
+    if (next === null || props.disabled) return;
+    e.preventDefault();
+    set(next);
+  };
+  const arrow = (by: () => number, h: string, v: string) => (
+    <Show when={props.arrows !== false}>
+      <button type="button" tabindex={-1} aria-hidden="true" class="pm-scrollbar__arrow" onPointerDown={() => hold(by())} onPointerUp={release} onPointerLeave={release}>
+        <Icon name={horizontal() ? h : v} />
+      </button>
+    </Show>
+  );
+
+  return (
+    <div
+      class={["pm-scrollbar", horizontal() && "pm-scrollbar--horizontal", props.disabled && "pm-scrollbar--disabled"]}
+      role="scrollbar"
+      tabindex={props.disabled ? -1 : 0}
+      aria-orientation={horizontal() ? "horizontal" : "vertical"}
+      aria-valuemin={min()}
+      aria-valuemax={max()}
+      aria-valuenow={value()}
+      aria-controls={props.controls}
+      aria-label={props.label || undefined}
+      aria-disabled={props.disabled ? "true" : undefined}
+      style={horizontal() ? { width: `${props.length ?? {{ c.spec.props.length.default }}}px` } : { height: `${props.length ?? {{ c.spec.props.length.default }}}px` }}
+      onKeyDown={keydown}
+    >
+      {arrow(() => -step(), "triangle-left", "triangle-up")}
+      <div
+        class="pm-scrollbar__track"
+        ref={track}
+        onPointerDown={(e) => {
+          if (e.target !== e.currentTarget || e.button !== 0) return;
+          const r = track!.getBoundingClientRect();
+          const at = horizontal() ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
+          set(value() + (at * 100 < offset() ? -page() : page()));
+        }}
+      >
+        <div
+          class="pm-scrollbar__thumb"
+          style={horizontal() ? { left: `${offset()}%`, width: `${thumb()}%` } : { top: `${offset()}%`, height: `${thumb()}%` }}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag = { at: horizontal() ? e.clientX : e.clientY, from: value() };
+          }}
+          onPointerMove={(e) => {
+            if (!drag) return;
+            const r = track!.getBoundingClientRect();
+            const px = (horizontal() ? r.width : r.height) * (1 - thumb() / 100);
+            set(drag.from + (px > 0 ? (((horizontal() ? e.clientX : e.clientY) - drag.at) / px) * range() : 0));
+          }}
+          onPointerUp={() => (drag = null)}
+        />
+      </div>
+      {arrow(() => step(), "triangle-right", "triangle-down")}
+    </div>
+  );
+}

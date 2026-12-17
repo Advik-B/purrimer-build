@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <StackPanel Orientation="Horizontal" Spacing="24" VerticalAlignment="Top">
+    <pm:ScrollBar Value="30" />
+    <StackPanel Spacing="16">
+      <pm:ScrollBar Orientation="Horizontal" Length="240" Maximum="100" LargeChange="50" ViewportSize="50" Value="50" />
+      <pm:ScrollBar Orientation="Horizontal" Length="240" ShowArrows="False" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,55 @@
+name = "ScrollBar"
+group = "Containers"
+order = 44
+summary = "A standalone scroll bar for content you scroll yourself, with step arrows and a thumb sized by the page."
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name."
+
+[props.orientation]
+type = "enum"
+default = "vertical"
+doc = "Direction; vertical by default, as in Qt."
+values = ["vertical", "horizontal"]
+
+[props.value]
+type = "number"
+default = 0
+doc = "Current position."
+
+[props.min]
+type = "number"
+default = 0
+doc = "Lowest position."
+
+[props.max]
+type = "number"
+default = 99
+doc = "Highest position."
+
+[props.step]
+type = "number"
+default = 1
+doc = "Arrow and arrow-key step."
+
+[props.pageStep]
+type = "number"
+default = 10
+doc = "Track-click and Page Up/Down step; also sets the thumb's share of the track."
+
+[props.length]
+type = "int"
+default = 160
+doc = "Length in px."
+
+[props.arrows]
+type = "bool"
+default = true
+doc = "Shows the step arrows at both ends."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the bar and ignores input."
