@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 
@@ -27,8 +27,8 @@ export component Select inherits VerticalLayout {
         height: {{ "control-medium-size" | tok }};
         border-radius: {{ "borderRadius-medium" | tok }};
         background: !root.enabled ? {{ "bgColor-disabled" | tok }} : root.open ? {{ "overlay-bgColor" | tok }} : {{ "control-bgColor-rest" | tok }};
-        border-width: focus.has-focus && !root.open ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }};
-        border-color: focus.has-focus && !root.open ? {{ "focus-outlineColor" | tok }} : root.open ? {{ "borderColor-default" | tok }} : {{ "control-borderColor-rest" | tok }};
+        border-width: focus.focus-visible && !root.open ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }};
+        border-color: focus.focus-visible && !root.open ? {{ "focus-outlineColor" | tok }} : root.open ? {{ "borderColor-default" | tok }} : {{ "control-borderColor-rest" | tok }};
         accessible-role: combobox;
         accessible-label: root.label;
         accessible-value: root.current-index >= 0 ? root.options[root.current-index] : "";
@@ -58,7 +58,7 @@ export component Select inherits VerticalLayout {
             clicked => { root.open = true; popup.show(); }
         }
 
-        focus := FocusScope {
+        focus := PmFocusScope {
             enabled: root.enabled;
             key-pressed(event) => {
                 if (event.text == Key.DownArrow) {

@@ -62,13 +62,13 @@ class _Handle(QSplitterHandle):
             painter.drawRect(QRectF(rect.center().x() - 0.5, 0, 1, rect.height()))
         else:
             painter.drawRect(QRectF(0, rect.center().y() - 0.5, rect.width(), 1))
-        if self._hover or self._pressed or self.hasFocus():
+        if self._hover or self._pressed or theme.focus_visible(self):
             token = {{ "bgColor-accent-emphasis" | tok }} if self._pressed else {{ "control-borderColor-rest" | tok }}
             painter.setBrush(theme.color(token))
             grip = QRectF(0, 0, 4, 24) if horizontal else QRectF(0, 0, 24, 4)
             grip.moveCenter(rect.center())
             painter.drawRoundedRect(grip, 2, 2)
-        if self.hasFocus():
+        if theme.focus_visible(self):
             pen = painter.pen()
             pen.setStyle(Qt.PenStyle.SolidLine)
             pen.setWidth(2)

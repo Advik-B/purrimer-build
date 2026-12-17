@@ -200,7 +200,7 @@ public class Dial : RangeBase
             context.DrawGeometry(null, new Pen(ValueBrush, 4, lineCap: PenLineCap.Round), Arc(mid, r, Start, angle));
         var dot = Math.Max(3, size / 18);
         context.DrawEllipse(PointerBrush, null, Polar(mid, r - 9, angle), dot, dot);
-        if (IsFocused)
+        if (Classes.Contains(":focus-visible"))
             context.DrawEllipse(null, new Pen(FocusBrush, 2), new Point(mid, mid), mid + 1, mid + 1);
     }
 }

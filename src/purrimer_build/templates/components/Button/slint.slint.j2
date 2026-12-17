@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { PmMotionCatalog, PmMotionControls, PmTween } from "../motion.slint";
@@ -52,7 +52,7 @@ export component Button inherits Rectangle {
         clicked => { root.clicked(); }
     }
 
-    focus := FocusScope {
+    focus := PmFocusScope {
         enabled: root.enabled;
         key-pressed(event) => {
             if (event.text == " " || event.text == "\n") {
@@ -84,7 +84,7 @@ export component Button inherits Rectangle {
         if root.trailing-icon != "": Icon { path: root.trailing-icon; size: {{ sv(c, "icon", "size") }}; color: root.ink; y: (parent.height - self.height) / 2; }
     }
 
-        if root.has-focus: Rectangle {
+        if focus.focus-visible: Rectangle {
             x: -4px;
             y: -4px;
             width: parent.width + 8px;

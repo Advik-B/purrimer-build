@@ -121,7 +121,7 @@ class AvatarStack(QWidget):
             painter.setFont(self._font(True))
             painter.setPen(theme.color({{ "fgColor-muted" | tok }}))
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, f"+{self._extra()}")
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             outline = QRectF(self.rect()).adjusted(1, 1, -1, -1)

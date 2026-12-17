@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 
@@ -16,8 +16,8 @@ export component CommandLinkButton inherits Rectangle {
     border-radius: {{ "borderRadius-medium" | tok }};
     background: !enabled ? transparent : touch.pressed ? {{ "control-transparent-bgColor-selected" | tok }}
         : touch.has-hover ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
-    border-width: focus.has-focus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }};
-    border-color: focus.has-focus ? {{ "focus-outlineColor" | tok }} : touch.has-hover && enabled ? {{ "borderColor-default" | tok }} : transparent;
+    border-width: focus.focus-visible ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }};
+    border-color: focus.focus-visible ? {{ "focus-outlineColor" | tok }} : touch.has-hover && enabled ? {{ "borderColor-default" | tok }} : transparent;
     accessible-role: button;
     accessible-label: title;
     accessible-description: description;
@@ -65,7 +65,7 @@ export component CommandLinkButton inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
-    focus := FocusScope {
+    focus := PmFocusScope {
         enabled: root.enabled;
         key-pressed(event) => {
             if (event.text == " " || event.text == "\n") {

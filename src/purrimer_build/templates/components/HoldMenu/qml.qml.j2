@@ -349,7 +349,7 @@ Item {
                                : option.danger ? {{ "fgColor-danger" | tok }} : {{ "fgColor-accent" | tok }}
                     }
                     Rectangle {
-                        visible: menuLayer.activeFocus && root.mode === "sticky" && option.on
+                        visible: menuFocus.shown && root.mode === "sticky" && option.on
                         anchors.fill: parent
                         anchors.margins: -4
                         radius: body.radius + 4
@@ -386,5 +386,10 @@ Item {
                 color: {{ "fgColor-onEmphasis" | tok }}
             }
         }
+    }
+
+    PmFocusTracker {
+        id: menuFocus
+        target: menuLayer
     }
 }

@@ -124,7 +124,7 @@ Flickable {
                     }
 
                     Rectangle {
-                        visible: chip.activeFocus
+                        visible: chipFocus.shown
                         anchors.fill: parent
                         anchors.margins: -3
                         radius: parent.radius + 3
@@ -142,6 +142,11 @@ Flickable {
                     gesturePolicy: TapHandler.ReleaseWithinBounds
                     onPressedChanged: press.to(pressed ? Purrimer.pressScale : 1)
                     onTapped: root.toggle(chip.modelData.value)
+                }
+
+                PmFocusTracker {
+                    id: chipFocus
+                    target: chip
                 }
             }
         }

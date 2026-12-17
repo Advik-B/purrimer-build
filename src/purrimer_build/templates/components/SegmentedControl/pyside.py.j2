@@ -86,7 +86,7 @@ class SegmentedControl(QWidget):
             painter.setFont(font)
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, item)
             x += width + 2
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), radius, radius)

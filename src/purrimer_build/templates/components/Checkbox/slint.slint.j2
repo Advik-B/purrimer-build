@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { PmMotionCatalog, PmMotionControls, PmTween } from "../motion.slint";
@@ -37,7 +37,7 @@ export component Checkbox inherits Rectangle {
         clicked => { root.activate(); }
     }
 
-    focus := FocusScope {
+    focus := PmFocusScope {
         enabled: root.enabled;
         key-pressed(event) => {
             if (event.text == " ") {
@@ -76,7 +76,7 @@ export component Checkbox inherits Rectangle {
             border-width: {{ "borderWidth-thin" | tok }};
             border-color: !root.enabled ? {{ "bgColor-disabled" | tok }} : root.on ? self.background : touch.has-hover ? {{ "borderColor-emphasis" | tok }} : {{ "control-borderColor-rest" | tok }};
             if root.on: Icon { size: 12px * mark.value; path: root.indeterminate ? PurrimerIcons.dash-16 : PurrimerIcons.check-16; color: {{ "fgColor-onEmphasis" | tok }}; }
-            if root.has-focus: Rectangle {
+            if focus.focus-visible: Rectangle {
                 x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px;
                 border-radius: parent.border-radius + 4px;
                 border-width: {{ "borderWidth-thick" | tok }};

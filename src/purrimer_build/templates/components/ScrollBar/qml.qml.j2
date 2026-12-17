@@ -145,12 +145,17 @@ Rectangle {
     }
 
     Rectangle {
-        visible: root.activeFocus
+        visible: rootFocus.shown
         anchors.fill: parent
         anchors.margins: -3
         radius: 10
         color: "transparent"
         border.width: 2
         border.color: {{ "focus-outlineColor" | tok }}
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

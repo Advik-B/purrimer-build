@@ -91,10 +91,15 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        visible: root.activeFocus
+        visible: rootFocus.shown
         color: "transparent"
         radius: {{ "borderRadius-large" | tok }}
         border.width: {{ "borderWidth-thick" | tok }}
         border.color: {{ "focus-outlineColor" | tok }}
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

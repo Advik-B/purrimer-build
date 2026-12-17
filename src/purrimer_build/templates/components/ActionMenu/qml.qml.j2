@@ -78,7 +78,7 @@ Item {
             color: "transparent"
             border.width: {{ "borderWidth-thick" | tok }}
             border.color: {{ "focus-outlineColor" | tok }}
-            visible: root.activeFocus && !menu.visible
+            visible: rootFocus.shown && !menu.visible
         }
     }
 
@@ -148,5 +148,10 @@ Item {
                 }
             }
         }
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

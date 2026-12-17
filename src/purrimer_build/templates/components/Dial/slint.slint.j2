@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 
 // QDial: a face the colour of an input, a track arc, an accent value arc and a pointer dot.
 export component Dial inherits Rectangle {
@@ -115,7 +115,7 @@ export component Dial inherits Rectangle {
         border-radius: self.dot;
         background: root.enabled ? {{ "fgColor-accent" | tok }} : {{ "fgColor-disabled" | tok }};
     }
-    if focus.has-focus: Rectangle {
+    if focus.focus-visible: Rectangle {
         x: -2px;
         y: -2px;
         width: root.size + 4px;
@@ -136,7 +136,7 @@ export component Dial inherits Rectangle {
         }
         moved => { root.from-point(self.mouse-x, self.mouse-y); }
     }
-    focus := FocusScope {
+    focus := PmFocusScope {
         enabled: root.enabled;
         key-pressed(event) => {
             if (event.text == Key.UpArrow || event.text == Key.RightArrow) { root.nudge(root.step); return accept; }

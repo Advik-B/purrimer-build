@@ -1,0 +1,37 @@
+// {{ note }}
+// Tells keyboard focus from pointer focus, like CSS :focus-visible, since Item has no focus reason. Focus rings bind to
+// shown: true while target has active focus that did not come from a press, so Tab and keyboard moves show the ring
+// and a click, tap or drag does not. Declare it inside the item that takes presses, after its other children, so its
+// PointHandler sees each press first; the handler only watches and never takes the press away.
+import QtQuick
+
+Item {
+    id: tracker
+
+    // The item whose focus the ring shows.
+    required property Item target
+    // A press landed on the target, so its current focus is pointer focus.
+    property bool pointer: false
+    property real pointerAt: 0
+    readonly property bool shown: target.activeFocus && !pointer
+
+    anchors.fill: parent
+
+    PointHandler {
+        id: press
+        acceptedButtons: Qt.AllButtons
+        onActiveChanged: {
+            tracker.pointerAt = Date.now()
+            if (active)
+                tracker.pointer = true
+        }
+    }
+
+    Connections {
+        target: tracker.target
+        // Focus often lands on release, or on a timer after a tap, so a press in the last moment still counts.
+        function onActiveFocusChanged() {
+            tracker.pointer = tracker.target.activeFocus && (press.active || Date.now() - tracker.pointerAt < 400)
+        }
+    }
+}

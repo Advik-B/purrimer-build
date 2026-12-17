@@ -177,7 +177,7 @@ class _Bar(QAbstractSlider):
         painter.setPen(QPen(theme.color(border), 1))
         painter.setBrush(theme.color(knob))
         painter.drawRoundedRect(thumb.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
-        if self.hasFocus() and enabled:
+        if theme.focus_visible(self) and enabled:
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(thumb.adjusted(-3, -3, 3, 3), radius + 3, radius + 3)

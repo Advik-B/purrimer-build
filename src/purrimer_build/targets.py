@@ -272,6 +272,7 @@ def build_qtquick(build: Build) -> None:
     build.render(env, "t/styles/qtquick/PmSpring.qml.j2", f"{mod}/PmSpring.qml")
     build.render(env, "t/styles/qtquick/PmMotion.js.j2", f"{mod}/PmMotion.js")
     build.render(env, "t/styles/qtquick/PmMotionPlayer.qml.j2", f"{mod}/PmMotionPlayer.qml")
+    build.render(env, "t/styles/qtquick/PmFocusTracker.qml.j2", f"{mod}/PmFocusTracker.qml")
     done = []
     for comp in build.components:
         if comp.has("qml"):

@@ -57,7 +57,7 @@ class _StageButton(QAbstractButton):
         p.drawEllipse(rect)
         ink = {{ "media-stage-control-fgColor-armed" | tok }} if self.armed else {{ "media-stage-fgColor" | tok }}
         paint_icon(p, QRectF(self.width() / 2 - 8, self.height() / 2 - 8, 16, 16), self.icon_name, theme.color(ink))
-        if self.hasFocus():
+        if theme.focus_visible(self):
             p.setPen(QPen(theme.color({{ "media-stage-focus-outlineColor" | tok }}), {{ px("borderWidth-thick") | num }}))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawEllipse(QRectF(self.rect()).adjusted(-3, -3, 3, 3))
@@ -404,7 +404,7 @@ class ImageViewer(QWidget):
             p.translate(-centre.x(), -centre.y())
             p.drawPixmap(fit, self.pixmap, QRectF(self.pixmap.rect()))
             p.restore()
-        if self.hasFocus() and self.focusWidget() is self:
+        if theme.focus_visible(self) and self.focusWidget() is self:
             p.setPen(QPen(theme.color({{ "media-stage-focus-outlineColor" | tok }}), {{ px("borderWidth-thick") | num }}))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(QRectF(self.rect()).adjusted(4, 4, -4, -4))

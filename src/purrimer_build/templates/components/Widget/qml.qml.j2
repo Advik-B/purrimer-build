@@ -127,7 +127,7 @@ Item {
     }
 
     Rectangle {
-        visible: root.activeFocus && root.interactive
+        visible: rootFocus.shown && root.interactive
         anchors.fill: parent
         anchors.margins: -4
         radius: surface.radius + 4
@@ -138,4 +138,9 @@ Item {
 
     HoverHandler { id: hover; enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; enabled: root.interactive; onTapped: root.clicked() }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
+    }
 }

@@ -75,7 +75,7 @@ class _Tab(QAbstractButton):
         right = self.width() - 12 - (self.counter.width() + 8 if self.counter is not None else 0)
         text = painter.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, int(right - x))
         painter.drawText(QRectF(x, 0, right - x, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
-        if self.hasFocus() and self.focusPolicy() != Qt.FocusPolicy.NoFocus:
+        if theme.focus_visible(self) and self.focusPolicy() != Qt.FocusPolicy.NoFocus:
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.drawRect(QRectF(self.rect()).adjusted(1, 1, -1, -1))
 

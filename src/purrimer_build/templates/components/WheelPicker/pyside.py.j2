@@ -150,7 +150,7 @@ class _Wheel(QWidget):
             painter.setPen(color)
             painter.setFont(self._bold if on else self._font)
             painter.drawText(QRectF(8, y, self.width() - 16, ROW), align | Qt.AlignmentFlag.AlignVCenter, label)
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), {{ px("borderWidth-thick") | num }}))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), {{ px("borderRadius-medium") | num }},

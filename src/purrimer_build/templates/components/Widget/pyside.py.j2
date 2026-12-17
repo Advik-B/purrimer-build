@@ -259,7 +259,7 @@ class Widget(QWidget):
             draw_line(painter, foot, self.footer, text_font({{ "text-caption" | tok }}), self.ink({{ "fgColor-muted" | tok }}))
         self.paint_body(painter, self.body_rect())
         painter.restore()
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), RADIUS, RADIUS)

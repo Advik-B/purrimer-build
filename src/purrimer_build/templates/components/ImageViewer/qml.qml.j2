@@ -145,7 +145,7 @@ Item {
             color: button.armed ? {{ "media-stage-control-fgColor-armed" | tok }} : {{ "media-stage-fgColor" | tok }}
         }
         Rectangle {
-            visible: button.activeFocus
+            visible: buttonFocus.shown
             anchors.fill: parent
             anchors.margins: -3
             radius: width / 2
@@ -156,6 +156,11 @@ Item {
         TapHandler {
             id: tap
             onTapped: button.clicked()
+        }
+
+        PmFocusTracker {
+            id: buttonFocus
+            target: button
         }
     }
 
@@ -200,7 +205,7 @@ Item {
             }
 
             Rectangle {
-                visible: stage.activeFocus
+                visible: stageFocus.shown
                 anchors.fill: parent
                 anchors.margins: 4
                 color: "transparent"
@@ -349,6 +354,11 @@ Item {
                 id: wheelSettle
                 interval: 120
                 onTriggered: root.settle()
+            }
+
+            PmFocusTracker {
+                id: stageFocus
+                target: stage
             }
         }
 

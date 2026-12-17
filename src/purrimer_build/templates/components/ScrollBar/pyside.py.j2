@@ -101,7 +101,7 @@ class ScrollBar(QScrollBar):
                 token = {{ "fgColor-default" | tok }}
             pixmap = icon_pixmap(name, 12, theme.color(token), self.devicePixelRatioF())
             painter.drawPixmap(rect.center().x() - 5, rect.center().y() - 5, pixmap)
-        if self.hasFocus():
+        if theme.focus_visible(self):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             pen = painter.pen()
             pen.setColor(theme.color({{ "focus-outlineColor" | tok }}))

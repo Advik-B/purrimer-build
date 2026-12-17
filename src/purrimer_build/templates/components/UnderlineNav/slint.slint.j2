@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { Icon } from "icon.slint";
 
 // One page: a label, optional icon path commands (PurrimerIcons.code-16) and an optional count.
@@ -45,7 +45,7 @@ export component UnderlineNav inherits Rectangle {
                 height: 28px;
                 border-radius: {{ "borderRadius-medium" | tok }};
                 background: touch.has-hover ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
-                border-width: focus.has-focus ? {{ "borderWidth-thick" | tok }} : 0px;
+                border-width: focus.focus-visible ? {{ "borderWidth-thick" | tok }} : 0px;
                 border-color: {{ "focus-outlineColor" | tok }};
                 animate background { duration: {{ "duration-fast" | tok }}; }
                 HorizontalLayout {
@@ -94,7 +94,7 @@ export component UnderlineNav inherits Rectangle {
                 mouse-cursor: pointer;
                 clicked => { root.current = i; root.selected(i); }
             }
-            focus := FocusScope {
+            focus := PmFocusScope {
                 key-pressed(event) => {
                     if (event.text == "\n" || event.text == " ") {
                         root.current = i;

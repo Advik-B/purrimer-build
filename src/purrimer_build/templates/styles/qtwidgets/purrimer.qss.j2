@@ -8,6 +8,8 @@
 /* {{ note }} */
 /* {{ tokens.name }} for Qt Widgets, theme {{ labels[theme] }}. purrimer_qt.apply() rewrites the icon URLs to files. */
 /* QSS has no variables, shadows or line-height: shadows come from purrimer_qt.tokens through QGraphicsDropShadowEffect. */
+/* Focus rings are for the keyboard only: purrimer_qt sets pmFocusVisible="true" on the focused widget after keyboard
+   input and clears it on a mouse, touch or pen press, like CSS :focus-visible. Text fields keep :focus. */
 
 QWidget {
     color: {{ c["fgColor-default"] }};
@@ -69,7 +71,7 @@ QPushButton:pressed, QPushButton:checked {
     background-color: {{ c["button-default-bgColor-active"] }};
 }
 
-QPushButton:focus {
+QPushButton[pmFocusVisible="true"] {
     border: 2px solid {{ c["focus-outlineColor"] }};
     padding: {{ pad_y - 1 }}px {{ pad_x - 1 }}px;
 }
@@ -96,7 +98,7 @@ QPushButton:default:pressed, QPushButton[variant="primary"]:pressed {
     border-color: {{ c["button-primary-bgColor-active"] }};
 }
 
-QPushButton:default:focus, QPushButton[variant="primary"]:focus {
+QPushButton[pmFocusVisible="true"]:default, QPushButton[variant="primary"][pmFocusVisible="true"] {
     border: 2px solid {{ c["focus-outlineColor"] }};
 }
 
@@ -155,7 +157,7 @@ QToolButton:pressed, QToolButton:checked {
     background-color: {{ c["control-transparent-bgColor-selected"] }};
 }
 
-QToolButton:focus {
+QToolButton[pmFocusVisible="true"] {
     border: 2px solid {{ c["focus-outlineColor"] }};
     padding: 3px;
 }
@@ -193,7 +195,7 @@ QTextEdit, QPlainTextEdit {
     padding: {{ pad_y }}px {{ pad_x - 4 }}px;
 }
 
-QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus {
+QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:editable:focus, QComboBox[pmFocusVisible="true"] {
     border: 2px solid {{ c["focus-outlineColor"] }};
     padding: {{ pad_y - 1 }}px {{ pad_x - 1 }}px;
 }
@@ -239,7 +241,7 @@ QComboBox {
     padding-right: 28px;
 }
 
-QComboBox:focus {
+QComboBox:editable:focus, QComboBox[pmFocusVisible="true"] {
     padding-right: 27px;
 }
 
@@ -349,7 +351,7 @@ QRadioButton::indicator:checked {
     image: {{ icon("dot-fill") }};
 }
 
-QCheckBox::indicator:focus, QRadioButton::indicator:focus {
+QCheckBox[pmFocusVisible="true"]::indicator, QRadioButton[pmFocusVisible="true"]::indicator {
     border: 2px solid {{ c["focus-outlineColor"] }};
     width: 12px;
     height: 12px;
@@ -597,7 +599,7 @@ QAbstractItemView::item:selected {
     color: {{ c["fgColor-default"] }};
 }
 
-QAbstractItemView:focus {
+QAbstractItemView[pmFocusVisible="true"] {
     border-color: {{ c["focus-outlineColor"] }};
 }
 

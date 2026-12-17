@@ -102,3 +102,40 @@ def test_qt_widgets_with_baked_colours_follow_theme_changes(built: Path) -> None
         text = path.read_text(encoding="utf-8")
         if re.search(r"setStyleSheet\([^\n]*theme\.color\(", text):
             assert "theme.changed.connect" in text, path
+
+
+# Focus rings show only for keyboard focus, like CSS :focus-visible. Text fields keep theirs while they hold the caret,
+# and ListItem's swipe twins exist only for the keyboard. Each target has a helper for the rest: web and Avalonia
+# :focus-visible, Qt Widgets theme.focus_visible(self), Qt Quick visualFocus or PmFocusTracker, Slint PmFocusScope.
+TEXT_ENTRY = {"ComboBox", "SearchBar", "SpinBox", "Textarea", "TextField", "ListItem"}
+BARE_FOCUS = {
+    "web.css.j2": re.compile(r":focus(?![-\w])"),
+    "pyside.py.j2": re.compile(r"if .*\bhasFocus\(\)"),
+    "qml.qml.j2": re.compile(r"(visible|border\.width|opacity):.*\bactiveFocus\b"),
+    "slint.slint.j2": re.compile(r"(if |visible:|border-width:|border-color:).*\bhas-focus\b"),
+    "avalonia.cs.j2": re.compile(r"if \(.*\bIsFocused\b"),
+}
+RING_COLORS = ("focus-outlineColor", "FocusOutlineColor", "FocusBrush", '"focus"')
+
+
+def _component_templates():
+    root = Path(__file__).resolve().parents[1] / "src" / "purrimer_build" / "templates" / "components"
+    for comp in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in TEXT_ENTRY):
+        for name, pattern in BARE_FOCUS.items():
+            path = comp / name
+            if path.exists():
+                yield path, pattern
+
+
+def test_focus_rings_are_keyboard_only() -> None:
+    bad = []
+    for path, pattern in _component_templates():
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if not pattern.search(line) or "keyboard" in line.lower():
+                continue
+            # Only a check that draws the ring counts; moving focus or other behaviour may test plain focus.
+            near = "\n".join(lines[i : i + 6])
+            if any(ring in near for ring in RING_COLORS):
+                bad.append(f"{path.parent.name}/{path.name}:{i + 1}: {line.strip()}")
+    assert not bad, "Focus ring shown on pointer focus too:\n" + "\n".join(bad)

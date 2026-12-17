@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmSpring, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 
@@ -73,7 +73,7 @@ component Chip inherits Rectangle {
         }
     }
 
-    if focus.has-focus: Rectangle {
+    if focus.focus-visible: Rectangle {
         x: -3px;
         y: -3px;
         width: parent.width + 6px;
@@ -98,7 +98,7 @@ component Chip inherits Rectangle {
         clicked => { root.toggle(); }
     }
 
-    focus := FocusScope {
+    focus := PmFocusScope {
         enabled: !option.disabled;
         key-pressed(event) => {
             if event.text == "\n" || event.text == " " {

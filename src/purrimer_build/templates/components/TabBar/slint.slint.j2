@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { IconButton } from "icon-button.slint";
@@ -152,7 +152,7 @@ export component TabBar inherits Rectangle {
                             }
                         }
                     }
-                    keys := FocusScope {
+                    keys := PmFocusScope {
                         key-pressed(event) => {
                             if ((event.text == Key.LeftArrow || event.text == Key.RightArrow) && event.modifiers.control && event.modifiers.shift && root.movable) {
                                 root.moved(i, i + (event.text == Key.RightArrow ? 1 : -1));
@@ -172,7 +172,7 @@ export component TabBar inherits Rectangle {
                             accept
                         }
                     }
-                    if keys.has-focus: Rectangle {
+                    if keys.focus-visible: Rectangle {
                         x: 2px;
                         y: 2px;
                         width: parent.width - 4px;

@@ -217,7 +217,7 @@ class ActionMenu(QWidget):
         painter.setBrush(theme.color(fill) if fill else Qt.BrushStyle.NoBrush)
         painter.drawRoundedRect(rect, ANCHOR_RADIUS, ANCHOR_RADIUS)
         self.paint_label(painter, theme.color(ink))
-        if self.hasFocus() and self._surface is None:
+        if theme.focus_visible(self) and self._surface is None:
             painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), ANCHOR_RADIUS - 1, ANCHOR_RADIUS - 1)

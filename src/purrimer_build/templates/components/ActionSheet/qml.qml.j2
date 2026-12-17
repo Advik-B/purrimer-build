@@ -115,7 +115,7 @@ BottomSheet {
                     visible: !row.modelData.divider && !row.modelData.group
                     anchors.fill: parent
                     color: tap.pressed && !row.disabled ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
-                    border.width: row.activeFocus ? {{ "borderWidth-thick" | tok }} : 0
+                    border.width: rowFocus.shown ? {{ "borderWidth-thick" | tok }} : 0
                     border.color: {{ "focus-outlineColor" | tok }}
 
                     Rectangle {
@@ -174,6 +174,11 @@ BottomSheet {
                         enabled: !row.disabled
                         onTapped: row.activate()
                     }
+                }
+
+                PmFocusTracker {
+                    id: rowFocus
+                    target: row
                 }
             }
         }
