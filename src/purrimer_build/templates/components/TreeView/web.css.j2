@@ -1,0 +1,66 @@
+.pm-treeview {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 4px;
+  overflow: auto;
+  background: {{ "bgColor-default" | tok }};
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-radius: {{ "borderRadius-large" | tok }};
+  scrollbar-width: thin;
+  scrollbar-color: {{ "control-borderColor-rest" | tok }} transparent;
+}
+.pm-treeview--noframe { border: 0; padding: 0; background: transparent; }
+.pm-treeview__row {
+  display: grid;
+  grid-template-columns: var(--pm-tv-cols, 1fr);
+  align-items: center;
+  flex: none;
+  min-height: 28px;
+  font: 400 14px/20px var(--font-sans);
+  color: {{ "fgColor-default" | tok }};
+  border-radius: {{ "borderRadius-medium" | tok }};
+  cursor: pointer;
+  user-select: none;
+}
+.pm-treeview__row:hover { background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-treeview__row:focus { outline: none; }
+.pm-treeview__row:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -2px; }
+.pm-treeview__row--alt { background: {{ "bgColor-muted" | tok }}; }
+.pm-treeview__row--selected,
+.pm-treeview__row--selected:hover { background: {{ "bgColor-accent-muted" | tok }}; }
+.pm-treeview__row--selected .pm-treeview__icon { color: {{ "fgColor-accent" | tok }}; }
+.pm-treeview__row--disabled { color: {{ "fgColor-disabled" | tok }}; cursor: not-allowed; }
+.pm-treeview__header {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  min-height: 32px;
+  margin: -4px -4px 4px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: {{ "fgColor-muted" | tok }};
+  background: {{ "bgColor-muted" | tok }};
+  border-bottom: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-radius: 0;
+  cursor: default;
+}
+.pm-treeview--noframe .pm-treeview__header { top: 0; margin: 0 0 4px; }
+.pm-treeview__header:hover { background: {{ "bgColor-muted" | tok }}; }
+.pm-treeview__cell { min-width: 0; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-treeview__cell--extra { color: {{ "fgColor-muted" | tok }}; font-variant-numeric: tabular-nums; }
+.pm-treeview__main { display: flex; align-items: center; gap: 4px; }
+.pm-treeview__disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: {{ "fgColor-muted" | tok }};
+  transition: transform var(--pm-m-short) var(--pm-m-move);
+}
+.pm-treeview__disclosure--open { transform: rotate(90deg); }
+.pm-treeview__icon { display: flex; flex: none; color: {{ "fgColor-muted" | tok }}; margin-right: 2px; }
+.pm-treeview__label { overflow: hidden; text-overflow: ellipsis; }

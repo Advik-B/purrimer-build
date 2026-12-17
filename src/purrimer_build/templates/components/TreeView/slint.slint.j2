@@ -1,0 +1,306 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
+
+// One node of the flattened tree, parents before their children. parent is the index of the parent node
+// (-1 at the top) and depth its level; icon and open-icon are PurrimerIcons paths. expanded and hidden are
+// written back, so bind `nodes` two-way.
+export struct TreeNode {
+    label: string,
+    icon: string,
+    open-icon: string,
+    columns: [string],
+    depth: int,
+    parent: int,
+    expanded: bool,
+    disabled: bool,
+    hidden: bool,
+}
+
+// A header column. The first is the tree column and stretches; the others take width (80px when 0).
+export struct TreeColumn {
+    label: string,
+    width: length,
+    align: TextHorizontalAlignment,
+}
+
+component TreeViewRow inherits Rectangle {
+    in property <TreeNode> node;
+    in property <bool> leaf;
+    in property <bool> selected;
+    in property <bool> alternate;
+    in property <bool> focused;
+    in property <bool> decorated;
+    in property <length> indentation;
+    in property <[TreeColumn]> columns;
+    in property <length> extra-width;
+    callback clicked();
+    callback double-clicked();
+    callback toggle();
+
+    property <brush> ink: root.node.disabled ? {{ "fgColor-disabled" | tok }} : {{ "fgColor-default" | tok }};
+
+    border-radius: {{ "borderRadius-medium" | tok }};
+    background: root.selected ? {{ "bgColor-accent-muted" | tok }}
+        : touch.has-hover && !root.node.disabled ? {{ "control-transparent-bgColor-hover" | tok }}
+        : root.alternate ? {{ "bgColor-muted" | tok }} : transparent;
+    accessible-role: list-item;
+    accessible-label: root.node.label;
+    accessible-item-selected: root.selected;
+
+    touch := TouchArea {
+        mouse-cursor: root.node.disabled ? default : pointer;
+        clicked => { root.clicked(); }
+        double-clicked => { root.double-clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: max(8px, 8px + (root.node.depth - (root.decorated ? 0 : 1)) * root.indentation);
+        padding-right: 8px;
+        spacing: 4px;
+        if root.decorated || root.node.depth > 0: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 16px;
+                height: 16px;
+                if !root.leaf: Icon {
+                    path: root.node.expanded ? PurrimerIcons.chevron-down-16 : PurrimerIcons.chevron-right-16;
+                    color: {{ "fgColor-muted" | tok }};
+                }
+                TouchArea { clicked => { root.toggle(); } }
+            }
+        }
+        if root.node.icon != "": VerticalLayout {
+            alignment: center;
+            padding-right: 2px;
+            Icon {
+                path: root.node.expanded && root.node.open-icon != "" ? root.node.open-icon : root.node.icon;
+                color: root.node.disabled ? {{ "fgColor-disabled" | tok }} : root.selected ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.node.label;
+            overflow: elide;
+            vertical-alignment: center;
+            color: root.ink;
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 14px;
+        }
+        for col[k] in root.columns: Text {
+            // Column 0 is the tree column; its slot is the label above.
+            visible: k > 0;
+            width: k == 0 ? 0px : col.width > 0 ? col.width : 80px;
+            horizontal-stretch: 0;
+            text: k == 0 ? "" : k - 1 < root.node.columns.length ? root.node.columns[k - 1] : "";
+            overflow: elide;
+            vertical-alignment: center;
+            horizontal-alignment: col.align;
+            color: root.node.disabled ? {{ "fgColor-disabled" | tok }} : {{ "fgColor-muted" | tok }};
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 14px;
+        }
+    }
+    if root.focused: Rectangle {
+        border-radius: root.border-radius;
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+    }
+}
+
+// QTreeView over a flattened model. Bind nodes two-way: expanded and hidden are written back. current-index
+// is the current row; selection-mode none drops the highlight. Up and Down move, Right expands or enters,
+// Left collapses or goes to the parent, Enter activates.
+export component TreeView inherits Rectangle {
+    in property <string> label;
+    in-out property <[TreeNode]> nodes;
+    in property <[TreeColumn]> columns;
+    in-out property <int> current-index: -1;
+    in property <{{ etype(c, "selectionMode") }}> selection-mode: {{ edefault(c, "selectionMode") }};
+    in property <length> indentation: 16px;
+    in property <bool> root-is-decorated: true;
+    in property <bool> alternating-row-colors;
+    in property <bool> header-hidden;
+    in property <bool> expands-on-double-click: true;
+    in property <bool> frame: true;
+    callback current-changed(int);
+    callback activated(int);
+    callback expanded-changed(int, bool);
+
+    property <bool> show-header: root.columns.length > 0 && !root.header-hidden;
+    // Slint functions cannot loop, so Up and Down ask every row: each visible row past `seek-from` in the
+    // seek direction offers its index, and the nearest wins.
+    property <int> seek-from;
+    property <int> seek-dir;
+    property <int> seek-serial;
+    property <int> seek-best: -1;
+    changed seek-best => {
+        if (root.seek-best >= 0) {
+            root.choose(root.seek-best);
+        }
+    }
+    changed current-index => { root.current-changed(root.current-index); }
+
+    function choose(i: int) {
+        if (i < 0 || i >= root.nodes.length) {
+            return;
+        }
+        root.current-index = i;
+    }
+    function seek(dir: int) {
+        root.seek-from = root.current-index;
+        root.seek-dir = dir;
+        root.seek-best = -1;
+        root.seek-serial += 1;
+    }
+    function leaf(i: int) -> bool {
+        i + 1 >= root.nodes.length || root.nodes[i + 1].parent != i
+    }
+    function set-open(i: int, open: bool) {
+        if (root.leaf(i) || root.nodes[i].expanded == open) {
+            return;
+        }
+        root.nodes[i].expanded = open;
+        root.expanded-changed(i, open);
+    }
+
+    background: root.frame ? {{ "bgColor-default" | tok }} : transparent;
+    border-radius: root.frame ? {{ "borderRadius-large" | tok }} : 0px;
+    border-width: root.frame ? {{ "borderWidth-thin" | tok }} : 0px;
+    border-color: {{ "borderColor-default" | tok }};
+    clip: true;
+    accessible-role: list;
+    accessible-label: root.label;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) { root.seek(1); return accept; }
+            if (event.text == Key.UpArrow) { root.seek(-1); return accept; }
+            if (root.current-index < 0) { return reject; }
+            if (event.text == Key.RightArrow) {
+                if (!root.leaf(root.current-index) && !root.nodes[root.current-index].expanded) {
+                    root.set-open(root.current-index, true);
+                } else if (!root.leaf(root.current-index)) {
+                    root.choose(root.current-index + 1);
+                }
+                return accept;
+            }
+            if (event.text == Key.LeftArrow) {
+                if (root.nodes[root.current-index].expanded) {
+                    root.set-open(root.current-index, false);
+                } else {
+                    root.choose(root.nodes[root.current-index].parent);
+                }
+                return accept;
+            }
+            if (event.text == Key.Return) {
+                if (!root.nodes[root.current-index].disabled) {
+                    root.activated(root.current-index);
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    if root.show-header: Rectangle {
+        x: root.frame ? 1px : 0px;
+        y: self.x;
+        width: root.width - 2 * self.x;
+        height: 31px;
+        border-top-left-radius: root.frame ? {{ "borderRadius-large" | tok }} - 1px : 0px;
+        border-top-right-radius: self.border-top-left-radius;
+        background: {{ "bgColor-muted" | tok }};
+        Rectangle {
+            y: parent.height - self.height;
+            height: {{ "borderWidth-thin" | tok }};
+            background: {{ "borderColor-default" | tok }};
+        }
+        HorizontalLayout {
+            padding-left: root.frame ? 11px : 8px;
+            padding-right: self.padding-left;
+            Text {
+                horizontal-stretch: 1;
+                text: root.columns[0].label;
+                overflow: elide;
+                vertical-alignment: center;
+                horizontal-alignment: root.columns[0].align;
+                color: {{ "fgColor-muted" | tok }};
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            for col[k] in root.columns: Text {
+                visible: k > 0;
+                width: k == 0 ? 0px : col.width > 0 ? col.width : 80px;
+                text: col.label;
+                overflow: elide;
+                vertical-alignment: center;
+                horizontal-alignment: col.align;
+                color: {{ "fgColor-muted" | tok }};
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 12px;
+                font-weight: 600;
+            }
+        }
+    }
+
+    flick := Flickable {
+        x: root.frame ? 4px : 0px;
+        y: (root.frame ? 4px : 0px) + (root.show-header ? (root.frame ? 32px : 36px) : 0px);
+        width: root.width - 2 * self.x;
+        height: root.height - self.y - self.x;
+        content-height: body.preferred-height;
+
+        body := VerticalLayout {
+            alignment: start;
+            for node[i] in root.nodes: TreeViewRow {
+                property <bool> hide: node.parent >= 0 && (!root.nodes[node.parent].expanded || root.nodes[node.parent].hidden);
+                changed hide => { root.nodes[i].hidden = self.hide; }
+                init => {
+                    if (self.hide != node.hidden) {
+                        root.nodes[i].hidden = self.hide;
+                    }
+                }
+                visible: !self.hide;
+                height: self.hide ? 0px : 28px;
+                node: node;
+                leaf: root.leaf(i);
+                selected: root.selection-mode != {{ ev(c, "selectionMode", "none") }} && root.current-index == i;
+                alternate: root.alternating-row-colors && mod(i, 2) == 1;
+                focused: keys.has-focus && root.current-index == i;
+                decorated: root.root-is-decorated;
+                indentation: root.indentation;
+                columns: root.columns;
+                clicked => {
+                    keys.focus();
+                    if (!node.disabled) {
+                        root.choose(i);
+                    }
+                }
+                double-clicked => {
+                    if (node.disabled) {
+                        return;
+                    }
+                    if (!root.leaf(i) && root.expands-on-double-click) {
+                        root.set-open(i, !node.expanded);
+                    } else {
+                        root.activated(i);
+                    }
+                }
+                toggle => { root.set-open(i, !node.expanded); }
+                property <int> seek-serial: root.seek-serial;
+                changed seek-serial => {
+                    if (!self.hide && !node.disabled && (i - root.seek-from) * root.seek-dir > 0
+                        && (root.seek-best < 0 || (i - root.seek-best) * root.seek-dir < 0)) {
+                        root.seek-best = i;
+                    }
+                }
+            }
+        }
+    }
+}

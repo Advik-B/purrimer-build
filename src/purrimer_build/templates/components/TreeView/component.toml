@@ -1,0 +1,67 @@
+name = "TreeView"
+group = "Item views"
+order = 121
+summary = "A hierarchical list with optional columns: 28px rows, turning chevrons, a muted sticky header and accent-muted selection."
+web_exports = ["type TreeNode", "type TreeColumn"]
+slint_exports = ["TreeView", "TreeNode", "TreeColumn"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name of the tree."
+
+[props.nodes]
+type = "list"
+default = []
+doc = "Nodes: { id?, label, icon?, openIcon?, columns?, children?, disabled? }. Nodes without an id are addressed by path, such as \"0.1\"."
+
+[props.columns]
+type = "list"
+default = []
+doc = "Header columns: { label, width?, align? }. The first is the tree column; the rest show each node's columns."
+
+[props.expanded]
+type = "list"
+default = []
+doc = "Ids of the open nodes."
+
+[props.selected]
+type = "string"
+default = ""
+doc = "Id of the current node."
+
+[props.selectionMode]
+type = "enum"
+default = "single"
+doc = "single, or none for a tree that only expands."
+values = ["single", "none"]
+
+[props.indentation]
+type = "int"
+default = 16
+doc = "Pixels per level."
+
+[props.rootIsDecorated]
+type = "bool"
+default = true
+doc = "Show chevrons on top-level nodes."
+
+[props.alternatingRowColors]
+type = "bool"
+default = false
+doc = "Every other row on bgColor-muted."
+
+[props.headerHidden]
+type = "bool"
+default = false
+doc = "Hide the header row even with columns."
+
+[props.expandsOnDoubleClick]
+type = "bool"
+default = true
+doc = "Double-click toggles a parent node."
+
+[props.frame]
+type = "bool"
+default = true
+doc = "The hairline box; false sits the rows on the parent."

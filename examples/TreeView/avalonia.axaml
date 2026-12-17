@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:TreeView Label="Project" Width="328" Height="188" HorizontalAlignment="Left" VerticalAlignment="Top">
+    <pm:TreeView.Columns>
+      <pm:TreeColumn Header="Name" />
+      <pm:TreeColumn Header="Size" Width="72" Align="Right" />
+    </pm:TreeView.Columns>
+    <pm:TreeViewItem Header="src" IconName="file-directory" OpenIconName="file-directory-open-fill" IsExpanded="True">
+      <pm:TreeViewItem Header="components" IconName="file-directory">
+        <pm:TreeViewItem Header="Button.axaml" IconName="file-code" />
+      </pm:TreeViewItem>
+      <pm:TreeViewItem Header="Index.axaml" IconName="file-code" IsSelected="True">
+        <pm:TreeViewItem.Cells>2 KB</pm:TreeViewItem.Cells>
+      </pm:TreeViewItem>
+      <pm:TreeViewItem Header="Theme.axaml" IconName="file-code">
+        <pm:TreeViewItem.Cells>6 KB</pm:TreeViewItem.Cells>
+      </pm:TreeViewItem>
+    </pm:TreeViewItem>
+    <pm:TreeViewItem Header="README.md" IconName="file">
+      <pm:TreeViewItem.Cells>4 KB</pm:TreeViewItem.Cells>
+    </pm:TreeViewItem>
+  </pm:TreeView>
+</UserControl>

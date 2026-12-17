@@ -1,0 +1,264 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QTreeView. nodes: { id, label, icon, openIcon, columns, children, disabled }; nodes without an id are
+// addressed by path ("0.1"). columns: { label, width, align }. `expanded` holds the open ids and `selected`
+// the current id; activated(id) fires on Enter or double-click on a leaf.
+Item {
+    id: root
+    property string label
+    property var nodes: []
+    property var columns: []
+    property var expanded: []
+    property string selected
+    property string selectionMode: "{{ c.spec.props.selectionMode.default }}"
+    property int indentation: 16
+    property bool rootIsDecorated: true
+    property bool alternatingRowColors: false
+    property bool headerHidden: false
+    property bool expandsOnDoubleClick: true
+    property bool frame: true
+    property int focusIndex: 0
+    signal activated(string id)
+
+    readonly property var rows: {
+        const out = [];
+        const open = expanded;
+        const walk = (list, depth, path, parent) => {
+            for (let i = 0; i < list.length; ++i) {
+                const node = list[i];
+                const here = path === "" ? String(i) : path + "." + i;
+                const id = node.id !== undefined ? String(node.id) : here;
+                const leaf = !node.children || node.children.length === 0;
+                const isOpen = !leaf && open.indexOf(id) >= 0;
+                out.push({ id: id, node: node, depth: depth, parent: parent, open: isOpen, leaf: leaf });
+                if (isOpen) walk(node.children, depth + 1, here, id);
+            }
+        };
+        walk(nodes, 0, "", "");
+        return out;
+    }
+    readonly property bool showHeader: columns.length > 0 && !headerHidden
+    readonly property real extraWidth: {
+        let w = 0;
+        for (let i = 1; i < columns.length; ++i) w += columns[i].width ?? 80;
+        return w;
+    }
+
+    function setOpen(i: int, open: bool) {
+        const r = rows[i];
+        if (r.leaf || r.open === open) return;
+        expanded = open ? expanded.concat([r.id]) : expanded.filter(x => x !== r.id);
+    }
+    function choose(i: int) {
+        focusIndex = Math.min(Math.max(i, 0), rows.length - 1);
+        const r = rows[focusIndex];
+        if (r && !r.node.disabled && selectionMode !== "none") selected = r.id;
+    }
+    function indexOf(id: string): int {
+        for (let i = 0; i < rows.length; ++i) if (rows[i].id === id) return i;
+        return -1;
+    }
+
+    implicitWidth: 280
+    implicitHeight: 180
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Tree
+    Accessible.name: label
+    Keys.onPressed: event => {
+        const r = rows[focusIndex];
+        if (!r) return;
+        if (event.key === Qt.Key_Down) choose(focusIndex + 1);
+        else if (event.key === Qt.Key_Up) choose(focusIndex - 1);
+        else if (event.key === Qt.Key_Home) choose(0);
+        else if (event.key === Qt.Key_End) choose(rows.length - 1);
+        else if (event.key === Qt.Key_Right) {
+            if (!r.leaf && !r.open) setOpen(focusIndex, true);
+            else if (r.open) choose(focusIndex + 1);
+        } else if (event.key === Qt.Key_Left) {
+            if (r.open) setOpen(focusIndex, false);
+            else if (r.parent !== "") choose(indexOf(r.parent));
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (!r.node.disabled) activated(r.id);
+        } else return;
+        event.accepted = true;
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.frame
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        radius: {{ "borderRadius-large" | tok }}
+    }
+
+    Rectangle {
+        id: header
+        visible: root.showHeader
+        x: root.frame ? 1 : 0
+        y: root.frame ? 1 : 0
+        width: parent.width - 2 * x
+        height: visible ? 31 : 0
+        topLeftRadius: root.frame ? {{ "borderRadius-large" | tok }} - 1 : 0
+        topRightRadius: topLeftRadius
+        color: {{ "bgColor-muted" | tok }}
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: {{ "borderWidth-thin" | tok }}
+            color: {{ "borderColor-default" | tok }}
+        }
+        Row {
+            x: root.frame ? 3 : 0
+            width: parent.width - 2 * x
+            height: parent.height
+            Repeater {
+                model: root.columns
+                Text {
+                    required property var modelData
+                    required property int index
+                    width: index === 0 ? parent.width - root.extraWidth : (modelData.width ?? 80)
+                    height: parent.height
+                    leftPadding: 8
+                    rightPadding: 8
+                    text: modelData.label
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: modelData.align === "right" ? Text.AlignRight : modelData.align === "center" ? Text.AlignHCenter : Text.AlignLeft
+                    color: {{ "fgColor-muted" | tok }}
+                    font.family: {{ "text-body-medium" | tok }}.family
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.margins: root.frame ? 4 : 0
+        anchors.topMargin: (root.frame ? 4 : 0) + (root.showHeader ? header.height + 4 - (root.frame ? 3 : 0) : 0)
+        clip: true
+        contentHeight: column.height
+        boundsBehavior: Flickable.StopAtBounds
+
+        Column {
+            id: column
+            width: flick.width
+
+            Repeater {
+                model: root.rows
+
+                Rectangle {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property bool isSelected: root.selected === modelData.id
+                    readonly property bool enabledRow: !modelData.node.disabled
+                    readonly property color ink: enabledRow ? {{ "fgColor-default" | tok }} : {{ "fgColor-disabled" | tok }}
+
+                    width: column.width
+                    height: 28
+                    radius: {{ "borderRadius-medium" | tok }}
+                    color: isSelected ? {{ "bgColor-accent-muted" | tok }}
+                        : hover.hovered && enabledRow ? {{ "control-transparent-bgColor-hover" | tok }}
+                        : root.alternatingRowColors && index % 2 === 1 ? {{ "bgColor-muted" | tok }} : "transparent"
+                    Accessible.role: Accessible.TreeItem
+                    Accessible.name: modelData.node.label
+                    Accessible.selected: isSelected
+
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: root.activeFocus && root.focusIndex === row.index
+                        color: "transparent"
+                        radius: parent.radius
+                        border.width: {{ "borderWidth-thick" | tok }}
+                        border.color: {{ "focus-outlineColor" | tok }}
+                    }
+
+                    Row {
+                        x: Math.max(8, 8 + (row.modelData.depth - (root.rootIsDecorated ? 0 : 1)) * root.indentation)
+                        width: parent.width - root.extraWidth - x - 8
+                        height: parent.height
+                        spacing: 4
+                        Item {
+                            visible: root.rootIsDecorated || row.modelData.depth > 0
+                            width: 16
+                            height: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: !row.modelData.leaf
+                                name: "chevron-right"
+                                color: {{ "fgColor-muted" | tok }}
+                                rotation: row.modelData.open ? 90 : 0
+                                Behavior on rotation { NumberAnimation { duration: Purrimer.pauseLoops ? 0 : {{ "duration-base" | tok }}; easing.type: Easing.OutCubic } }
+                            }
+                            TapHandler {
+                                onTapped: root.setOpen(row.index, !row.modelData.open)
+                            }
+                        }
+                        Icon {
+                            visible: (row.modelData.node.icon ?? "") !== ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: row.modelData.open && row.modelData.node.openIcon ? row.modelData.node.openIcon : (row.modelData.node.icon ?? "")
+                            color: !row.enabledRow ? {{ "fgColor-disabled" | tok }} : row.isSelected ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            leftPadding: 2
+                            width: parent.width - x
+                            text: row.modelData.node.label
+                            elide: Text.ElideRight
+                            color: row.ink
+                            font.family: {{ "text-body-medium" | tok }}.family
+                            font.pixelSize: 14
+                        }
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        height: parent.height
+                        Repeater {
+                            model: root.columns.slice(1)
+                            Text {
+                                required property var modelData
+                                required property int index
+                                width: modelData.width ?? 80
+                                height: parent.height
+                                leftPadding: 8
+                                rightPadding: 8
+                                text: (row.modelData.node.columns ?? [])[index] ?? ""
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: modelData.align === "right" ? Text.AlignRight : modelData.align === "center" ? Text.AlignHCenter : Text.AlignLeft
+                                color: row.enabledRow ? {{ "fgColor-muted" | tok }} : {{ "fgColor-disabled" | tok }}
+                                font.family: {{ "text-body-medium" | tok }}.family
+                                font.pixelSize: 14
+                            }
+                        }
+                    }
+
+                    HoverHandler {
+                        id: hover
+                        cursorShape: row.enabledRow ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    }
+                    TapHandler {
+                        onTapped: {
+                            root.forceActiveFocus();
+                            root.choose(row.index);
+                        }
+                        onDoubleTapped: {
+                            if (!row.enabledRow) return;
+                            if (!row.modelData.leaf && root.expandsOnDoubleClick) root.setOpen(row.index, !row.modelData.open);
+                            else root.activated(row.modelData.id);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

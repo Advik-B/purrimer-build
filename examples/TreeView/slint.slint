@@ -1,0 +1,23 @@
+import { TreeView, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        TreeView {
+            label: "Project";
+            width: 328px;
+            height: 188px;
+            current-index: 3;
+            columns: [{ label: "Name" }, { label: "Size", width: 72px, align: TextHorizontalAlignment.right }];
+            nodes: [
+                { label: "src", icon: PurrimerIcons.file-directory-16, open-icon: PurrimerIcons.file-directory-open-fill-16, parent: -1, expanded: true },
+                { label: "components", icon: PurrimerIcons.file-directory-16, depth: 1, parent: 0 },
+                { label: "button.slint", icon: PurrimerIcons.file-code-16, depth: 2, parent: 1 },
+                { label: "index.slint", icon: PurrimerIcons.file-code-16, columns: ["2 KB"], depth: 1, parent: 0 },
+                { label: "theme.slint", icon: PurrimerIcons.file-code-16, columns: ["6 KB"], depth: 1, parent: 0 },
+                { label: "README.md", icon: PurrimerIcons.file-16, columns: ["4 KB"], parent: -1 },
+            ];
+        }
+    }
+}

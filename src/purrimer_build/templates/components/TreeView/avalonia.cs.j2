@@ -1,0 +1,307 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// A header column of a TreeView. The first is the tree column and stretches; the others take Width.
+public class TreeColumn : AvaloniaObject
+{
+    public static readonly StyledProperty<string?> HeaderProperty =
+        AvaloniaProperty.Register<TreeColumn, string?>(nameof(Header));
+
+    public static readonly StyledProperty<double> WidthProperty =
+        AvaloniaProperty.Register<TreeColumn, double>(nameof(Width), 80);
+
+    public static readonly StyledProperty<TextAlignment> AlignProperty =
+        AvaloniaProperty.Register<TreeColumn, TextAlignment>(nameof(Align), TextAlignment.Left);
+
+    public string? Header { get => GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
+    public double Width { get => GetValue(WidthProperty); set => SetValue(WidthProperty, value); }
+    public TextAlignment Align { get => GetValue(AlignProperty); set => SetValue(AlignProperty, value); }
+}
+
+// QTreeView: nest pm:TreeViewItem nodes (Header is the label; Cells fill the extra Columns). Arrow keys,
+// expand on Right and collapse on Left come from Avalonia's TreeView. Activated fires on Enter or a
+// double-click on a leaf.
+public class TreeView : global::Avalonia.Controls.TreeView
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<TreeView, string?>(nameof(Label));
+
+    public static readonly new StyledProperty<{{ etype(c, "selectionMode") }}> SelectionModeProperty =
+        AvaloniaProperty.Register<TreeView, {{ etype(c, "selectionMode") }}>(nameof(SelectionMode), {{ edefault(c, "selectionMode") }});
+
+    public static readonly StyledProperty<double> IndentationProperty =
+        AvaloniaProperty.Register<TreeView, double>(nameof(Indentation), 16);
+
+    public static readonly StyledProperty<bool> RootIsDecoratedProperty =
+        AvaloniaProperty.Register<TreeView, bool>(nameof(RootIsDecorated), true);
+
+    public static readonly StyledProperty<bool> AlternatingRowColorsProperty =
+        AvaloniaProperty.Register<TreeView, bool>(nameof(AlternatingRowColors));
+
+    public static readonly StyledProperty<bool> HeaderHiddenProperty =
+        AvaloniaProperty.Register<TreeView, bool>(nameof(HeaderHidden));
+
+    public static readonly StyledProperty<bool> ExpandsOnDoubleClickProperty =
+        AvaloniaProperty.Register<TreeView, bool>(nameof(ExpandsOnDoubleClick), true);
+
+    public static readonly StyledProperty<bool> HasFrameProperty =
+        AvaloniaProperty.Register<TreeView, bool>(nameof(HasFrame), true);
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+
+    public new {{ etype(c, "selectionMode") }} SelectionMode
+    {
+        get => GetValue(SelectionModeProperty);
+        set => SetValue(SelectionModeProperty, value);
+    }
+
+    /// <summary>Pixels per level.</summary>
+    public double Indentation { get => GetValue(IndentationProperty); set => SetValue(IndentationProperty, value); }
+
+    /// <summary>Show chevrons on top-level nodes.</summary>
+    public bool RootIsDecorated { get => GetValue(RootIsDecoratedProperty); set => SetValue(RootIsDecoratedProperty, value); }
+
+    public bool AlternatingRowColors { get => GetValue(AlternatingRowColorsProperty); set => SetValue(AlternatingRowColorsProperty, value); }
+
+    public bool HeaderHidden { get => GetValue(HeaderHiddenProperty); set => SetValue(HeaderHiddenProperty, value); }
+
+    public bool ExpandsOnDoubleClick { get => GetValue(ExpandsOnDoubleClickProperty); set => SetValue(ExpandsOnDoubleClickProperty, value); }
+
+    /// <summary>The hairline box; false sits the rows on the parent.</summary>
+    public bool HasFrame { get => GetValue(HasFrameProperty); set => SetValue(HasFrameProperty, value); }
+
+    public AvaloniaList<TreeColumn> Columns { get; } = new();
+
+    public event EventHandler<TreeViewItem>? Activated;
+
+    private DockPanel? _header;
+
+    public TreeView()
+    {
+        Columns.CollectionChanged += (_, _) => Refresh();
+        AddHandler(global::Avalonia.Controls.TreeViewItem.ExpandedEvent, (_, _) => Refresh());
+        AddHandler(global::Avalonia.Controls.TreeViewItem.CollapsedEvent, (_, _) => Refresh());
+        PseudoClasses.Set(":frame", true);
+    }
+
+    protected override Type StyleKeyOverride => typeof(TreeView);
+
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
+        NeedsContainer<TreeViewItem>(item, out recycleKey);
+
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new TreeViewItem();
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _header = e.NameScope.Find<DockPanel>("PART_Columns");
+        Refresh();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == LabelProperty)
+            AutomationProperties.SetName(this, Label);
+        else if (change.Property == SelectionModeProperty || change.Property == HasFrameProperty || change.Property == HeaderHiddenProperty
+                 || change.Property == AlternatingRowColorsProperty || change.Property == IndentationProperty
+                 || change.Property == RootIsDecoratedProperty)
+            Refresh();
+        else if (change.Property == SelectedItemProperty && SelectionMode == {{ ev(c, "selectionMode", "none") }} && SelectedItem is not null)
+            SelectedItem = null;
+    }
+
+    // Re-lays the header, and tells each visible row its depth, cells and stripe.
+    internal void Refresh()
+    {
+        PseudoClasses.Set(":frame", HasFrame);
+        PseudoClasses.Set(":header", Columns.Count > 0 && !HeaderHidden);
+        if (_header is not null)
+        {
+            _header.Children.Clear();
+            for (var i = Columns.Count - 1; i >= 1; i--)
+            {
+                var cell = HeaderCell(Columns[i]);
+                cell.Width = Columns[i].Width;
+                DockPanel.SetDock(cell, Dock.Right);
+                _header.Children.Add(cell);
+            }
+            if (Columns.Count > 0)
+                _header.Children.Add(HeaderCell(Columns[0]));
+        }
+        var row = 0;
+        Walk(this, 0, ref row);
+    }
+
+    private void Walk(ItemsControl parent, int depth, ref int row)
+    {
+        foreach (var child in parent.GetRealizedContainers())
+        {
+            if (child is not TreeViewItem node)
+                continue;
+            node.Arrange(this, depth, AlternatingRowColors && row % 2 == 1);
+            row++;
+            if (node.IsExpanded)
+                Walk(node, depth + 1, ref row);
+        }
+    }
+
+    private static TextBlock HeaderCell(TreeColumn column) => new()
+    {
+        Text = column.Header,
+        TextAlignment = column.Align,
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        VerticalAlignment = VerticalAlignment.Center,
+        Padding = new Thickness(8, 0),
+    };
+
+    internal void Activate(TreeViewItem node) => Activated?.Invoke(this, node);
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && SelectedItem is not null && TreeContainerFromItem(SelectedItem) is TreeViewItem node && node.IsEnabled)
+        {
+            Activated?.Invoke(this, node);
+            e.Handled = true;
+            return;
+        }
+        base.OnKeyDown(e);
+    }
+}
+
+// One node: icon (OpenIconName while expanded), Header label, Cells for the extra columns, and nested nodes.
+public class TreeViewItem : global::Avalonia.Controls.TreeViewItem
+{
+    public static readonly StyledProperty<string?> IconNameProperty =
+        AvaloniaProperty.Register<TreeViewItem, string?>(nameof(IconName));
+
+    public static readonly StyledProperty<string?> OpenIconNameProperty =
+        AvaloniaProperty.Register<TreeViewItem, string?>(nameof(OpenIconName));
+
+    public static readonly StyledProperty<string?> ShownIconNameProperty =
+        AvaloniaProperty.Register<TreeViewItem, string?>(nameof(ShownIconName));
+
+    public static readonly StyledProperty<Thickness> IndentProperty =
+        AvaloniaProperty.Register<TreeViewItem, Thickness>(nameof(Indent));
+
+    public static readonly StyledProperty<bool> IsAlternateProperty =
+        AvaloniaProperty.Register<TreeViewItem, bool>(nameof(IsAlternate));
+
+    public string? IconName { get => GetValue(IconNameProperty); set => SetValue(IconNameProperty, value); }
+    public string? OpenIconName { get => GetValue(OpenIconNameProperty); set => SetValue(OpenIconNameProperty, value); }
+
+    /// <summary>The icon on show: OpenIconName while expanded, if set, else IconName.</summary>
+    public string? ShownIconName { get => GetValue(ShownIconNameProperty); private set => SetValue(ShownIconNameProperty, value); }
+
+    /// <summary>Left padding of the row, set by the TreeView from the depth.</summary>
+    public Thickness Indent { get => GetValue(IndentProperty); set => SetValue(IndentProperty, value); }
+
+    public bool IsAlternate { get => GetValue(IsAlternateProperty); set => SetValue(IsAlternateProperty, value); }
+
+    /// <summary>Text for the columns after the first, in order.</summary>
+    public AvaloniaList<string> Cells { get; } = new();
+
+    private DockPanel? _cells;
+    private TreeView? _owner;
+
+    public TreeViewItem()
+    {
+        Cells.CollectionChanged += (_, _) => FillCells();
+    }
+
+    protected override Type StyleKeyOverride => typeof(TreeViewItem);
+
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
+        NeedsContainer<TreeViewItem>(item, out recycleKey);
+
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new TreeViewItem();
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _cells = e.NameScope.Find<DockPanel>("PART_Cells");
+        Owner()?.Refresh();
+        FillCells();
+    }
+
+    private TreeView? Owner()
+    {
+        for (var p = Parent; p is not null; p = p.Parent)
+            if (p is TreeView view)
+                return view;
+        return null;
+    }
+
+    internal void Arrange(TreeView owner, int depth, bool alternate)
+    {
+        _owner = owner;
+        var level = owner.RootIsDecorated ? depth : depth - 1;
+        Indent = new Thickness(Math.Max(0, level * owner.Indentation), 0, 0, 0);
+        IsAlternate = alternate;
+        PseudoClasses.Set(":undecorated", !owner.RootIsDecorated && depth == 0);
+        FillCells();
+    }
+
+    private void FillCells()
+    {
+        if (_cells is null || _owner is null)
+            return;
+        _cells.Children.Clear();
+        for (var i = _owner.Columns.Count - 1; i >= 1; i--)
+        {
+            var cell = new TextBlock
+            {
+                Text = i - 1 < Cells.Count ? Cells[i - 1] : "",
+                Width = _owner.Columns[i].Width,
+                TextAlignment = _owner.Columns[i].Align,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center,
+                Padding = new Thickness(8, 0),
+                Classes = { "cell" },
+            };
+            DockPanel.SetDock(cell, Dock.Right);
+            _cells.Children.Add(cell);
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsAlternateProperty)
+            PseudoClasses.Set(":alternate", IsAlternate);
+        else if (change.Property == IconNameProperty || change.Property == OpenIconNameProperty || change.Property == IsExpandedProperty)
+            ShownIconName = IsExpanded && OpenIconName is not null ? OpenIconName : IconName;
+        else if (change.Property == ItemCountProperty)
+            PseudoClasses.Set(":leaf", ItemCount == 0);
+    }
+
+    protected override void OnAttachedToLogicalTree(global::Avalonia.LogicalTree.LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        PseudoClasses.Set(":leaf", ItemCount == 0);
+    }
+
+    protected override void OnDoubleTapped(TappedEventArgs e)
+    {
+        var owner = _owner ?? Owner();
+        if (owner is null || !IsEnabled)
+            return;
+        e.Handled = true;
+        if (ItemCount > 0 && owner.ExpandsOnDoubleClick)
+            IsExpanded = !IsExpanded;
+        else
+            owner.Activate(this);
+    }
+}
