@@ -1,0 +1,7 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <StackPanel Spacing="4">
+    <pm:CommandLinkButton Title="Import a project" Description="Bring in files from a folder or a Git repository." />
+    <pm:CommandLinkButton Title="Start from scratch" Description="Create an empty project with the default settings." />
+  </StackPanel>
+</UserControl>

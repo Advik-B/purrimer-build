@@ -1,0 +1,64 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Templates as T
+
+// QCommandLinkButton: an accent title over a muted description, with a leading arrow that nudges on hover.
+T.AbstractButton {
+    id: control
+    property string title
+    property string description
+    property string iconName: "{{ c.spec.props.icon.default }}"
+
+    text: title
+    implicitWidth: 12 + 16 + 12 + Math.max(titleText.implicitWidth, descText.implicitWidth) + 12
+    implicitHeight: 20 + 24 + (description !== "" ? 18 : 0)
+    hoverEnabled: true
+    Accessible.description: description
+
+    background: Rectangle {
+        radius: {{ "borderRadius-medium" | tok }}
+        color: !control.enabled ? "transparent" : control.down ? {{ "control-transparent-bgColor-selected" | tok }}
+             : control.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+        border.width: control.visualFocus ? {{ "borderWidth-thick" | tok }} : {{ "borderWidth-thin" | tok }}
+        border.color: control.visualFocus ? {{ "focus-outlineColor" | tok }}
+                    : control.hovered && control.enabled ? {{ "borderColor-default" | tok }} : "transparent"
+    }
+
+    contentItem: Item {
+        Icon {
+            x: control.hovered && control.enabled ? 2 : 0
+            y: 4
+            name: control.iconName
+            color: control.enabled ? {{ "fgColor-accent" | tok }} : {{ "fgColor-disabled" | tok }}
+            Behavior on x { NumberAnimation { duration: {{ "duration-base" | tok }} } }
+        }
+        Column {
+            x: 28
+            spacing: 2
+            Text {
+                id: titleText
+                text: control.title
+                font.family: {{ "text-body-medium" | tok }}.family
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                lineHeight: 24
+                lineHeightMode: Text.FixedHeight
+                color: control.enabled ? {{ "fgColor-accent" | tok }} : {{ "fgColor-disabled" | tok }}
+            }
+            Text {
+                id: descText
+                visible: control.description !== ""
+                text: control.description
+                font: {{ "text-caption" | tok }}
+                color: control.enabled ? {{ "fgColor-muted" | tok }} : {{ "fgColor-disabled" | tok }}
+            }
+        }
+    }
+    leftPadding: 12
+    rightPadding: 12
+    topPadding: 10
+    bottomPadding: 10
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
+}

@@ -1,0 +1,24 @@
+name = "CommandLinkButton"
+group = "Actions"
+order = 14
+summary = "A large button with an accent title and a one-line description, for choosing a path."
+
+[props.title]
+type = "string"
+default = ""
+doc = "A verb phrase in sentence case."
+
+[props.description]
+type = "string"
+default = ""
+doc = "One sentence, ending with a full stop."
+
+[props.icon]
+type = "icon"
+default = "arrow-right"
+doc = "Octicon before the title."
+
+[props.disabled]
+type = "bool"
+default = false
+doc = "Greys the button."

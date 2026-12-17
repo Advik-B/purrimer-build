@@ -1,0 +1,20 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { HTMLButtonAttributes } from "svelte/elements";
+  import Icon from "./Icon.svelte";
+
+  let { title, description = "", icon = "{{ c.spec.props.icon.default }}", class: className = "", ...rest }: HTMLButtonAttributes & {
+    title: string;
+    description?: string;
+    icon?: string;
+  } = $props();
+</script>
+
+<button type="button" {...rest} class={["pm-cmdlink", className]}>
+  <span class="pm-cmdlink__icon"><Icon name={icon} /></span>
+  <span class="pm-cmdlink__text">
+    <span class="pm-cmdlink__title">{title}</span>
+    {#if description}<span class="pm-cmdlink__desc">{description}</span>{/if}
+  </span>
+</button>

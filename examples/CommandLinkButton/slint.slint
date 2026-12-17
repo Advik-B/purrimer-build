@@ -1,0 +1,8 @@
+import { CommandLinkButton } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    spacing: 4px;
+    CommandLinkButton { title: "Import a project"; description: "Bring in files from a folder or a Git repository."; }
+    CommandLinkButton { title: "Start from scratch"; description: "Create an empty project with the default settings."; }
+}
