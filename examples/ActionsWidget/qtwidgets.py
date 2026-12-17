@@ -1,6 +1,6 @@
 from purrimer_qt.components import ActionsWidget
 from purrimer_qt.components.actions_widget import WidgetAction
-from purrimer_qt.enums import ActionsWidgetSize
+from purrimer_qt.enums import WidgetSize
 from PySide6.QtWidgets import QGridLayout, QWidget
 
 ACTIONS = [
@@ -21,7 +21,7 @@ def example() -> QWidget:
     shortcuts.triggered.connect(lambda index: print("run", ACTIONS[index].label))
     grid.addWidget(shortcuts, 0, 0)
     grid.addWidget(
-        ActionsWidget(ACTIONS, size=ActionsWidgetSize.MEDIUM, tone="tinted", title="Notes", icon="pencil"), 1, 0, 1, 2
+        ActionsWidget(ACTIONS, size=WidgetSize.MEDIUM, tone="tinted", title="Notes", icon="pencil"), 1, 0, 1, 2
     )
     grid.setRowStretch(2, 1)
     grid.setColumnStretch(2, 1)

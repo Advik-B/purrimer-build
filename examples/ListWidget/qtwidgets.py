@@ -1,6 +1,6 @@
 from purrimer_qt.components import ListWidget
 from purrimer_qt.components.list_widget import ListWidgetItem
-from purrimer_qt.enums import ListWidgetSize
+from purrimer_qt.enums import WidgetSize
 from PySide6.QtWidgets import QGridLayout, QWidget
 
 
@@ -26,10 +26,10 @@ def example() -> QWidget:
     grid.addWidget(today, 0, 0, 1, 2)
     errands = [ListWidgetItem("Cat food", done=True), ListWidgetItem("Train pass"), ListWidgetItem("Post office")]
     grid.addWidget(
-        ListWidget(errands, size=ListWidgetSize.SMALL, title="Errands", icon="list-unordered", interactive=True), 1, 0
+        ListWidget(errands, size=WidgetSize.SMALL, title="Errands", icon="list-unordered", interactive=True), 1, 0
     )
     inbox = ListWidget(
-        [], empty_text="All caught up.", size=ListWidgetSize.SMALL, title="Inbox", icon="bell", interactive=True
+        [], empty_text="All caught up.", size=WidgetSize.SMALL, title="Inbox", icon="bell", interactive=True
     )
     grid.addWidget(inbox, 1, 1)
     grid.setRowStretch(2, 1)

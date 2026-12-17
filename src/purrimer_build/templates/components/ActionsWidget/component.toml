@@ -12,6 +12,7 @@ doc = "Tiles: { icon, label, href?, onClick? }. Small shows icons only and uses 
 
 [props.size]
 type = "enum"
+enum = "WidgetSize"
 default = "small"
 doc = "small is a 2 by 2 grid, medium one row of four with labels, large two rows of four."
 values = ["small", "medium", "large"]
