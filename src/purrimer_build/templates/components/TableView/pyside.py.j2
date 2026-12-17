@@ -1,0 +1,230 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from PySide6.QtCore import QModelIndex, QRect, QRectF, Qt
+from PySide6.QtGui import QPainter, QPen
+from PySide6.QtWidgets import (QAbstractItemView, QHeaderView, QStyle, QStyledItemDelegate, QStyleOptionViewItem,
+                               QTableWidget, QTableWidgetItem, QWidget)
+
+from ..enums import {{ enums_of(c) | join(", ") }}
+from ..icons import icon_pixmap
+from ..theme import theme
+
+_MODES = {
+    {{ ev(c, "selectionMode", "single") }}: QAbstractItemView.SelectionMode.SingleSelection,
+    {{ ev(c, "selectionMode", "multi") }}: QAbstractItemView.SelectionMode.MultiSelection,
+    {{ ev(c, "selectionMode", "extended") }}: QAbstractItemView.SelectionMode.ExtendedSelection,
+    {{ ev(c, "selectionMode", "none") }}: QAbstractItemView.SelectionMode.NoSelection,
+}
+_ALIGN = {"right": Qt.AlignmentFlag.AlignRight, "center": Qt.AlignmentFlag.AlignHCenter}
+
+
+class _Header(QHeaderView):
+    """The 32px muted header: 12px semibold labels and sort-asc / sort-desc in fgColor-accent."""
+
+    def __init__(self, view: TableView, orientation: Qt.Orientation) -> None:
+        super().__init__(orientation, view)
+        self._view = view
+        self.setSectionsClickable(True)
+        self.setHighlightSections(False)
+
+    def paintSection(self, painter: QPainter, rect: QRect, index: int) -> None:
+        painter.save()
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        painter.fillRect(rect, theme.color({{ "bgColor-muted" | tok }}))
+        rule = QPen(theme.color({{ "borderColor-default" | tok }}), 1)
+        painter.setPen(rule)
+        if horizontal:
+            painter.drawLine(rect.bottomLeft(), rect.bottomRight())
+            if self._view.showGridLines() and index > 0:
+                painter.setPen(QPen(theme.color({{ "borderColor-muted" | tok }}), 1))
+                painter.drawLine(rect.topLeft(), rect.bottomLeft())
+        else:
+            painter.drawLine(rect.topRight(), rect.bottomRight())
+            painter.setPen(QPen(theme.color({{ "borderColor-muted" | tok }}), 1))
+            painter.drawLine(rect.bottomLeft(), rect.bottomRight())
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setPixelSize(12)
+        font.setWeight(font.Weight.DemiBold)
+        painter.setFont(font)
+        model = self.model()
+        text = str(model.headerData(index, self.orientation(), Qt.ItemDataRole.DisplayRole) or "")
+        align = Qt.AlignmentFlag.AlignHCenter
+        if horizontal:
+            align = self._view.column_align(index)
+        box = QRectF(rect).adjusted(12, 0, -12, 0) if horizontal else QRectF(rect)
+        sorted_here = horizontal and self.isSortIndicatorShown() and self.sortIndicatorSection() == index
+        if sorted_here:
+            name = "sort-asc" if self.sortIndicatorOrder() == Qt.SortOrder.AscendingOrder else "sort-desc"
+            width = painter.fontMetrics().horizontalAdvance(text)
+            if align == Qt.AlignmentFlag.AlignRight:
+                icon_x = box.right() - width - 20
+            elif align == Qt.AlignmentFlag.AlignHCenter:
+                icon_x = box.center().x() + width / 2 + 4
+            else:
+                icon_x = box.x() + width + 4
+            painter.drawPixmap(QRectF(icon_x, rect.center().y() - 7.5, 16, 16),
+                               icon_pixmap(name, 16, theme.color({{ "fgColor-accent" | tok }}), self.devicePixelRatioF()),
+                               QRectF())
+        painter.setPen(theme.color({{ "fgColor-muted" | tok }}))
+        painter.drawText(box, align | Qt.AlignmentFlag.AlignVCenter, text)
+        painter.restore()
+
+
+class _Delegate(QStyledItemDelegate):
+    def __init__(self, view: TableView) -> None:
+        super().__init__(view)
+        self._view = view
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        view = self._view
+        painter.save()
+        rect = option.rect
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        if selected:
+            painter.fillRect(rect, theme.color({{ "bgColor-accent-muted" | tok }}))
+        elif view.hover_row() == index.row():
+            painter.fillRect(rect, theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+        elif view.alternatingRowColors() and index.row() % 2 == 1:
+            painter.fillRect(rect, theme.color({{ "bgColor-muted" | tok }}))
+        painter.setPen(QPen(theme.color({{ "borderColor-muted" | tok }}), 1))
+        if index.row() < view.rowCount() - 1:
+            painter.drawLine(rect.bottomLeft(), rect.bottomRight())
+        if view.showGridLines() and index.column() > 0:
+            painter.drawLine(rect.topLeft(), rect.bottomLeft())
+        if option.state & QStyle.StateFlag.State_HasFocus and view.hasFocus():
+            painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
+            painter.drawRect(QRectF(rect).adjusted(1, 1, -1, -1))
+        font = theme.font({{ "text-body-medium" | tok }})
+        painter.setFont(font)
+        enabled = bool(index.flags() & Qt.ItemFlag.ItemIsEnabled)
+        painter.setPen(theme.color({{ "fgColor-default" | tok }} if enabled else {{ "fgColor-disabled" | tok }}))
+        text = str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+        box = QRectF(rect).adjusted(12, 0, -12, 0)
+        painter.drawText(box, view.column_align(index.column()) | Qt.AlignmentFlag.AlignVCenter,
+                         painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, int(box.width())))
+        painter.restore()
+
+
+class TableView(QTableWidget):
+    """QTableWidget with Purrimer cells: 32px rows, borderColor-muted rules, a sticky muted header and accent sort
+    arrows. columns takes labels or (label, width, align, editable) tuples; rows are sequences, read by
+    position. Numbers sort as numbers. cellChanged, itemSelectionChanged and cellActivated come from
+    QTableWidget; selected_rows() returns the selected row indexes."""
+
+    def __init__(self, label: str = "", columns: Sequence[str | tuple] = (), rows: Sequence[Sequence] = (),
+                 sorting_enabled: bool = False,
+                 selection_behavior: {{ etype(c, "selectionBehavior") }} = {{ edefault(c, "selectionBehavior") }},
+                 selection_mode: {{ etype(c, "selectionMode") }} = {{ edefault(c, "selectionMode") }},
+                 editable: bool = False, show_grid: bool = True, alternating_row_colors: bool = False,
+                 vertical_header: bool = False, horizontal_header: bool = True, empty_text: str = "",
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAccessibleName(label)
+        self._grid = show_grid
+        self._empty = empty_text
+        self._hover = -1
+        specs = [(col,) if isinstance(col, str) else tuple(col) for col in columns]
+        self._aligns = [_ALIGN.get(spec[2] if len(spec) > 2 else "left", Qt.AlignmentFlag.AlignLeft) for spec in specs]
+        self._editable_columns = [bool(spec[3]) if len(spec) > 3 else True for spec in specs]
+        self._editable = editable
+        self.setHorizontalHeader(_Header(self, Qt.Orientation.Horizontal))
+        self.setVerticalHeader(_Header(self, Qt.Orientation.Vertical))
+        self.setColumnCount(len(specs))
+        self.setHorizontalHeaderLabels([spec[0] for spec in specs])
+        header = self.horizontalHeader()
+        header.setFixedHeight(32)
+        header.setStretchLastSection(False)
+        header.setSortIndicatorShown(sorting_enabled)
+        for i, spec in enumerate(specs):
+            width = spec[1] if len(spec) > 1 else None
+            if width:
+                header.setSectionResizeMode(i, QHeaderView.ResizeMode.Fixed)
+                header.resizeSection(i, int(width))
+            else:
+                header.setSectionResizeMode(i, QHeaderView.ResizeMode.Stretch)
+        header.setVisible(horizontal_header)
+        vertical = self.verticalHeader()
+        vertical.setDefaultSectionSize(32)
+        vertical.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
+        vertical.setFixedWidth(44)
+        vertical.setVisible(vertical_header)
+        self.setItemDelegate(_Delegate(self))
+        self.setShowGrid(False)
+        self.setMouseTracking(True)
+        self.setWordWrap(False)
+        self.setCornerButtonEnabled(False)
+        self.setAlternatingRowColors(alternating_row_colors)
+        self.setSelectionMode(_MODES[selection_mode])
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems
+                                  if selection_behavior == {{ ev(c, "selectionBehavior", "items") }}
+                                  else QAbstractItemView.SelectionBehavior.SelectRows)
+        self.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed
+                             if editable else QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.set_rows(rows)
+        self.setSortingEnabled(sorting_enabled)
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def set_rows(self, rows: Sequence[Sequence]) -> None:
+        sorting = self.isSortingEnabled()
+        self.setSortingEnabled(False)
+        self.setRowCount(len(rows))
+        for r, row in enumerate(rows):
+            for c in range(self.columnCount()):
+                value = row[c] if c < len(row) else ""
+                item = QTableWidgetItem()
+                item.setData(Qt.ItemDataRole.EditRole, value)
+                if not (self._editable and self._editable_columns[c]):
+                    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+                self.setItem(r, c, item)
+        self.setSortingEnabled(sorting)
+
+    def selected_rows(self) -> list[int]:
+        return sorted({index.row() for index in self.selectionModel().selectedIndexes()})
+
+    def column_align(self, column: int) -> Qt.AlignmentFlag:
+        return self._aligns[column] if 0 <= column < len(self._aligns) else Qt.AlignmentFlag.AlignLeft
+
+    def showGridLines(self) -> bool:  # noqa: N802 - mirrors QTableView.showGrid, which is kept off
+        return self._grid
+
+    def hover_row(self) -> int:
+        return self._hover
+
+    def mouseMoveEvent(self, event) -> None:
+        row = self.rowAt(event.position().toPoint().y())
+        if row != self._hover:
+            self._hover = row
+            self.viewport().update()
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self._hover = -1
+        self.viewport().update()
+        super().leaveEvent(event)
+
+    def _restyle(self) -> None:
+        self.setStyleSheet(
+            "TableView { background: %s; border: 1px solid %s; border-radius: {{ px("borderRadius-large") | int }}px; }"
+            " TableView::item { border: none; padding: 0; }"
+            " TableView QLineEdit { border: 2px solid %s; border-radius: {{ px("borderRadius-small") | int }}px;"
+            " padding: 0 4px; margin: 2px 6px; }" % (
+                theme.color({{ "bgColor-default" | tok }}).name(), theme.color({{ "borderColor-default" | tok }}).name(),
+                theme.color({{ "focus-outlineColor" | tok }}).name()))
+        self.viewport().update()
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        if self.rowCount() == 0 and self._empty:
+            painter = QPainter(self.viewport())
+            painter.setFont(theme.font({{ "text-body-medium" | tok }}))
+            painter.setPen(theme.color({{ "fgColor-muted" | tok }}))
+            painter.drawText(self.viewport().rect().adjusted(12, 24, -12, -24),
+                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, self._empty)

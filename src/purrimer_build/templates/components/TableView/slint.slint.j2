@@ -1,0 +1,387 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
+
+// A header section. width 0 stretches; sort-locked keeps the header from sorting; read-only keeps the column
+// from being edited.
+export struct TableColumn {
+    label: string,
+    width: length,
+    align: TextHorizontalAlignment,
+    sort-locked: bool,
+    read-only: bool,
+}
+
+// One row: cells in column order. selected is written back, so bind `rows` two-way.
+export struct TableRow {
+    cells: [string],
+    selected: bool,
+}
+
+component TableCell inherits Rectangle {
+    in property <string> text;
+    in property <TableColumn> column;
+    in property <bool> rule-left;
+    in property <bool> rule-bottom;
+    in property <bool> focused;
+    in property <bool> editing;
+    callback commit(string);
+    callback cancel();
+    callback clicked(bool, bool);
+    callback double-clicked();
+    callback hover-changed(bool);
+
+    horizontal-stretch: root.column.width > 0 ? 0 : 1;
+    min-width: root.column.width > 0 ? root.column.width : 24px;
+    max-width: root.column.width > 0 ? root.column.width : 100000px;
+    preferred-width: root.column.width;
+    accessible-role: table;
+    accessible-label: root.text;
+
+    touch := TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
+                root.clicked(event.modifiers.shift, event.modifiers.control);
+            }
+        }
+        double-clicked => { root.double-clicked(); }
+        changed has-hover => { root.hover-changed(self.has-hover); }
+    }
+    if root.rule-left: Rectangle {
+        x: 0;
+        width: {{ "borderWidth-thin" | tok }};
+        background: {{ "borderColor-muted" | tok }};
+    }
+    if root.rule-bottom: Rectangle {
+        y: parent.height - self.height;
+        height: {{ "borderWidth-thin" | tok }};
+        background: {{ "borderColor-muted" | tok }};
+    }
+    if !root.editing: Text {
+        x: 12px;
+        width: parent.width - 24px;
+        text: root.text;
+        overflow: elide;
+        vertical-alignment: center;
+        horizontal-alignment: root.column.align;
+        color: {{ "fgColor-default" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+    }
+    if root.editing: Rectangle {
+        x: 6px;
+        y: 3px;
+        width: parent.width - 12px;
+        height: parent.height - 6px;
+        border-radius: {{ "borderRadius-small" | tok }};
+        background: {{ "bgColor-default" | tok }};
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+        editor := TextInput {
+            x: 6px;
+            width: parent.width - 12px;
+            text: root.text;
+            vertical-alignment: center;
+            horizontal-alignment: root.column.align;
+            color: {{ "fgColor-default" | tok }};
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 14px;
+            single-line: true;
+            init => {
+                self.focus();
+                self.select-all();
+            }
+            accepted => { root.commit(self.text); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.cancel();
+                    return accept;
+                }
+                reject
+            }
+        }
+    }
+    if root.focused: Rectangle {
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+    }
+}
+
+// QTableView. Bind rows two-way: selection and edits are written back. Sorting is the model's job:
+// sort-requested(column, ascending) fires on a header click, and sort-column / sort-ascending draw the arrow.
+// current-row and current-column are the current cell.
+export component TableView inherits Rectangle {
+    in property <string> label;
+    in property <[TableColumn]> columns;
+    in-out property <[TableRow]> rows;
+    in property <bool> sorting-enabled;
+    in-out property <int> sort-column: -1;
+    in-out property <bool> sort-ascending: true;
+    in property <{{ etype(c, "selectionBehavior") }}> selection-behavior: {{ edefault(c, "selectionBehavior") }};
+    in property <{{ etype(c, "selectionMode") }}> selection-mode: {{ edefault(c, "selectionMode") }};
+    in property <bool> editable;
+    in property <bool> show-grid: true;
+    in property <bool> alternating-row-colors;
+    in property <bool> vertical-header;
+    in property <bool> horizontal-header: true;
+    in property <string> empty-text;
+    in-out property <int> current-row;
+    in-out property <int> current-column;
+    callback sort-requested(int, bool);
+    callback selection-changed();
+    callback cell-changed(int, int, string);
+    callback activated(int);
+
+    property <bool> items: root.selection-behavior == {{ ev(c, "selectionBehavior", "items") }};
+    property <int> edit-row: -1;
+    property <int> hover-row: -1;
+    property <int> edit-column: -1;
+    property <int> anchor: -1;
+    property <int> span-lo;
+    property <int> span-hi;
+    property <bool> span-keep;
+    property <int> span-serial;
+    changed span-serial => { root.selection-changed(); }
+
+    function mark-span(lo: int, hi: int, keep: bool) {
+        root.span-lo = lo;
+        root.span-hi = hi;
+        root.span-keep = keep;
+        root.span-serial += 1;
+    }
+    function select(r: int, shift: bool, ctrl: bool) {
+        if (root.items || root.selection-mode == {{ ev(c, "selectionMode", "none") }}) {
+            return;
+        }
+        if (root.selection-mode == {{ ev(c, "selectionMode", "multi") }}
+            || (root.selection-mode == {{ ev(c, "selectionMode", "extended") }} && ctrl && !shift)) {
+            root.rows[r].selected = !root.rows[r].selected;
+            root.selection-changed();
+        } else if (root.selection-mode == {{ ev(c, "selectionMode", "extended") }} && shift && root.anchor >= 0) {
+            root.mark-span(min(root.anchor, r), max(root.anchor, r), ctrl);
+        } else {
+            root.mark-span(r, r, false);
+        }
+        if (!shift) {
+            root.anchor = r;
+        }
+    }
+    function move(dr: int, dc: int, shift: bool, ctrl: bool) {
+        root.current-row = clamp(root.current-row + dr, 0, root.rows.length - 1);
+        root.current-column = clamp(root.current-column + dc, 0, root.columns.length - 1);
+        if (dr != 0 && (root.selection-mode == {{ ev(c, "selectionMode", "single") }} || (root.selection-mode == {{ ev(c, "selectionMode", "extended") }} && !ctrl))) {
+            root.select(root.current-row, shift, false);
+        }
+    }
+    function can-edit(col: int) -> bool {
+        root.editable && !root.columns[col].read-only
+    }
+    function set-sort(col: int) {
+        if (!root.sorting-enabled || root.columns[col].sort-locked) {
+            return;
+        }
+        root.sort-ascending = root.sort-column == col ? !root.sort-ascending : true;
+        root.sort-column = col;
+        root.sort-requested(col, root.sort-ascending);
+    }
+
+    background: {{ "bgColor-default" | tok }};
+    border-radius: {{ "borderRadius-large" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: {{ "borderColor-default" | tok }};
+    clip: true;
+    accessible-role: table;
+    accessible-label: root.label;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) { root.move(1, 0, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.UpArrow) { root.move(-1, 0, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.RightArrow) { root.move(0, 1, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.LeftArrow) { root.move(0, -1, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.Home) { root.move(-root.rows.length, 0, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.End) { root.move(root.rows.length, 0, event.modifiers.shift, event.modifiers.control); return accept; }
+            if ((event.text == Key.Return || event.text == Key.F2) && root.can-edit(root.current-column)) {
+                root.edit-row = root.current-row;
+                root.edit-column = root.current-column;
+                return accept;
+            }
+            if (event.text == Key.Return) { root.activated(root.current-row); return accept; }
+            if (event.text == " ") {
+                root.select(root.current-row, false, root.selection-mode == {{ ev(c, "selectionMode", "extended") }});
+                return accept;
+            }
+            reject
+        }
+    }
+
+    if root.horizontal-header: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: 31px;
+        border-top-left-radius: {{ "borderRadius-large" | tok }} - 1px;
+        border-top-right-radius: self.border-top-left-radius;
+        background: {{ "bgColor-muted" | tok }};
+        Rectangle {
+            y: parent.height - self.height;
+            height: {{ "borderWidth-thin" | tok }};
+            background: {{ "borderColor-default" | tok }};
+        }
+        HorizontalLayout {
+            if root.vertical-header: Rectangle { width: 44px; }
+            for col[k] in root.columns: Rectangle {
+                horizontal-stretch: col.width > 0 ? 0 : 1;
+                min-width: col.width > 0 ? col.width : 24px;
+                max-width: col.width > 0 ? col.width : 100000px;
+                preferred-width: col.width;
+                property <bool> sorted: root.sort-column == k;
+                property <bool> sortable: root.sorting-enabled && !col.sort-locked;
+                if root.show-grid && k > 0: Rectangle {
+                    x: 0;
+                    width: {{ "borderWidth-thin" | tok }};
+                    height: parent.height - 1px;
+                    background: {{ "borderColor-muted" | tok }};
+                }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 4px;
+                    alignment: col.align == TextHorizontalAlignment.right ? end : col.align == TextHorizontalAlignment.center ? center : start;
+                    if col.align == TextHorizontalAlignment.right && root.sorting-enabled && !col.sort-locked: VerticalLayout {
+                        alignment: center;
+                        Icon {
+                            path: (root.sort-column == k) && !root.sort-ascending ? PurrimerIcons.sort-desc-16 : PurrimerIcons.sort-asc-16;
+                            color: (root.sort-column == k) ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+                            opacity: (root.sort-column == k) ? 1 : head-touch.has-hover ? 0.6 : 0;
+                        }
+                    }
+                    Text {
+                        text: col.label;
+                        vertical-alignment: center;
+                        color: head-touch.has-hover && (root.sorting-enabled && !col.sort-locked) ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+                        font-family: {{ "text-body-medium" | tok }}.font-family;
+                        font-size: 12px;
+                        font-weight: 600;
+                    }
+                    if col.align != TextHorizontalAlignment.right && root.sorting-enabled && !col.sort-locked: VerticalLayout {
+                        alignment: center;
+                        Icon {
+                            path: (root.sort-column == k) && !root.sort-ascending ? PurrimerIcons.sort-desc-16 : PurrimerIcons.sort-asc-16;
+                            color: (root.sort-column == k) ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+                            opacity: (root.sort-column == k) ? 1 : head-touch.has-hover ? 0.6 : 0;
+                        }
+                    }
+                }
+                head-touch := TouchArea {
+                    mouse-cursor: parent.sortable ? pointer : default;
+                    clicked => { root.set-sort(k); }
+                }
+            }
+        }
+    }
+
+    if root.rows.length == 0 && root.empty-text != "": Text {
+        y: (root.horizontal-header ? 32px : 0px) + 24px;
+        width: parent.width;
+        horizontal-alignment: center;
+        text: root.empty-text;
+        color: {{ "fgColor-muted" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+    }
+
+    flick := Flickable {
+        x: 1px;
+        y: root.horizontal-header ? 32px : 1px;
+        width: root.width - 2px;
+        height: root.height - self.y - 1px;
+        content-height: body.preferred-height;
+
+        body := VerticalLayout {
+            alignment: start;
+            for row[r] in root.rows: Rectangle {
+                height: 32px;
+                property <bool> alternate: root.alternating-row-colors && mod(r, 2) == 1;
+                background: row.selected && !root.items ? {{ "bgColor-accent-muted" | tok }}
+                    : root.hover-row == r ? {{ "control-transparent-bgColor-hover" | tok }}
+                    : self.alternate ? {{ "bgColor-muted" | tok }} : transparent;
+                property <int> span-serial: root.span-serial;
+                changed span-serial => {
+                    if (r >= root.span-lo && r <= root.span-hi) {
+                        root.rows[r].selected = true;
+                    } else if (!root.span-keep) {
+                        root.rows[r].selected = false;
+                    }
+                }
+                HorizontalLayout {
+                    if root.vertical-header: Rectangle {
+                        width: 44px;
+                        background: {{ "bgColor-muted" | tok }};
+                        Rectangle {
+                            x: parent.width - self.width;
+                            width: {{ "borderWidth-thin" | tok }};
+                            background: {{ "borderColor-default" | tok }};
+                        }
+                        Text {
+                            text: r + 1;
+                            color: {{ "fgColor-muted" | tok }};
+                            font-family: {{ "text-body-medium" | tok }}.font-family;
+                            font-size: 12px;
+                            font-weight: 600;
+                        }
+                    }
+                    for col[k] in root.columns: TableCell {
+                        text: k < row.cells.length ? row.cells[k] : "";
+                        column: col;
+                        rule-left: root.show-grid && k > 0;
+                        rule-bottom: r < root.rows.length - 1;
+                        background: root.items && root.current-row == r && root.current-column == k && root.selection-mode != {{ ev(c, "selectionMode", "none") }}
+                            ? {{ "bgColor-accent-muted" | tok }} : transparent;
+                        focused: keys.has-focus && root.current-row == r && root.current-column == k;
+                        editing: root.edit-row == r && root.edit-column == k;
+                        commit(text) => {
+                            root.edit-row = -1;
+                            root.edit-column = -1;
+                            keys.focus();
+                            if (text != row.cells[k]) {
+                                root.rows[r].cells[k] = text;
+                                root.cell-changed(r, k, text);
+                            }
+                        }
+                        clicked(shift, ctrl) => {
+                            keys.focus();
+                            root.current-row = r;
+                            root.current-column = k;
+                            root.select(r, shift, ctrl);
+                        }
+                        double-clicked => {
+                            if (root.can-edit(k)) {
+                                root.edit-row = r;
+                                root.edit-column = k;
+                            } else {
+                                root.activated(r);
+                            }
+                        }
+                        hover-changed(on) => {
+                            if (on) {
+                                root.hover-row = r;
+                            } else if (root.hover-row == r) {
+                                root.hover-row = -1;
+                            }
+                        }
+                        cancel => {
+                            root.edit-row = -1;
+                            root.edit-column = -1;
+                            keys.focus();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

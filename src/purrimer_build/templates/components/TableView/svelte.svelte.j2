@@ -1,0 +1,236 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type TableColumn = { key?: string; label: string; width?: number | string; align?: "left" | "right" | "center"; sortable?: boolean; editable?: boolean };
+  export type TableSort = { key: string; order: "asc" | "desc" };
+</script>
+
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import { tick } from "svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+  type Row = Record<string, unknown> | unknown[];
+
+  let {
+    label,
+    columns = [],
+    rows = [],
+    sortingEnabled = false,
+    sort = $bindable(null),
+    selectionBehavior = {{ edefault(c, "selectionBehavior") }},
+    selectionMode = {{ edefault(c, "selectionMode") }},
+    selectedRows = $bindable([]),
+    editable = false,
+    showGrid = true,
+    alternatingRowColors = false,
+    verticalHeader = false,
+    horizontalHeader = true,
+    emptyText = "",
+    height,
+    onsortchange,
+    onselectionchange,
+    oncellchange,
+    onactivate,
+  }: {
+    label: string;
+    columns?: TableColumn[];
+    rows?: Row[];
+    sortingEnabled?: boolean;
+    sort?: TableSort | null;
+    selectionBehavior?: {{ etype(c, "selectionBehavior") }};
+    selectionMode?: {{ etype(c, "selectionMode") }};
+    selectedRows?: number[];
+    editable?: boolean;
+    showGrid?: boolean;
+    alternatingRowColors?: boolean;
+    verticalHeader?: boolean;
+    horizontalHeader?: boolean;
+    emptyText?: string;
+    height?: number | string;
+    onsortchange?: (sort: TableSort) => void;
+    onselectionchange?: (rows: number[]) => void;
+    oncellchange?: (row: number, key: string, value: string) => void;
+    // Enter or double-click on a row that is not being edited (QTableView::activated).
+    onactivate?: (row: number) => void;
+  } = $props();
+
+  const keyOf = (col: TableColumn, c: number) => col.key ?? String(c);
+  let edits: Record<string, string> = $state({});
+  const value = (r: number, c: number): string => {
+    const k = keyOf(columns[c], c);
+    const override = edits[`${r}:${k}`];
+    if (override !== undefined) return override;
+    const row = rows[r];
+    const v = Array.isArray(row) ? row[c] : row[k];
+    return v == null ? "" : String(v);
+  };
+  // View order: indexes into rows, sorted when a sort is set.
+  const order: number[] = $derived.by(() => {
+    const idx = rows.map((_, i) => i);
+    if (!sort) return idx;
+    const c = columns.findIndex((col, i) => keyOf(col, i) === sort!.key);
+    if (c < 0) return idx;
+    const dir = sort.order === "asc" ? 1 : -1;
+    return idx.sort((a, b) => {
+      const x = value(a, c), y = value(b, c);
+      const nx = Number(x), ny = Number(y);
+      const cmp = x !== "" && y !== "" && !isNaN(nx) && !isNaN(ny) ? nx - ny : x.localeCompare(y);
+      return cmp * dir;
+    });
+  });
+  let cells: string[] = $state([]);
+  let cur = $state({ r: 0, c: 0 });
+  let anchor: number | null = null;
+  let editing: { r: number; c: number; text: string } | null = $state(null);
+  let root: HTMLDivElement | undefined = $state();
+  const items = $derived(selectionBehavior === "items");
+  const numeric = (c: number) => columns[c].align === "right";
+
+  function setSort(c: number) {
+    const col = columns[c];
+    if (!sortingEnabled || col.sortable === false) return;
+    const k = keyOf(col, c);
+    sort = { key: k, order: sort?.key === k && sort.order === "asc" ? "desc" : "asc" };
+    onsortchange?.(sort);
+  }
+  function commit(next: number[]) {
+    selectedRows = next;
+    onselectionchange?.(next);
+  }
+  function selectRow(v: number, e: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } | null) {
+    const r = order[v];
+    const has = selectedRows.includes(r);
+    if (selectionMode === "none") return;
+    if (selectionMode === "single") commit([r]);
+    else if (selectionMode === "multi") commit(has ? selectedRows.filter((x) => x !== r) : [...selectedRows, r]);
+    else if (e?.shiftKey && anchor != null) {
+      const span = order.slice(Math.min(anchor, v), Math.max(anchor, v) + 1);
+      commit(e.ctrlKey || e.metaKey ? [...selectedRows, ...span.filter((x) => !selectedRows.includes(x))] : span);
+    } else if (e?.ctrlKey || e?.metaKey) commit(has ? selectedRows.filter((x) => x !== r) : [...selectedRows, r]);
+    else commit([r]);
+    if (!e?.shiftKey) anchor = v;
+  }
+  function selectCell(v: number, c: number, e: { ctrlKey?: boolean; metaKey?: boolean } | null) {
+    if (selectionMode === "none") return;
+    const id = `${order[v]}:${c}`;
+    const has = cells.includes(id);
+    const toggle = selectionMode === "multi" || (selectionMode === "extended" && (e?.ctrlKey || e?.metaKey));
+    cells = toggle ? (has ? cells.filter((x) => x !== id) : [...cells, id]) : [id];
+    commit([...new Set(cells.map((x) => Number(x.split(":")[0])))]);
+  }
+  function click(v: number, c: number, e: MouseEvent) {
+    cur = { r: v, c };
+    if (items) selectCell(v, c, e);
+    else selectRow(v, e);
+  }
+  async function focusCell() {
+    await tick();
+    root?.querySelector<HTMLElement>(`[data-cell='${cur.r}:${cur.c}']`)?.focus();
+  }
+  function move(dr: number, dc: number, e: KeyboardEvent) {
+    const r = Math.min(Math.max(cur.r + dr, 0), order.length - 1);
+    const c = Math.min(Math.max(cur.c + dc, 0), columns.length - 1);
+    cur = { r, c };
+    if (items) {
+      if (selectionMode !== "multi") selectCell(r, c, null);
+    } else if (dr && (selectionMode === "single" || (selectionMode === "extended" && !e.ctrlKey))) selectRow(r, e.shiftKey ? e : null);
+    focusCell();
+  }
+  function canEdit(c: number) {
+    return editable && columns[c].editable !== false;
+  }
+  async function startEdit(v: number, c: number) {
+    editing = { r: v, c, text: value(order[v], c) };
+    await tick();
+    root?.querySelector<HTMLInputElement>(".pm-tableview__editor")?.select();
+  }
+  function finishEdit(save: boolean) {
+    if (!editing) return;
+    const { r, c, text } = editing;
+    editing = null;
+    if (save && text !== value(order[r], c)) {
+      const k = keyOf(columns[c], c);
+      edits[`${order[r]}:${k}`] = text;
+      oncellchange?.(order[r], k, text);
+    }
+    focusCell();
+  }
+  function keydown(e: KeyboardEvent) {
+    if (editing) return;
+    if (e.key === "ArrowDown") move(1, 0, e);
+    else if (e.key === "ArrowUp") move(-1, 0, e);
+    else if (e.key === "ArrowRight") move(0, 1, e);
+    else if (e.key === "ArrowLeft") move(0, -1, e);
+    else if (e.key === "Home") move(-order.length, 0, e);
+    else if (e.key === "End") move(order.length, 0, e);
+    else if ((e.key === "Enter" || e.key === "F2") && canEdit(cur.c)) startEdit(cur.r, cur.c);
+    else if (e.key === "Enter") onactivate?.(order[cur.r]);
+    else if (e.key === " ") {
+      if (items) selectCell(cur.r, cur.c, { ctrlKey: selectionMode === "extended" });
+      else selectRow(cur.r, selectionMode === "extended" ? { ctrlKey: true } : null);
+    } else return;
+    e.preventDefault();
+  }
+  function dblclick(v: number, c: number) {
+    if (canEdit(c)) startEdit(v, c);
+    else onactivate?.(order[v]);
+  }
+  const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+  const indicator = (k: string) => (sort?.key === k && sort.order === "desc" ? "sort-desc" : "sort-asc");
+</script>
+
+<div bind:this={root} style:height={css(height)} class={["pm-tableview", showGrid && "pm-tableview--grid"]}>
+  <table role="grid" aria-label={label} aria-multiselectable={selectionMode === "multi" || selectionMode === "extended" ? "true" : undefined}
+    class="pm-tableview__table" onkeydown={keydown}>
+    <colgroup>
+      {#if verticalHeader}<col style:width="44px" />{/if}
+      {#each columns as col, c (c)}<col style:width={css(col.width)} />{/each}
+    </colgroup>
+    {#if horizontalHeader}
+      <thead>
+        <tr class="pm-tableview__row">
+          {#if verticalHeader}<th class="pm-tableview__head pm-tableview__rowhead" aria-hidden="true"></th>{/if}
+          {#each columns as col, c (c)}
+            {@const k = keyOf(col, c)}
+            <th class="pm-tableview__head" scope="col" style:text-align={col.align ?? "left"}
+              aria-sort={sort?.key === k ? (sort.order === "asc" ? "ascending" : "descending") : undefined}>
+              {#if sortingEnabled && col.sortable !== false}
+                <button type="button" class={["pm-tableview__sort", col.align === "right" && "pm-tableview__sort--right"]} onclick={() => setSort(c)}>
+                  {col.label}
+                  <span class={["pm-tableview__indicator", sort?.key === k && "pm-tableview__indicator--active"]}><Icon name={indicator(k)} /></span>
+                </button>
+              {:else}{col.label}{/if}
+            </th>
+          {/each}
+        </tr>
+      </thead>
+    {/if}
+    <tbody>
+      {#if rows.length === 0 && emptyText}
+        <tr class="pm-tableview__row"><td class="pm-tableview__cell pm-tableview__empty" colspan={columns.length + (verticalHeader ? 1 : 0)}>{emptyText}</td></tr>
+      {/if}
+      {#each order as r, v (r)}
+        <tr aria-rowindex={v + 1} aria-selected={!items && selectionMode !== "none" ? selectedRows.includes(r) : undefined}
+          class={["pm-tableview__row", alternatingRowColors && v % 2 === 1 && "pm-tableview__row--alt",
+            !items && selectedRows.includes(r) && "pm-tableview__row--selected"]}>
+          {#if verticalHeader}<th class="pm-tableview__head pm-tableview__rowhead" scope="row">{r + 1}</th>{/if}
+          {#each columns as col, c (c)}
+            <td data-cell="{v}:{c}" role="gridcell" tabindex={cur.r === v && cur.c === c ? 0 : -1}
+              aria-selected={items && selectionMode !== "none" ? cells.includes(`${r}:${c}`) : undefined}
+              style:text-align={col.align ?? "left"}
+              class={["pm-tableview__cell", numeric(c) && "pm-tableview__cell--num", items && cells.includes(`${r}:${c}`) && "pm-tableview__cell--selected"]}
+              onclick={(e) => click(v, c, e)} ondblclick={() => dblclick(v, c)}>
+              {#if editing && editing.r === v && editing.c === c}
+                <!-- svelte-ignore a11y_autofocus (the editor opens on purpose) -->
+                <input class="pm-tableview__editor" aria-label={col.label} autofocus bind:value={editing.text}
+                  onkeydown={(e) => { if (e.key === "Enter") finishEdit(true); else if (e.key === "Escape") finishEdit(false); e.stopPropagation(); }}
+                  onblur={() => finishEdit(true)} />
+              {:else}{value(r, c)}{/if}
+            </td>
+          {/each}
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</div>

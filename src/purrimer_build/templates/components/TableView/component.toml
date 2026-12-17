@@ -1,0 +1,74 @@
+name = "TableView"
+group = "Item views"
+order = 122
+summary = "A sortable, selectable, optionally editable grid: 32px rows, muted rules, a sticky muted header and accent sort arrows."
+web_exports = ["type TableColumn", "type TableSort"]
+slint_exports = ["TableView", "TableColumn", "TableRow"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name of the table."
+
+[props.columns]
+type = "list"
+default = []
+doc = "Header sections: { key?, label, width?, align?, sortable?, editable? }. key defaults to the column index."
+
+[props.rows]
+type = "list"
+default = []
+doc = "Rows: objects read by column key, or arrays read by column position."
+
+[props.sortingEnabled]
+type = "bool"
+default = false
+doc = "Header clicks sort by that column, toggling ascending and descending."
+
+[props.selectionBehavior]
+type = "enum"
+default = "rows"
+doc = "rows selects whole rows; items selects single cells."
+values = ["rows", "items"]
+
+[props.selectionMode]
+type = "enum"
+enum = "ItemSelectionMode"
+default = "single"
+doc = "single, multi (click toggles), extended (Shift extends, Ctrl toggles) or none."
+values = ["single", "multi", "extended", "none"]
+
+[props.selectedRows]
+type = "list"
+default = []
+doc = "Selected row indexes, into the unsorted rows."
+
+[props.editable]
+type = "bool"
+default = false
+doc = "Double-click, Enter or F2 edits a cell; Escape cancels."
+
+[props.showGrid]
+type = "bool"
+default = true
+doc = "Vertical rules between columns."
+
+[props.alternatingRowColors]
+type = "bool"
+default = false
+doc = "Every other row on bgColor-muted."
+
+[props.verticalHeader]
+type = "bool"
+default = false
+doc = "A 44px column of row numbers."
+
+[props.horizontalHeader]
+type = "bool"
+default = true
+doc = "The header row."
+
+[props.emptyText]
+type = "string"
+default = ""
+doc = "Shown, muted and centred, when there are no rows."

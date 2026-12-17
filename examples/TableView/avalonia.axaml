@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:TableView Label="Components" Width="388" Height="168" HorizontalAlignment="Left" VerticalAlignment="Top"
+                SortingEnabled="True" SortColumn="2" SortAscending="False" SelectedIndex="0">
+    <pm:TableView.Columns>
+      <pm:TableColumn Header="Name" />
+      <pm:TableColumn Header="Group" Width="120" />
+      <pm:TableColumn Header="Lines" Width="88" Align="Right" />
+    </pm:TableView.Columns>
+    <pm:TableViewRow>
+      <pm:TableViewRow.Cells>
+        <x:String>ListView</x:String>
+        <x:String>Item views</x:String>
+        <x:String>1553</x:String>
+      </pm:TableViewRow.Cells>
+    </pm:TableViewRow>
+    <pm:TableViewRow>
+      <pm:TableViewRow.Cells>
+        <x:String>Splitter</x:String>
+        <x:String>Containers</x:String>
+        <x:String>640</x:String>
+      </pm:TableViewRow.Cells>
+    </pm:TableViewRow>
+    <pm:TableViewRow>
+      <pm:TableViewRow.Cells>
+        <x:String>Dial</x:String>
+        <x:String>Controls</x:String>
+        <x:String>512</x:String>
+      </pm:TableViewRow.Cells>
+    </pm:TableViewRow>
+    <pm:TableViewRow>
+      <pm:TableViewRow.Cells>
+        <x:String>Button</x:String>
+        <x:String>Controls</x:String>
+        <x:String>214</x:String>
+      </pm:TableViewRow.Cells>
+    </pm:TableViewRow>
+  </pm:TableView>
+</UserControl>

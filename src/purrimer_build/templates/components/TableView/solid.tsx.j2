@@ -1,0 +1,282 @@
+// {{ note }}
+// {{ c.summary }}
+import { createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+export type TableColumn = { key?: string; label: string; width?: number | string; align?: "left" | "right" | "center"; sortable?: boolean; editable?: boolean };
+export type TableSort = { key: string; order: "asc" | "desc" };
+type Row = Record<string, unknown> | unknown[];
+type Mods = { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } | null;
+
+export type TableViewProps = {
+  label: string;
+  columns: TableColumn[];
+  rows: Row[];
+  sortingEnabled?: boolean;
+  sort?: TableSort | null;
+  defaultSort?: TableSort | null;
+  onSortChange?: (sort: TableSort) => void;
+  selectionBehavior?: {{ etype(c, "selectionBehavior") }};
+  selectionMode?: {{ etype(c, "selectionMode") }};
+  selectedRows?: number[];
+  defaultSelectedRows?: number[];
+  onSelectionChanged?: (rows: number[]) => void;
+  editable?: boolean;
+  onCellChanged?: (row: number, key: string, value: string) => void;
+  // Enter or double-click on a row that is not being edited (QTableView::activated).
+  onActivated?: (row: number) => void;
+  showGrid?: boolean;
+  alternatingRowColors?: boolean;
+  verticalHeader?: boolean;
+  horizontalHeader?: boolean;
+  emptyText?: string;
+  height?: number | string;
+};
+
+export function TableView(props: TableViewProps): JSX.Element {
+  const mode = () => props.selectionMode ?? {{ edefault(c, "selectionMode") }};
+  const items = () => props.selectionBehavior === "items";
+  const [ownSort, setOwnSort] = createSignal<TableSort | null>(props.defaultSort ?? null);
+  const sort = () => (props.sort !== undefined ? props.sort : ownSort());
+  const [ownSel, setOwnSel] = createSignal<number[]>(props.defaultSelectedRows ?? []);
+  const selected = () => props.selectedRows ?? ownSel();
+  const [cells, setCells] = createSignal<string[]>([]);
+  const [edits, setEdits] = createSignal<Record<string, string>>({});
+  const [cur, setCur] = createSignal({ r: 0, c: 0 });
+  const [editing, setEditing] = createSignal<{ r: number; c: number } | null>(null);
+  let draft = "";
+  let anchor: number | null = null;
+  let root: HTMLDivElement | undefined;
+
+  const keyOf = (col: TableColumn, c: number) => col.key ?? String(c);
+  const value = (r: number, c: number): string => {
+    const k = keyOf(props.columns[c], c);
+    const override = edits()[`${r}:${k}`];
+    if (override !== undefined) return override;
+    const row = props.rows[r];
+    const v = Array.isArray(row) ? row[c] : row[k];
+    return v == null ? "" : String(v);
+  };
+  const order = (): number[] => {
+    const idx = props.rows.map((_, i) => i);
+    const s = sort();
+    if (!s) return idx;
+    const c = props.columns.findIndex((col, i) => keyOf(col, i) === s.key);
+    if (c < 0) return idx;
+    const dir = s.order === "asc" ? 1 : -1;
+    return idx.sort((a, b) => {
+      const x = value(a, c);
+      const y = value(b, c);
+      const nx = Number(x);
+      const ny = Number(y);
+      return (x !== "" && y !== "" && !isNaN(nx) && !isNaN(ny) ? nx - ny : x.localeCompare(y)) * dir;
+    });
+  };
+
+  function setSort(c: number) {
+    const col = props.columns[c];
+    if (!props.sortingEnabled || col.sortable === false) return;
+    const k = keyOf(col, c);
+    const s = sort();
+    const next: TableSort = { key: k, order: s?.key === k && s.order === "asc" ? "desc" : "asc" };
+    setOwnSort(next);
+    props.onSortChange?.(next);
+  }
+  function commit(next: number[]) {
+    setOwnSel(next);
+    props.onSelectionChanged?.(next);
+  }
+  function selectRow(v: number, e: Mods) {
+    const view = order();
+    const r = view[v];
+    const sel = selected();
+    const has = sel.includes(r);
+    const m = mode();
+    if (m === "none") return;
+    if (m === "single") commit([r]);
+    else if (m === "multi") commit(has ? sel.filter((x) => x !== r) : [...sel, r]);
+    else if (e?.shiftKey && anchor != null) {
+      const span = view.slice(Math.min(anchor, v), Math.max(anchor, v) + 1);
+      commit(e.ctrlKey || e.metaKey ? [...sel, ...span.filter((x) => !sel.includes(x))] : span);
+    } else if (e?.ctrlKey || e?.metaKey) commit(has ? sel.filter((x) => x !== r) : [...sel, r]);
+    else commit([r]);
+    if (!e?.shiftKey) anchor = v;
+  }
+  function selectCell(v: number, c: number, e: Mods) {
+    if (mode() === "none") return;
+    const id = `${order()[v]}:${c}`;
+    const list = cells();
+    const has = list.includes(id);
+    const toggle = mode() === "multi" || (mode() === "extended" && (e?.ctrlKey || e?.metaKey));
+    const next = toggle ? (has ? list.filter((x) => x !== id) : [...list, id]) : [id];
+    setCells(next);
+    commit([...new Set(next.map((x) => Number(x.split(":")[0])))]);
+  }
+  function focusCell() {
+    queueMicrotask(() => root?.querySelector<HTMLElement>(`[data-cell='${cur().r}:${cur().c}']`)?.focus());
+  }
+  function move(dr: number, dc: number, e: KeyboardEvent) {
+    const r = Math.min(Math.max(cur().r + dr, 0), order().length - 1);
+    const c = Math.min(Math.max(cur().c + dc, 0), props.columns.length - 1);
+    setCur({ r, c });
+    if (items()) {
+      if (mode() !== "multi") selectCell(r, c, null);
+    } else if (dr && (mode() === "single" || (mode() === "extended" && !e.ctrlKey))) selectRow(r, e.shiftKey ? e : null);
+    focusCell();
+  }
+  const canEdit = (c: number) => !!props.editable && props.columns[c].editable !== false;
+  function startEdit(v: number, c: number) {
+    draft = value(order()[v], c);
+    setEditing({ r: v, c });
+    queueMicrotask(() => {
+      const input = root?.querySelector<HTMLInputElement>(".pm-tableview__editor");
+      input?.focus();
+      input?.select();
+    });
+  }
+  function finishEdit(save: boolean) {
+    const e = editing();
+    if (!e) return;
+    setEditing(null);
+    const r = order()[e.r];
+    if (save && draft !== value(r, e.c)) {
+      const k = keyOf(props.columns[e.c], e.c);
+      setEdits({ ...edits(), [`${r}:${k}`]: draft });
+      props.onCellChanged?.(r, k, draft);
+    }
+    focusCell();
+  }
+  function keydown(e: KeyboardEvent) {
+    if (editing()) return;
+    const { r, c } = cur();
+    if (e.key === "ArrowDown") move(1, 0, e);
+    else if (e.key === "ArrowUp") move(-1, 0, e);
+    else if (e.key === "ArrowRight") move(0, 1, e);
+    else if (e.key === "ArrowLeft") move(0, -1, e);
+    else if (e.key === "Home") move(-order().length, 0, e);
+    else if (e.key === "End") move(order().length, 0, e);
+    else if ((e.key === "Enter" || e.key === "F2") && canEdit(c)) startEdit(r, c);
+    else if (e.key === "Enter") props.onActivated?.(order()[r]);
+    else if (e.key === " ") {
+      if (items()) selectCell(r, c, { ctrlKey: mode() === "extended" });
+      else selectRow(r, mode() === "extended" ? { ctrlKey: true } : null);
+    } else return;
+    e.preventDefault();
+  }
+  const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+  const rootStyle = (): JSX.CSSProperties => ({ height: css(props.height) });
+  const colStyle = (col: TableColumn): JSX.CSSProperties => ({ width: css(col.width) });
+  const alignStyle = (col: TableColumn): JSX.CSSProperties => ({ "text-align": col.align ?? "left" });
+  const rowHeadStyle: JSX.CSSProperties = { width: "44px" };
+  const multi = () => mode() === "multi" || mode() === "extended";
+  const ariaSort = (k: string) => {
+    const s = sort();
+    return s?.key === k ? (s.order === "asc" ? "ascending" : "descending") : undefined;
+  };
+
+  return (
+    <div ref={root} style={rootStyle()} class={["pm-tableview", props.showGrid !== false && "pm-tableview--grid"]}>
+      <table role="grid" aria-label={props.label} aria-multiselectable={multi() ? "true" : undefined} class="pm-tableview__table" onKeyDown={keydown}>
+        <colgroup>
+          <Show when={props.verticalHeader}>
+            <col style={rowHeadStyle} />
+          </Show>
+          <For each={props.columns}>{(col) => <col style={colStyle(col)} />}</For>
+        </colgroup>
+        <Show when={props.horizontalHeader !== false}>
+          <thead>
+            <tr class="pm-tableview__row">
+              <Show when={props.verticalHeader}>
+                <th class="pm-tableview__head pm-tableview__rowhead" aria-hidden="true" />
+              </Show>
+              <For each={props.columns}>
+                {(col, c) => (
+                  <th class="pm-tableview__head" scope="col" style={alignStyle(col)} aria-sort={ariaSort(keyOf(col, c()))}>
+                    <Show when={props.sortingEnabled && col.sortable !== false} fallback={col.label}>
+                      <button type="button" class={["pm-tableview__sort", col.align === "right" && "pm-tableview__sort--right"]} onClick={() => setSort(c())}>
+                        {col.label}
+                        <span class={["pm-tableview__indicator", sort()?.key === keyOf(col, c()) && "pm-tableview__indicator--active"]}>
+                          <Icon name={sort()?.key === keyOf(col, c()) && sort()?.order === "desc" ? "sort-desc" : "sort-asc"} />
+                        </span>
+                      </button>
+                    </Show>
+                  </th>
+                )}
+              </For>
+            </tr>
+          </thead>
+        </Show>
+        <tbody>
+          <Show when={props.rows.length === 0 && props.emptyText}>
+            <tr class="pm-tableview__row">
+              <td class="pm-tableview__cell pm-tableview__empty" colspan={props.columns.length + (props.verticalHeader ? 1 : 0)}>
+                {props.emptyText}
+              </td>
+            </tr>
+          </Show>
+          <For each={order()}>
+            {(r, v) => (
+              <tr
+                aria-rowindex={v() + 1}
+                aria-selected={!items() && mode() !== "none" ? (selected().includes(r) ? "true" : "false") : undefined}
+                class={[
+                  "pm-tableview__row",
+                  props.alternatingRowColors && v() % 2 === 1 && "pm-tableview__row--alt",
+                  !items() && selected().includes(r) && "pm-tableview__row--selected",
+                ]}
+              >
+                <Show when={props.verticalHeader}>
+                  <th class="pm-tableview__head pm-tableview__rowhead" scope="row">
+                    {r + 1}
+                  </th>
+                </Show>
+                <For each={props.columns}>
+                  {(col, c) => (
+                    <td
+                      data-cell={`${v()}:${c()}`}
+                      role="gridcell"
+                      tabindex={cur().r === v() && cur().c === c() ? 0 : -1}
+                      aria-selected={items() && mode() !== "none" ? (cells().includes(`${r}:${c()}`) ? "true" : "false") : undefined}
+                      style={alignStyle(col)}
+                      class={[
+                        "pm-tableview__cell",
+                        col.align === "right" && "pm-tableview__cell--num",
+                        items() && cells().includes(`${r}:${c()}`) && "pm-tableview__cell--selected",
+                      ]}
+                      onClick={(e) => {
+                        setCur({ r: v(), c: c() });
+                        if (items()) selectCell(v(), c(), e);
+                        else selectRow(v(), e);
+                      }}
+                      onDblClick={() => {
+                        if (canEdit(c())) startEdit(v(), c());
+                        else props.onActivated?.(r);
+                      }}
+                    >
+                      <Show when={editing()?.r === v() && editing()?.c === c()} fallback={value(r, c())}>
+                        <input
+                          class="pm-tableview__editor"
+                          aria-label={col.label}
+                          value={draft}
+                          onInput={(e) => (draft = e.currentTarget.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") finishEdit(true);
+                            else if (e.key === "Escape") finishEdit(false);
+                            e.stopPropagation();
+                          }}
+                          onBlur={() => finishEdit(true)}
+                        />
+                      </Show>
+                    </td>
+                  )}
+                </For>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </div>
+  );
+}
