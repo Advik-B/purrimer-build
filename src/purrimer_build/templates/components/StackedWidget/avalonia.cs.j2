@@ -1,0 +1,40 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Animation;
+
+namespace {{ ns }};
+
+// QStackedWidget: the items are the pages and SelectedIndex picks one. Pages crossfade unless Animated is false.
+// Built on Avalonia's Carousel, which does the paging.
+public class StackedWidget : global::Avalonia.Controls.Carousel
+{
+    public static readonly StyledProperty<bool> AnimatedProperty =
+        AvaloniaProperty.Register<StackedWidget, bool>(nameof(Animated), true);
+
+    public bool Animated
+    {
+        get => GetValue(AnimatedProperty);
+        set => SetValue(AnimatedProperty, value);
+    }
+
+    public StackedWidget()
+    {
+        Fade();
+    }
+
+    protected override Type StyleKeyOverride => typeof(global::Avalonia.Controls.Carousel);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == AnimatedProperty)
+            Fade();
+    }
+
+    private void Fade()
+    {
+        PageTransition = Animated ? new CrossFade(TimeSpan.FromMilliseconds({{ ms("duration-base") }})) : null;
+    }
+}

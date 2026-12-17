@@ -1,0 +1,25 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { EnterMotion, ExitMotion } from "../motion";
+  import Swap from "./Swap.svelte";
+
+  let { pages, currentIndex = 0, animated = true, enter, exit }: {
+    // One snippet per page, in order (QStackedWidget.addWidget).
+    pages: Snippet[];
+    currentIndex?: number;
+    animated?: boolean;
+    enter?: EnterMotion;
+    exit?: ExitMotion;
+  } = $props();
+
+  const index = $derived(Math.min(Math.max(currentIndex, 0), Math.max(0, pages.length - 1)));
+  const page = $derived(pages[index]);
+</script>
+
+{#if animated}
+  <Swap swapKey={index} {enter} {exit} as="div" class="pm-stacked">{@render page?.()}</Swap>
+{:else}
+  <div class="pm-stacked">{@render page?.()}</div>
+{/if}

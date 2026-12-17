@@ -1,0 +1,35 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation
+from PySide6.QtWidgets import QGraphicsOpacityEffect, QStackedWidget, QWidget
+
+from ..theme import theme
+
+
+class StackedWidget(QStackedWidget):
+    """QStackedWidget that fades the new page in; animated=False switches instantly, as Qt does."""
+
+    def __init__(self, animated: bool = True, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.animated = animated
+        self._fade: QPropertyAnimation | None = None
+        self.currentChanged.connect(self._fade_in)
+
+    def _fade_in(self, index: int) -> None:
+        page = self.widget(index)
+        if not self.animated or page is None or theme.pause_loops:
+            return
+        effect = QGraphicsOpacityEffect(page)
+        page.setGraphicsEffect(effect)
+        self._fade = QPropertyAnimation(effect, b"opacity", self)
+        self._fade.setDuration(theme.duration({{ "duration-base" | tok }}))
+        self._fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._fade.setStartValue(0.0)
+        self._fade.setEndValue(1.0)
+        # Drop the effect afterwards: it would otherwise render the page through an offscreen pixmap for good.
+        self._fade.finished.connect(lambda: page.setGraphicsEffect(None))
+        self._fade.start()
