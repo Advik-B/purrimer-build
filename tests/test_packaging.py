@@ -57,6 +57,8 @@ def test_crate_puts_slint_behind_a_feature(packaged: Path) -> None:
     assert cargo["features"]["default"] == []
     assert "purrimer-slint" in cargo["features"]
     assert cargo["package"]["version"] == "1.2.3-preview.4"
+    assert cargo["package"]["license"] == "MIT"
+    assert "LICENSE" in cargo["package"]["include"] and (root / "LICENSE").is_file()
     lib = (root / "src" / "lib.rs").read_text(encoding="utf-8")
     assert '#[cfg(feature = "purrimer-slint")]' in lib and '"/purrimer-slint"' in lib
     assert (root / "purrimer-slint" / "purrimer-components.slint").is_file()
@@ -68,7 +70,7 @@ def test_crate_puts_slint_behind_a_feature(packaged: Path) -> None:
 def test_archives_hold_the_target_and_a_notice(packaged: Path, name: str, inside: str) -> None:
     with zipfile.ZipFile(packaged / "archive" / f"advik-purrimer-{name}-1.2.3-preview.4.zip") as archive:
         names = set(archive.namelist())
-    assert {inside, "README.md", "NOTICE.md"} <= names
+    assert {inside, "README.md", "NOTICE.md", "LICENSE"} <= names
 
 
 @pytest.mark.parametrize(

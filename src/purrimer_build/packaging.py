@@ -89,6 +89,10 @@ def _notice() -> Path:
     return package_templates() / "packages" / "NOTICE.md"
 
 
+def _license() -> Path:
+    return package_templates() / "packages" / "LICENSE"
+
+
 def build_package(dist: Path, out: Path, pkg: Package, version: str, context: dict) -> Path:
     env = _env()
     root = out / pkg.folder
@@ -96,6 +100,7 @@ def build_package(dist: Path, out: Path, pkg: Package, version: str, context: di
         shutil.rmtree(root)
     root.mkdir(parents=True)
     _copy(_notice(), root / "NOTICE.md")
+    _copy(_license(), root / "LICENSE")
     ctx = {**context, "pkg": pkg, "version": version}
 
     if pkg.kind == "npm":
