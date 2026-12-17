@@ -25,6 +25,9 @@
                 <pm:Icon Name="icon" DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center" IconName="{TemplateBinding IconName}"
                          Foreground="{{ "fgColor-muted" | tok }}"
                          IsVisible="{TemplateBinding IconName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ContentPresenter Name="trailingContent" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Content="{TemplateBinding TrailingContent}"
+                                  IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Name="trailing" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12"
                            Text="{TemplateBinding Trailing}" Foreground="{{ "fgColor-muted" | tok }}"
                            IsVisible="{TemplateBinding Trailing, Converter={x:Static ObjectConverters.IsNotNull}}" />

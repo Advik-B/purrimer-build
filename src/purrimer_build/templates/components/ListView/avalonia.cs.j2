@@ -158,6 +158,9 @@ public class ListViewItem : ListBoxItem
     public static readonly StyledProperty<string?> TrailingProperty =
         AvaloniaProperty.Register<ListViewItem, string?>(nameof(Trailing));
 
+    public static readonly StyledProperty<object?> TrailingContentProperty =
+        AvaloniaProperty.Register<ListViewItem, object?>(nameof(TrailingContent));
+
     public static readonly StyledProperty<bool> IsCheckableProperty =
         AvaloniaProperty.Register<ListViewItem, bool>(nameof(IsCheckable));
 
@@ -176,6 +179,9 @@ public class ListViewItem : ListBoxItem
     public string? IconName { get => GetValue(IconNameProperty); set => SetValue(IconNameProperty, value); }
     public string? Description { get => GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
     public string? Trailing { get => GetValue(TrailingProperty); set => SetValue(TrailingProperty, value); }
+
+    /// <summary>A control at the row's end, after Trailing, such as a Label.</summary>
+    public object? TrailingContent { get => GetValue(TrailingContentProperty); set => SetValue(TrailingContentProperty, value); }
     public bool IsCheckable { get => GetValue(IsCheckableProperty); set => SetValue(IsCheckableProperty, value); }
     public bool IsChecked { get => GetValue(IsCheckedProperty); set => SetValue(IsCheckedProperty, value); }
     public bool IsMuted { get => GetValue(IsMutedProperty); set => SetValue(IsMutedProperty, value); }
