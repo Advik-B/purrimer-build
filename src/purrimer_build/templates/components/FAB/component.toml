@@ -25,6 +25,7 @@ doc = "Two to six { icon, label, onSelect } that a press and hold opens above th
 
 [props.actionsLayout]
 type = "enum"
+enum = "HoldMenuLayout"
 default = "stack"
 doc = "stack of labelled options, or arc for two to four whose icons read without labels."
 values = ["stack", "arc"]

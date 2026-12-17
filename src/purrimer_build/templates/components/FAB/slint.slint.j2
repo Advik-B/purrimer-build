@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { HoldMenu, HoldMenuItem } from "hold-menu.slint";
+import { HoldMenuLayout } from "../enums.slint";
 
 // Give it actions (two to six HoldMenuItem) and a press and hold opens them above the FAB; slide onto one and release to
 // choose it, and action-selected(index) reports the choice. A tap still calls clicked(), or opens the actions with
@@ -18,7 +19,7 @@ export component FAB inherits Rectangle {
     in property <bool> folded;
     in property <[HoldMenuItem]> actions;
     // "stack" of labelled options, or "arc" for two to four whose icons read without labels.
-    in property <string> actions-layout: "stack";
+    in property <HoldMenuLayout> actions-layout: HoldMenuLayout.stack;
     in property <bool> tap-opens;
     in property <length> screen-width;
     in property <length> screen-height;
