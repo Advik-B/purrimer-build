@@ -123,7 +123,7 @@ Row {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="32">
     <pm:CountUp To="1284" VerticalAlignment="Bottom" />
     <pm:CountUp To="3742.5" Decimals="2" Prefix="€" Mode="roll" VerticalAlignment="Bottom"

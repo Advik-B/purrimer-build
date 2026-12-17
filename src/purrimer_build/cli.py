@@ -1,4 +1,4 @@
-"""Command line: `purrimer build`, `purrimer components`, `purrimer new`."""
+"""Command line: `purrimer build`, `purrimer package`, `purrimer components`, `purrimer new`."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from .components import LAYERS, discover, with_dependencies
 from .engine import Build, package_templates
 from .fonts import build_static_fonts, copy_web_fonts
 from .model import Tokens
+from .packaging import NPM_SCOPE, PACKAGED_TARGETS, package_all
 from .targets import ALL_TARGETS, run_target
 
 NATIVE_TARGETS = {"qtwidgets", "qtquick", "avalonia", "slint"}
@@ -56,6 +57,20 @@ def cmd_build(args: argparse.Namespace) -> int:
         run_target(build, target, options)
         print(f"{target}: {len(build.written) - before} files")
     print(f"{len(comps)} components, {len(build.written)} files in {out}")
+    return 0
+
+
+def cmd_package(args: argparse.Namespace) -> int:
+    targets = PACKAGED_TARGETS
+    if args.targets != "all":
+        targets = tuple(t.strip() for t in args.targets.split(",") if t.strip())
+    try:
+        made = package_all(args.dist, args.out, args.version, targets, scope=args.npm_scope)
+    except (ValueError, FileNotFoundError) as error:
+        print(error, file=sys.stderr)
+        return 2
+    for path in made:
+        print(path)
     return 0
 
 
@@ -113,13 +128,23 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--targets", default="all", help=f"'all' or a comma-separated list of: {', '.join(ALL_TARGETS)}")
     b.add_argument("--only", default="", help="Comma-separated component names to build.")
     b.add_argument("--clean", action="store_true", help="Delete the output folder first.")
-    b.add_argument("--avalonia-namespace", default="Purrimer.Avalonia")
+    b.add_argument("--avalonia-namespace", default="Advik.Purrimer.Avalonia")
     b.add_argument(
         "--avalonia-assembly",
-        default="Purrimer.Avalonia",
+        default="Advik.Purrimer.Avalonia",
         help="Assembly name used in avares:// URIs for fonts and control themes.",
     )
     b.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("package", help="Lay out a build as npm, PyPI and crate packages and release archives.")
+    p.add_argument("dist", type=Path, nargs="?", default=Path("dist"), help="Output of `purrimer build`.")
+    p.add_argument("--version", required=True, help="SemVer version, such as 1.2.3 or 1.2.3-preview.1")
+    p.add_argument("--out", type=Path, default=Path("packages"))
+    p.add_argument(
+        "--targets", default="all", help=f"'all' or a comma-separated list of: {', '.join(PACKAGED_TARGETS)}"
+    )
+    p.add_argument("--npm-scope", default=NPM_SCOPE, help="npm scope without the @")
+    p.set_defaults(func=cmd_package)
 
     c = sub.add_parser("components", help="Show which targets each component supports.")
     c.set_defaults(func=cmd_components)

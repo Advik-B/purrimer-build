@@ -3,7 +3,7 @@
 A component is a folder holding component.toml and one Jinja2 template per layer it supports:
 
     templates/components/Button/
-        component.toml        name, group, summary, props
+        component.toml        name, group, summary, props, and parts and style (see style.py)
         web.css.j2            styles shared by the CSS, Svelte and Solid targets
         svelte.svelte.j2      Svelte 5 component
         solid.tsx.j2          Solid 2 component
@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .naming import kebab, snake
+from .style import Style, load_style
 
 LAYERS = {
     "web.css": "web.css.j2",
@@ -65,6 +66,7 @@ class Component:
     folder: Path
     props: list[Prop] = field(default_factory=list)
     spec: dict = field(default_factory=dict)
+    style: Style = field(default_factory=lambda: Style(""))
 
     def has(self, layer: str) -> bool:
         return (self.folder / LAYERS[layer]).exists()
@@ -112,7 +114,9 @@ def load_component(folder: Path) -> Component:
     name = spec.get("name", folder.name)
     if name != folder.name:
         raise ValueError(f"{folder}: component name {name!r} must match its folder name")
-    return Component(name, spec.get("group", "Other"), spec.get("summary", ""), folder, props, spec)
+    enums = {p.name: p.values for p in props if p.type == "enum"}
+    style = load_style(name, spec, enums, {p.name: p.default for p in props if p.type == "enum"})
+    return Component(name, spec.get("group", "Other"), spec.get("summary", ""), folder, props, spec, style)
 
 
 def with_dependencies(chosen: list[Component], everything: list[Component]) -> list[Component]:

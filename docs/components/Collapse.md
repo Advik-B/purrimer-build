@@ -160,7 +160,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="8">
     <TextBlock Text="Advanced options" FontSize="{StaticResource PmTextTitleSmallFontSize}" FontWeight="{StaticResource PmTextTitleSmallFontWeight}" />
     <pm:Collapse IsOpen="True">

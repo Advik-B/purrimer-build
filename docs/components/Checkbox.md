@@ -129,7 +129,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <CheckBox Content="Email me about replies" IsChecked="True" />
     <CheckBox Content="Weekly digest" />

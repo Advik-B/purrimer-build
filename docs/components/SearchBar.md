@@ -128,7 +128,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="16">
     <pm:SearchBar PlaceholderText="Search messages" />
     <pm:SearchBar Text="kittens" />

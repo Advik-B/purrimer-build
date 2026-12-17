@@ -138,7 +138,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <ToggleSwitch Content="Wi-Fi" IsChecked="True" />
     <ToggleSwitch Content="Bluetooth" />

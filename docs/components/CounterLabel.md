@@ -125,7 +125,7 @@ Row {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="6">
     <TextBlock Text="Issues" VerticalAlignment="Center" />
     <pm:CounterLabel Text="12" />

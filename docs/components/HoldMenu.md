@@ -194,7 +194,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <Panel>
     <TextBlock Margin="16" Text="Hold the button for more ways to start a note." />
     <pm:HoldMenu Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsDefaultOpen="True"

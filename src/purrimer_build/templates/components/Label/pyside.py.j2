@@ -10,16 +10,15 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from ..theme import theme
 
+# (border, ink) per tone, from component.toml.
 TONES = {
-    "default": ({{ "borderColor-default" | tok }}, {{ "fgColor-muted" | tok }}),
-    "accent": ({{ "borderColor-accent-emphasis" | tok }}, {{ "fgColor-accent" | tok }}),
-    "success": ({{ "borderColor-success-emphasis" | tok }}, {{ "fgColor-success" | tok }}),
-    "attention": ({{ "borderColor-attention-emphasis" | tok }}, {{ "fgColor-attention" | tok }}),
-    "severe": ({{ "bgColor-severe-emphasis" | tok }}, {{ "fgColor-severe" | tok }}),
-    "danger": ({{ "borderColor-danger-emphasis" | tok }}, {{ "fgColor-danger" | tok }}),
-    "done": ({{ "borderColor-done-emphasis" | tok }}, {{ "fgColor-done" | tok }}),
-    "info": ({{ "borderColor-info-emphasis" | tok }}, {{ "fgColor-info" | tok }}),
+{% for tone, (border, fg) in c.style.table("tone", [("root", "border"), ("label", "fg")]).items() %}
+    "{{ tone }}": ({{ border | tok }}, {{ fg | tok }}),
+{% endfor %}
 }
+HEIGHT = {{ sv(c, "root", "height") }}
+PAD = {{ sv(c, "root", "padX") }}
+BORDER = {{ sraw(c, "root", "borderWidth") if sraw(c, "root", "borderWidth") is number else px(sraw(c, "root", "borderWidth")) | num }}
 
 
 class Label(QWidget):
@@ -32,7 +31,8 @@ class Label(QWidget):
         self._text = text
         self._tone = tone
         font = theme.font({{ "text-caption" | tok }})
-        font.setWeight(QFont.Weight.Medium)
+        font.setPixelSize({{ sv(c, "label", "fontSize") }})
+        font.setWeight(QFont.Weight({{ sv(c, "label", "fontWeight") }}))
         self._font = (font)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.setAccessibleName(text)
@@ -44,15 +44,17 @@ class Label(QWidget):
         self.update()
 
     def sizeHint(self) -> QSize:
-        return QSize(QFontMetrics(self._font).horizontalAdvance(self._text) + 16, 20)
+        return QSize(QFontMetrics(self._font).horizontalAdvance(self._text) + 2 * (PAD + BORDER), HEIGHT)
 
     def paintEvent(self, event) -> None:
         border, fg = TONES[self._tone]
         painter = QPainter(self)
         painter.setFont(self._font)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(QPen(theme.color(border), 1))
+        painter.setPen(QPen(theme.color(border), BORDER))
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 9.5, 9.5)
+        half = BORDER / 2
+        radius = HEIGHT / 2 - half
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(half, half, -half, -half), radius, radius)
         painter.setPen(theme.color(fg))
         painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self._text)

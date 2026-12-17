@@ -7,23 +7,25 @@ export component Label inherits Rectangle {
     in property <string> text;
     // "default", "accent", "success", "attention", "severe", "danger", "done" or "info"
     in property <string> tone: "default";
-    height: 20px;
+{% set when = {"tone": "root.tone"} %}
+    height: {{ sv(c, "root", "height") }};
     width: row.preferred-width;
-    border-radius: 10px;
-    border-width: {{ "borderWidth-thin" | tok }};
-    border-color: tone == "accent" ? {{ "borderColor-accent-emphasis" | tok }} : tone == "success" ? {{ "borderColor-success-emphasis" | tok }} : tone == "attention" ? {{ "borderColor-attention-emphasis" | tok }} : tone == "severe" ? {{ "bgColor-severe-emphasis" | tok }} : tone == "danger" ? {{ "borderColor-danger-emphasis" | tok }} : tone == "done" ? {{ "borderColor-done-emphasis" | tok }} : tone == "info" ? {{ "borderColor-info-emphasis" | tok }} : {{ "borderColor-default" | tok }};
+    border-radius: {{ sv(c, "root", "radius") }};
+    border-width: {{ sv(c, "root", "borderWidth") }};
+    border-color: {{ sx(c, "root", "border", when) }};
+    background: {{ sv(c, "root", "bg") }};
     accessible-role: AccessibleRole.text;
     accessible-label: text;
 
     row := HorizontalLayout {
-        padding-left: 7px;
-        padding-right: 7px;
+        padding-left: {{ sv(c, "root", "padX") }};
+        padding-right: {{ sv(c, "root", "padX") }};
         Text {
             text: root.text;
-            color: root.tone == "accent" ? {{ "fgColor-accent" | tok }} : root.tone == "success" ? {{ "fgColor-success" | tok }} : root.tone == "attention" ? {{ "fgColor-attention" | tok }} : root.tone == "severe" ? {{ "fgColor-severe" | tok }} : root.tone == "danger" ? {{ "fgColor-danger" | tok }} : root.tone == "done" ? {{ "fgColor-done" | tok }} : root.tone == "info" ? {{ "fgColor-info" | tok }} : {{ "fgColor-muted" | tok }};
+            color: {{ sx(c, "label", "fg", when) }};
             font-family: {{ "text-caption" | tok }}.font-family;
-            font-size: 12px;
-            font-weight: 500;
+            font-size: {{ sv(c, "label", "fontSize") }};
+            font-weight: {{ sv(c, "label", "fontWeight") }};
             vertical-alignment: center;
         }
     }

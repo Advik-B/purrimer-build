@@ -39,3 +39,66 @@ doc = "Greys the button and ignores presses."
 type = "bool"
 default = false
 doc = "Fills the available width."
+
+# Styling. Templates only say where each part's properties go; the values live here. See style.py for the rules.
+[parts]
+root = "The frame: fill, border, height and padding."
+label = "The text."
+icon = "The leading and trailing Octicons; they take the label colour."
+focus = "The focus ring, drawn outside the frame."
+
+[style.base]
+root = { bg = "button-default-bgColor-rest", border = "button-default-borderColor-rest", borderWidth = "borderWidth-thin", radius = "borderRadius-medium", height = "control-medium-size", padX = "control-medium-paddingInline-normal", gap = "control-medium-gap", shadow = "shadow-resting-xsmall" }
+label = { fg = "fgColor-default", fontSize = 14, fontWeight = 600, lineHeight = 20 }
+icon = { size = 16 }
+focus = { border = "focus-outlineColor", borderWidth = "borderWidth-thick" }
+
+[style.hover]
+root = { bg = "button-default-bgColor-hover" }
+
+[style.active]
+root = { bg = "button-default-bgColor-active" }
+
+[style.disabled]
+root = { bg = "bgColor-disabled", border = "bgColor-disabled", shadow = "none" }
+label = { fg = "fgColor-disabled" }
+
+[style.variant.primary]
+root = { bg = "button-primary-bgColor-rest", border = "button-primary-bgColor-rest" }
+label = { fg = "fgColor-onEmphasis" }
+
+[style.variant.primary.hover]
+root = { bg = "button-primary-bgColor-hover", border = "button-primary-bgColor-hover" }
+
+[style.variant.primary.active]
+root = { bg = "button-primary-bgColor-active", border = "button-primary-bgColor-active" }
+
+[style.variant.danger]
+label = { fg = "fgColor-danger" }
+
+[style.variant.danger.hover]
+root = { bg = "bgColor-danger-emphasis", border = "bgColor-danger-emphasis" }
+label = { fg = "fgColor-onEmphasis" }
+
+[style.variant.danger.active]
+root = { bg = "bgColor-danger-emphasis", border = "bgColor-danger-emphasis" }
+label = { fg = "fgColor-onEmphasis" }
+
+[style.variant.invisible]
+root = { bg = "transparent", border = "transparent", shadow = "none" }
+
+[style.variant.invisible.hover]
+root = { bg = "control-transparent-bgColor-hover" }
+
+[style.variant.invisible.active]
+root = { bg = "control-transparent-bgColor-selected" }
+
+[style.variant.invisible.disabled]
+root = { bg = "transparent", border = "transparent" }
+
+[style.size.small]
+root = { height = "control-small-size", padX = 8 }
+label = { fontSize = 12 }
+
+[style.size.large]
+root = { height = "control-large-size", padX = 16 }

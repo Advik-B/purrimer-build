@@ -95,7 +95,7 @@ SegmentedControl {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:SegmentedControl SelectedIndex="1">
     <ListBoxItem Content="Day" />
     <ListBoxItem Content="Week" />

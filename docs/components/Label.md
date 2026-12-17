@@ -127,7 +127,7 @@ Flow {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <WrapPanel ItemSpacing="8" LineSpacing="8">
     <pm:Label Text="Draft" />
     <pm:Label Text="New" Tone="accent" />

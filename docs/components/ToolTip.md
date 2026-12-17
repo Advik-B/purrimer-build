@@ -134,7 +134,7 @@ Row {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,40,0,0">
     <pm:ToolTip Text="Edit"><pm:IconButton IconName="pencil" Label="Edit" /></pm:ToolTip>
     <pm:ToolTip Text="Delete"><pm:IconButton IconName="trash" Label="Delete" /></pm:ToolTip>

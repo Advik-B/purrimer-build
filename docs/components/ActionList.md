@@ -139,7 +139,7 @@ ActionList {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:ActionList>
     <pm:ActionListGroup Header="Repository" />
     <pm:ActionListItem Label="Code" LeadingIcon="code" IsCurrent="True" />

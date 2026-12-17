@@ -181,7 +181,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:BottomNav SelectedIndex="0" ShowLabels="True" VerticalAlignment="Bottom">
     <pm:BottomNavItem IconName="home" Label="Home" />
     <pm:BottomNavItem IconName="search" Label="Search" />

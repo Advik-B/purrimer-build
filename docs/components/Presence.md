@@ -123,7 +123,7 @@ Presence {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:Presence Collapse="True">
     <pm:Card Title="Draft saved">
       <TextBlock Text="It leaves with lie-down when dismissed." TextWrapping="Wrap" />

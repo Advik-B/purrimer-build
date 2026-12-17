@@ -1,0 +1,13 @@
+{
+  "name": "purrimer-packaging",
+  "private": true,
+  "type": "module",
+  "description": "Compiles the svelte and solid targets for npm. Used by the release workflow; see README.md.",
+  "devDependencies": {
+    "@solidjs/web": "2.0.3",
+    "@sveltejs/package": "3.0.3",
+    "solid-js": "2.0.3",
+    "svelte": "5.59.1",
+    "typescript": "^6.0.0"
+  }
+}

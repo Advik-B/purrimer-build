@@ -134,7 +134,7 @@ MotionScope {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <!-- Bump Fire (or call Throw()) to burst. -->
   <pm:MotionScope Kind="playful">
     <pm:Burst HorizontalAlignment="Stretch">

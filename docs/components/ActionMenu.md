@@ -154,7 +154,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:ActionMenu Label="File" IsOpen="True" VerticalAlignment="Top">
     <pm:ActionListItem Label="Edit file" LeadingIcon="pencil" TrailingText="E" />
     <pm:ActionListItem Label="Copy permalink" LeadingIcon="link" TrailingText="Y" />

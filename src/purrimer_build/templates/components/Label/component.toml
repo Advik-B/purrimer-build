@@ -13,3 +13,40 @@ type = "enum"
 default = "default"
 doc = "Colour role."
 values = ["default", "accent", "success", "attention", "severe", "danger", "done", "info"]
+
+# Styling. Templates only say where each part's properties go; the values live here. See style.py for the rules.
+[parts]
+root = "The outlined pill."
+label = "The text."
+
+[style.base]
+root = { bg = "transparent", border = "borderColor-default", borderWidth = "borderWidth-thin", height = 20, padX = 7, radius = "pill" }
+label = { fg = "fgColor-muted", fontSize = 12, fontWeight = 500, lineHeight = 18 }
+
+[style.tone.accent]
+root = { border = "borderColor-accent-emphasis" }
+label = { fg = "fgColor-accent" }
+
+[style.tone.success]
+root = { border = "borderColor-success-emphasis" }
+label = { fg = "fgColor-success" }
+
+[style.tone.attention]
+root = { border = "borderColor-attention-emphasis" }
+label = { fg = "fgColor-attention" }
+
+[style.tone.severe]
+root = { border = "bgColor-severe-emphasis" }  # severe has no borderColor-severe-emphasis token
+label = { fg = "fgColor-severe" }
+
+[style.tone.danger]
+root = { border = "borderColor-danger-emphasis" }
+label = { fg = "fgColor-danger" }
+
+[style.tone.done]
+root = { border = "borderColor-done-emphasis" }
+label = { fg = "fgColor-done" }
+
+[style.tone.info]
+root = { border = "borderColor-info-emphasis" }
+label = { fg = "fgColor-info" }

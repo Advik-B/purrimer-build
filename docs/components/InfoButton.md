@@ -156,7 +156,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <DockPanel VerticalAlignment="Top" Margin="32,16,20,0">
     <pm:InfoButton DockPanel.Dock="Right" IsDefaultOpen="True" Title="Estimated delivery"
                    Message="We work it out from the courier's last scan and their usual times for your area, so it can move by a day." />

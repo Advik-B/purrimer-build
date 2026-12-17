@@ -128,7 +128,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="16">
     <Grid ColumnDefinitions="Auto,*">
       <pm:Skeleton Variant="circle" VerticalAlignment="Center" />
