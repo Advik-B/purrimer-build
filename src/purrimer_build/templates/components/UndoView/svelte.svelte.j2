@@ -1,0 +1,57 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import Label from "./Label.svelte";
+
+  let {
+    label = "Undo history",
+    commands = [],
+    index = $bindable(-1),
+    emptyLabel = "Original state",
+    cleanIndex = -1,
+    height,
+    onindexchange,
+  }: {
+    label?: string;
+    commands?: string[];
+    index?: number;
+    emptyLabel?: string;
+    cleanIndex?: number;
+    height?: number | string;
+    onindexchange?: (index: number) => void;
+  } = $props();
+
+  const rows = $derived([emptyLabel, ...commands]);
+  const current = $derived(index < 0 ? commands.length : Math.min(index, commands.length));
+  let root: HTMLDivElement | undefined = $state();
+
+  function go(i: number) {
+    i = Math.min(Math.max(i, 0), commands.length);
+    root?.querySelector<HTMLElement>(`[data-row='${i}']`)?.focus();
+    if (i === current) return;
+    index = i;
+    onindexchange?.(i);
+  }
+  function keydown(e: KeyboardEvent, i: number) {
+    if (e.key === "ArrowDown") go(i + 1);
+    else if (e.key === "ArrowUp") go(i - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(commands.length);
+    else return;
+    e.preventDefault();
+  }
+  const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+</script>
+
+<div bind:this={root} role="listbox" aria-label={label} aria-orientation="vertical" style:height={css(height)} class="pm-listview pm-undoview">
+  {#each rows as text, i (i)}
+    <div data-row={i} role="option" tabindex={i === current ? 0 : -1} aria-selected={i === current}
+      class={["pm-listview__item", i === current && "pm-listview__item--selected", i > current && "pm-listview__item--muted"]}
+      onclick={() => go(i)} onkeydown={(e) => keydown(e, i)}>
+      {#if i === 0}<span class="pm-listview__icon"><Icon name="history" /></span>{/if}
+      <span class="pm-listview__text"><span class="pm-listview__label">{text}</span></span>
+      {#if i === cleanIndex}<span class="pm-listview__trailing"><Label tone="success" text="Saved" /></span>{/if}
+    </div>
+  {/each}
+</div>

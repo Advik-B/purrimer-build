@@ -1,0 +1,76 @@
+// {{ note }}
+// {{ c.summary }}
+import { createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import { Label } from "./Label";
+
+export type UndoViewProps = {
+  label?: string;
+  commands: string[];
+  index?: number;
+  defaultIndex?: number;
+  onIndexChanged?: (index: number) => void;
+  emptyLabel?: string;
+  cleanIndex?: number;
+  height?: number | string;
+};
+
+export function UndoView(props: UndoViewProps): JSX.Element {
+  const [own, setOwn] = createSignal(props.defaultIndex ?? -1);
+  const current = () => {
+    const i = props.index ?? own();
+    return i < 0 ? props.commands.length : Math.min(i, props.commands.length);
+  };
+  const rows = () => [props.emptyLabel ?? "Original state", ...props.commands];
+  let root: HTMLDivElement | undefined;
+
+  function go(i: number) {
+    i = Math.min(Math.max(i, 0), props.commands.length);
+    root?.querySelector<HTMLElement>(`[data-row='${i}']`)?.focus();
+    if (i === current()) return;
+    setOwn(i);
+    props.onIndexChanged?.(i);
+  }
+  function keydown(e: KeyboardEvent, i: number) {
+    if (e.key === "ArrowDown") go(i + 1);
+    else if (e.key === "ArrowUp") go(i - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(props.commands.length);
+    else return;
+    e.preventDefault();
+  }
+  const style = (): JSX.CSSProperties => ({ height: typeof props.height === "number" ? `${props.height}px` : props.height });
+
+  return (
+    <div ref={root} role="listbox" aria-label={props.label ?? "Undo history"} aria-orientation="vertical" style={style()} class="pm-listview pm-undoview">
+      <For each={rows()}>
+        {(text, i) => (
+          <div
+            data-row={i()}
+            role="option"
+            tabindex={i() === current() ? 0 : -1}
+            aria-selected={i() === current() ? "true" : "false"}
+            class={["pm-listview__item", i() === current() && "pm-listview__item--selected", i() > current() && "pm-listview__item--muted"]}
+            onClick={() => go(i())}
+            onKeyDown={(e) => keydown(e, i())}
+          >
+            <Show when={i() === 0}>
+              <span class="pm-listview__icon">
+                <Icon name="history" />
+              </span>
+            </Show>
+            <span class="pm-listview__text">
+              <span class="pm-listview__label">{text}</span>
+            </span>
+            <Show when={i() === props.cleanIndex}>
+              <span class="pm-listview__trailing">
+                <Label tone="success" text="Saved" />
+              </span>
+            </Show>
+          </div>
+        )}
+      </For>
+    </div>
+  );
+}

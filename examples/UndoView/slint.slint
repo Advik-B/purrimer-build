@@ -1,0 +1,15 @@
+import { UndoView } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        UndoView {
+            width: 268px;
+            height: 188px;
+            index: 3;
+            clean-index: 2;
+            commands: ["Add button", "Move button", "Rename to Save", "Change colour"];
+        }
+    }
+}

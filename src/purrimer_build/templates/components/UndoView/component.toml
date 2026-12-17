@@ -1,0 +1,30 @@
+name = "UndoView"
+group = "Item views"
+order = 124
+summary = "An undo stack's history as a list: click a step to jump to it; undone steps go muted and the saved one wears a Label."
+requires = ["ListView", "Label"]
+
+[props.label]
+type = "string"
+default = "Undo history"
+doc = "Accessible name of the list."
+
+[props.commands]
+type = "list"
+default = []
+doc = "Command texts, oldest first."
+
+[props.index]
+type = "int"
+default = -1
+doc = "Commands applied (QUndoStack::index); -1 means all of them."
+
+[props.emptyLabel]
+type = "string"
+default = "Original state"
+doc = "The first row, before any command."
+
+[props.cleanIndex]
+type = "int"
+default = -1
+doc = "The saved state (QUndoStack::cleanIndex), marked with a success Label; -1 for none."
