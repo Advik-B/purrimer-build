@@ -1,0 +1,168 @@
+// {{ note }}
+// {{ c.summary }}
+import { createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+export type ListViewItem =
+  | string
+  | { key?: string | number; label: string; icon?: string; description?: string; trailing?: string; checkable?: boolean; checked?: boolean; disabled?: boolean; muted?: boolean };
+
+export type ListViewProps = {
+  label: string;
+  items: ListViewItem[];
+  viewMode?: {{ etype(c, "viewMode") }};
+  selectionMode?: {{ etype(c, "selectionMode") }};
+  selected?: number[];
+  defaultSelected?: number[];
+  onSelectionChanged?: (indices: number[]) => void;
+  // Enter or double-click (QListView::activated).
+  onActivated?: (index: number) => void;
+  onItemChanged?: (index: number, checked: boolean) => void;
+  alternatingRowColors?: boolean;
+  frame?: boolean;
+  emptyText?: string;
+  height?: number | string;
+};
+
+type Row = Exclude<ListViewItem, string>;
+type Mods = { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } | null;
+
+export function ListView(props: ListViewProps): JSX.Element {
+  const rows = (): Row[] => props.items.map((it) => (typeof it === "string" ? { label: it } : it));
+  const mode = () => props.selectionMode ?? {{ edefault(c, "selectionMode") }};
+  const icons = () => props.viewMode === "icon";
+  const [own, setOwn] = createSignal<number[]>(props.defaultSelected ?? []);
+  const selected = () => props.selected ?? own();
+  const [checks, setChecks] = createSignal<Record<number, boolean>>({});
+  const [focusIndex, setFocusIndex] = createSignal(0);
+  let anchor: number | null = null;
+  let root: HTMLDivElement | undefined;
+
+  const isChecked = (i: number) => checks()[i] ?? !!rows()[i].checked;
+  function toggleCheck(i: number) {
+    const v = !isChecked(i);
+    setChecks({ ...checks(), [i]: v });
+    props.onItemChanged?.(i, v);
+  }
+  function commit(n: number[]) {
+    setOwn(n);
+    props.onSelectionChanged?.(n);
+  }
+  function next(current: number[], i: number, e: Mods): number[] {
+    const m = mode();
+    if (m === "none") return current;
+    if (m === "single") return [i];
+    if (m === "multi") return current.includes(i) ? current.filter((x) => x !== i) : [...current, i];
+    if (e?.shiftKey && anchor != null) {
+      const span: number[] = [];
+      for (let k = Math.min(anchor, i); k <= Math.max(anchor, i); k++) span.push(k);
+      return e.ctrlKey || e.metaKey ? [...current, ...span.filter((x) => !current.includes(x))] : span;
+    }
+    if (e?.ctrlKey || e?.metaKey) return current.includes(i) ? current.filter((x) => x !== i) : [...current, i];
+    return [i];
+  }
+  function select(i: number, e: Mods) {
+    if (rows()[i].disabled) return;
+    const n = next(selected(), i, e);
+    if (!e?.shiftKey) anchor = i;
+    commit(n);
+  }
+  function columns(): number {
+    if (!icons() || !root) return 1;
+    const cells = root.querySelectorAll<HTMLElement>("[data-row]");
+    if (!cells.length) return 1;
+    const top = cells[0].offsetTop;
+    return Math.max(1, Array.from(cells).filter((el) => el.offsetTop === top).length);
+  }
+  function moveTo(i: number, e: KeyboardEvent) {
+    i = Math.min(Math.max(i, 0), rows().length - 1);
+    setFocusIndex(i);
+    root?.querySelector<HTMLElement>(`[data-row='${i}']`)?.focus();
+    if (mode() === "single" || (mode() === "extended" && !e.ctrlKey)) select(i, e.shiftKey ? e : null);
+  }
+  function keydown(e: KeyboardEvent, i: number) {
+    const k = e.key;
+    const cols = columns();
+    if (k === "ArrowDown") moveTo(i + cols, e);
+    else if (k === "ArrowUp") moveTo(i - cols, e);
+    else if (k === "ArrowRight" && icons()) moveTo(i + 1, e);
+    else if (k === "ArrowLeft" && icons()) moveTo(i - 1, e);
+    else if (k === "Home") moveTo(0, e);
+    else if (k === "End") moveTo(rows().length - 1, e);
+    else if (k === " ") {
+      if (rows()[i].checkable) toggleCheck(i);
+      else select(i, mode() === "extended" ? { ctrlKey: true } : null);
+    } else if (k === "Enter") props.onActivated?.(i);
+    else if (k === "a" && (e.ctrlKey || e.metaKey) && (mode() === "multi" || mode() === "extended")) {
+      commit(rows().map((_, j) => j).filter((j) => !rows()[j].disabled));
+    } else return;
+    e.preventDefault();
+  }
+  const style = (): JSX.CSSProperties => ({ height: typeof props.height === "number" ? `${props.height}px` : props.height });
+
+  return (
+    <div
+      ref={root}
+      role="listbox"
+      aria-label={props.label}
+      aria-multiselectable={mode() === "multi" || mode() === "extended" ? "true" : undefined}
+      aria-orientation={icons() ? undefined : "vertical"}
+      style={style()}
+      class={["pm-listview", icons() && "pm-listview--icons", props.alternatingRowColors && "pm-listview--alt", props.frame === false && "pm-listview--noframe"]}
+    >
+      <Show when={rows().length === 0 && props.emptyText}>
+        <div class="pm-listview__empty">{props.emptyText}</div>
+      </Show>
+      <For each={rows()}>
+        {(row, i) => (
+          <div
+            data-row={i()}
+            role="option"
+            tabindex={i() === focusIndex() ? 0 : -1}
+            aria-selected={mode() === "none" ? undefined : selected().includes(i()) ? "true" : "false"}
+            aria-checked={row.checkable ? (isChecked(i()) ? "true" : "false") : undefined}
+            aria-disabled={row.disabled ? "true" : undefined}
+            class={["pm-listview__item", selected().includes(i()) && "pm-listview__item--selected", row.muted && "pm-listview__item--muted"]}
+            onClick={(e) => {
+              setFocusIndex(i());
+              select(i(), e);
+            }}
+            onDblClick={() => {
+              if (!row.disabled) props.onActivated?.(i());
+            }}
+            onKeyDown={(e) => keydown(e, i())}
+          >
+            <Show when={row.checkable}>
+              <input
+                type="checkbox"
+                tabindex="-1"
+                class="pm-check__input pm-listview__check"
+                checked={isChecked(i())}
+                disabled={row.disabled}
+                aria-hidden="true"
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => toggleCheck(i())}
+              />
+            </Show>
+            <Show when={row.icon}>
+              <span class="pm-listview__icon">
+                <Icon name={row.icon!} size={icons() ? 24 : 16} />
+              </span>
+            </Show>
+            <span class="pm-listview__text">
+              <span class="pm-listview__label">{row.label}</span>
+              <Show when={row.description && !icons()}>
+                <span class="pm-listview__desc">{row.description}</span>
+              </Show>
+            </span>
+            <Show when={row.trailing && !icons()}>
+              <span class="pm-listview__trailing">{row.trailing}</span>
+            </Show>
+          </div>
+        )}
+      </For>
+    </div>
+  );
+}

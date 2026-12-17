@@ -1,0 +1,135 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type ListViewItem =
+    | string
+    | { key?: string | number; label: string; icon?: string; description?: string; trailing?: string; checkable?: boolean; checked?: boolean; disabled?: boolean; muted?: boolean };
+</script>
+
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+  let {
+    label,
+    items = [],
+    viewMode = {{ edefault(c, "viewMode") }},
+    selectionMode = {{ edefault(c, "selectionMode") }},
+    selected = $bindable([]),
+    alternatingRowColors = false,
+    frame = true,
+    emptyText = "",
+    height,
+    onselectionchange,
+    onactivate,
+    onitemchange,
+  }: {
+    label: string;
+    items?: ListViewItem[];
+    viewMode?: {{ etype(c, "viewMode") }};
+    selectionMode?: {{ etype(c, "selectionMode") }};
+    selected?: number[];
+    alternatingRowColors?: boolean;
+    frame?: boolean;
+    emptyText?: string;
+    height?: number | string;
+    onselectionchange?: (indices: number[]) => void;
+    // Enter or double-click (QListView::activated).
+    onactivate?: (index: number) => void;
+    onitemchange?: (index: number, checked: boolean) => void;
+  } = $props();
+
+  type Row = Exclude<ListViewItem, string>;
+  const rows: Row[] = $derived(items.map((it) => (typeof it === "string" ? { label: it } : it)));
+  const icons = $derived(viewMode === "icon");
+  let checks: Record<number, boolean> = $state({});
+  let focusIndex = $state(0);
+  let anchor: number | null = null;
+  let root: HTMLDivElement | undefined = $state();
+
+  const isChecked = (i: number) => checks[i] ?? !!rows[i].checked;
+  function toggleCheck(i: number) {
+    const v = !isChecked(i);
+    checks[i] = v;
+    onitemchange?.(i, v);
+  }
+  function next(current: number[], i: number, e: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } | null): number[] {
+    if (selectionMode === "none") return current;
+    if (selectionMode === "single") return [i];
+    if (selectionMode === "multi") return current.includes(i) ? current.filter((x) => x !== i) : [...current, i];
+    if (e?.shiftKey && anchor != null) {
+      const span: number[] = [];
+      for (let k = Math.min(anchor, i); k <= Math.max(anchor, i); k++) span.push(k);
+      return e.ctrlKey || e.metaKey ? [...current, ...span.filter((x) => !current.includes(x))] : span;
+    }
+    if (e?.ctrlKey || e?.metaKey) return current.includes(i) ? current.filter((x) => x !== i) : [...current, i];
+    return [i];
+  }
+  function select(i: number, e: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } | null) {
+    if (rows[i].disabled) return;
+    const n = next(selected, i, e);
+    if (!e?.shiftKey) anchor = i;
+    selected = n;
+    onselectionchange?.(n);
+  }
+  function columns(): number {
+    if (!icons || !root) return 1;
+    const cells = root.querySelectorAll<HTMLElement>("[data-row]");
+    if (!cells.length) return 1;
+    const top = cells[0].offsetTop;
+    return Math.max(1, Array.from(cells).filter((el) => el.offsetTop === top).length);
+  }
+  function moveTo(i: number, e: KeyboardEvent) {
+    i = Math.min(Math.max(i, 0), rows.length - 1);
+    focusIndex = i;
+    root?.querySelector<HTMLElement>(`[data-row='${i}']`)?.focus();
+    if (selectionMode === "single" || (selectionMode === "extended" && !e.ctrlKey)) select(i, e.shiftKey ? e : null);
+  }
+  function keydown(e: KeyboardEvent, i: number) {
+    const k = e.key;
+    const cols = columns();
+    if (k === "ArrowDown") moveTo(i + cols, e);
+    else if (k === "ArrowUp") moveTo(i - cols, e);
+    else if (k === "ArrowRight" && icons) moveTo(i + 1, e);
+    else if (k === "ArrowLeft" && icons) moveTo(i - 1, e);
+    else if (k === "Home") moveTo(0, e);
+    else if (k === "End") moveTo(rows.length - 1, e);
+    else if (k === " ") {
+      if (rows[i].checkable) toggleCheck(i);
+      else select(i, selectionMode === "extended" ? { ctrlKey: true } : null);
+    } else if (k === "Enter") onactivate?.(i);
+    else if (k === "a" && (e.ctrlKey || e.metaKey) && (selectionMode === "multi" || selectionMode === "extended")) {
+      selected = rows.map((_, j) => j).filter((j) => !rows[j].disabled);
+      onselectionchange?.(selected);
+    } else return;
+    e.preventDefault();
+  }
+  const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+</script>
+
+<div bind:this={root} role="listbox" aria-label={label}
+  aria-multiselectable={selectionMode === "multi" || selectionMode === "extended" ? "true" : undefined}
+  aria-orientation={icons ? undefined : "vertical"} style:height={css(height)}
+  class={["pm-listview", icons && "pm-listview--icons", alternatingRowColors && "pm-listview--alt", !frame && "pm-listview--noframe"]}>
+  {#if rows.length === 0 && emptyText}<div class="pm-listview__empty">{emptyText}</div>{/if}
+  {#each rows as row, i (row.key ?? i)}
+    <div data-row={i} role="option" tabindex={i === focusIndex ? 0 : -1}
+      aria-selected={selectionMode === "none" ? undefined : selected.includes(i)}
+      aria-checked={row.checkable ? isChecked(i) : undefined} aria-disabled={row.disabled ? "true" : undefined}
+      class={["pm-listview__item", selected.includes(i) && "pm-listview__item--selected", row.muted && "pm-listview__item--muted"]}
+      onclick={(e) => { focusIndex = i; select(i, e); }}
+      ondblclick={() => { if (!row.disabled) onactivate?.(i); }}
+      onkeydown={(e) => keydown(e, i)}>
+      {#if row.checkable}
+        <input type="checkbox" tabindex="-1" class="pm-check__input pm-listview__check" checked={isChecked(i)} disabled={row.disabled}
+          aria-hidden="true" onclick={(e) => e.stopPropagation()} onchange={() => toggleCheck(i)} />
+      {/if}
+      {#if row.icon}<span class="pm-listview__icon"><Icon name={row.icon} size={icons ? 24 : 16} /></span>{/if}
+      <span class="pm-listview__text">
+        <span class="pm-listview__label">{row.label}</span>
+        {#if row.description && !icons}<span class="pm-listview__desc">{row.description}</span>{/if}
+      </span>
+      {#if row.trailing && !icons}<span class="pm-listview__trailing">{row.trailing}</span>{/if}
+    </div>
+  {/each}
+</div>

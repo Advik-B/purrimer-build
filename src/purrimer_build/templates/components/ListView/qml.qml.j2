@@ -1,0 +1,264 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QListView. items: strings or { label, icon, description, trailing, checkable, checked, disabled, muted }.
+// viewMode "list" or "icon"; selectionMode "single", "multi", "extended" or "none". `selected` holds the
+// selected indexes; activated(index) fires on Enter or double-click, itemChanged(index, checked) on a check.
+Item {
+    id: root
+    property string label
+    property var items: []
+    property string viewMode: "{{ c.spec.props.viewMode.default }}"
+    property string selectionMode: "{{ c.spec.props.selectionMode.default }}"
+    property var selected: []
+    property bool alternatingRowColors: false
+    property bool frame: true
+    property string emptyText
+    property var checks: ({})
+    property int focusIndex: 0
+    property int anchor: -1
+    signal activated(int index)
+    signal itemChanged(int index, bool checked)
+
+    readonly property bool icons: viewMode === "icon"
+    readonly property var rows: items.map(it => typeof it === "string" ? { label: it } : it)
+
+    function isChecked(i: int): bool {
+        return checks[i] !== undefined ? checks[i] : !!rows[i].checked;
+    }
+    function toggleCheck(i: int) {
+        const next = Object.assign({}, checks);
+        next[i] = !isChecked(i);
+        checks = next;
+        itemChanged(i, next[i]);
+    }
+    function nextSelection(i: int, shift: bool, ctrl: bool): var {
+        if (selectionMode === "none") return selected;
+        if (selectionMode === "single") return [i];
+        const has = selected.indexOf(i) >= 0;
+        if (selectionMode === "multi") return has ? selected.filter(x => x !== i) : selected.concat([i]);
+        if (shift && anchor >= 0) {
+            const span = [];
+            for (let k = Math.min(anchor, i); k <= Math.max(anchor, i); ++k) span.push(k);
+            return ctrl ? selected.concat(span.filter(x => selected.indexOf(x) < 0)) : span;
+        }
+        if (ctrl) return has ? selected.filter(x => x !== i) : selected.concat([i]);
+        return [i];
+    }
+    function select(i: int, shift: bool, ctrl: bool) {
+        if (rows[i].disabled) return;
+        selected = nextSelection(i, shift, ctrl);
+        if (!shift) anchor = i;
+    }
+    function moveTo(i: int, shift: bool, ctrl: bool) {
+        focusIndex = Math.min(Math.max(i, 0), rows.length - 1);
+        if (selectionMode === "single" || (selectionMode === "extended" && !ctrl)) select(focusIndex, shift, false);
+    }
+
+    implicitWidth: 240
+    implicitHeight: 160
+    activeFocusOnTab: true
+    Accessible.role: Accessible.List
+    Accessible.name: label
+    Keys.onPressed: event => {
+        const cols = icons ? Math.max(1, Math.floor(flow.width / 100)) : 1;
+        const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+        if (event.key === Qt.Key_Down) moveTo(focusIndex + cols, shift, ctrl);
+        else if (event.key === Qt.Key_Up) moveTo(focusIndex - cols, shift, ctrl);
+        else if (event.key === Qt.Key_Right && icons) moveTo(focusIndex + 1, shift, ctrl);
+        else if (event.key === Qt.Key_Left && icons) moveTo(focusIndex - 1, shift, ctrl);
+        else if (event.key === Qt.Key_Home) moveTo(0, shift, ctrl);
+        else if (event.key === Qt.Key_End) moveTo(rows.length - 1, shift, ctrl);
+        else if (event.key === Qt.Key_Space) {
+            if (rows[focusIndex].checkable) toggleCheck(focusIndex);
+            else select(focusIndex, false, selectionMode === "extended");
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) activated(focusIndex);
+        else if (event.key === Qt.Key_A && ctrl && (selectionMode === "multi" || selectionMode === "extended")) {
+            const all = [];
+            for (let j = 0; j < rows.length; ++j) if (!rows[j].disabled) all.push(j);
+            selected = all;
+        } else return;
+        event.accepted = true;
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.frame
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        radius: {{ "borderRadius-large" | tok }}
+    }
+
+    Text {
+        visible: root.rows.length === 0 && root.emptyText !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 24
+        text: root.emptyText
+        color: {{ "fgColor-muted" | tok }}
+        font.family: {{ "text-body-medium" | tok }}.family
+        font.pixelSize: 14
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.margins: root.frame ? (root.icons ? 8 : 4) : 0
+        clip: true
+        contentHeight: flow.height
+        boundsBehavior: Flickable.StopAtBounds
+
+        Flow {
+            id: flow
+            width: flick.width
+            spacing: root.icons ? 4 : 2
+
+            Repeater {
+                model: root.rows
+
+                Rectangle {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property bool isSelected: root.selected.indexOf(index) >= 0
+                    readonly property bool enabledRow: !modelData.disabled
+                    readonly property color ink: !enabledRow ? {{ "fgColor-disabled" | tok }} : modelData.muted ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }}
+                    readonly property color iconInk: !enabledRow ? {{ "fgColor-disabled" | tok }} : isSelected ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+
+                    width: root.icons ? 96 : flow.width
+                    height: root.icons ? 84 : (modelData.description && !root.icons ? 52 : {{ "control-medium-size" | tok }})
+                    radius: {{ "borderRadius-medium" | tok }}
+                    color: isSelected ? {{ "bgColor-accent-muted" | tok }}
+                        : hover.hovered && enabledRow ? {{ "control-transparent-bgColor-hover" | tok }}
+                        : root.alternatingRowColors && index % 2 === 1 && !root.icons ? {{ "bgColor-muted" | tok }} : "transparent"
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.label
+                    Accessible.selected: isSelected
+
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: root.activeFocus && root.focusIndex === row.index
+                        color: "transparent"
+                        radius: parent.radius
+                        border.width: {{ "borderWidth-thick" | tok }}
+                        border.color: {{ "focus-outlineColor" | tok }}
+                    }
+
+                    // List row: check, icon, label over description, trailing.
+                    Row {
+                        visible: !root.icons
+                        x: 8
+                        width: parent.width - 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        Rectangle {
+                            visible: !!row.modelData.checkable
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 16
+                            height: 16
+                            radius: {{ "borderRadius-small" | tok }}
+                            readonly property bool on: row.modelData.checkable ? root.isChecked(row.index) : false
+                            color: !row.enabledRow ? {{ "bgColor-disabled" | tok }} : on ? {{ "bgColor-accent-emphasis" | tok }} : {{ "control-bgColor-rest" | tok }}
+                            border.width: on || !row.enabledRow ? 0 : {{ "borderWidth-thin" | tok }}
+                            border.color: {{ "control-borderColor-rest" | tok }}
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: parent.on
+                                name: "check"
+                                size: 12
+                                color: {{ "fgColor-onEmphasis" | tok }}
+                            }
+                            TapHandler {
+                                enabled: row.enabledRow
+                                onTapped: root.toggleCheck(row.index)
+                            }
+                        }
+                        Icon {
+                            visible: (row.modelData.icon ?? "") !== ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: row.modelData.icon ?? ""
+                            color: row.iconInk
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - x - (trailing.visible ? trailing.width + 8 : 0)
+                            Text {
+                                width: parent.width
+                                text: row.modelData.label
+                                elide: Text.ElideRight
+                                color: row.ink
+                                font.family: {{ "text-body-medium" | tok }}.family
+                                font.pixelSize: 14
+                            }
+                            Text {
+                                visible: !!row.modelData.description
+                                width: parent.width
+                                text: row.modelData.description ?? ""
+                                elide: Text.ElideRight
+                                color: {{ "fgColor-muted" | tok }}
+                                font.family: {{ "text-body-medium" | tok }}.family
+                                font.pixelSize: 12
+                            }
+                        }
+                    }
+                    Text {
+                        id: trailing
+                        visible: !root.icons && !!row.modelData.trailing
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: row.modelData.trailing ?? ""
+                        color: {{ "fgColor-muted" | tok }}
+                        font.family: {{ "text-body-medium" | tok }}.family
+                        font.pixelSize: 12
+                    }
+
+                    // Icon tile: 24px icon over a two-line label.
+                    Column {
+                        visible: root.icons
+                        y: 10
+                        width: parent.width
+                        spacing: 6
+                        Icon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            name: row.modelData.icon ?? ""
+                            size: 24
+                            color: row.iconInk
+                        }
+                        Text {
+                            x: 6
+                            width: parent.width - 12
+                            text: row.modelData.label
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            color: row.ink
+                            font.family: {{ "text-body-medium" | tok }}.family
+                            font.pixelSize: 12
+                        }
+                    }
+
+                    HoverHandler {
+                        id: hover
+                        cursorShape: row.enabledRow ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    }
+                    TapHandler {
+                        id: tap
+                        enabled: row.enabledRow
+                        onTapped: {
+                            root.forceActiveFocus();
+                            root.focusIndex = row.index;
+                            const mods = tap.point.modifiers;
+                            root.select(row.index, (mods & Qt.ShiftModifier) !== 0, (mods & Qt.ControlModifier) !== 0);
+                        }
+                        onDoubleTapped: root.activated(row.index)
+                    }
+                }
+            }
+        }
+    }
+}

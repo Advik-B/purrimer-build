@@ -1,0 +1,50 @@
+name = "ListView"
+group = "Item views"
+order = 120
+summary = "A selectable list or icon grid of 32px rows; selected rows go accent-muted, with desktop extended selection."
+requires = ["Checkbox"]
+web_exports = ["type ListViewItem"]
+slint_exports = ["ListView", "ListViewItem"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name of the list."
+
+[props.items]
+type = "list"
+default = []
+doc = "Rows: { label, icon?, description?, trailing?, checkable?, checked?, disabled?, muted? }."
+
+[props.viewMode]
+type = "enum"
+default = "list"
+doc = "list rows, or icon for a grid of 96px tiles with 24px icons."
+values = ["list", "icon"]
+
+[props.selectionMode]
+type = "enum"
+enum = "ItemSelectionMode"
+default = "single"
+doc = "single, multi (click toggles), extended (Shift extends, Ctrl toggles, Ctrl+A selects all) or none."
+values = ["single", "multi", "extended", "none"]
+
+[props.selected]
+type = "list"
+default = []
+doc = "Selected row indexes."
+
+[props.alternatingRowColors]
+type = "bool"
+default = false
+doc = "Every other row on bgColor-muted."
+
+[props.frame]
+type = "bool"
+default = true
+doc = "The hairline box; false sits the rows on the parent."
+
+[props.emptyText]
+type = "string"
+default = ""
+doc = "Shown, muted and centred, when there are no items."
