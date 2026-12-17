@@ -10,7 +10,7 @@ from purrimer_build.engine import GENERATED_NOTE, checked
 from purrimer_build.model import Tokens
 from purrimer_build.naming import kebab, snake
 
-from .conftest import TOKENS
+from .conftest import ROOT, TOKENS
 from .test_components import CORE_AND_MOBILE
 
 
@@ -125,3 +125,19 @@ def test_class_based_css_leaves_plain_elements_alone(built: Path) -> None:
             scopes = (":root", "[data-theme", "[data-motion")
             allowed = selector.startswith(scopes) or re.search(r"\.(pm-|text-)", selector)
             assert allowed, f"{name}: {selector}"
+
+
+def test_avalonia_target_is_a_packable_project(built: Path) -> None:
+    project = (built / "avalonia" / "Purrimer.Avalonia.csproj").read_text(encoding="utf-8")
+    assert "<AssemblyName>Purrimer.Avalonia</AssemblyName>" in project
+    assert "<PackageId>Purrimer.Avalonia</PackageId>" in project
+    assert '<AvaloniaResource Include="Purrimer/Fonts/**" />' in project
+    assert (built / "avalonia" / "README.md").is_file()
+
+
+def test_avalonia_project_uses_the_showcase_avalonia_version(built: Path) -> None:
+    showcase = (ROOT / "showcase" / "avalonia" / "Showcase.csproj").read_text(encoding="utf-8")
+    wanted = re.search(r'Include="Avalonia" Version="([^"]+)"', showcase)
+    assert wanted
+    project = (built / "avalonia" / "Purrimer.Avalonia.csproj").read_text(encoding="utf-8")
+    assert f'Include="Avalonia" Version="{wanted.group(1)}"' in project
