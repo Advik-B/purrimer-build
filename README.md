@@ -33,6 +33,178 @@ Every release publishes one package per target. Pick the one for your toolkit:
 Slint for C++, JavaScript or Python has no registry package: use `advik-purrimer-slint-<version>.zip` from the same
 release. Every package is also attached to the release as a file.
 
+## Usage
+
+Each example below shows a Chip and a primary Button that switches the theme. The props of every component, with an
+example per toolkit, are on its page in [docs/components](docs/components/README.md).
+
+### C# (Avalonia)
+
+Add `Avalonia.Themes.Fluent` too, then merge the three Purrimer dictionaries in `App.axaml`:
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Demo.App">
+  <Application.Styles>
+    <FluentTheme />
+  </Application.Styles>
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Advik.Purrimer.Avalonia/Purrimer/Purrimer.axaml" />
+        <ResourceInclude Source="avares://Advik.Purrimer.Avalonia/Purrimer/Icons.axaml" />
+        <ResourceInclude Source="avares://Advik.Purrimer.Avalonia/Purrimer/Controls.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>
+```
+
+Built-in controls such as `Button` pick up the Purrimer look; the rest are `pm:` controls:
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pm="using:Advik.Purrimer.Avalonia"
+        x:Class="Demo.MainWindow">
+  <StackPanel Margin="24" Spacing="12">
+    <pm:Chip Text="Shipped" Tone="success" />
+    <Button Classes="primary" Content="Switch to Noir" pm:ButtonAssist.LeadingIcon="check" Click="OnSwitch" />
+  </StackPanel>
+</Window>
+```
+
+```csharp
+using Advik.Purrimer.Avalonia;
+
+private void OnSwitch(object? sender, RoutedEventArgs e) =>
+    Application.Current!.RequestedThemeVariant = PurrimerThemes.Noir; // Blanc, Noir, Latte or Mocha
+```
+
+### Rust (Slint)
+
+The crate ships the `.slint` files; `slint-build` compiles them with your UI. In `Cargo.toml`:
+
+```toml
+[dependencies]
+slint = "1.18"
+
+[build-dependencies]
+slint-build = "1.18"
+advik = { version = "0.1", features = ["purrimer-slint"] }
+```
+
+`build.rs` registers the files as the `@purrimer` library:
+
+```rust
+fn main() {
+    let config = slint_build::CompilerConfiguration::new()
+        .with_library_paths(std::collections::HashMap::from([advik::purrimer_slint::library()]));
+    slint_build::compile_with_config("ui/app.slint", config).unwrap();
+}
+```
+
+`ui/app.slint`:
+
+```slint
+import { Button, Chip, Purrimer, PurrimerTheme } from "@purrimer/purrimer-components.slint";
+
+export { Purrimer, PurrimerTheme } // so Rust can set the theme
+
+export component App inherits Window {
+    default-font-family: Purrimer.text-body-medium.font-family;
+    background: Purrimer.bg-color-default;
+    VerticalLayout {
+        padding: 24px;
+        spacing: 12px;
+        Chip { text: "Shipped"; tone: "success"; }
+        Button {
+            text: "Switch to Noir";
+            variant: "primary";
+            clicked => { Purrimer.theme = PurrimerTheme.noir; }
+        }
+    }
+}
+```
+
+`src/main.rs`:
+
+```rust
+slint::include_modules!();
+
+fn main() -> Result<(), slint::PlatformError> {
+    let app = App::new()?;
+    app.global::<Purrimer>().set_theme(PurrimerTheme::Mocha); // Blanc, Noir, Latte or Mocha
+    app.run()
+}
+```
+
+### Python (Qt Widgets)
+
+The package imports as `purrimer_qt`. `apply()` loads the fonts and the stylesheet for a theme:
+
+```python
+import sys
+
+from PySide6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
+
+from purrimer_qt import apply
+from purrimer_qt.components import Button, Chip, TextField
+
+app = QApplication(sys.argv)
+apply(app, "noir")  # blanc, noir, light (Latte) or dark (Mocha)
+
+window = QMainWindow()  # the stylesheet paints QMainWindow and QDialog backgrounds
+body = QWidget()
+layout = QVBoxLayout(body)
+layout.addWidget(TextField("Name", placeholder="Ada Lovelace"))
+layout.addWidget(Chip("Shipped", "success"))
+save = Button("Save", "primary", leading_icon="check")
+save.clicked.connect(lambda: apply(app, "blanc"))
+layout.addWidget(save)
+window.setCentralWidget(body)
+window.show()
+
+sys.exit(app.exec())
+```
+
+### QML (Qt Quick)
+
+Unzip the release file; `qtquick/Purrimer/` is the module. It needs Qt 6.9 or later.
+
+```qml
+import QtQuick
+import Purrimer
+
+Window {
+    width: 320; height: 160
+    visible: true
+    color: Purrimer.bgColorDefault
+    Component.onCompleted: Purrimer.theme = "noir"  // blanc, noir, light (Latte) or dark (Mocha)
+
+    Column {
+        anchors.centerIn: parent
+        spacing: 12
+        Chip { text: "Shipped"; tone: "success" }
+        Button {
+            text: "Back to Blanc"; variant: "primary"; leadingIcon: "check"
+            onClicked: Purrimer.theme = "blanc"
+        }
+    }
+}
+```
+
+Add the unzipped `qtquick/` folder to the import path. From Python:
+
+```python
+engine = QQmlApplicationEngine()
+engine.addImportPath("path/to/qtquick")
+engine.load("main.qml")
+```
+
+From C++ call `engine.addImportPath(...)` the same way, or set `QML_IMPORT_PATH`.
+
 ## Components
 
 Each component has a page in [docs/components](docs/components/README.md) with its props and a working example for
