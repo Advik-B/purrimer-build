@@ -160,7 +160,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:ReorderList Margin="0,16,0,0" VerticalAlignment="Top">
     <pm:ReorderItem Key="today" Headline="Today" Supporting="Tasks due today" IconName="calendar" />
     <pm:ReorderItem Key="inbox" Headline="Inbox" IconName="inbox" />

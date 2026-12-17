@@ -114,7 +114,7 @@ Row {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="8">
     <pm:StateLabel Status="open" Text="Open" />
     <pm:StateLabel Status="closed" Text="Closed" />

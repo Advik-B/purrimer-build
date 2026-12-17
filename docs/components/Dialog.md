@@ -178,7 +178,7 @@ Item {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <!-- The dialog draws over its parent: put it last in a panel that covers the window. -->
   <Panel>
     <TextBlock Margin="16" Text="Repository settings" />

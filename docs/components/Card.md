@@ -115,7 +115,7 @@ Card {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:Card Title="Weekly digest">
     <TextBlock Text="Three new comments and one review are waiting for you." TextWrapping="Wrap" />
   </pm:Card>

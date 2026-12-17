@@ -121,7 +121,7 @@ Tabs {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <TabControl Height="120">
     <TabItem Header="Overview">
       <TextBlock Text="Three open issues, two in review." />

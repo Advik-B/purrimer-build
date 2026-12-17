@@ -125,8 +125,8 @@ ImageViewer {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
-  <pm:ImageViewer IsInline="True" Source="avares://Purrimer.Avalonia/Examples/ImageViewer/photo.jpg"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:ImageViewer IsInline="True" Source="avares://Advik.Purrimer.Avalonia/Examples/ImageViewer/photo.jpg"
                   Alt="Sunset over the lake" Caption="Lake Ilgen, an hour before dark" />
 </UserControl>
 ```

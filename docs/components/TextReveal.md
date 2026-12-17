@@ -111,7 +111,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <pm:TextReveal Text="All caught up today." />
     <pm:TextReveal Text="Branch ready" EffectName="tangle" FontSize="{StaticResource PmTextTitleMediumFontSize}" />

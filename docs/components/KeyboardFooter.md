@@ -152,7 +152,7 @@ MobileScreen {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:MobileScreen>
     <pm:MobileScreen.AppBar>
       <pm:AppBar Title="New task" ShowBack="True" />

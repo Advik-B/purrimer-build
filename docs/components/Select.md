@@ -117,7 +117,7 @@ Select {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:Select Label="T-shirt size" SelectedIndex="1" HorizontalAlignment="Stretch">
     <ComboBoxItem Content="Small" />
     <ComboBoxItem Content="Medium" />

@@ -175,7 +175,7 @@ MotionScope {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:MotionScope Kind="playful">
     <StackPanel Spacing="12">
       <pm:Motion MotionName="pounce">

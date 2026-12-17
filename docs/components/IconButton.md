@@ -123,7 +123,7 @@ Row {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="8">
     <pm:IconButton IconName="pencil" Label="Edit" />
     <pm:IconButton IconName="plus" Label="Add" Classes="primary" />

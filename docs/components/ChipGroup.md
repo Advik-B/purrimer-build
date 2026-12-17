@@ -128,7 +128,7 @@ ChipGroup {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:ChipGroup Value="unread" AutomationProperties.Name="Filter inbox">
     <pm:ChipGroupOption Value="all" Label="All" />
     <pm:ChipGroupOption Value="unread" Label="Unread" Count="12" />

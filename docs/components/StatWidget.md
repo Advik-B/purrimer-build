@@ -230,7 +230,7 @@ Column {
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:pm="using:Purrimer.Avalonia">
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="16">
     <StackPanel Orientation="Horizontal" Spacing="22">
       <pm:StatWidget Title="Reviews" IconName="git-pull-request" Label="Waiting on you" Value="3"
