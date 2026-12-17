@@ -142,3 +142,13 @@
 | [TextReveal](TextReveal.md) | Reveals a line word by word or letter by letter with any entrance, or untangles it from scrambled letters. |
 | [Burst](Burst.md) | Celebration particles from the centre of whatever it wraps: confetti when playful, drifting motes when sleepy. |
 
+## Item views
+
+| Component | Summary |
+| --- | --- |
+| [ListView](ListView.md) | A selectable list or icon grid of 32px rows; selected rows go accent-muted, with desktop extended selection. |
+| [TreeView](TreeView.md) | A hierarchical list with optional columns: 28px rows, turning chevrons, a muted sticky header and accent-muted selection. |
+| [TableView](TableView.md) | A sortable, selectable, optionally editable grid: 32px rows, muted rules, a sticky muted header and accent sort arrows. |
+| [ColumnView](ColumnView.md) | Browses a hierarchy as side-by-side columns, Finder style: the path keeps a selected fill and a leaf gets a preview pane. |
+| [UndoView](UndoView.md) | An undo stack's history as a list: click a step to jump to it; undone steps go muted and the saved one wears a Label. |
+
