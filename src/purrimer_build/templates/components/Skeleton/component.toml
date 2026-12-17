@@ -32,6 +32,7 @@ doc = "Height; block defaults to 64px and circle to its width."
 
 [props.kind]
 type = "enum"
+enum = "MotionKind"
 default = ""
 doc = "Motion kind; empty follows the closest MotionScope. Playful sweeps faster."
 values = ["", "sleepy", "playful"]

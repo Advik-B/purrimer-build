@@ -56,6 +56,7 @@ doc = "Hold the first frame until false."
 
 [props.kind]
 type = "enum"
+enum = "MotionKind"
 default = ""
 doc = "Forces a kind on this element only; empty follows the scope. Prefer a MotionScope around the moment."
 values = ["", "sleepy", "playful"]
