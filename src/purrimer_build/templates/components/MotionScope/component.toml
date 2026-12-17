@@ -5,9 +5,10 @@ summary = "Sets the motion kind for everything inside it: sleepy, the default, o
 
 [props.kind]
 type = "enum"
+enum = "MotionKind"
 default = "sleepy"
-doc = "sleepy or playful. The closest scope wins, so a sleepy scope inside a playful one is calm again."
-values = ["sleepy", "playful"]
+doc = "sleepy or playful; empty follows the outer scope. The closest scope wins, so a sleepy scope inside a playful one is calm again."
+values = ["", "sleepy", "playful"]
 
 [props.reduce]
 type = "bool"

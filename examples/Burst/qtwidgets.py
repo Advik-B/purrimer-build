@@ -1,10 +1,10 @@
 from purrimer_qt.components import Burst, Card, MotionScope
-from purrimer_qt.enums import MotionScopeKind
+from purrimer_qt.enums import MotionKind
 from PySide6.QtWidgets import QLabel, QWidget
 
 
 def example() -> QWidget:
-    scope = MotionScope(MotionScopeKind.PLAYFUL)
+    scope = MotionScope(MotionKind.PLAYFUL)
     burst = Burst()
     card = Card("Pull request merged")
     card.body.addWidget(QLabel("All checks passed."))
