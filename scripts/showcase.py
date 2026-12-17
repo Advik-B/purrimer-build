@@ -217,10 +217,14 @@ def blank_shots(examples: list[Example], targets: list[str], themes: list[str]) 
                 if not path.is_file():
                     problems.append(f"{target}/{e.name}/{theme}: no screenshot")
                     continue
-                with Image.open(path) as img:
-                    rgb = img.convert("RGB")
-                    spread = max(ImageStat.Stat(rgb).stddev)
-                    colours = len(rgb.getcolors(maxcolors=1 << 20) or ())
+                try:
+                    with Image.open(path) as img:
+                        rgb = img.convert("RGB")
+                        spread = max(ImageStat.Stat(rgb).stddev)
+                        colours = len(rgb.getcolors(maxcolors=1 << 20) or ())
+                except OSError as err:
+                    problems.append(f"{target}/{e.name}/{theme}: unreadable screenshot ({err})")
+                    continue
                 if spread < 2 or colours < 8:
                     problems.append(f"{target}/{e.name}/{theme}: blank screenshot ({colours} colours)")
     return problems
