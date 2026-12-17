@@ -2,10 +2,11 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import Icon from "./Icon.svelte";
+  import type { ChipTone } from "../enums";
 
   let { text, tone = "accent", icon = "", removable = false, onremove }: {
     text: string;
-    tone?: {{ c.spec.props.tone["values"] | map("tojson") | join(" | ") }};
+    tone?: ChipTone;
     icon?: string;
     removable?: boolean;
     onremove?: () => void;

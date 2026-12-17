@@ -5,12 +5,13 @@ import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { buzz, wireReorder } from "../motion";
+import type { ReorderListVariant } from "../enums";
 
 export type ReorderItem = { key: string; headline: string; supporting?: string; icon?: string };
 
 export type ReorderListProps = {
   items: ReorderItem[];
-  variant?: "inset" | "plain";
+  variant?: ReorderListVariant;
   disabled?: boolean;
   ariaLabel?: string;
   onReorder?: (items: ReorderItem[], from: number, to: number) => void;

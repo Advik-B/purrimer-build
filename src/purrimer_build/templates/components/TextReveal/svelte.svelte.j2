@@ -2,6 +2,7 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import { effectiveKind, inView, revealPieces, tangle, type EnterMotion, type MotionKind } from "../motion";
+  import type { TextRevealBy, TextRevealEffect, TextRevealTrigger } from "../enums";
 
   let {
     text,
@@ -18,12 +19,12 @@
     style = "",
   }: {
     text: string;
-    by?: "word" | "letter";
+    by?: TextRevealBy;
     // tangle: scrambled letters settle left to right.
-    effect?: "reveal" | "tangle";
+    effect?: TextRevealEffect;
     name?: EnterMotion;
     step?: number;
-    trigger?: "mount" | "inView";
+    trigger?: TextRevealTrigger;
     play?: boolean;
     // Change any value to play again.
     replay?: unknown;

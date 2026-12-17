@@ -1,8 +1,9 @@
 // {{ note }}
 // {{ c.summary }}
 import type { JSX } from "@solidjs/web";
+import type { ProgressBarTone } from "../enums";
 
-export type ProgressBarProps = { value?: number; indeterminate?: boolean; tone?: "accent" | "success" | "attention" | "danger"; label?: string };
+export type ProgressBarProps = { value?: number; indeterminate?: boolean; tone?: ProgressBarTone; label?: string };
 
 export function ProgressBar(props: ProgressBarProps): JSX.Element {
   const value = () => Math.max(0, Math.min(100, props.value ?? 0));

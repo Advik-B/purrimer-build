@@ -4,8 +4,7 @@ import { Match, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 
-export type WidgetSize = {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
-export type WidgetTone = {{ c.spec.props.tone["values"] | map("tojson") | join(" | ") }};
+import type { WidgetSize, WidgetTone } from "../enums";
 
 // The surface's own props, shared by every widget built on it.
 export type WidgetFrameProps = {

@@ -2,13 +2,14 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import Icon from "./Icon.svelte";
+  import type { ComboBoxFilterMode } from "../enums";
 
   let { label = "", options = [], value = $bindable(""), placeholder = "", filterMode = "startsWith", allowCustom = true, disabled = false, name, onchange, oninput }: {
     label?: string;
     options?: string[];
     value?: string;
     placeholder?: string;
-    filterMode?: {{ c.spec.props.filterMode["values"] | map("tojson") | join(" | ") }};
+    filterMode?: ComboBoxFilterMode;
     allowCustom?: boolean;
     disabled?: boolean;
     name?: string;

@@ -3,6 +3,7 @@
 import { Show, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Widget, type WidgetFrameProps } from "./Widget";
+import type { ProgressWidgetDisplay } from "../enums";
 
 export type ProgressWidgetProps = WidgetFrameProps & {
   value?: number;
@@ -10,7 +11,7 @@ export type ProgressWidgetProps = WidgetFrameProps & {
   label?: string;
   caption?: string;
   valueText?: string;
-  display?: {{ c.spec.props.display["values"] | map("tojson") | join(" | ") }};
+  display?: ProgressWidgetDisplay;
 };
 
 // The ring is drawn in a 72px box and scaled to its size; the 8px stroke scales with it.

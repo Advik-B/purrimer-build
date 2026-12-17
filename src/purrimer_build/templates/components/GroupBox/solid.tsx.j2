@@ -3,6 +3,7 @@
 import { Show, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Checkbox } from "./Checkbox";
+import type { GroupBoxAlignment } from "../enums";
 
 export type GroupBoxProps = {
   title: string;
@@ -10,7 +11,7 @@ export type GroupBoxProps = {
   checked?: boolean;
   defaultChecked?: boolean;
   flat?: boolean;
-  alignment?: {{ c.spec.props.alignment["values"] | map("tojson") | join(" | ") }};
+  alignment?: GroupBoxAlignment;
   disabled?: boolean;
   onToggle?: (checked: boolean) => void;
   children?: JSX.Element;

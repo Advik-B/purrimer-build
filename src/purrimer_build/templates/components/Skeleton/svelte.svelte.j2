@@ -1,13 +1,14 @@
 <!-- {{ note }} -->
 <!-- {{ c.summary }} -->
 <script lang="ts">
+  import type { MotionKind, SkeletonEffect, SkeletonVariant } from "../enums";
   let { variant = "text", effect = "sunbeam", lines = 1, width, height, kind, class: className = "" }: {
-    variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
-    effect?: {{ c.spec.props.effect["values"] | map("tojson") | join(" | ") }};
+    variant?: SkeletonVariant;
+    effect?: SkeletonEffect;
     lines?: number;
     width?: number | string;
     height?: number | string;
-    kind?: {{ c.spec.props.kind["values"] | map("tojson") | join(" | ") }};
+    kind?: MotionKind;
     class?: string;
   } = $props();
 

@@ -8,6 +8,7 @@
   import Icon from "./Icon.svelte";
   import IconButton from "./IconButton.svelte";
   import { buzz, wireReorder } from "../motion";
+  import type { ReorderListVariant } from "../enums";
 
   let {
     items = $bindable([]),
@@ -17,7 +18,7 @@
     onreorder,
   }: {
     items?: ReorderItem[];
-    variant?: "inset" | "plain";
+    variant?: ReorderListVariant;
     disabled?: boolean;
     ariaLabel?: string;
     onreorder?: (items: ReorderItem[], from: number, to: number) => void;

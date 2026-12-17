@@ -3,8 +3,9 @@
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
   import { play } from "../motion";
+  import type { CounterLabelVariant } from "../enums";
 
-  let { text = "", variant = "secondary", children }: { text?: string | number; variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }}; children?: Snippet } = $props();
+  let { text = "", variant = "secondary", children }: { text?: string | number; variant?: CounterLabelVariant; children?: Snippet } = $props();
 
   let el: HTMLElement | undefined = $state();
   let last = untrack(() => text);

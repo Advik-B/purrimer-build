@@ -5,11 +5,12 @@
   import Icon from "./Icon.svelte";
   import IconButton from "./IconButton.svelte";
   import { collapseHeight, inTouchScope, settleMs, wireDismissSwipe } from "../motion";
+  import type { BannerTone } from "../enums";
 
   const icons = { info: "info", success: "check-circle", attention: "alert", danger: "stop", done: "check-circle-fill" } as const;
 
   let { tone = "info", title = "", text = "", dismissible = false, ondismiss, children }: {
-    tone?: keyof typeof icons;
+    tone?: BannerTone;
     title?: string;
     text?: string;
     dismissible?: boolean;

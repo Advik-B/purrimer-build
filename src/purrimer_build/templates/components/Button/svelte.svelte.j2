@@ -4,11 +4,12 @@
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
   import Icon from "./Icon.svelte";
+  import type { ButtonSize, ButtonVariant } from "../enums";
 
   type Props = HTMLButtonAttributes & {
     label?: string;
-    variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
-    size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+    variant?: ButtonVariant;
+    size?: ButtonSize;
     leadingIcon?: string;
     trailingIcon?: string;
     block?: boolean;

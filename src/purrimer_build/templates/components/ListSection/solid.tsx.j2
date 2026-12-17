@@ -2,8 +2,9 @@
 // {{ c.summary }}
 import { Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { ListSectionVariant } from "../enums";
 
-export type ListSectionProps = { header?: string; variant?: "inset" | "plain"; children?: JSX.Element };
+export type ListSectionProps = { header?: string; variant?: ListSectionVariant; children?: JSX.Element };
 
 export function ListSection(props: ListSectionProps): JSX.Element {
   return (

@@ -4,11 +4,12 @@ import { Show, createEffect, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ActionList, type ActionListItem } from "./ActionList";
 import { Icon } from "./Icon";
+import type { ActionMenuVariant } from "../enums";
 
 export type ActionMenuProps = {
   label: string;
   icon?: string;
-  variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
+  variant?: ActionMenuVariant;
   items?: ActionListItem[];
   closeOnSelect?: boolean;
   open?: boolean;

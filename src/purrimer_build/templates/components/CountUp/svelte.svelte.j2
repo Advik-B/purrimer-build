@@ -3,6 +3,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { countUp, effectiveKind, formatNumber, inView, numberPieces, rollCells, type MotionKind } from "../motion";
+  import type { CountUpMode, CountUpTrigger } from "../enums";
 
   let {
     to,
@@ -26,9 +27,9 @@
     suffix?: string;
     locale?: string;
     format?: (value: number) => string;
-    mode?: "count" | "roll";
+    mode?: CountUpMode;
     duration?: number;
-    trigger?: "mount" | "inView";
+    trigger?: CountUpTrigger;
     play?: boolean;
     kind?: MotionKind;
     class?: string;

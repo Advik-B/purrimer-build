@@ -2,10 +2,11 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { ToolTipPlacement } from "../enums";
 
   let { text, placement = "top", delay = {{ c.spec.props.delay.default }}, whatsThis = false, disabled = false, open = $bindable(false), children }: {
     text: string;
-    placement?: {{ c.spec.props.placement["values"] | map("tojson") | join(" | ") }};
+    placement?: ToolTipPlacement;
     delay?: number;
     whatsThis?: boolean;
     disabled?: boolean;

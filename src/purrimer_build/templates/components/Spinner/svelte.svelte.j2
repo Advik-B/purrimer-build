@@ -1,12 +1,13 @@
 <!-- {{ note }} -->
 <!-- {{ c.summary }} -->
 <script lang="ts">
+  import type { MotionKind, SpinnerSize } from "../enums";
   const SIZES = {{ c.spec.sizes | tojson }};
 
   let { size = "medium", label = "{{ c.spec.props.label.default }}", kind, class: className = "" }: {
-    size?: keyof typeof SIZES | number;
+    size?: SpinnerSize | number;
     label?: string;
-    kind?: {{ c.spec.props.kind["values"] | map("tojson") | join(" | ") }};
+    kind?: MotionKind;
     class?: string;
   } = $props();
   const px = $derived(typeof size === "number" ? size : SIZES[size]);

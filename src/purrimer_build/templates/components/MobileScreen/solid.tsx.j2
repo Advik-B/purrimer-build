@@ -4,9 +4,10 @@ import { Show, onCleanup, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 import { wireMobileScreen } from "../motion";
+import type { MobileScreenSurface } from "../enums";
 
 export type MobileScreenProps = {
-  surface?: "default" | "inset";
+  surface?: MobileScreenSurface;
   // Turns on pull to refresh. Resolve the promise when the refresh ends.
   onRefresh?: () => Promise<unknown> | void;
   appBar?: JSX.Element;

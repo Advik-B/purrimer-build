@@ -3,6 +3,7 @@
 import { For, Show, createEffect, createSignal, onCleanup, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { countUp, effectiveKind, formatNumber, inView, numberPieces, rollCells, type MotionKind } from "../motion";
+import type { CountUpMode, CountUpTrigger } from "../enums";
 
 export type CountUpProps = {
   to: number;
@@ -13,9 +14,9 @@ export type CountUpProps = {
   locale?: string;
   format?: (value: number) => string;
   // count: the number ticks. roll: each digit rolls like an odometer.
-  mode?: "count" | "roll";
+  mode?: CountUpMode;
   duration?: number;
-  trigger?: "mount" | "inView";
+  trigger?: CountUpTrigger;
   play?: boolean;
   kind?: MotionKind;
   class?: string;

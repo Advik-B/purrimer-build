@@ -1,10 +1,11 @@
 <!-- {{ note }} -->
 <!-- {{ c.summary }} -->
 <script lang="ts">
+  import type { LoadingDotsVariant, MotionKind } from "../enums";
   let { variant = "steps", label = "", kind, class: className = "" }: {
-    variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
+    variant?: LoadingDotsVariant;
     label?: string;
-    kind?: {{ c.spec.props.kind["values"] | map("tojson") | join(" | ") }};
+    kind?: MotionKind;
     class?: string;
   } = $props();
 </script>

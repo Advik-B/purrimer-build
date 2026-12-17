@@ -3,13 +3,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Checkbox from "./Checkbox.svelte";
+  import type { GroupBoxAlignment } from "../enums";
 
   let { title, checkable = false, checked = $bindable(true), flat = false, alignment = "left", disabled = false, ontoggle, children }: {
     title: string;
     checkable?: boolean;
     checked?: boolean;
     flat?: boolean;
-    alignment?: {{ c.spec.props.alignment["values"] | map("tojson") | join(" | ") }};
+    alignment?: GroupBoxAlignment;
     disabled?: boolean;
     ontoggle?: (checked: boolean) => void;
     children?: Snippet;

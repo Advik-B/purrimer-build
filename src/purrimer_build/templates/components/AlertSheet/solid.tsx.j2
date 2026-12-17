@@ -5,7 +5,7 @@ import type { JSX } from "@solidjs/web";
 import { BottomSheet } from "./BottomSheet";
 import { Button } from "./Button";
 
-type Tone = "accent" | "info" | "success" | "attention" | "danger" | "neutral";
+import type { SheetTone as Tone } from "../enums";
 export type AlertButton = { label: string; variant?: "default" | "primary" | "danger" };
 
 // The four message-box icons and the tone each one takes.

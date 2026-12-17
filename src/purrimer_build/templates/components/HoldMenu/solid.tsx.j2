@@ -4,14 +4,15 @@ import { For, Show, createEffect, createSignal, onCleanup, onSettled } from "sol
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 import { arcAngles, buzz, holdMenuKeydown, placeHoldMenu, wireHoldMenu, type HoldMode } from "../motion";
+import type { HoldMenuAlign, HoldMenuDirection, HoldMenuLayout } from "../enums";
 
 export type HoldMenuItem = { label: string; icon: string; variant?: "default" | "danger"; disabled?: boolean; onSelect?: () => void };
 
 export type HoldMenuProps = {
   items: HoldMenuItem[];
-  layout?: "stack" | "arc";
-  direction?: "up" | "down";
-  align?: "end" | "start";
+  layout?: HoldMenuLayout;
+  direction?: HoldMenuDirection;
+  align?: HoldMenuAlign;
   tapOpens?: boolean;
   holdDelay?: number;
   radius?: number;

@@ -9,6 +9,7 @@
   import { tick } from "svelte";
   import Icon from "./Icon.svelte";
   import { arcAngles, buzz, holdMenuKeydown, placeHoldMenu, wireHoldMenu, type HoldMode } from "../motion";
+  import type { HoldMenuAlign, HoldMenuDirection, HoldMenuLayout } from "../enums";
 
   let {
     items = [],
@@ -25,9 +26,9 @@
     children,
   }: {
     items?: HoldMenuItem[];
-    layout?: "stack" | "arc";
-    direction?: "up" | "down";
-    align?: "end" | "start";
+    layout?: HoldMenuLayout;
+    direction?: HoldMenuDirection;
+    align?: HoldMenuAlign;
     tapOpens?: boolean;
     holdDelay?: number;
     radius?: number;

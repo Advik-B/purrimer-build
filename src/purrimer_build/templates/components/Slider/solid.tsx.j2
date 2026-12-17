@@ -2,6 +2,7 @@
 // {{ c.summary }}
 import { For, Show, createEffect, createMemo, createSignal, createUniqueId, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { SliderOrientation, SliderTickPosition } from "../enums";
 import {
   inTouchScope,
   sliderDetents,
@@ -23,8 +24,8 @@ export type SliderProps = {
   max?: number;
   step?: number;
   pageStep?: number;
-  orientation?: "horizontal" | "vertical";
-  tickPosition?: {{ c.spec.props.tickPosition["values"] | map("tojson") | join(" | ") }};
+  orientation?: SliderOrientation;
+  tickPosition?: SliderTickPosition;
   tickInterval?: number;
   length?: number;
   showValue?: boolean;
