@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <Border Width="440" Height="168" BorderThickness="1" CornerRadius="6" ClipToBounds="True" HorizontalAlignment="Left"
+          VerticalAlignment="Top" BorderBrush="{DynamicResource PmBorderColorDefault}">
+    <pm:Splitter>
+      <TextBlock pm:Splitter.Size="3" Margin="12" Text="Files" Foreground="{DynamicResource PmFgColorMuted}" />
+      <pm:Splitter pm:Splitter.Size="7" Orientation="Vertical">
+        <TextBlock pm:Splitter.Size="3" Margin="12" Text="Editor" />
+        <TextBlock pm:Splitter.Size="2" Margin="12" Text="Terminal" Foreground="{DynamicResource PmFgColorMuted}" />
+      </pm:Splitter>
+    </pm:Splitter>
+  </Border>
+</UserControl>

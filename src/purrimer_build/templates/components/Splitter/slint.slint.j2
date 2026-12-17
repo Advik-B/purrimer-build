@@ -1,0 +1,100 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+
+// QSplitter. Slint cannot lay out arbitrary children one by one, so the panes place themselves with the
+// splitter's functions: x: s.pane-start(0); width: s.pane-length(0); (y and height when vertical).
+// splits holds the boundaries as fractions of the space between handles, one fewer than the panes: [0.3] splits
+// two panes 30/70, [0.25, 0.75] three panes 25/50/25. orientation: "horizontal" or "vertical".
+export component Splitter inherits Rectangle {
+    in property <string> orientation: "{{ c.spec.props.orientation.default }}";
+    in-out property <[float]> splits: [0.5];
+    in property <length> min-size: {{ c.spec.props.minSize.default }}px;
+    in property <length> handle-width: {{ c.spec.props.handleWidth.default }}px;
+    in property <string> handle-label: "{{ c.spec.props.handleLabel.default }}";
+    callback moved([float]);
+
+    property <bool> horizontal: orientation != "vertical";
+    property <length> extent: horizontal ? self.width : self.height;
+    property <length> available: max(1px, extent - splits.length * handle-width);
+
+    // Where pane i starts and how long it is, along the splitter.
+    public pure function pane-start(i: int) -> length {
+        return i == 0 ? 0px : root.splits[i - 1] * root.available + i * root.handle-width;
+    }
+    public pure function pane-length(i: int) -> length {
+        return (i >= root.splits.length ? 1 : root.splits[i]) * root.available - (i == 0 ? 0 : root.splits[i - 1]) * root.available;
+    }
+    function place(i: int, wanted: float) {
+        let least = root.min-size / root.available;
+        let low = (i == 0 ? 0 : root.splits[i - 1]) + least;
+        let high = (i + 1 >= root.splits.length ? 1 : root.splits[i + 1]) - least;
+        if (low <= high) {
+            root.splits[i] = clamp(wanted, low, high);
+            root.moved(root.splits);
+        }
+    }
+
+    clip: true;
+
+    @children
+
+    for split[i] in root.splits: handle := Rectangle {
+        property <length> at: root.pane-start(i + 1) - root.handle-width;
+        x: root.horizontal ? self.at : 0px;
+        y: root.horizontal ? 0px : self.at;
+        width: root.horizontal ? root.handle-width : root.width;
+        height: root.horizontal ? root.height : root.handle-width;
+        accessible-role: slider;
+        accessible-label: root.handle-label;
+        accessible-value: round(split * 100);
+
+        Rectangle {
+            x: root.horizontal ? (parent.width - self.width) / 2 : 0px;
+            y: root.horizontal ? 0px : (parent.height - self.height) / 2;
+            width: root.horizontal ? {{ "borderWidth-thin" | tok }} : parent.width;
+            height: root.horizontal ? parent.height : {{ "borderWidth-thin" | tok }};
+            background: {{ "borderColor-default" | tok }};
+        }
+        Rectangle {
+            width: root.horizontal ? 4px : 24px;
+            height: root.horizontal ? 24px : 4px;
+            border-radius: 2px;
+            opacity: drag.has-hover || drag.pressed || keys.has-focus ? 1 : 0;
+            background: drag.pressed ? {{ "bgColor-accent-emphasis" | tok }} : {{ "control-borderColor-rest" | tok }};
+            animate opacity, background { duration: {{ "duration-fast" | tok }}; }
+        }
+        Rectangle {
+            visible: keys.has-focus;
+            border-width: 2px;
+            border-color: {{ "focus-outlineColor" | tok }};
+        }
+        drag := TouchArea {
+            mouse-cursor: root.horizontal ? col-resize : row-resize;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    keys.focus();
+                }
+            }
+            moved => {
+                if (self.pressed) {
+                    // The handle follows the pointer, so measure from where it is now, not from where it was pressed.
+                    root.place(i, (handle.at + (root.horizontal ? self.mouse-x - self.pressed-x : self.mouse-y - self.pressed-y) - i * root.handle-width) / root.available);
+                }
+            }
+        }
+        keys := FocusScope {
+            key-pressed(event) => {
+                let by = event.modifiers.shift ? 0.1 : 0.02;
+                if (event.text == (root.horizontal ? Key.LeftArrow : Key.UpArrow)) {
+                    root.place(i, split - by);
+                } else if (event.text == (root.horizontal ? Key.RightArrow : Key.DownArrow)) {
+                    root.place(i, split + by);
+                } else {
+                    return reject;
+                }
+                accept
+            }
+        }
+    }
+}

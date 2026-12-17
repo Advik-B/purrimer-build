@@ -1,0 +1,26 @@
+import { Splitter, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits Rectangle {
+    width: 440px;
+    height: 168px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: Purrimer.border-color-default;
+    clip: true;
+    outer := Splitter {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        splits: [0.3];
+        Text { x: outer.pane-start(0) + 12px; y: 12px; text: "Files"; color: Purrimer.fg-color-muted; font-size: 14px; }
+        inner := Splitter {
+            x: outer.pane-start(1);
+            width: outer.pane-length(1);
+            orientation: "vertical";
+            splits: [0.6];
+            Text { x: 12px; y: inner.pane-start(0) + 12px; text: "Editor"; color: Purrimer.fg-color-default; font-size: 14px; }
+            Text { x: 12px; y: inner.pane-start(1) + 12px; text: "Terminal"; color: Purrimer.fg-color-muted; font-size: 14px; }
+        }
+    }
+}

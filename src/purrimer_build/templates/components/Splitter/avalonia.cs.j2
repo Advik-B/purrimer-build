@@ -1,0 +1,118 @@
+// {{ note }}
+// {{ c.summary }}
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+
+namespace {{ ns }};
+
+// QSplitter: put the panes in as children; it adds a GridSplitter handle between each pair. Weight each pane with
+// pm:Splitter.Size (any weights; equal by default). MinSize keeps every pane at least that many px.
+public class Splitter : Grid
+{
+    public static readonly StyledProperty<Orientation> OrientationProperty =
+        AvaloniaProperty.Register<Splitter, Orientation>(nameof(Orientation), Orientation.{{ c.spec.props.orientation.default | capitalize }});
+
+    public static readonly StyledProperty<double> MinSizeProperty =
+        AvaloniaProperty.Register<Splitter, double>(nameof(MinSize), {{ c.spec.props.minSize.default }});
+
+    public static readonly StyledProperty<double> HandleWidthProperty =
+        AvaloniaProperty.Register<Splitter, double>(nameof(HandleWidth), {{ c.spec.props.handleWidth.default }});
+
+    public static readonly StyledProperty<string> HandleLabelProperty =
+        AvaloniaProperty.Register<Splitter, string>(nameof(HandleLabel), "{{ c.spec.props.handleLabel.default }}");
+
+    public static readonly AttachedProperty<double> SizeProperty =
+        AvaloniaProperty.RegisterAttached<Splitter, Control, double>("Size", 1);
+
+    public Orientation Orientation
+    {
+        get => GetValue(OrientationProperty);
+        set => SetValue(OrientationProperty, value);
+    }
+
+    public double MinSize
+    {
+        get => GetValue(MinSizeProperty);
+        set => SetValue(MinSizeProperty, value);
+    }
+
+    public double HandleWidth
+    {
+        get => GetValue(HandleWidthProperty);
+        set => SetValue(HandleWidthProperty, value);
+    }
+
+    public string HandleLabel
+    {
+        get => GetValue(HandleLabelProperty);
+        set => SetValue(HandleLabelProperty, value);
+    }
+
+    public static double GetSize(Control pane) => pane.GetValue(SizeProperty);
+
+    public static void SetSize(Control pane, double value) => pane.SetValue(SizeProperty, value);
+
+    // Built once attached, so the handle theme resolves from the app's resources.
+    protected override void OnAttachedToLogicalTree(global::Avalonia.LogicalTree.LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        Build();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (((global::Avalonia.LogicalTree.ILogical)this).IsAttachedToLogicalTree && (change.Property == OrientationProperty || change.Property == MinSizeProperty
+            || change.Property == HandleWidthProperty))
+            Build();
+    }
+
+    private void Build()
+    {
+        var panes = Children.Where(c => c is not GridSplitter).ToList();
+        Children.Clear();
+        ColumnDefinitions.Clear();
+        RowDefinitions.Clear();
+        var horizontal = Orientation == Orientation.Horizontal;
+        for (var i = 0; i < panes.Count; i++)
+        {
+            if (i > 0)
+            {
+                var handle = new GridSplitter
+                {
+                    Theme = this.TryFindResource("PmSplitterHandle", out var theme) ? theme as global::Avalonia.Styling.ControlTheme : null,
+                    ResizeDirection = horizontal ? GridResizeDirection.Columns : GridResizeDirection.Rows,
+                };
+                global::Avalonia.Automation.AutomationProperties.SetName(handle, HandleLabel);
+                if (horizontal)
+                {
+                    ColumnDefinitions.Add(new ColumnDefinition(HandleWidth, GridUnitType.Pixel));
+                    handle.Classes.Add("horizontal");
+                    SetColumn(handle, 2 * i - 1);
+                }
+                else
+                {
+                    RowDefinitions.Add(new RowDefinition(HandleWidth, GridUnitType.Pixel));
+                    SetRow(handle, 2 * i - 1);
+                }
+                Children.Add(handle);
+            }
+            var weight = new GridLength(GetSize(panes[i]), GridUnitType.Star);
+            if (horizontal)
+            {
+                ColumnDefinitions.Add(new ColumnDefinition(weight) { MinWidth = MinSize });
+                SetColumn(panes[i], 2 * i);
+                SetRow(panes[i], 0);
+            }
+            else
+            {
+                RowDefinitions.Add(new RowDefinition(weight) { MinHeight = MinSize });
+                SetRow(panes[i], 2 * i);
+                SetColumn(panes[i], 0);
+            }
+            Children.Add(panes[i]);
+        }
+    }
+}

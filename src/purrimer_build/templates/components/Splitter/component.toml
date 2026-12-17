@@ -1,0 +1,30 @@
+name = "Splitter"
+group = "Containers"
+order = 45
+summary = "Resizable panes with draggable handles that show a grip on hover and turn accent while dragging."
+
+[props.orientation]
+type = "enum"
+default = "horizontal"
+doc = "Horizontal puts panes side by side; vertical stacks them."
+values = ["horizontal", "vertical"]
+
+[props.sizes]
+type = "list"
+default = []
+doc = "Pane sizes as weights; empty splits evenly. Reported back as fractions that sum to 1."
+
+[props.minSize]
+type = "int"
+default = 48
+doc = "Smallest a pane may get, in px, so none can vanish."
+
+[props.handleWidth]
+type = "int"
+default = 8
+doc = "Hit area of each handle in px; the visible line stays a hairline."
+
+[props.handleLabel]
+type = "string"
+default = "Resize"
+doc = "Accessible name of the handles."
