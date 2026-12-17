@@ -476,7 +476,7 @@ public class HoldMenuLayer : Control
             if (this.TryFindResource(global::{{ ns }}.Icon.ResourceKey(item.IconName, 24), out var found) && found is Geometry geometry)
                 using (context.PushTransform(Matrix.CreateTranslation(c.X - 12, c.Y - 12)))
                     context.DrawGeometry(Brush(ink), null, geometry);
-            if (active && IsFocused && !IsHeld)
+            if (active && Classes.Contains(":focus-visible") && !IsHeld)
                 context.DrawRectangle(null, new Pen(Brush("PmFocusOutlineColor"), {{ px("borderWidth-thick") | num }}), new RoundedRect(icon.Inflate(4), radius + 4));
         }
     }

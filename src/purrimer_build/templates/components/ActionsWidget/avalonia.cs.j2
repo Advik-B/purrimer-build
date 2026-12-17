@@ -191,7 +191,7 @@ public class WidgetTile : Control
                 maxWidth: rect.Width - 8);
             Widget.DrawLine(context, label, rect.Center.X - label.WidthIncludingTrailingWhitespace / 2, top + 28, 16);
         }
-        if (IsFocused)
+        if (Classes.Contains(":focus-visible"))
             context.DrawRectangle(null, new Pen(_owner.Brush("PmFocusOutlineColor"), 2), new RoundedRect(rect.Deflate(1), radius));
     }
 }
