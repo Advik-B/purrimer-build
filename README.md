@@ -13,8 +13,258 @@ templates.
 | `avalonia` | `avalonia/` | `Advik.Purrimer.Avalonia.csproj` around `Purrimer/`: Avalonia 12 resources, theme variants, icon geometries, control themes and control classes |
 | `slint` | `slint/` | Slint globals (`Purrimer`, `PurrimerMotion`, `PurrimerIcons`) and one `.slint` file per component |
 
-Every target covers the same 73 components, from mobile pieces such as AppBar and BottomSheet to desktop
-widgets such as GroupBox, SpinBox and ToolButton; the gallery below lists them all. The themes are Blanc (default), Noir, Latte and Mocha.
+Every target covers every component in the [gallery](#components) below (`purrimer components` lists them per
+target). The themes are Blanc (default), Noir, Latte and Mocha.
+
+## Install
+
+Every release publishes one package per target. Pick the one for your toolkit:
+
+| Toolkit | Package | Install |
+| --- | --- | --- |
+| Avalonia 12 (C#) | [Advik.Purrimer.Avalonia](https://www.nuget.org/packages/Advik.Purrimer.Avalonia) on NuGet | `dotnet add package Advik.Purrimer.Avalonia` |
+| Slint (Rust) | [advik](https://crates.io/crates/advik) on crates.io, feature `purrimer-slint` | `cargo add advik --build --features purrimer-slint` |
+| Qt Widgets (PySide6) | [advik-ui](https://pypi.org/project/advik-ui/) on PyPI, extra `purrimer-qt` | `pip install "advik-ui[purrimer-qt]"` |
+| Qt Quick (QML) | `advik-purrimer-qtquick-<version>.zip` on [GitHub Releases](https://github.com/Advik-B/purrimer-build/releases/latest) | Download and unzip |
+| Svelte 5 | [@advikwastaken/purrimer-svelte](https://www.npmjs.com/package/@advikwastaken/purrimer-svelte) on npm | `npm install @advikwastaken/purrimer-svelte` |
+| Solid 2 | [@advikwastaken/purrimer-solid](https://www.npmjs.com/package/@advikwastaken/purrimer-solid) on npm | `npm install @advikwastaken/purrimer-solid` |
+| Plain CSS | [@advikwastaken/purrimer-css](https://www.npmjs.com/package/@advikwastaken/purrimer-css) on npm | `npm install @advikwastaken/purrimer-css` |
+
+Slint for C++, JavaScript or Python has no registry package: use `advik-purrimer-slint-<version>.zip` from the same
+release. Every package is also attached to the release as a file.
+
+## Usage
+
+Each example below shows a Chip and a primary Button that switches the theme. The props of every component, with an
+example per toolkit, are on its page in [docs/components](docs/components/README.md).
+
+### C# (Avalonia)
+
+Add `Avalonia.Themes.Fluent` too, then merge the three Purrimer dictionaries in `App.axaml`:
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Demo.App">
+  <Application.Styles>
+    <FluentTheme />
+  </Application.Styles>
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Advik.Purrimer.Avalonia/Purrimer/Purrimer.axaml" />
+        <ResourceInclude Source="avares://Advik.Purrimer.Avalonia/Purrimer/Icons.axaml" />
+        <ResourceInclude Source="avares://Advik.Purrimer.Avalonia/Purrimer/Controls.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>
+```
+
+Built-in controls such as `Button` pick up the Purrimer look; the rest are `pm:` controls:
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pm="using:Advik.Purrimer.Avalonia"
+        x:Class="Demo.MainWindow">
+  <StackPanel Margin="24" Spacing="12">
+    <pm:Chip Text="Shipped" Tone="success" />
+    <Button Classes="primary" Content="Switch to Noir" pm:ButtonAssist.LeadingIcon="check" Click="OnSwitch" />
+  </StackPanel>
+</Window>
+```
+
+```csharp
+using Advik.Purrimer.Avalonia;
+
+private void OnSwitch(object? sender, RoutedEventArgs e) =>
+    Application.Current!.RequestedThemeVariant = PurrimerThemes.Noir; // Blanc, Noir, Latte or Mocha
+```
+
+### Rust (Slint)
+
+The crate ships the `.slint` files; `slint-build` compiles them with your UI. In `Cargo.toml`:
+
+```toml
+[dependencies]
+slint = "1.18"
+
+[build-dependencies]
+slint-build = "1.18"
+advik = { version = "0.1", features = ["purrimer-slint"] }
+```
+
+`build.rs` registers the files as the `@purrimer` library:
+
+```rust
+fn main() {
+    let config = slint_build::CompilerConfiguration::new()
+        .with_library_paths(std::collections::HashMap::from([advik::purrimer_slint::library()]));
+    slint_build::compile_with_config("ui/app.slint", config).unwrap();
+}
+```
+
+`ui/app.slint`:
+
+```slint
+import { Button, Chip, Purrimer, PurrimerTheme } from "@purrimer/purrimer-components.slint";
+
+export { Purrimer, PurrimerTheme } // so Rust can set the theme
+
+export component App inherits Window {
+    default-font-family: Purrimer.text-body-medium.font-family;
+    background: Purrimer.bg-color-default;
+    VerticalLayout {
+        padding: 24px;
+        spacing: 12px;
+        Chip { text: "Shipped"; tone: "success"; }
+        Button {
+            text: "Switch to Noir";
+            variant: "primary";
+            clicked => { Purrimer.theme = PurrimerTheme.noir; }
+        }
+    }
+}
+```
+
+`src/main.rs`:
+
+```rust
+slint::include_modules!();
+
+fn main() -> Result<(), slint::PlatformError> {
+    let app = App::new()?;
+    app.global::<Purrimer>().set_theme(PurrimerTheme::Mocha); // Blanc, Noir, Latte or Mocha
+    app.run()
+}
+```
+
+### Python (Qt Widgets)
+
+The package imports as `purrimer_qt`. `apply()` loads the fonts and the stylesheet for a theme:
+
+```python
+import sys
+
+from PySide6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
+
+from purrimer_qt import apply
+from purrimer_qt.components import Button, Chip, TextField
+
+app = QApplication(sys.argv)
+apply(app, "noir")  # blanc, noir, light (Latte) or dark (Mocha)
+
+window = QMainWindow()  # the stylesheet paints QMainWindow and QDialog backgrounds
+body = QWidget()
+layout = QVBoxLayout(body)
+layout.addWidget(TextField("Name", placeholder="Ada Lovelace"))
+layout.addWidget(Chip("Shipped", "success"))
+save = Button("Save", "primary", leading_icon="check")
+save.clicked.connect(lambda: apply(app, "blanc"))
+layout.addWidget(save)
+window.setCentralWidget(body)
+window.show()
+
+sys.exit(app.exec())
+```
+
+### QML (Qt Quick)
+
+Unzip the release file; `qtquick/Purrimer/` is the module. It needs Qt 6.9 or later.
+
+```qml
+import QtQuick
+import Purrimer
+
+Window {
+    width: 320; height: 160
+    visible: true
+    color: Purrimer.bgColorDefault
+    Component.onCompleted: Purrimer.theme = "noir"  // blanc, noir, light (Latte) or dark (Mocha)
+
+    Column {
+        anchors.centerIn: parent
+        spacing: 12
+        Chip { text: "Shipped"; tone: "success" }
+        Button {
+            text: "Back to Blanc"; variant: "primary"; leadingIcon: "check"
+            onClicked: Purrimer.theme = "blanc"
+        }
+    }
+}
+```
+
+Add the unzipped `qtquick/` folder to the import path. From Python:
+
+```python
+engine = QQmlApplicationEngine()
+engine.addImportPath("path/to/qtquick")
+engine.load("main.qml")
+```
+
+From C++ call `engine.addImportPath(...)` the same way, or set `QML_IMPORT_PATH`.
+
+### Svelte
+
+Import the two stylesheets once, at the app root:
+
+```svelte
+<script lang="ts">
+  import "@advikwastaken/purrimer-svelte/purrimer.css";
+  import "@advikwastaken/purrimer-svelte/purrimer-components.css";
+  import { Button, Chip, applyTheme, theme } from "@advikwastaken/purrimer-svelte";
+</script>
+
+<Chip text="Shipped" tone="success" />
+<Button
+  variant="primary"
+  leadingIcon="check"
+  label={theme.current === "noir" ? "Back to Blanc" : "Switch to Noir"}
+  onclick={() => applyTheme(theme.current === "noir" ? "blanc" : "noir")}
+/>
+```
+
+`applyTheme()` sets `data-theme` on `<html>` and remembers the choice; call `restoreTheme()` once on start-up to
+bring it back.
+
+### Solid
+
+The package ships JSX, so build with `@solidjs/vite-plugin` (or another Solid-aware bundler):
+
+```tsx
+import "@advikwastaken/purrimer-solid/purrimer.css";
+import "@advikwastaken/purrimer-solid/purrimer-components.css";
+import { Button, Chip, applyTheme, currentTheme } from "@advikwastaken/purrimer-solid";
+
+export default function App() {
+  const toggle = () => applyTheme(currentTheme() === "noir" ? "blanc" : "noir");
+  return (
+    <>
+      <Chip text="Shipped" tone="success" />
+      <Button variant="primary" leadingIcon="check" label="Toggle theme" onClick={toggle} />
+    </>
+  );
+}
+```
+
+### Plain CSS
+
+With a bundler such as Vite:
+
+```css
+@import "@advikwastaken/purrimer-css/purrimer.css";            /* tokens, themes and fonts */
+@import "@advikwastaken/purrimer-css/purrimer-components.css"; /* pm-* classes */
+```
+
+```html
+<!-- Set data-theme="noir", "light" (Latte) or "dark" (Mocha) on <html>; without it you get Blanc. -->
+<span class="pm-chip pm-chip--success">Shipped</span>
+<button class="pm-button pm-button--primary">Save</button>
+```
+
+Or import `purrimer-classless.css` on its own to style plain HTML with no classes; see
+[Using the build output](#using-the-build-output) for which elements it covers.
 
 ## Components
 
@@ -137,9 +387,9 @@ every target, screenshotted in Blanc and Noir. The gallery shows the CSS target 
 
 <!-- gallery:end -->
 
-## Install
+## Install the generator
 
-The project uses [uv](https://docs.astral.sh/uv/).
+You only need this to change Purrimer or build the packages yourself. The project uses [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync
@@ -172,7 +422,9 @@ system. To take in a new export, run `uv run scripts/sync_tokens.py DIR` on a fo
 (and optionally `exports/fonts/woff2/`): it copies what changed into `tokens/` and bumps the patch version. When
 that lands on master, the Release workflow tags the version and attaches a zip per target to a GitHub Release.
 
-## Using the output
+## Using the build output
+
+This is for the folders that `purrimer build` writes. The packages above wrap the same files.
 
 **CSS.** Copy `fonts/woff2/` next to `css/` and set `data-theme` on `<html>` to `noir`, `light` (Latte) or `dark`
 (Mocha); without it you get Blanc. Then pick one of the two flavours:
