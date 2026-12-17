@@ -1,0 +1,219 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// QLCDNumber: accent segments in an inset well. Mode dec, hex, oct or bin; SegmentStyle filled, outline or flat.
+public class LCDNumber : Control
+{
+    private static readonly Dictionary<char, Point[]> Segments = new()
+    {
+{% for k, v in c.spec.segments.items() %}
+        ['{{ k }}'] = [{% for p in v.split() %}new({{ p }}){% if not loop.last %}, {% endif %}{% endfor %}],
+{% endfor %}
+    };
+
+    private static readonly Dictionary<char, string> Glyphs = new()
+    {
+{% for k, v in c.spec.glyphs.items() %}
+        ['{{ k }}'] = "{{ v }}",
+{% endfor %}
+    };
+
+    public static readonly StyledProperty<object?> ValueProperty =
+        AvaloniaProperty.Register<LCDNumber, object?>(nameof(Value), "0");
+
+    public static readonly StyledProperty<int> DigitCountProperty =
+        AvaloniaProperty.Register<LCDNumber, int>(nameof(DigitCount), 5);
+
+    public static readonly StyledProperty<string> ModeProperty =
+        AvaloniaProperty.Register<LCDNumber, string>(nameof(Mode), "dec");
+
+    public static readonly StyledProperty<string> SegmentStyleProperty =
+        AvaloniaProperty.Register<LCDNumber, string>(nameof(SegmentStyle), "filled");
+
+    public static readonly StyledProperty<bool> SmallDecimalPointProperty =
+        AvaloniaProperty.Register<LCDNumber, bool>(nameof(SmallDecimalPoint), true);
+
+    public static readonly StyledProperty<IBrush?> BackgroundProperty =
+        AvaloniaProperty.Register<LCDNumber, IBrush?>(nameof(Background));
+
+    public static readonly StyledProperty<IBrush?> BorderBrushProperty =
+        AvaloniaProperty.Register<LCDNumber, IBrush?>(nameof(BorderBrush));
+
+    public static readonly StyledProperty<IBrush?> OnBrushProperty =
+        AvaloniaProperty.Register<LCDNumber, IBrush?>(nameof(OnBrush));
+
+    public static readonly StyledProperty<IBrush?> OffBrushProperty =
+        AvaloniaProperty.Register<LCDNumber, IBrush?>(nameof(OffBrush));
+
+    public static readonly StyledProperty<CornerRadius> CornerRadiusProperty =
+        AvaloniaProperty.Register<LCDNumber, CornerRadius>(nameof(CornerRadius));
+
+    public event EventHandler? Overflow;
+
+    static LCDNumber()
+    {
+        AffectsRender<LCDNumber>(ValueProperty, SegmentStyleProperty, SmallDecimalPointProperty, BackgroundProperty,
+            BorderBrushProperty, OnBrushProperty, OffBrushProperty, CornerRadiusProperty);
+        AffectsMeasure<LCDNumber>(ValueProperty, DigitCountProperty, ModeProperty, HeightProperty);
+    }
+
+    // A number, or a string of digits, A to F, a few letters, '-', '.' and ':'.
+    public object? Value
+    {
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
+    }
+
+    public int DigitCount
+    {
+        get => GetValue(DigitCountProperty);
+        set => SetValue(DigitCountProperty, value);
+    }
+
+    public string Mode
+    {
+        get => GetValue(ModeProperty);
+        set => SetValue(ModeProperty, value);
+    }
+
+    public string SegmentStyle
+    {
+        get => GetValue(SegmentStyleProperty);
+        set => SetValue(SegmentStyleProperty, value);
+    }
+
+    public bool SmallDecimalPoint
+    {
+        get => GetValue(SmallDecimalPointProperty);
+        set => SetValue(SmallDecimalPointProperty, value);
+    }
+
+    public IBrush? Background
+    {
+        get => GetValue(BackgroundProperty);
+        set => SetValue(BackgroundProperty, value);
+    }
+
+    public IBrush? BorderBrush
+    {
+        get => GetValue(BorderBrushProperty);
+        set => SetValue(BorderBrushProperty, value);
+    }
+
+    public IBrush? OnBrush
+    {
+        get => GetValue(OnBrushProperty);
+        set => SetValue(OnBrushProperty, value);
+    }
+
+    public IBrush? OffBrush
+    {
+        get => GetValue(OffBrushProperty);
+        set => SetValue(OffBrushProperty, value);
+    }
+
+    public CornerRadius CornerRadius
+    {
+        get => GetValue(CornerRadiusProperty);
+        set => SetValue(CornerRadiusProperty, value);
+    }
+
+    private sealed record Cell(char Ch, bool Colon, bool Dot);
+
+    private (List<Cell> Cells, bool Overflowed) Layout()
+    {
+        string text;
+        var mode = Mode;
+        if (Value is IConvertible number && Value is not string && mode is "hex" or "oct" or "bin")
+        {
+            var n = (long)Math.Round(number.ToDouble(CultureInfo.InvariantCulture));
+            text = Convert.ToString(n, mode == "hex" ? 16 : mode == "oct" ? 8 : 2);
+        }
+        else
+        {
+            text = Convert.ToString(Value, CultureInfo.InvariantCulture) ?? "";
+        }
+        text = text.ToUpperInvariant();
+        var cells = new List<Cell>();
+        foreach (var ch in text)
+        {
+            if (ch == '.' && cells.Count > 0)
+                cells[^1] = cells[^1] with { Dot = true };
+            else if (ch == ':')
+                cells.Add(new Cell(' ', true, false));
+            else
+                cells.Add(new Cell(ch, false, false));
+        }
+        var overflowed = cells.Count(c => !c.Colon) > DigitCount;
+        if (overflowed)
+            cells = Enumerable.Range(0, DigitCount).Select(_ => new Cell('-', false, false)).ToList();
+        while (cells.Count(c => !c.Colon) < DigitCount)
+            cells.Insert(0, new Cell(' ', false, false));
+        return (cells, overflowed);
+    }
+
+    private static double Units(List<Cell> cells) => cells.Sum(c => c.Colon ? 20 : 68) + 4;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty && Layout().Overflowed)
+            Overflow?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var height = double.IsNaN(Height) ? 40 : Height;
+        return new Size(Math.Round(Units(Layout().Cells) / 100 * (height - 16)) + 24, height);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var bounds = new Rect(Bounds.Size);
+        context.DrawRectangle(Background, new Pen(BorderBrush, 1), bounds.Deflate(0.5), CornerRadius.TopLeft, CornerRadius.TopLeft);
+        var cells = Layout().Cells;
+        var scale = (bounds.Height - 16) / 100;
+        var x0 = bounds.Width - 12 - Units(cells) * scale + 4 * scale;
+        var x = 0.0;
+        var style = SegmentStyle;
+        foreach (var cell in cells)
+        {
+            var matrix = Matrix.CreateTranslation(10 + x, 0) * new Matrix(1, 0, -0.105, 1, 0, 0)
+                * Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(x0, 8);
+            using (context.PushTransform(matrix))
+            {
+                if (cell.Colon)
+                {
+                    context.DrawEllipse(OnBrush, null, new Point(10, 32), 5, 5);
+                    context.DrawEllipse(OnBrush, null, new Point(10, 68), 5, 5);
+                    x += 20;
+                    continue;
+                }
+                var lit = Glyphs.TryGetValue(cell.Ch, out var g) ? g : "g";
+                foreach (var (name, points) in Segments)
+                {
+                    var on = lit.Contains(name);
+                    if (!on && style == "flat")
+                        continue;
+                    var geometry = new PolylineGeometry(points, true);
+                    if (on && style == "outline")
+                        context.DrawGeometry(null, new Pen(OnBrush, 2), geometry);
+                    else
+                        context.DrawGeometry(on ? OnBrush : OffBrush, null, geometry);
+                }
+                if (cell.Dot || (SmallDecimalPoint && style != "flat"))
+                    context.DrawEllipse(cell.Dot ? OnBrush : OffBrush, null, new Point(60, 92), 5, 5);
+            }
+            x += 68;
+        }
+    }
+}

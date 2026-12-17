@@ -1,0 +1,121 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QPainter, QPainterPath, QPen, QPolygonF, QTransform
+from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from ..theme import theme
+
+SEGMENTS = {
+{% for k, v in c.spec.segments.items() %}
+    "{{ k }}": [{% for p in v.split() %}({{ p }}), {% endfor %}],
+{% endfor %}
+}
+GLYPHS = {{ c.spec.glyphs | tojson }}
+_BASES = {"hex": 16, "oct": 8, "bin": 2}
+
+
+def _cells(value: float | str, digits: int, mode: str) -> tuple[list[dict], str, bool]:
+    if isinstance(value, (int, float)) and mode in _BASES:
+        text = format(round(value), {"hex": "x", "oct": "o", "bin": "b"}[mode])
+    else:
+        text = str(value)
+    text = text.upper()
+    cells: list[dict] = []
+    for ch in text:
+        if ch == "." and cells:
+            cells[-1]["dot"] = True
+        elif ch == ":":
+            cells.append({"colon": True})
+        else:
+            cells.append({"ch": ch})
+    overflow = sum(1 for cell in cells if "colon" not in cell) > digits
+    if overflow:
+        cells = [{"ch": "-"} for _ in range(digits)]
+    while sum(1 for cell in cells if "colon" not in cell) < digits:
+        cells.insert(0, {"ch": " "})
+    return cells, text, overflow
+
+
+class LCDNumber(QWidget):
+    """QLCDNumber in Purrimer's look: accent segments in an inset well.
+
+    mode: dec, hex, oct or bin. segment_style: filled, outline or flat."""
+
+    overflow = Signal()
+
+    def __init__(self, value: float | str = 0, digit_count: int = 5, mode: str = "dec", segment_style: str = "filled",
+                 height: int = 40, small_decimal_point: bool = True, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._digits = digit_count
+        self._mode = mode
+        self._style = segment_style
+        self._height = height
+        self._small_point = small_decimal_point
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.display(value)
+        theme.changed.connect(self.update)
+
+    def display(self, value: float | str) -> None:
+        self._cells, text, overflowed = _cells(value, self._digits, self._mode)
+        self.setAccessibleName(text)
+        if overflowed:
+            self.overflow.emit()
+        self.updateGeometry()
+        self.update()
+
+    def _units(self) -> int:
+        return sum(20 if "colon" in cell else 68 for cell in self._cells) + 4
+
+    def sizeHint(self) -> QSize:
+        inner = self._height - 16
+        return QSize(round(self._units() / 100 * inner) + 24, self._height)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        radius = {{ px("borderRadius-medium") | num }}
+        painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1))
+        painter.setBrush(theme.color({{ "bgColor-inset" | tok }}))
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+        inner = self._height - 16
+        scale = inner / 100
+        on = theme.color({{ "fgColor-accent" | tok }})
+        off = theme.color({{ "borderColor-muted" | tok }})
+        x0 = self.width() - 12 - self._units() * scale
+        x = 0.0
+        for cell in self._cells:
+            transform = QTransform()
+            transform.translate(x0 + 4 * scale, 8)
+            transform.scale(scale, scale)
+            transform.shear(-0.105, 0)
+            transform.translate(10 + x, 0)
+            painter.setTransform(transform)
+            if "colon" in cell:
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(on)
+                painter.drawEllipse(QPointF(10, 32), 5, 5)
+                painter.drawEllipse(QPointF(10, 68), 5, 5)
+                x += 20
+                continue
+            lit = GLYPHS.get(cell["ch"], "g")
+            for name, points in SEGMENTS.items():
+                path = QPainterPath()
+                path.addPolygon(QPolygonF([QPointF(px, py) for px, py in points]))
+                path.closeSubpath()
+                if name in lit:
+                    if self._style == "outline":
+                        painter.strokePath(path, QPen(on, 2))
+                    else:
+                        painter.fillPath(path, on)
+                elif self._style != "flat":
+                    painter.fillPath(path, off)
+            if cell.get("dot") or (self._small_point and self._style != "flat"):
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(on if cell.get("dot") else off)
+                painter.drawEllipse(QPointF(60, 92), 5, 5)
+            x += 68

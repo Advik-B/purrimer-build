@@ -1,0 +1,113 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QLCDNumber: accent segments in an inset well. mode: dec, hex, oct or bin; segmentStyle: filled, outline or flat.
+Rectangle {
+    id: root
+    property var value: 0
+    property string label
+    property int digitCount: 5
+    property string mode: "dec"
+    property string segmentStyle: "filled"
+    property bool smallDecimalPoint: true
+    readonly property var shown: cells(value, digitCount, mode)
+    readonly property real units: shown.cells.reduce((w, cell) => w + (cell.colon ? 20 : 68), 0) + 4
+    readonly property color onColor: {{ "fgColor-accent" | tok }}
+    readonly property color offColor: {{ "borderColor-muted" | tok }}
+    signal overflow()
+
+    readonly property var segments: ({
+{% for k, v in c.spec.segments.items() %}
+        "{{ k }}": [{% for p in v.split() %}[{{ p }}]{% if not loop.last %}, {% endif %}{% endfor %}]{% if not loop.last %},{% endif %}
+
+{% endfor %}
+    })
+    readonly property var glyphs: ({{ c.spec.glyphs | tojson }})
+
+    function cells(value: var, digits: int, mode: string): var {
+        const base = mode === "hex" ? 16 : mode === "oct" ? 8 : mode === "bin" ? 2 : 0;
+        const text = (typeof value === "number" && base ? Math.round(value).toString(base) : String(value)).toUpperCase();
+        let out = [];
+        for (const ch of text) {
+            if (ch === "." && out.length) out[out.length - 1].dot = true;
+            else if (ch === ":") out.push({ colon: true });
+            else out.push({ ch: ch });
+        }
+        const count = () => out.filter(cell => !cell.colon).length;
+        const over = count() > digits;
+        if (over) {
+            out = [];
+            for (let i = 0; i < digits; i++) out.push({ ch: "-" });
+        }
+        while (count() < digits) out.unshift({ ch: " " });
+        return { cells: out, text: text, overflow: over };
+    }
+
+    implicitHeight: 40
+    implicitWidth: Math.round(units / 100 * (implicitHeight - 16)) + 24
+    radius: {{ "borderRadius-medium" | tok }}
+    color: {{ "bgColor-inset" | tok }}
+    border.width: {{ "borderWidth-thin" | tok }}
+    border.color: {{ "borderColor-default" | tok }}
+    onShownChanged: {
+        if (shown.overflow) overflow();
+        canvas.requestPaint();
+    }
+    onOnColorChanged: canvas.requestPaint()
+    onOffColorChanged: canvas.requestPaint()
+    onSegmentStyleChanged: canvas.requestPaint()
+
+    Canvas {
+        id: canvas
+        anchors.fill: parent
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            const s = (root.height - 16) / 100;
+            ctx.translate(root.width - 12 - root.units * s + 4 * s, 8);
+            ctx.scale(s, s);
+            ctx.transform(1, 0, -0.105, 1, 0, 0);
+            ctx.translate(10, 0);
+            const dot = (x, y, color) => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, 2 * Math.PI);
+                ctx.fill();
+            };
+            for (const cell of root.shown.cells) {
+                if (cell.colon) {
+                    dot(10, 32, root.onColor);
+                    dot(10, 68, root.onColor);
+                    ctx.translate(20, 0);
+                    continue;
+                }
+                const lit = root.glyphs[cell.ch] !== undefined ? root.glyphs[cell.ch] : "g";
+                for (const name in root.segments) {
+                    const on = lit.indexOf(name) >= 0;
+                    if (!on && root.segmentStyle === "flat") continue;
+                    const pts = root.segments[name];
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0][0], pts[0][1]);
+                    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+                    ctx.closePath();
+                    if (on && root.segmentStyle === "outline") {
+                        ctx.strokeStyle = root.onColor;
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = on ? root.onColor : root.offColor;
+                        ctx.fill();
+                    }
+                }
+                if (cell.dot || (root.smallDecimalPoint && root.segmentStyle !== "flat"))
+                    dot(60, 92, cell.dot ? root.onColor : root.offColor);
+                ctx.translate(68, 0);
+            }
+        }
+    }
+
+    Accessible.role: Accessible.StaticText
+    Accessible.name: label ? label + ": " + shown.text : shown.text
+}

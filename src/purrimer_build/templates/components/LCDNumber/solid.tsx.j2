@@ -1,0 +1,95 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, createEffect } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
+export type LCDNumberProps = {
+  value: number | string;
+  label?: string;
+  digitCount?: number;
+  mode?: {{ c.spec.props.mode["values"] | map("tojson") | join(" | ") }};
+  segmentStyle?: {{ c.spec.props.segmentStyle["values"] | map("tojson") | join(" | ") }};
+  smallDecimalPoint?: boolean;
+  height?: number;
+  onOverflow?: () => void;
+};
+
+const SEGMENTS: Record<string, string> = {{ c.spec.segments | tojson }};
+const GLYPHS: Record<string, string> = {{ c.spec.glyphs | tojson }};
+type Cell = { ch?: string; dot?: boolean; colon?: boolean };
+
+function cells(value: number | string, digits: number, mode: string): { cells: Cell[]; text: string; overflow: boolean } {
+  const base = { hex: 16, oct: 8, bin: 2 }[mode];
+  const text = (typeof value === "number" && base ? Math.round(value).toString(base) : String(value)).toUpperCase();
+  let out: Cell[] = [];
+  for (const ch of text) {
+    if (ch === "." && out.length) out[out.length - 1].dot = true;
+    else if (ch === ":") out.push({ colon: true });
+    else out.push({ ch });
+  }
+  const count = () => out.filter((cell) => !cell.colon).length;
+  const overflow = count() > digits;
+  if (overflow) out = Array.from({ length: digits }, () => ({ ch: "-" }));
+  while (count() < digits) out.unshift({ ch: " " });
+  return { cells: out, text, overflow };
+}
+
+function layout(list: Cell[]): { cell: Cell; x: number }[] {
+  let x = 0;
+  return list.map((cell) => {
+    const at = x;
+    x += cell.colon ? 20 : 68;
+    return { cell, x: at };
+  });
+}
+
+export function LCDNumber(props: LCDNumberProps): JSX.Element {
+  const shown = () => cells(props.value, props.digitCount ?? 5, props.mode ?? "dec");
+  const placed = () => layout(shown().cells);
+  const width = () => placed().reduce((w, p) => p.x + (p.cell.colon ? 20 : 68), 0);
+  const height = () => props.height ?? 40;
+  const style = () => props.segmentStyle ?? "filled";
+  createEffect(
+    () => shown().overflow,
+    (overflow) => {
+      if (overflow) props.onOverflow?.();
+    }
+  );
+  return (
+    <div class="pm-lcd" role="img" aria-label={props.label ? `${props.label}: ${shown().text}` : shown().text} style={ { height: `${height()}px` } }>
+      <svg viewBox={`-4 0 ${width() + 4} 100`} height={height() - 16} width={((width() + 4) / 100) * (height() - 16)} aria-hidden="true">
+        <g transform="skewX(-6) translate(10 0)">
+          <For each={placed()}>
+            {(p) => (
+              <g transform={`translate(${p.x} 0)`}>
+                <Show
+                  when={!p.cell.colon}
+                  fallback={
+                    <>
+                      <circle cx="10" cy="32" r="5" class="pm-lcd__on" />
+                      <circle cx="10" cy="68" r="5" class="pm-lcd__on" />
+                    </>
+                  }
+                >
+                  <For each={Object.keys(SEGMENTS)}>
+                    {(s) => {
+                      const on = () => (GLYPHS[p.cell.ch ?? ""] ?? "g").includes(s);
+                      return (
+                        <Show when={on() || style() !== "flat"}>
+                          <polygon points={SEGMENTS[s]} class={on() ? (style() === "outline" ? "pm-lcd__outline" : "pm-lcd__on") : "pm-lcd__off"} />
+                        </Show>
+                      );
+                    }}
+                  </For>
+                  <Show when={p.cell.dot || ((props.smallDecimalPoint ?? true) && style() !== "flat")}>
+                    <circle cx="60" cy="92" r="5" class={p.cell.dot ? "pm-lcd__on" : "pm-lcd__off"} />
+                  </Show>
+                </Show>
+              </g>
+            )}
+          </For>
+        </g>
+      </svg>
+    </div>
+  );
+}
