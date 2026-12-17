@@ -169,7 +169,9 @@ uv run purrimer build --only Button,Card --targets qtquick
 | `--avalonia-assembly` | `Purrimer.Avalonia` | Assembly name in `avares://` URIs |
 
 `purrimer components` prints which targets each component supports. The source of truth for tokens is the design
-system; copy its `tokens.json` and fonts into `tokens/` when they change.
+system. To take in a new export, run `uv run scripts/sync_tokens.py DIR` on a folder that holds its `tokens.json`
+(and optionally `exports/fonts/woff2/`): it copies what changed into `tokens/` and bumps the patch version. When
+that lands on master, the Release workflow tags the version and attaches a zip per target to a GitHub Release.
 
 ## Using the output
 
