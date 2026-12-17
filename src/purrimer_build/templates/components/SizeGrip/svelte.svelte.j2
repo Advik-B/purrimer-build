@@ -1,0 +1,36 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  let { label = "{{ c.spec.props.label.default }}", onresize, onresizestart }: {
+    label?: string;
+    // The offset in px since the drag (or key press) began.
+    onresize?: (dx: number, dy: number) => void;
+    onresizestart?: () => void;
+  } = $props();
+
+  let from: { x: number; y: number } | null = null;
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (a focusable separator is a widget: WAI-ARIA window splitter) -->
+<span class="pm-sizegrip" role="separator" aria-label={label} tabindex={onresize ? 0 : -1}
+  onpointerdown={(e) => {
+    if (!onresize || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    from = { x: e.clientX, y: e.clientY };
+    onresizestart?.();
+  }}
+  onpointermove={(e) => from && onresize?.(e.clientX - from.x, e.clientY - from.y)}
+  onpointerup={() => (from = null)}
+  onkeydown={(e) => {
+    const s = e.shiftKey ? 40 : 8;
+    const d = ({ ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] } as Record<string, [number, number]>)[e.key];
+    if (!d || !onresize) return;
+    e.preventDefault();
+    onresizestart?.();
+    onresize(d[0], d[1]);
+  }}>
+  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+    {% for p in c.spec.dots.points %}<circle cx="{{ p[0] }}" cy="{{ p[1] }}" r="1.1" />{% endfor %}
+  </svg>
+</span>

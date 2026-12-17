@@ -1,0 +1,31 @@
+import { SizeGrip, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits Rectangle {
+    width: 280px;
+    height: 140px;
+    panel := Rectangle {
+        property <length> from-width;
+        property <length> from-height;
+        x: 0px;
+        y: 0px;
+        width: 240px;
+        height: 96px;
+        border-radius: 6px;
+        border-width: 1px;
+        background: Purrimer.bg-color-muted;
+        border-color: Purrimer.border-color-default;
+        SizeGrip {
+            x: parent.width - self.width - 2px;
+            y: parent.height - self.height - 2px;
+            label: "Resize panel";
+            resize-started => {
+                panel.from-width = panel.width;
+                panel.from-height = panel.height;
+            }
+            resized(dx, dy) => {
+                panel.width = max(120px, panel.from-width + dx);
+                panel.height = max(64px, panel.from-height + dy);
+            }
+        }
+    }
+}

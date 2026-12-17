@@ -1,0 +1,45 @@
+// {{ note }}
+// {{ c.summary }}
+import type { JSX } from "@solidjs/web";
+
+export type SizeGripProps = {
+  label?: string;
+  // The offset in px since the drag (or key press) began.
+  onResize?: (dx: number, dy: number) => void;
+  onResizeStart?: () => void;
+};
+
+export function SizeGrip(props: SizeGripProps): JSX.Element {
+  let from: { x: number; y: number } | null = null;
+  return (
+    <span
+      class="pm-sizegrip"
+      role="separator"
+      aria-label={props.label ?? "{{ c.spec.props.label.default }}"}
+      tabindex={props.onResize ? 0 : -1}
+      onPointerDown={(e) => {
+        if (!props.onResize || e.button !== 0) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        from = { x: e.clientX, y: e.clientY };
+        props.onResizeStart?.();
+      }}
+      onPointerMove={(e) => {
+        if (from) props.onResize?.(e.clientX - from.x, e.clientY - from.y);
+      }}
+      onPointerUp={() => (from = null)}
+      onKeyDown={(e) => {
+        const s = e.shiftKey ? 40 : 8;
+        const d = ({ ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] } as Record<string, [number, number]>)[e.key];
+        if (!d || !props.onResize) return;
+        e.preventDefault();
+        props.onResizeStart?.();
+        props.onResize(d[0], d[1]);
+      }}
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        {% for p in c.spec.dots.points %}<circle cx="{{ p[0] }}" cy="{{ p[1] }}" r="1.1" />{% endfor %}
+      </svg>
+    </span>
+  );
+}

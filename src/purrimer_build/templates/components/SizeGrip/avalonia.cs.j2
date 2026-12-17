@@ -1,0 +1,40 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+
+namespace {{ ns }};
+
+// QSizeGrip: six dots in the corner. It is a Thumb, so handle DragStarted and DragDelta (the offset since the drag
+// began) to resize what the grip belongs to. Arrow keys raise the same events, 8px a press or 40px with Shift.
+public class SizeGrip : Thumb
+{
+    public SizeGrip()
+    {
+        Focusable = true;
+    }
+
+    protected override Type StyleKeyOverride => typeof(SizeGrip);
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var s = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 40 : 8;
+        (double X, double Y)? d = e.Key switch
+        {
+            Key.Left => (-s, 0),
+            Key.Right => (s, 0),
+            Key.Up => (0, -s),
+            Key.Down => (0, s),
+            _ => null,
+        };
+        if (d is not { } by)
+            return;
+        e.Handled = true;
+        RaiseEvent(new VectorEventArgs { RoutedEvent = DragStartedEvent, Vector = default });
+        RaiseEvent(new VectorEventArgs { RoutedEvent = DragDeltaEvent, Vector = new Vector(by.X, by.Y) });
+        RaiseEvent(new VectorEventArgs { RoutedEvent = DragCompletedEvent, Vector = new Vector(by.X, by.Y) });
+    }
+}

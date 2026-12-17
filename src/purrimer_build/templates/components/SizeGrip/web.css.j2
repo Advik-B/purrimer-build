@@ -1,0 +1,15 @@
+.pm-sizegrip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: {{ "fgColor-muted" | tok }};
+  border-radius: {{ "borderRadius-small" | tok }};
+  touch-action: none;
+  cursor: nwse-resize;
+}
+.pm-sizegrip svg { fill: currentColor; }
+.pm-sizegrip:hover { color: {{ "fgColor-default" | tok }}; }
+.pm-sizegrip:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: 0; }
