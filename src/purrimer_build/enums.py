@@ -100,7 +100,7 @@ def enum_globals(member, literal) -> dict:
     etype(c, prop): the enum type of a prop.
     ev(c, prop, value): one value of it, written as the target writes enum values.
     edefault(c, prop): its default.
-    enums_of(c, *extra): the enum types the component uses, plus any extra ones, for an import line.
+    enums_of(c, *extra): the enum types the component uses, plus any extra ones, sorted for an import line.
     """
 
     def ev(c: Component, prop: str, value: str) -> str:
@@ -113,7 +113,7 @@ def enum_globals(member, literal) -> dict:
         return ev(c, prop, c.prop(prop).default)
 
     def enums_of(c: Component, *extra: str) -> list[str]:
-        return used_by(c) + [e for e in extra if e not in used_by(c)]
+        return sorted({*used_by(c), *extra})
 
     return {"etype": enum_name, "ev": ev, "edefault": edefault, "enums_of": enums_of}
 
