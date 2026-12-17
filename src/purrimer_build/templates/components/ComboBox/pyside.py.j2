@@ -7,6 +7,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QComboBox, QCompleter, QLabel, QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 
 
@@ -19,7 +20,7 @@ class ComboBox(QWidget):
     editTextChanged = Signal(str)
 
     def __init__(self, label: str = "", options: list[str] | None = None, value: str = "", placeholder: str = "",
-                 filter_mode: str = "startsWith", allow_custom: bool = True, parent: QWidget | None = None) -> None:
+                 filter_mode: {{ etype(c, "filterMode") }} = {{ ev(c, "filterMode", "startsWith") }}, allow_custom: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)

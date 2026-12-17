@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Orientation="Horizontal" Spacing="8">
-    <pm:StateLabel Status="open" Text="Open" />
-    <pm:StateLabel Status="closed" Text="Closed" />
-    <pm:StateLabel Status="merged" Text="Merged" />
-    <pm:StateLabel Status="draft" Size="small" Text="Draft" />
+    <pm:StateLabel Status="Open" Text="Open" />
+    <pm:StateLabel Status="Closed" Text="Closed" />
+    <pm:StateLabel Status="Merged" Text="Merged" />
+    <pm:StateLabel Status="Draft" Size="Small" Text="Draft" />
   </StackPanel>
 </UserControl>

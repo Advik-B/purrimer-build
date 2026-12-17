@@ -10,6 +10,7 @@ from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QScrollArea, QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..motion import LONG_PRESS_MS, SLOP, Spring
 from ..theme import theme
@@ -38,7 +39,7 @@ class ReorderList(QWidget):
 
     reordered = Signal(int, int)
 
-    def __init__(self, items: list[ReorderItem], variant: str = "inset", disabled: bool = False,
+    def __init__(self, items: list[ReorderItem], variant: {{ etype(c, "variant") }} = {{ ev(c, "variant", "inset") }}, disabled: bool = False,
                  accessible_name: str = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.items = list(items)

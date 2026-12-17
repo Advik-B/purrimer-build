@@ -3,6 +3,7 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
   import HoldMenu, { type HoldMenuItem } from "./HoldMenu.svelte";
+  import type { HoldMenuLayout } from "../enums";
 
   let {
     icon = "plus",
@@ -18,7 +19,7 @@
     extended?: boolean;
     // Two to six options a press and hold opens above the FAB; a tap still runs onclick, or opens them without one.
     actions?: HoldMenuItem[];
-    actionsLayout?: "stack" | "arc";
+    actionsLayout?: HoldMenuLayout;
     onclick?: () => void;
     onaction?: (item: HoldMenuItem, index: number) => void;
   } = $props();

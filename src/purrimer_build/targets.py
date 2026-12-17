@@ -8,11 +8,21 @@ import sys
 
 from .components import Component
 from .engine import GENERATED_NOTE, Build, checked
+from .enums import cs_member, enum_globals, py_member, slint_member, ts_member
 from .model import DARK_THEMES
 from .motion import slint_source
 from .naming import camel, kebab, num, pascal, snake
 from .style import Lang
 from .stylegen import ava_style, ava_value, css_rules, css_value, py_lang, qml_lang, slint_lang, style_globals
+
+
+def _string(enum: str, member: str, value: str) -> str:
+    return json.dumps(value)
+
+
+def _qualified(enum: str, member: str, value: str) -> str:
+    return f"{enum}.{member}"
+
 
 ALL_TARGETS = ("css", "svelte", "solid", "qtwidgets", "qtquick", "avalonia", "slint")
 
@@ -52,7 +62,12 @@ def web_env(build: Build):
         return css_rules(c, tok, root, parts, axes or {}, states or {})
 
     return build.environment(
-        filters={"tok": tok}, globals_={"css_style": css_style, **style_globals(Lang(css_value(tok)))}
+        filters={"tok": tok},
+        globals_={
+            "css_style": css_style,
+            **style_globals(Lang(css_value(tok))),
+            **enum_globals(ts_member, _string),
+        },
     )
 
 
@@ -105,6 +120,7 @@ def _web_framework(build: Build, name: str, ext: str, layer: str, theme_template
     build.write(f"{base}/purrimer-components.css", components_css(build, env))
     build.render(env, "t/styles/web/tokens.ts.j2", f"{base}/tokens.ts")
     build.render(env, "t/styles/web/icons.ts.j2", f"{base}/icons.ts", icons=build.icons)
+    build.render(env, "t/styles/web/enums.ts.j2", f"{base}/enums.ts")
     build.render(env, "t/styles/web/motion.ts.j2", f"{base}/motion.ts")
     build.render(env, theme_template, f"{base}/{theme_file}")
     done = []
@@ -131,7 +147,10 @@ def build_solid(build: Build) -> None:
 def build_qtwidgets(build: Build) -> None:
     t = build.tokens
     tok = checked(t, lambda n: repr(n))
-    env = build.environment(filters={"tok": tok}, globals_=style_globals(py_lang(tok, build.px)))
+    env = build.environment(
+        filters={"tok": tok},
+        globals_={**style_globals(py_lang(tok, build.px)), **enum_globals(py_member, _qualified)},
+    )
     pkg = "qtwidgets/purrimer_qt"
     for theme in t.themes:
         c = {n: t.colors[n][theme].qss() for n in t.colors}
@@ -170,6 +189,7 @@ def build_qtwidgets(build: Build) -> None:
     build.render(env, "t/styles/qtwidgets/theme.py.j2", f"{pkg}/theme.py", fonts=build.static_fonts)
     build.render(env, "t/styles/qtwidgets/icons.py.j2", f"{pkg}/icons.py", icons=build.icons)
     build.render(env, "t/styles/qtwidgets/motion.py.j2", f"{pkg}/motion.py")
+    build.render(env, "t/styles/qtwidgets/enums.py.j2", f"{pkg}/enums.py")
     done = []
     for comp in build.components:
         if comp.has("pyside"):
@@ -239,7 +259,11 @@ def build_qtquick(build: Build) -> None:
 
     env = build.environment(
         filters={"tok": checked(t, tok)},
-        globals_={"qml_shadows": _qt_tokens(build)["shadows"], **style_globals(qml_lang(checked(t, tok)))},
+        globals_={
+            "qml_shadows": _qt_tokens(build)["shadows"],
+            **style_globals(qml_lang(checked(t, tok))),
+            **enum_globals(ts_member, _string),
+        },
     )
     mod = "qtquick/Purrimer"
     _copy_ttf(build, f"{mod}/fonts")
@@ -289,6 +313,7 @@ def build_avalonia(build: Build, namespace: str, assembly: str) -> None:
         globals_={
             "ava": ava,
             **style_globals(Lang(fmt)),
+            **enum_globals(cs_member, _qualified),
             "ns": namespace,
             "assembly": assembly,
             "ava_keys": AVALONIA_KEYS,
@@ -302,6 +327,7 @@ def build_avalonia(build: Build, namespace: str, assembly: str) -> None:
     _copy_ttf(build, f"{base}/Fonts")
     build.render(env, "t/styles/avalonia/Purrimer.axaml.j2", f"{base}/Purrimer.axaml")
     build.render(env, "t/styles/avalonia/PurrimerThemes.cs.j2", f"{base}/PurrimerThemes.cs")
+    build.render(env, "t/styles/avalonia/Enums.cs.j2", f"{base}/Enums.cs")
     build.render(env, "t/styles/avalonia/Icons.axaml.j2", f"{base}/Icons.axaml", icons=build.icons)
     done = []
     for comp in build.components:
@@ -354,11 +380,13 @@ def build_slint(build: Build) -> None:
             "slint_easing": slint_easing,
             "enum_names": {th: kebab(t.theme_labels[th]) for th in t.themes},
             **style_globals(slint_lang(checked(t, tok))),
+            **enum_globals(slint_member, _qualified),
         },
     )
     _copy_ttf(build, "slint/fonts")
     build.render(env, "t/styles/slint/purrimer.slint.j2", "slint/purrimer.slint", fonts=build.static_fonts)
     build.render(env, "t/styles/slint/icons.slint.j2", "slint/icons.slint", icons=build.icons)
+    build.render(env, "t/styles/slint/enums.slint.j2", "slint/enums.slint")
     build.write(
         "slint/motion.slint",
         f"// {GENERATED_NOTE}\n// The motion catalog: the same keyframes as the web's pm-m-* classes.\n"

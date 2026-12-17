@@ -4,6 +4,7 @@
   import type { Snippet } from "svelte";
   import Icon from "./Icon.svelte";
   import { Spring, VelocityTracker, buzz, motionKind, reducedMotion, rubberBand, springs } from "../motion";
+  import type { BottomSheetSize, SheetTone } from "../enums";
 
   let {
     open = $bindable(false),
@@ -24,8 +25,8 @@
     title?: string;
     description?: string;
     icon?: string;
-    tone?: "accent" | "info" | "success" | "attention" | "danger" | "neutral";
-    size?: "auto" | "half" | "full";
+    tone?: SheetTone;
+    size?: BottomSheetSize;
     dismissible?: boolean;
     grabber?: boolean;
     inline?: boolean;

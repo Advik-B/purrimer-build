@@ -1,4 +1,4 @@
-import { BottomSheet, Purrimer } from "purrimer-components.slint";
+import { BottomSheet, ButtonVariant, Purrimer } from "purrimer-components.slint";
 
 // The sheet draws over its parent: put it last in an element that covers the screen.
 export component Example inherits Rectangle {
@@ -13,7 +13,7 @@ export component Example inherits Rectangle {
         open: true;
         title: "Share";
         description: "Photo.jpg, 2.4 MB";
-        actions: [{ label: "Copy link", variant: "primary" }];
+        actions: [{ label: "Copy link", variant: ButtonVariant.primary }];
         action(index) => { sheet.close(); }
         Text {
             text: "Anyone with the link can view this photo.";

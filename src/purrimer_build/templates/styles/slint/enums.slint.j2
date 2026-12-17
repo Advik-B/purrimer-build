@@ -1,0 +1,13 @@
+// {{ note }}
+// One enum per enum prop: by: TextRevealBy.letter.
+{% for e in enums.values() %}
+
+{% if e.doc %}
+// {{ e.doc }}
+{% endif %}
+export enum {{ e.name }} {
+{% for member, value in e.members(slint_member) %}
+    {{ member }},
+{% endfor %}
+}
+{% endfor %}

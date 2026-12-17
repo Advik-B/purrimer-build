@@ -10,6 +10,7 @@ from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import burst_length, burst_particles, burst_state, effective_kind
 from ..theme import theme
 
@@ -69,8 +70,8 @@ class Burst(QWidget):
     playful, motes drifting up when sleepy, a ring, or rain across the window. Reduced motion shows nothing in
     sleepy and motes in playful. Fire it once per achievement."""
 
-    def __init__(self, variant: str = "", count: int = 0, spread: int = 0, origin_x: float = 0.5,
-                 origin_y: float = 0.5, on_mount: bool = False, seed: int = 0, kind: str = "",
+    def __init__(self, variant: {{ etype(c, "variant") }} = {{ ev(c, "variant", "") }}, count: int = 0, spread: int = 0, origin_x: float = 0.5,
+                 origin_y: float = 0.5, on_mount: bool = False, seed: int = 0, kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }},
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.body = QVBoxLayout(self)

@@ -7,6 +7,7 @@ from __future__ import annotations
 from PySide6.QtCore import QEvent, Qt, QTimer, Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import REST, MotionEffect, MotionPlayer, effective_kind, table_for
 
 
@@ -19,7 +20,7 @@ class Motion(QWidget):
 
     done = Signal()
 
-    def __init__(self, name: str = "{{ c.spec.props.name.default }}", trigger: str = "mount", kind: str = "",
+    def __init__(self, name: str = "{{ c.spec.props.name.default }}", trigger: {{ etype(c, "trigger") }} = {{ ev(c, "trigger", "mount") }}, kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }},
                  index: int = 0, delay: int = 0, duration: int = 0, easing: str = "", loop: bool = False,
                  paused: bool = False, play: bool = True, radius: float = 0, parent: QWidget | None = None) -> None:
         super().__init__(parent)

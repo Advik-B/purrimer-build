@@ -1,4 +1,4 @@
-import { Card, Motion, MotionScope, Purrimer } from "purrimer-components.slint";
+import { Card, Motion, MotionKind, MotionScope, Purrimer } from "purrimer-components.slint";
 
 component Note inherits Text {
     wrap: word-wrap;
@@ -9,7 +9,7 @@ export component Example inherits VerticalLayout {
     alignment: start;
     // Slint cannot pass a scope down by itself, so each Motion binds its kind to the closest scope's.
     playful := MotionScope {
-        kind: "playful";
+        kind: MotionKind.playful;
         VerticalLayout {
             spacing: 12px;
             Motion {
@@ -18,7 +18,7 @@ export component Example inherits VerticalLayout {
                 Card { title: "Pull request merged"; Note { text: "All checks passed. Enjoy the quiet."; } }
             }
             sleepy := MotionScope {
-                kind: "sleepy";
+                kind: MotionKind.sleepy;
                 Motion {
                     name: "rise";
                     index: 1;

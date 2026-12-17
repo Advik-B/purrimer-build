@@ -3,6 +3,7 @@
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { IconButton } from "icon-button.slint";
+import { IconButtonSize, IconButtonVariant } from "../enums.slint";
 
 export struct AppBarAction {
     icon: string,
@@ -33,7 +34,7 @@ export component AppBar inherits Rectangle {
             spacing: 4px;
             if root.back: VerticalLayout {
                 alignment: center;
-                IconButton { icon: PurrimerIcons.arrow-left-24; box: 24; label: "Back"; variant: "invisible"; size: "large"; clicked => { root.back-clicked(); } }
+                IconButton { icon: PurrimerIcons.arrow-left-24; box: 24; label: "Back"; variant: IconButtonVariant.invisible; size: IconButtonSize.large; clicked => { root.back-clicked(); } }
             }
             Text {
                 horizontal-stretch: 1;
@@ -47,7 +48,7 @@ export component AppBar inherits Rectangle {
             }
             for action[i] in root.actions: VerticalLayout {
                 alignment: center;
-                if i < 2: IconButton { icon: action.icon; box: 24; label: action.label; variant: "invisible"; size: "large"; clicked => { root.action-clicked(i); } }
+                if i < 2: IconButton { icon: action.icon; box: 24; label: action.label; variant: IconButtonVariant.invisible; size: IconButtonSize.large; clicked => { root.action-clicked(i); } }
             }
         }
         if root.large: HorizontalLayout {

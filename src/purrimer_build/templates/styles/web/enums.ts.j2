@@ -1,0 +1,19 @@
+// {{ note }}
+// One enum per enum prop, as a const object and a union type of the same name:
+// <TextReveal by={TextRevealBy.Letter} /> or by="letter". An empty value is left out: omit the prop instead.
+{% set runtime = ["BurstVariant", "MotionKind"] | select("in", enums) | list %}
+{% if runtime %}
+export { {{ runtime | join(", ") }} } from "./motion";
+{% endif %}
+{% for e in enums.values() if e.name not in ["BurstVariant", "MotionKind"] %}
+
+{% if e.doc %}
+// {{ e.doc }}
+{% endif %}
+export const {{ e.name }} = {
+{% for member, value in e.members(ts_member) if value != "" %}
+  {{ member }}: {{ value | tojson }},
+{% endfor %}
+} as const;
+export type {{ e.name }} = (typeof {{ e.name }})[keyof typeof {{ e.name }}];
+{% endfor %}

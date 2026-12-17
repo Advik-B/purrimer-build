@@ -3,10 +3,11 @@
 import { Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
+import type { ChipTone } from "../enums";
 
 export type ChipProps = {
   text: string;
-  tone?: {{ c.spec.props.tone["values"] | map("tojson") | join(" | ") }};
+  tone?: ChipTone;
   icon?: string;
   removable?: boolean;
   onRemove?: () => void;

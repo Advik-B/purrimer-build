@@ -8,6 +8,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMenu, QToolButton, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import icon_pixmap
 from ..theme import theme
 
@@ -30,9 +31,9 @@ class ToolButton(QToolButton):
 
     Pass `menu` (a QMenu) to get the split arrow; popup_mode picks QToolButton's menuButton, instant or delayed."""
 
-    def __init__(self, label: str = "", icon: str = "", button_style: str = "iconOnly", checkable: bool = False,
+    def __init__(self, label: str = "", icon: str = "", button_style: {{ etype(c, "buttonStyle") }} = {{ ev(c, "buttonStyle", "iconOnly") }}, checkable: bool = False,
                  checked: bool = False, auto_raise: bool = True, menu: QMenu | None = None,
-                 popup_mode: str = "menuButton", size: str = "medium", parent: QWidget | None = None) -> None:
+                 popup_mode: str = "menuButton", size: {{ etype(c, "size") }} = {{ ev(c, "size", "medium") }}, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._icon = icon
         self.setText(label)

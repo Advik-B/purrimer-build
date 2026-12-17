@@ -16,11 +16,11 @@ public class LoadingDots : Control
 {
     private static readonly double[] Bubbles = { 7, 5, 4 };
 
-    public static readonly StyledProperty<string> VariantProperty =
-        AvaloniaProperty.Register<LoadingDots, string>(nameof(Variant), "steps");
+    public static readonly StyledProperty<LoadingDotsVariant> VariantProperty =
+        AvaloniaProperty.Register<LoadingDots, LoadingDotsVariant>(nameof(Variant), LoadingDotsVariant.Steps);
 
-    public static readonly StyledProperty<string> KindProperty =
-        AvaloniaProperty.Register<LoadingDots, string>(nameof(Kind), "");
+    public static readonly StyledProperty<MotionKind> KindProperty =
+        AvaloniaProperty.Register<LoadingDots, MotionKind>(nameof(Kind), MotionKind.Auto);
 
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<LoadingDots, string?>(nameof(Label));
@@ -40,7 +40,7 @@ public class LoadingDots : Control
     }
 
     // steps or snooze
-    public string Variant
+    public LoadingDotsVariant Variant
     {
         get => GetValue(VariantProperty);
         set => SetValue(VariantProperty, value);
@@ -48,9 +48,9 @@ public class LoadingDots : Control
 
     // sleepy or playful
     // Empty follows the closest MotionScope; reduced motion keeps loops going, at sleepy speed.
-    private string LoopKind => Kind is "sleepy" or "playful" ? Kind : PurrimerMotion.Reduced(this) ? "sleepy" : PurrimerMotion.KindOf(this);
+    private string LoopKind => Kind is MotionKind.Sleepy or MotionKind.Playful ? Kind.ToValue() : PurrimerMotion.Reduced(this) ? "sleepy" : PurrimerMotion.KindOf(this);
 
-    public string Kind
+    public MotionKind Kind
     {
         get => GetValue(KindProperty);
         set => SetValue(KindProperty, value);
@@ -69,7 +69,7 @@ public class LoadingDots : Control
         set => SetValue(DotBrushProperty, value);
     }
 
-    private bool Snooze => Variant == "snooze";
+    private bool Snooze => Variant == LoadingDotsVariant.Snooze;
     private bool Playful => LoopKind == "playful";
     private double StepCycle => Playful ? {{ ms("duration-playful-loop") * 0.7 }} : {{ ms("duration-sleepy-loop") * 0.45 }};
     private double SnoozeCycle => Playful ? {{ ms("duration-playful-loop") * 0.75 }} : {{ ms("duration-sleepy-loop") * 0.75 }};

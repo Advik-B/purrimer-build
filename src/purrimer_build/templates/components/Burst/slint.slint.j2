@@ -4,6 +4,7 @@
 // fires. Rain falls across the Burst's own area (Slint cannot see the window). Particles draw past its edges.
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PmMotionCatalog } from "../motion.slint";
+import { BurstVariant, MotionKind } from "../enums.slint";
 
 {% macro f(v) %}{{ "%.4f" | format(v) }}{% endmacro %}
 {% macro particle(p) %}
@@ -23,11 +24,11 @@ struct PmParticle {
 
 global PmBurstSets {
     // kind: 0 sleepy, 1 playful (reduced motion: playful plays as sleepy, sleepy shows nothing).
-    public pure function particles(kind: int, variant: string, set: int) -> [PmParticle] {
+    public pure function particles(kind: int, variant: BurstVariant, set: int) -> [PmParticle] {
 {% for kind, kind_index in [("sleepy", 0), ("playful", 1)] %}
 {% for variant in ["confetti", "motes", "ring", "rain"] %}
 {% for seed in [1, 2] %}
-        if kind == {{ kind_index }} && variant == "{{ variant }}" && set == {{ seed - 1 }} {
+        if kind == {{ kind_index }} && variant == {{ ev(c, "variant", variant) }} && set == {{ seed - 1 }} {
             return [{% for p in burst_particles(kind, variant, none, none, seed) %}{{ particle(p) }}{{ ", " if not loop.last }}{% endfor %}];
         }
 {% endfor %}
@@ -41,26 +42,26 @@ export component Burst {
     // Change it to burst.
     in property <int> fire: 0;
     // confetti, motes, ring or rain; empty uses the kind's (confetti playful, motes sleepy).
-    in property <string> variant: "";
+    in property <BurstVariant> variant: BurstVariant.auto;
     in property <float> origin-x: 0.5;
     in property <float> origin-y: 0.5;
     in property <bool> on-mount: false;
     // sleepy or playful; empty follows PurrimerMotion.playful.
-    in property <string> kind: "";
+    in property <MotionKind> kind: MotionKind.auto;
     in property <bool> reduce: false;
 
-    property <bool> playful: root.kind == "" ? PurrimerMotion.playful : root.kind == "playful";
+    property <bool> playful: root.kind == MotionKind.auto ? PurrimerMotion.playful : root.kind == MotionKind.playful;
     property <bool> reduced: root.reduce || PurrimerMotion.reduce;
     // Reduced motion shows nothing in sleepy.
     property <bool> silent: root.reduced && !root.playful;
     property <int> kind-index: root.playful && !root.reduced ? 1 : 0;
-    property <string> shape-set: root.variant != "" ? root.variant : root.kind-index == 1 ? "confetti" : "motes";
+    property <BurstVariant> shape-set: root.variant != BurstVariant.auto ? root.variant : root.kind-index == 1 ? BurstVariant.confetti : BurstVariant.motes;
     property <int> shots;
     property <bool> active;
     property <duration> started;
     property <float> elapsed: root.active ? (animation-tick() - root.started) / 1ms : 0;
     property <[PmParticle]> particles: root.active ? PmBurstSets.particles(root.kind-index, root.shape-set, mod(root.shots, 2)) : [];
-    property <bool> rain: root.shape-set == "rain";
+    property <bool> rain: root.shape-set == BurstVariant.rain;
 
     public function throw() {
         if PurrimerMotion.pause-loops || root.silent {

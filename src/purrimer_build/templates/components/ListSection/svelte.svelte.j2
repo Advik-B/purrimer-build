@@ -2,8 +2,9 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { ListSectionVariant } from "../enums";
 
-  let { header = "", variant = "inset", children }: { header?: string; variant?: "inset" | "plain"; children?: Snippet } = $props();
+  let { header = "", variant = "inset", children }: { header?: string; variant?: ListSectionVariant; children?: Snippet } = $props();
 </script>
 
 <section class={["pm-list-section", `pm-list-section--${variant}`]}>

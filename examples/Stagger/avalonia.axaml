@@ -2,8 +2,8 @@
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <pm:Stagger MotionName="pounce" Orientation="Horizontal" Spacing="8">
     <pm:Chip Text="Design" />
-    <pm:Chip Text="Shipped" Tone="success" />
-    <pm:Chip Text="Archive" Tone="neutral" />
-    <pm:Chip Text="Docs" Tone="info" />
+    <pm:Chip Text="Shipped" Tone="Success" />
+    <pm:Chip Text="Archive" Tone="Neutral" />
+    <pm:Chip Text="Docs" Tone="Info" />
   </pm:Stagger>
 </UserControl>

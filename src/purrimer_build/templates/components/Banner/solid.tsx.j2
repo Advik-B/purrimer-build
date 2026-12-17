@@ -5,11 +5,12 @@ import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { collapseHeight, inTouchScope, settleMs, wireDismissSwipe } from "../motion";
+import type { BannerTone } from "../enums";
 
 const icons = { info: "info", success: "check-circle", attention: "alert", danger: "stop", done: "check-circle-fill" } as const;
 
 export type BannerProps = {
-  tone?: keyof typeof icons;
+  tone?: BannerTone;
   title?: string;
   text?: string;
   dismissible?: boolean;

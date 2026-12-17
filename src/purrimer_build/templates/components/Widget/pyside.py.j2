@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QGraphicsDropShadowEffect, QSizePolicy, QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..motion import Tween, motion_reduced
 from ..theme import theme
@@ -111,8 +112,8 @@ class Widget(QWidget):
 
     clicked = Signal()
 
-    def __init__(self, size: str = "small", title: str = "", icon: str = "", header_trailing: str = "",
-                 footer: str = "", tone: str = "default", fluid: bool = False, interactive: bool = False,
+    def __init__(self, size: {{ etype(c, "size") }} = {{ ev(c, "size", "small") }}, title: str = "", icon: str = "", header_trailing: str = "",
+                 footer: str = "", tone: {{ etype(c, "tone") }} = {{ ev(c, "tone", "default") }}, fluid: bool = False, interactive: bool = False,
                  accessible_name: str = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._size = size if size in SIZES else "small"

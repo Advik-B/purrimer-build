@@ -4,6 +4,7 @@
   import type { Snippet } from "svelte";
   import Icon from "./Icon.svelte";
   import { wireMobileScreen } from "../motion";
+  import type { MobileScreenSurface } from "../enums";
 
   let {
     surface = "default",
@@ -15,7 +16,7 @@
     overlays,
     children,
   }: {
-    surface?: "default" | "inset";
+    surface?: MobileScreenSurface;
     // Turns on pull to refresh. Resolve the promise when the refresh ends.
     onrefresh?: () => Promise<unknown> | void;
     appBar?: Snippet;

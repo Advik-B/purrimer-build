@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QBoxLayout, QWidget
 
 from .motion import Motion
 
+from ..enums import {{ enums_of(c) | join(", ") }}
+
 # The first 12 are staggered; the rest arrive together after them, so long lists never wait.
 MAX_STEPS = 12
 
@@ -17,7 +19,7 @@ class Stagger(QWidget):
     `body`, a vertical box (or horizontal with horizontal=True)."""
 
     def __init__(self, name: str = "{{ c.spec.props.name.default }}", step: int = 0, start: int = 0,
-                 trigger: str = "mount", kind: str = "", horizontal: bool = False, spacing: int = 0,
+                 trigger: {{ etype(c, "trigger") }} = {{ ev(c, "trigger", "mount") }}, kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }}, horizontal: bool = False, spacing: int = 0,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.name = name

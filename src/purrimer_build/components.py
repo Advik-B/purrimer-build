@@ -23,7 +23,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .naming import kebab, snake
+from .naming import kebab, pascal, snake
 from .style import Style, load_style
 
 LAYERS = {
@@ -56,6 +56,8 @@ class Prop:
     default: object = None
     doc: str = ""
     values: tuple = ()
+    # Enum props only: a shared enum type name, for props that hand their value to another component.
+    enum: str = ""
 
 
 @dataclass
@@ -67,6 +69,19 @@ class Component:
     props: list[Prop] = field(default_factory=list)
     spec: dict = field(default_factory=dict)
     style: Style = field(default_factory=lambda: Style(""))
+
+    def prop(self, name: str) -> Prop:
+        for p in self.props:
+            if p.name == name:
+                return p
+        raise KeyError(f"{self.name} has no prop {name!r}")
+
+    def enum_type(self, prop: str) -> str:
+        """The enum type of an enum prop: its `enum` name, else <Component><Prop>."""
+        p = self.prop(prop)
+        if p.type != "enum":
+            raise KeyError(f"{self.name}: prop {prop!r} is not an enum")
+        return p.enum or self.name + pascal(prop)
 
     def has(self, layer: str) -> bool:
         return (self.folder / LAYERS[layer]).exists()
@@ -109,14 +124,23 @@ def load_component(folder: Path) -> Component:
     props = []
     for name, p in spec.get("props", {}).items():
         props.append(
-            Prop(name, p.get("type", "string"), p.get("default"), p.get("doc", ""), tuple(p.get("values", ())))
+            Prop(
+                name,
+                p.get("type", "string"),
+                p.get("default"),
+                p.get("doc", ""),
+                tuple(p.get("values", ())),
+                p.get("enum", ""),
+            )
         )
     name = spec.get("name", folder.name)
     if name != folder.name:
         raise ValueError(f"{folder}: component name {name!r} must match its folder name")
     enums = {p.name: p.values for p in props if p.type == "enum"}
     style = load_style(name, spec, enums, {p.name: p.default for p in props if p.type == "enum"})
-    return Component(name, spec.get("group", "Other"), spec.get("summary", ""), folder, props, spec, style)
+    comp = Component(name, spec.get("group", "Other"), spec.get("summary", ""), folder, props, spec, style)
+    style.enum_types = {axis: comp.enum_type(axis) for axis in style.axes}
+    return comp
 
 
 def with_dependencies(chosen: list[Component], everything: list[Component]) -> list[Component]:

@@ -21,47 +21,47 @@
         </Border>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^[Shape=box]">
+    <Style Selector="^[Shape=Box]">
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="^[Shape=panel]">
+    <Style Selector="^[Shape=Panel]">
       <Setter Property="Background" Value="{{ "bgColor-muted" | tok }}" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
-    <Style Selector="^[Shape=noFrame]">
+    <Style Selector="^[Shape=NoFrame]">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="0" />
       <Setter Property="Padding" Value="0" />
     </Style>
-    <Style Selector="^[Shadow=raised]">
+    <Style Selector="^[Shadow=Raised]">
       <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
     </Style>
-    <Style Selector="^[Shadow=raised] /template/ Border#surface">
+    <Style Selector="^[Shadow=Raised] /template/ Border#surface">
       <Setter Property="BoxShadow" Value="{{ "shadow-resting-small" | tok }}" />
     </Style>
-    <Style Selector="^[Shadow=sunken]">
+    <Style Selector="^[Shadow=Sunken]">
       <Setter Property="Background" Value="{{ "bgColor-inset" | tok }}" />
     </Style>
-    <Style Selector="^[Shadow=sunken] /template/ Border#surface">
+    <Style Selector="^[Shadow=Sunken] /template/ Border#surface">
       <Setter Property="BoxShadow" Value="{{ "shadow-inset" | tok }}" />
     </Style>
-    <Style Selector="^[Shape=hLine]">
+    <Style Selector="^[Shape=HLine]">
       <Setter Property="Height" Value="{{ "borderWidth-thin" | tok }}" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
-    <Style Selector="^[Shape=vLine]">
+    <Style Selector="^[Shape=VLine]">
       <Setter Property="Width" Value="{{ "borderWidth-thin" | tok }}" />
       <Setter Property="MinHeight" Value="16" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
-    <Style Selector="^[Shape=hLine], ^[Shape=vLine]">
+    <Style Selector="^[Shape=HLine], ^[Shape=VLine]">
       <Setter Property="Background" Value="{{ "borderColor-muted" | tok }}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="0" />
       <Setter Property="Padding" Value="0" />
     </Style>
-    <Style Selector="^[Shape=hLine][Shadow=sunken], ^[Shape=vLine][Shadow=sunken]">
+    <Style Selector="^[Shape=HLine][Shadow=Sunken], ^[Shape=VLine][Shadow=Sunken]">
       <Setter Property="Background" Value="{{ "borderColor-default" | tok }}" />
     </Style>
   </ControlTheme>

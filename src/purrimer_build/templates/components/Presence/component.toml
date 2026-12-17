@@ -26,6 +26,7 @@ doc = "Also closes the height gap after the exit, so rows below slide up instead
 
 [props.kind]
 type = "enum"
+enum = "MotionKind"
 default = ""
 doc = "Forces a kind; empty follows the scope."
 values = ["", "sleepy", "playful"]

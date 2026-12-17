@@ -1,4 +1,4 @@
-import { ProgressWidget, PurrimerIcons } from "purrimer-components.slint";
+import { ProgressWidget, ProgressWidgetDisplay, PurrimerIcons, WidgetSize, WidgetTone } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 16px;
@@ -15,7 +15,7 @@ export component Example inherits VerticalLayout {
             clicked => { debug("open backup"); }
         }
         ProgressWidget {
-            tone: "accent";
+            tone: WidgetTone.accent;
             title: "Reading";
             icon: PurrimerIcons.repo-16;
             value: 182;
@@ -28,7 +28,7 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         ProgressWidget {
-            size: "medium";
+            size: WidgetSize.medium;
             title: "Release 2.4";
             icon: PurrimerIcons.package-16;
             value: 7;
@@ -42,8 +42,8 @@ export component Example inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         ProgressWidget {
-            size: "medium";
-            display: "bar";
+            size: WidgetSize.medium;
+            display: ProgressWidgetDisplay.bar;
             title: "Storage";
             icon: PurrimerIcons.database-16;
             value: 38;

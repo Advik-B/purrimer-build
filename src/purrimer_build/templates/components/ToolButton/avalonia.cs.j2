@@ -18,8 +18,8 @@ public class ToolButton : ToggleButton
     public static readonly StyledProperty<string?> IconNameProperty =
         AvaloniaProperty.Register<ToolButton, string?>(nameof(IconName));
 
-    public static readonly StyledProperty<string> ButtonStyleProperty =
-        AvaloniaProperty.Register<ToolButton, string>(nameof(ButtonStyle), "{{ c.spec.props.buttonStyle.default }}");
+    public static readonly StyledProperty<ToolButtonStyle> ButtonStyleProperty =
+        AvaloniaProperty.Register<ToolButton, ToolButtonStyle>(nameof(ButtonStyle), ToolButtonStyle.IconOnly);
 
     public static readonly StyledProperty<bool> IsCheckableProperty =
         AvaloniaProperty.Register<ToolButton, bool>(nameof(IsCheckable));
@@ -30,8 +30,8 @@ public class ToolButton : ToggleButton
     public static readonly StyledProperty<bool> HasMenuProperty =
         AvaloniaProperty.Register<ToolButton, bool>(nameof(HasMenu));
 
-    public static readonly StyledProperty<string> SizeProperty =
-        AvaloniaProperty.Register<ToolButton, string>(nameof(Size), "{{ c.spec.props.size.default }}");
+    public static readonly StyledProperty<ToolButtonSize> SizeProperty =
+        AvaloniaProperty.Register<ToolButton, ToolButtonSize>(nameof(Size), ToolButtonSize.Medium);
 
     public string? Label
     {
@@ -45,7 +45,7 @@ public class ToolButton : ToggleButton
         set => SetValue(IconNameProperty, value);
     }
 
-    public string ButtonStyle
+    public ToolButtonStyle ButtonStyle
     {
         get => GetValue(ButtonStyleProperty);
         set => SetValue(ButtonStyleProperty, value);
@@ -69,7 +69,7 @@ public class ToolButton : ToggleButton
         set => SetValue(HasMenuProperty, value);
     }
 
-    public string Size
+    public ToolButtonSize Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
@@ -99,13 +99,13 @@ public class ToolButton : ToggleButton
 
     private void UpdateClasses()
     {
-        var style = string.IsNullOrEmpty(IconName) ? "textOnly" : ButtonStyle;
-        PseudoClasses.Set(":iconOnly", style == "iconOnly");
-        PseudoClasses.Set(":textOnly", style == "textOnly");
-        PseudoClasses.Set(":under", style == "textUnderIcon");
+        var style = string.IsNullOrEmpty(IconName) ? ToolButtonStyle.TextOnly : ButtonStyle;
+        PseudoClasses.Set(":iconOnly", style == ToolButtonStyle.IconOnly);
+        PseudoClasses.Set(":textOnly", style == ToolButtonStyle.TextOnly);
+        PseudoClasses.Set(":under", style == ToolButtonStyle.TextUnderIcon);
         PseudoClasses.Set(":raised", !AutoRaise);
-        PseudoClasses.Set(":small", Size == "small");
-        PseudoClasses.Set(":large", Size == "large");
+        PseudoClasses.Set(":small", Size == ToolButtonSize.Small);
+        PseudoClasses.Set(":large", Size == ToolButtonSize.Large);
         PseudoClasses.Set(":menu", HasMenu);
     }
 }

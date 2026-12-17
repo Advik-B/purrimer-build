@@ -2,10 +2,10 @@
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <WrapPanel ItemSpacing="8" LineSpacing="8">
     <pm:Label Text="Draft" />
-    <pm:Label Text="New" Tone="accent" />
-    <pm:Label Text="Merged" Tone="success" />
-    <pm:Label Text="Pending" Tone="attention" />
-    <pm:Label Text="Failed" Tone="danger" />
-    <pm:Label Text="Closed" Tone="done" />
+    <pm:Label Text="New" Tone="Accent" />
+    <pm:Label Text="Merged" Tone="Success" />
+    <pm:Label Text="Pending" Tone="Attention" />
+    <pm:Label Text="Failed" Tone="Danger" />
+    <pm:Label Text="Closed" Tone="Done" />
   </WrapPanel>
 </UserControl>

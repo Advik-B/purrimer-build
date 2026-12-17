@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from .components import Component
+from .enums import cs_member, slint_member
 from .naming import num
 from .style import KEYWORDS, Lang, Pill, Style
 
@@ -149,7 +150,7 @@ def ava_style(
 
     props: "part.prop" -> "Property" for a property of the control itself, or ("/template/ Type#name", "Property")
         for one inside its template. Properties left out are the template's job.
-    axes: axis -> selector for one value, e.g. ".{}" for a class or "[Tone={}]" for a property.
+    axes: axis -> selector for one value, e.g. ".{}" for a class or "[Tone={}]" for an enum property.
     states: state -> pseudo-class, e.g. {"hover": ":pointerover"}.
     """
     setters: list[str] = []
@@ -159,7 +160,9 @@ def ava_style(
             continue
         sel = "^"
         if layer.axis is not None:
-            sel += axes[layer.axis].format(layer.value)
+            # A property selector ([Tone={}]) matches the C# enum member; a class (.{}) keeps the value.
+            axis = axes[layer.axis]
+            sel += axis.format(cs_member(layer.value) if axis.startswith("[") else layer.value)
         if layer.state:
             sel += states[layer.state]
         groups: dict[str, list[str]] = {}
@@ -214,7 +217,7 @@ def slint_lang(tok: TokFn) -> Lang:
             return num(v)
         return f"{num(v)}px"
 
-    return Lang(fmt)
+    return Lang(fmt, enum_literal=lambda enum, value: f"{enum}.{slint_member(value)}")
 
 
 def py_lang(tok: TokFn, px: Callable[[str], float]) -> Lang:

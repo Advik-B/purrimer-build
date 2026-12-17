@@ -1,30 +1,31 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { FrameShadow, FrameShape } from "../enums.slint";
 
 // QFrame's shapes. shape: "box", "panel", "styledPanel", "hLine", "vLine" or "noFrame"; shadow: "plain", "raised" or "sunken".
 export component Frame inherits Rectangle {
-    in property <string> shape: "styledPanel";
-    in property <string> shadow: "plain";
-    property <bool> line: shape == "hLine" || shape == "vLine";
-    property <bool> raised: shadow == "raised" && !line && shape != "noFrame";
-    property <length> pad: line || shape == "noFrame" ? 0px : {{ "stack-padding-normal" | tok }};
+    in property <FrameShape> shape: FrameShape.styled-panel;
+    in property <FrameShadow> shadow: FrameShadow.plain;
+    property <bool> line: shape == FrameShape.h-line || shape == FrameShape.v-line;
+    property <bool> raised: shadow == FrameShadow.raised && !line && shape != FrameShape.no-frame;
+    property <length> pad: line || shape == FrameShape.no-frame ? 0px : {{ "stack-padding-normal" | tok }};
 
-    background: line ? (shadow == "sunken" ? {{ "borderColor-default" | tok }} : {{ "borderColor-muted" | tok }})
-        : shape == "noFrame" ? transparent
-        : shadow == "sunken" ? {{ "bgColor-inset" | tok }}
-        : shadow == "raised" || shape == "styledPanel" ? {{ "bgColor-default" | tok }}
-        : shape == "panel" ? {{ "bgColor-muted" | tok }} : transparent;
-    border-radius: line || shape == "noFrame" ? 0px : {{ "borderRadius-large" | tok }};
-    border-width: !line && (shape == "box" || shape == "styledPanel") ? {{ "borderWidth-thin" | tok }} : 0px;
+    background: line ? (shadow == FrameShadow.sunken ? {{ "borderColor-default" | tok }} : {{ "borderColor-muted" | tok }})
+        : shape == FrameShape.no-frame ? transparent
+        : shadow == FrameShadow.sunken ? {{ "bgColor-inset" | tok }}
+        : shadow == FrameShadow.raised || shape == FrameShape.styled-panel ? {{ "bgColor-default" | tok }}
+        : shape == FrameShape.panel ? {{ "bgColor-muted" | tok }} : transparent;
+    border-radius: line || shape == FrameShape.no-frame ? 0px : {{ "borderRadius-large" | tok }};
+    border-width: !line && (shape == FrameShape.box || shape == FrameShape.styled-panel) ? {{ "borderWidth-thin" | tok }} : 0px;
     border-color: {{ "borderColor-default" | tok }};
     drop-shadow-offset-y: raised ? {{ "shadow-resting-small" | tok }}.offset-y : 0px;
     drop-shadow-blur: raised ? {{ "shadow-resting-small" | tok }}.blur : 0px;
     drop-shadow-color: raised ? {{ "shadow-resting-small" | tok }}.color : transparent;
-    max-height: shape == "hLine" ? {{ "borderWidth-thin" | tok }} : 100000px;
-    min-height: shape == "hLine" ? {{ "borderWidth-thin" | tok }} : shape == "vLine" ? 16px : 0px;
-    max-width: shape == "vLine" ? {{ "borderWidth-thin" | tok }} : 100000px;
-    min-width: shape == "vLine" ? {{ "borderWidth-thin" | tok }} : 0px;
+    max-height: shape == FrameShape.h-line ? {{ "borderWidth-thin" | tok }} : 100000px;
+    min-height: shape == FrameShape.h-line ? {{ "borderWidth-thin" | tok }} : shape == FrameShape.v-line ? 16px : 0px;
+    max-width: shape == FrameShape.v-line ? {{ "borderWidth-thin" | tok }} : 100000px;
+    min-width: shape == FrameShape.v-line ? {{ "borderWidth-thin" | tok }} : 0px;
 
     VerticalLayout {
         padding: root.pad;

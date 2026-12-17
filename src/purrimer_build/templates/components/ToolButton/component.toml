@@ -15,6 +15,7 @@ doc = "Octicon."
 
 [props.buttonStyle]
 type = "enum"
+enum = "ToolButtonStyle"
 default = "iconOnly"
 doc = "What shows: the icon, the text, or both side by side or stacked."
 values = ["iconOnly", "textOnly", "textBesideIcon", "textUnderIcon"]

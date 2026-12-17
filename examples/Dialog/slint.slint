@@ -1,4 +1,4 @@
-import { Button, Dialog, Purrimer } from "purrimer-components.slint";
+import { Button, ButtonVariant, Dialog, Purrimer } from "purrimer-components.slint";
 
 // The dialog draws over its parent: put it last in an element that covers the window.
 export component Example inherits Rectangle {
@@ -21,7 +21,7 @@ export component Example inherits Rectangle {
             spacing: 8px;
             alignment: end;
             Button { text: "Cancel"; clicked => { dialog.open = false; } }
-            Button { text: "Delete"; variant: "danger"; clicked => { dialog.open = false; } }
+            Button { text: "Delete"; variant: ButtonVariant.danger; clicked => { dialog.open = false; } }
         }
     }
 }

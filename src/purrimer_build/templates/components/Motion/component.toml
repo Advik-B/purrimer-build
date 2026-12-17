@@ -11,8 +11,8 @@ doc = "Any catalog animation: an entrance (rise, pounce...), an exit, attention,
 [props.trigger]
 type = "enum"
 default = "mount"
-doc = "mount plays once when shown; inView waits until scrolled into view; hover plays while hovered or focused; manual plays while play is true."
-values = ["mount", "inView", "hover", "manual"]
+doc = "mount plays once when shown; inView waits until scrolled into view; hover plays while hovered or focused; manual plays while play is true; presence plays the entrance when shown and the exit before hiding (Presence and Swap use it)."
+values = ["mount", "inView", "hover", "manual", "presence"]
 
 [props.play]
 type = "bool"
@@ -56,6 +56,7 @@ doc = "Hold the first frame until false."
 
 [props.kind]
 type = "enum"
+enum = "MotionKind"
 default = ""
 doc = "Forces a kind on this element only; empty follows the scope. Prefer a MotionScope around the moment."
 values = ["", "sleepy", "playful"]

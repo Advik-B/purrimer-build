@@ -3,6 +3,7 @@
 import { createEffect, createSignal, onCleanup } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
 import { wireStagger, type AttentionMotion, type ChoreographyMotion, type EnterMotion, type MotionKind } from "../motion";
+import type { StaggerTrigger } from "../enums";
 
 export type StaggerProps = {
   name?: EnterMotion | AttentionMotion | ChoreographyMotion;
@@ -10,7 +11,7 @@ export type StaggerProps = {
   as?: string;
   step?: number;
   start?: number;
-  trigger?: "mount" | "inView";
+  trigger?: StaggerTrigger;
   // Change any value to play again.
   replay?: unknown;
   kind?: MotionKind;

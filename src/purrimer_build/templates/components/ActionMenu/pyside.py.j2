@@ -8,6 +8,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QPropertyAnimation, QRectF, 
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QApplication, QGraphicsDropShadowEffect, QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..theme import theme
 from .action_list import ActionDivider, ActionGroup, ActionItem, ActionList
@@ -100,7 +101,7 @@ class ActionMenu(QWidget):
     triggered = Signal(int)
 
     def __init__(self, label: str, items: list[ActionItem | ActionGroup | ActionDivider], icon: str | None = None,
-                 variant: str = "default", close_on_select: bool = True, open: bool = False,
+                 variant: {{ etype(c, "variant") }} = {{ ev(c, "variant", "default") }}, close_on_select: bool = True, open: bool = False,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._label = label

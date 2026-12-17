@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QProgressBar, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import Tween, controls_for, effective_kind
 
 
@@ -15,7 +16,7 @@ class ProgressBar(QProgressBar):
     Once it is on screen, a new value eases in on the kind's curve, in the kind of the closest MotionScope (or
     `kind`). value() and valueChanged give the new value at once."""
 
-    def __init__(self, value: int = 0, tone: str = "accent", indeterminate: bool = False, kind: str = "",
+    def __init__(self, value: int = 0, tone: {{ etype(c, "tone") }} = {{ ev(c, "tone", "accent") }}, indeterminate: bool = False, kind: str = "",
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.kind = kind

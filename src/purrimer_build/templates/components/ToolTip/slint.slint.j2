@@ -1,13 +1,14 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { ToolTipPlacement } from "../enums.slint";
 
 // Wraps one trigger, its child. Hover shows the tip after `delay`; call show() and hide() for keyboard focus, or set
 // open-on-start. With whats-this, the bubble is an explanation, opened by show() from the trigger's click.
 export component ToolTip {
     in property <string> text;
     // top, bottom, left or right
-    in property <string> placement: "top";
+    in property <ToolTipPlacement> placement: ToolTipPlacement.top;
     in property <duration> delay: {{ c.spec.props.delay.default }}ms;
     in property <bool> whats-this;
     in property <bool> enabled: true;
@@ -59,8 +60,8 @@ export component ToolTip {
     bubble := PopupWindow {
         width: root.bubble-width;
         height: label.preferred-height + 2 * root.pad-y;
-        x: root.placement == "left" ? -self.width - root.gap : root.placement == "right" ? root.width + root.gap : (root.width - self.width) / 2;
-        y: root.placement == "top" ? -self.height - root.gap : root.placement == "bottom" ? root.height + root.gap : (root.height - self.height) / 2;
+        x: root.placement == ToolTipPlacement.left ? -self.width - root.gap : root.placement == ToolTipPlacement.right ? root.width + root.gap : (root.width - self.width) / 2;
+        y: root.placement == ToolTipPlacement.top ? -self.height - root.gap : root.placement == ToolTipPlacement.bottom ? root.height + root.gap : (root.height - self.height) / 2;
         close-policy: close-on-click-outside;
 
         Rectangle {

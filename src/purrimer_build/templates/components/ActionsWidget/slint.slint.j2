@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { Widget } from "widget.slint";
+import { WidgetSize, WidgetTone } from "../enums.slint";
 
 // One tile: a 24px icon as path commands, such as PurrimerIcons.plus-24, and a one- or two-word label, verb first.
 export struct WidgetAction {
@@ -17,9 +18,9 @@ export struct WidgetAction {
 export component ActionsWidget inherits Widget {
     in property <[WidgetAction]> actions;
     callback triggered(int);
-    property <int> slots: root.size == "large" ? {{ c.spec.slots.large }} : root.size == "small" ? {{ c.spec.slots.small }} : {{ c.spec.slots.medium }};
+    property <int> slots: root.size == WidgetSize.large ? {{ c.spec.slots.large }} : root.size == WidgetSize.small ? {{ c.spec.slots.small }} : {{ c.spec.slots.medium }};
     property <int> count: min(root.actions.length, root.slots);
-    property <int> columns: root.size == "small" ? 2 : 4;
+    property <int> columns: root.size == WidgetSize.small ? 2 : 4;
     property <int> rows: max(1, Math.ceil(root.count / root.columns));
     property <length> tile-width: (root.body-width - (root.columns - 1) * 8px) / root.columns;
     property <length> tile-height: max({{ "touch-target-min" | tok }}, (root.body-height - (root.rows - 1) * 8px) / root.rows);
@@ -34,7 +35,7 @@ export component ActionsWidget inherits Widget {
         height: root.tile-height;
         border-radius: {{ "borderRadius-medium" | tok }};
         background: tile.pressed ? {{ "control-transparent-bgColor-selected" | tok }}
-            : root.tone == "tinted" ? {{ "bgColor-default" | tok }}
+            : root.tone == WidgetTone.tinted ? {{ "bgColor-default" | tok }}
             : tile.has-hover ? {{ "button-default-bgColor-hover" | tok }} : {{ "bgColor-muted" | tok }};
         accessible-role: button;
         accessible-label: action.label;
@@ -58,7 +59,7 @@ export component ActionsWidget inherits Widget {
                     color: {{ "fgColor-accent" | tok }};
                 }
             }
-            if root.size != "small": Text {
+            if root.size != WidgetSize.small: Text {
                 height: 16px;
                 text: action.label;
                 horizontal-alignment: center;

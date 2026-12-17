@@ -22,6 +22,7 @@ doc = "The one short sentence shown when there are no items."
 
 [props.size]
 type = "enum"
+enum = "WidgetSize"
 default = "medium"
 doc = "As on Widget, but medium by default."
 values = ["small", "medium", "large"]

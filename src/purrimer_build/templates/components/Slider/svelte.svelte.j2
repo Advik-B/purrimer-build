@@ -1,6 +1,7 @@
 <!-- {{ note }} -->
 <!-- {{ c.summary }} -->
 <script lang="ts">
+  import type { SliderOrientation, SliderTickPosition } from "../enums";
   import {
     inTouchScope,
     sliderDetents,
@@ -42,8 +43,8 @@
     max?: number;
     step?: number;
     pageStep?: number;
-    orientation?: "horizontal" | "vertical";
-    tickPosition?: {{ c.spec.props.tickPosition["values"] | map("tojson") | join(" | ") }};
+    orientation?: SliderOrientation;
+    tickPosition?: SliderTickPosition;
     tickInterval?: number;
     length?: number;
     showValue?: boolean;

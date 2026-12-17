@@ -1,4 +1,5 @@
 from purrimer_qt.components import Button, Dialog
+from purrimer_qt.enums import ButtonVariant
 from PySide6.QtWidgets import QLabel, QWidget
 
 
@@ -10,7 +11,7 @@ def example() -> QWidget:
     dialog.body.addWidget(body)
     cancel = Button("Cancel")
     cancel.clicked.connect(dialog.reject)
-    delete = Button("Delete", "danger")
+    delete = Button("Delete", ButtonVariant.DANGER)
     delete.clicked.connect(dialog.accept)
     dialog.footer.addWidget(cancel)
     dialog.footer.addWidget(delete)

@@ -2,6 +2,6 @@
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
     <pm:TextReveal Text="All caught up today." />
-    <pm:TextReveal Text="Branch ready" EffectName="tangle" FontSize="{StaticResource PmTextTitleMediumFontSize}" />
+    <pm:TextReveal Text="Branch ready" EffectName="Tangle" FontSize="{StaticResource PmTextTitleMediumFontSize}" />
   </StackPanel>
 </UserControl>

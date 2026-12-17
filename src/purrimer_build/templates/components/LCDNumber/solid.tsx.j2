@@ -2,13 +2,14 @@
 // {{ c.summary }}
 import { For, Show, createEffect } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { LCDNumberMode, LCDNumberSegmentStyle } from "../enums";
 
 export type LCDNumberProps = {
   value: number | string;
   label?: string;
   digitCount?: number;
-  mode?: {{ c.spec.props.mode["values"] | map("tojson") | join(" | ") }};
-  segmentStyle?: {{ c.spec.props.segmentStyle["values"] | map("tojson") | join(" | ") }};
+  mode?: LCDNumberMode;
+  segmentStyle?: LCDNumberSegmentStyle;
   smallDecimalPoint?: boolean;
   height?: number;
   onOverflow?: () => void;

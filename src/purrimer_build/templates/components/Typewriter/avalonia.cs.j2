@@ -12,7 +12,7 @@ using Avalonia.Threading;
 namespace {{ ns }};
 
 // Types Text one character at a time with a mauve caret: 62ms a character sleepy (pausing after punctuation),
-// 28ms playful with a little jitter. Caret is "true" (hidden when done), "always" or "false". Screen readers hear
+// 28ms playful with a little jitter. Caret is TypewriterCaret.True (hidden when done), "always" or "false". Screen readers hear
 // the whole text at once. Bump Replay to type again; Done fires at the end.
 public class Typewriter : Control
 {
@@ -21,9 +21,9 @@ public class Typewriter : Control
     public static readonly StyledProperty<string> TextProperty = AvaloniaProperty.Register<Typewriter, string>(nameof(Text), "");
     public static readonly StyledProperty<double> SpeedProperty = AvaloniaProperty.Register<Typewriter, double>(nameof(Speed));
     public static readonly StyledProperty<double> DelayProperty = AvaloniaProperty.Register<Typewriter, double>(nameof(Delay));
-    public static readonly StyledProperty<string> CaretProperty = AvaloniaProperty.Register<Typewriter, string>(nameof(Caret), "true");
-    public static readonly StyledProperty<string> TriggerProperty = AvaloniaProperty.Register<Typewriter, string>(nameof(Trigger), "mount");
-    public static readonly StyledProperty<string> KindProperty = AvaloniaProperty.Register<Typewriter, string>(nameof(Kind), "");
+    public static readonly StyledProperty<TypewriterCaret> CaretProperty = AvaloniaProperty.Register<Typewriter, TypewriterCaret>(nameof(Caret), TypewriterCaret.True);
+    public static readonly StyledProperty<TypewriterTrigger> TriggerProperty = AvaloniaProperty.Register<Typewriter, TypewriterTrigger>(nameof(Trigger), TypewriterTrigger.Mount);
+    public static readonly StyledProperty<MotionKind> KindProperty = AvaloniaProperty.Register<Typewriter, MotionKind>(nameof(Kind), MotionKind.Auto);
     public static readonly StyledProperty<int> ReplayProperty = AvaloniaProperty.Register<Typewriter, int>(nameof(Replay));
     public static readonly StyledProperty<FontFamily> FontFamilyProperty =
         global::Avalonia.Controls.Documents.TextElement.FontFamilyProperty.AddOwner<Typewriter>();
@@ -65,11 +65,11 @@ public class Typewriter : Control
     public double Speed { get => GetValue(SpeedProperty); set => SetValue(SpeedProperty, value); }
     public double Delay { get => GetValue(DelayProperty); set => SetValue(DelayProperty, value); }
     // "true" hides the caret when done, "always" keeps it blinking, "false" never shows it.
-    public string Caret { get => GetValue(CaretProperty); set => SetValue(CaretProperty, value); }
+    public TypewriterCaret Caret { get => GetValue(CaretProperty); set => SetValue(CaretProperty, value); }
     // mount or inView (inView plays on attach here).
-    public string Trigger { get => GetValue(TriggerProperty); set => SetValue(TriggerProperty, value); }
+    public TypewriterTrigger Trigger { get => GetValue(TriggerProperty); set => SetValue(TriggerProperty, value); }
     // Empty follows the scope.
-    public string Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
+    public MotionKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
     public int Replay { get => GetValue(ReplayProperty); set => SetValue(ReplayProperty, value); }
     public FontFamily FontFamily { get => GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
     public double FontSize { get => GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
@@ -144,7 +144,7 @@ public class Typewriter : Control
         var top = (LineHeight - shown.Height) / 2;
         context.DrawText(shown, new Point(0, top));
         var finished = _count >= Text.Length;
-        if (Caret == "false" || (finished && Caret != "always") || CaretBrush is null)
+        if (Caret == TypewriterCaret.False || (finished && Caret != TypewriterCaret.Always) || CaretBrush is null)
             return;
         var blink = (Effective == "playful" ? {{ ms("duration-playful-loop") }} : {{ ms("duration-sleepy-loop") }}) * 0.3;
         if (!PurrimerMotion.PauseLoops && _clock.Elapsed.TotalMilliseconds % blink >= blink / 2)

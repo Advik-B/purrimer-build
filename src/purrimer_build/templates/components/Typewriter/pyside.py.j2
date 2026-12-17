@@ -11,6 +11,7 @@ from PySide6.QtCore import QElapsedTimer, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QFontMetricsF, QPainter
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import effective_kind
 from ..theme import theme
 
@@ -26,8 +27,8 @@ class Typewriter(QWidget):
 
     done = Signal()
 
-    def __init__(self, text: str = "", speed: int = 0, delay: int = 0, caret: bool | str = True,
-                 trigger: str = "mount", kind: str = "", text_style: str = "{{ c.spec.props.textStyle.default }}",
+    def __init__(self, text: str = "", speed: int = 0, delay: int = 0, caret: bool | {{ etype(c, "caret") }} = True,
+                 trigger: {{ etype(c, "trigger") }} = {{ ev(c, "trigger", "mount") }}, kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }}, text_style: str = "{{ c.spec.props.textStyle.default }}",
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._text = text

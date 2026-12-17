@@ -2,14 +2,15 @@
 // {{ c.summary }}
 import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { MotionKind, SkeletonEffect, SkeletonVariant } from "../enums";
 
 export type SkeletonProps = {
-  variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
-  effect?: {{ c.spec.props.effect["values"] | map("tojson") | join(" | ") }};
+  variant?: SkeletonVariant;
+  effect?: SkeletonEffect;
   lines?: number;
   width?: number | string;
   height?: number | string;
-  kind?: {{ c.spec.props.kind["values"] | map("tojson") | join(" | ") }};
+  kind?: MotionKind;
   class?: JSX.ClassValue;
 };
 

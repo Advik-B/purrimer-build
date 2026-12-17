@@ -33,11 +33,11 @@ public class LCDNumber : Control
     public static readonly StyledProperty<int> DigitCountProperty =
         AvaloniaProperty.Register<LCDNumber, int>(nameof(DigitCount), 5);
 
-    public static readonly StyledProperty<string> ModeProperty =
-        AvaloniaProperty.Register<LCDNumber, string>(nameof(Mode), "dec");
+    public static readonly StyledProperty<LCDNumberMode> ModeProperty =
+        AvaloniaProperty.Register<LCDNumber, LCDNumberMode>(nameof(Mode), LCDNumberMode.Dec);
 
-    public static readonly StyledProperty<string> SegmentStyleProperty =
-        AvaloniaProperty.Register<LCDNumber, string>(nameof(SegmentStyle), "filled");
+    public static readonly StyledProperty<LCDNumberSegmentStyle> SegmentStyleProperty =
+        AvaloniaProperty.Register<LCDNumber, LCDNumberSegmentStyle>(nameof(SegmentStyle), LCDNumberSegmentStyle.Filled);
 
     public static readonly StyledProperty<bool> SmallDecimalPointProperty =
         AvaloniaProperty.Register<LCDNumber, bool>(nameof(SmallDecimalPoint), true);
@@ -79,13 +79,13 @@ public class LCDNumber : Control
         set => SetValue(DigitCountProperty, value);
     }
 
-    public string Mode
+    public LCDNumberMode Mode
     {
         get => GetValue(ModeProperty);
         set => SetValue(ModeProperty, value);
     }
 
-    public string SegmentStyle
+    public LCDNumberSegmentStyle SegmentStyle
     {
         get => GetValue(SegmentStyleProperty);
         set => SetValue(SegmentStyleProperty, value);
@@ -133,10 +133,10 @@ public class LCDNumber : Control
     {
         string text;
         var mode = Mode;
-        if (Value is IConvertible number && Value is not string && mode is "hex" or "oct" or "bin")
+        if (Value is IConvertible number && Value is not string && mode is LCDNumberMode.Hex or LCDNumberMode.Oct or LCDNumberMode.Bin)
         {
             var n = (long)Math.Round(number.ToDouble(CultureInfo.InvariantCulture));
-            text = Convert.ToString(n, mode == "hex" ? 16 : mode == "oct" ? 8 : 2);
+            text = Convert.ToString(n, mode == LCDNumberMode.Hex ? 16 : mode == LCDNumberMode.Oct ? 8 : 2);
         }
         else
         {
@@ -202,15 +202,15 @@ public class LCDNumber : Control
                 foreach (var (name, points) in Segments)
                 {
                     var on = lit.Contains(name);
-                    if (!on && style == "flat")
+                    if (!on && style == LCDNumberSegmentStyle.Flat)
                         continue;
                     var geometry = new PolylineGeometry(points, true);
-                    if (on && style == "outline")
+                    if (on && style == LCDNumberSegmentStyle.Outline)
                         context.DrawGeometry(null, new Pen(OnBrush, 2), geometry);
                     else
                         context.DrawGeometry(on ? OnBrush : OffBrush, null, geometry);
                 }
-                if (cell.Dot || (SmallDecimalPoint && style != "flat"))
+                if (cell.Dot || (SmallDecimalPoint && style != LCDNumberSegmentStyle.Flat))
                     context.DrawEllipse(cell.Dot ? OnBrush : OffBrush, null, new Point(60, 92), 5, 5);
             }
             x += 68;

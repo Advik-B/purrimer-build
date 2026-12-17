@@ -8,6 +8,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 
 GAP = 6
@@ -67,7 +68,7 @@ class ToolTip(QObject):
     With whats_this, a click on the widget opens an explanation bubble instead, and a click elsewhere closes it.
     """
 
-    def __init__(self, target: QWidget, text: str, placement: str = "top", delay: int = {{ c.spec.props.delay.default }},
+    def __init__(self, target: QWidget, text: str, placement: {{ etype(c, "placement") }} = {{ ev(c, "placement", "top") }}, delay: int = {{ c.spec.props.delay.default }},
                  whats_this: bool = False, open: bool = False) -> None:
         super().__init__(target)
         self._target = target

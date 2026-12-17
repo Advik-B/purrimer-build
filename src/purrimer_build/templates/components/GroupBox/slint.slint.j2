@@ -2,6 +2,7 @@
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { Checkbox } from "checkbox.slint";
+import { GroupBoxAlignment } from "../enums.slint";
 
 // QGroupBox: a hairline box with its title on the top rule. A checkable box disables its contents while unchecked.
 export component GroupBox inherits Rectangle {
@@ -10,7 +11,7 @@ export component GroupBox inherits Rectangle {
     in-out property <bool> checked: true;
     in property <bool> flat;
     // "left", "center" or "right"
-    in property <string> alignment: "left";
+    in property <GroupBoxAlignment> alignment: GroupBoxAlignment.left;
     // The colour behind the box, so the title can cut the rule.
     in property <brush> surface: {{ "bgColor-default" | tok }};
     callback toggled(bool);
@@ -50,8 +51,8 @@ export component GroupBox inherits Rectangle {
         property <length> w: root.checkable ? check.preferred-width + 12px : label.preferred-width + 12px;
         width: self.w;
         height: root.head-h;
-        x: root.alignment == "center" ? (root.width - self.w) / 2
-            : root.alignment == "right" ? root.width - self.w - max(0px, root.inset - 6px)
+        x: root.alignment == GroupBoxAlignment.center ? (root.width - self.w) / 2
+            : root.alignment == GroupBoxAlignment.right ? root.width - self.w - max(0px, root.inset - 6px)
             : max(0px, root.inset - 6px);
         y: 0px;
         background: root.surface;

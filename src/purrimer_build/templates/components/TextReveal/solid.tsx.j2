@@ -3,15 +3,16 @@
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
 import { effectiveKind, inView, restart, revealPieces, tangle, type EnterMotion, type MotionKind } from "../motion";
+import type { TextRevealBy, TextRevealEffect, TextRevealTrigger } from "../enums";
 
 export type TextRevealProps = {
   text: string;
-  by?: "word" | "letter";
+  by?: TextRevealBy;
   // tangle: scrambled letters settle left to right.
-  effect?: "reveal" | "tangle";
+  effect?: TextRevealEffect;
   name?: EnterMotion;
   step?: number;
-  trigger?: "mount" | "inView";
+  trigger?: TextRevealTrigger;
   play?: boolean;
   // Change any value to play again.
   replay?: unknown;

@@ -7,6 +7,7 @@ from __future__ import annotations
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QPushButton, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import icon
 from ..motion import ControlPress
 from ..theme import theme
@@ -22,7 +23,7 @@ class IconButton(QPushButton):
     """A square button with one icon; the label is the tooltip and the accessible name. In a playful scope it presses
     to 95% and pops back."""
 
-    def __init__(self, icon_name: str, label: str, variant: str = "default", size: str = "medium",
+    def __init__(self, icon_name: str, label: str, variant: {{ etype(c, "variant") }} = {{ ev(c, "variant", "default") }}, size: {{ etype(c, "size") }} = {{ ev(c, "size", "medium") }},
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._icon_name = icon_name

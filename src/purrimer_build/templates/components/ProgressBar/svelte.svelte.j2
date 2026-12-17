@@ -1,10 +1,11 @@
 <!-- {{ note }} -->
 <!-- {{ c.summary }} -->
 <script lang="ts">
+  import type { ProgressBarTone } from "../enums";
   let { value = 0, indeterminate = false, tone = "accent", label = "Progress" }: {
     value?: number;
     indeterminate?: boolean;
-    tone?: "accent" | "success" | "attention" | "danger";
+    tone?: ProgressBarTone;
     label?: string;
   } = $props();
   const clamped = $derived(Math.max(0, Math.min(100, value)));

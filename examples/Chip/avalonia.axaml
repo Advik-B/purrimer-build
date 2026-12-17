@@ -2,8 +2,8 @@
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <WrapPanel ItemSpacing="8" LineSpacing="8">
     <pm:Chip Text="Design" IconName="tag" />
-    <pm:Chip Text="Shipped" Tone="success" />
-    <pm:Chip Text="Archive" Tone="neutral" IsRemovable="True" />
-    <pm:Chip Text="Docs" Tone="info" />
+    <pm:Chip Text="Shipped" Tone="Success" />
+    <pm:Chip Text="Archive" Tone="Neutral" IsRemovable="True" />
+    <pm:Chip Text="Docs" Tone="Info" />
   </WrapPanel>
 </UserControl>

@@ -3,21 +3,22 @@
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
+import { StateLabelSize, StateLabelStatus } from "../enums.slint";
 
 export component StateLabel inherits Rectangle {
     in property <string> text;
     // open, closed, merged, draft, pullOpen or pullClosed
-    in property <string> status: "open";
+    in property <StateLabelStatus> status: StateLabelStatus.open;
     // medium or small
-    in property <string> size: "medium";
-    property <length> pad: root.size == "small" ? 8px : 12px;
+    in property <StateLabelSize> size: StateLabelSize.medium;
+    property <length> pad: root.size == StateLabelSize.small ? 8px : 12px;
 
-    height: root.size == "small" ? 28px : 32px;
+    height: root.size == StateLabelSize.small ? 28px : 32px;
     preferred-width: row.preferred-width + 2 * root.pad;
     border-radius: self.height / 2;
-    background: root.status == "open" || root.status == "pullOpen" ? {{ "bgColor-success-emphasis" | tok }}
-        : root.status == "closed" || root.status == "pullClosed" ? {{ "bgColor-danger-emphasis" | tok }}
-        : root.status == "merged" ? {{ "bgColor-done-emphasis" | tok }} : {{ "bgColor-neutral-emphasis" | tok }};
+    background: root.status == StateLabelStatus.open || root.status == StateLabelStatus.pull-open ? {{ "bgColor-success-emphasis" | tok }}
+        : root.status == StateLabelStatus.closed || root.status == StateLabelStatus.pull-closed ? {{ "bgColor-danger-emphasis" | tok }}
+        : root.status == StateLabelStatus.merged ? {{ "bgColor-done-emphasis" | tok }} : {{ "bgColor-neutral-emphasis" | tok }};
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;
 
@@ -27,7 +28,7 @@ export component StateLabel inherits Rectangle {
         spacing: 4px;
         alignment: center;
         Icon {
-            path: {% for status, name in c.spec.icons.items() if status != "open" %}root.status == "{{ status }}" ? PurrimerIcons.{{ name }}-16 : {% endfor %}PurrimerIcons.{{ c.spec.icons.open }}-16;
+            path: {% for status, name in c.spec.icons.items() if status != "open" %}root.status == {{ ev(c, "status", status) }} ? PurrimerIcons.{{ name }}-16 : {% endfor %}PurrimerIcons.{{ c.spec.icons.open }}-16;
             color: {{ "fgColor-onEmphasis" | tok }};
             y: (parent.height - self.height) / 2;
         }

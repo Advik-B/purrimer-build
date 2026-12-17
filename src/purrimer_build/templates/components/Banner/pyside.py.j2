@@ -8,6 +8,7 @@ from PySide6.QtCore import QPointF, QPropertyAnimation, QRectF, Qt, Signal
 from PySide6.QtGui import QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..motion import Spring, VelocityTracker, in_touch_scope
 from ..theme import theme
@@ -60,7 +61,7 @@ class Banner(QWidget):
 
     dismissed = Signal()
 
-    def __init__(self, tone: str = "info", title: str = "", text: str = "", dismissible: bool = False,
+    def __init__(self, tone: {{ etype(c, "tone") }} = {{ ev(c, "tone", "info") }}, title: str = "", text: str = "", dismissible: bool = False,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         if tone not in TONES:

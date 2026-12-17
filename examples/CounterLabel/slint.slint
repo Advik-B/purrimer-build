@@ -1,9 +1,9 @@
-import { CounterLabel, Purrimer } from "purrimer-components.slint";
+import { CounterLabel, CounterLabelVariant, Purrimer } from "purrimer-components.slint";
 
 component Count inherits HorizontalLayout {
     in property <string> label;
     in property <string> count;
-    in property <string> variant: "secondary";
+    in property <CounterLabelVariant> variant: CounterLabelVariant.secondary;
     spacing: 6px;
     Text { text: root.label; color: Purrimer.fg-color-default; font-size: 14px; vertical-alignment: center; }
     CounterLabel { text: root.count; variant: root.variant; y: (parent.height - self.height) / 2; }
@@ -14,5 +14,5 @@ export component Example inherits HorizontalLayout {
     alignment: start;
     Count { label: "Issues"; count: "12"; }
     Count { label: "Pull requests"; count: "1.2k"; }
-    Count { label: "Review"; count: "3"; variant: "primary"; }
+    Count { label: "Review"; count: "3"; variant: CounterLabelVariant.primary; }
 }

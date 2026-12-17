@@ -2,16 +2,17 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import Icon from "./Icon.svelte";
+  import type { ToolButtonSize, ToolButtonStyle } from "../enums";
 
   let { label, icon = "", buttonStyle = "iconOnly", checkable = false, checked = $bindable(false), autoRaise = true, hasMenu = false, size = "medium", disabled = false, onclick, ontoggle, onmenu }: {
     label: string;
     icon?: string;
-    buttonStyle?: {{ c.spec.props.buttonStyle["values"] | map("tojson") | join(" | ") }};
+    buttonStyle?: ToolButtonStyle;
     checkable?: boolean;
     checked?: boolean;
     autoRaise?: boolean;
     hasMenu?: boolean;
-    size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+    size?: ToolButtonSize;
     disabled?: boolean;
     onclick?: () => void;
     ontoggle?: (checked: boolean) => void;

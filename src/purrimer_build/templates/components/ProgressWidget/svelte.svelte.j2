@@ -2,6 +2,7 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import Widget, { type WidgetProps } from "./Widget.svelte";
+  import type { ProgressWidgetDisplay } from "../enums";
 
   // The ring is drawn in a 72px box and scaled to its size; the 8px stroke scales with it.
   const BOX = 72;
@@ -24,7 +25,7 @@
     label?: string;
     caption?: string;
     valueText?: string;
-    display?: {{ c.spec.props.display["values"] | map("tojson") | join(" | ") }};
+    display?: ProgressWidgetDisplay;
   } = $props();
 
   const fraction = $derived(Math.max(0, Math.min(1, value / (max || 100))));

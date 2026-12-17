@@ -27,6 +27,7 @@ values = ["mount", "inView"]
 
 [props.kind]
 type = "enum"
+enum = "MotionKind"
 default = ""
 doc = "Forces a kind; empty follows the scope."
 values = ["", "sleepy", "playful"]

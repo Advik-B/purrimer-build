@@ -8,6 +8,7 @@ import { Button } from "button.slint";
 import { FAB } from "fab.slint";
 import { Icon } from "icon.slint";
 import { KeyboardFooter } from "keyboard-footer.slint";
+import { ButtonVariant, MobileScreenSurface } from "../enums.slint";
 
 // One phone screen. Slint has one child slot, so the screen draws its own AppBar (title, large, back, actions),
 // BottomNav (nav-items), FAB (fab-icon, fab-label, fab-extended) and KeyboardFooter (footer-label); the children are
@@ -28,7 +29,7 @@ export component MobileScreen inherits Rectangle {
     // The primary action in a KeyboardFooter; empty hides the footer.
     in property <string> footer-label;
     // "inset" paints the body bgColor-inset, for settings and forms.
-    in property <string> surface: "default";
+    in property <MobileScreenSurface> surface: MobileScreenSurface.default;
     in property <bool> refreshable;
     out property <bool> refreshing;
     callback back-clicked();
@@ -46,7 +47,7 @@ export component MobileScreen inherits Rectangle {
         root.refreshing = false;
     }
 
-    background: root.surface == "inset" ? {{ "bgColor-inset" | tok }} : {{ "bgColor-default" | tok }};
+    background: root.surface == MobileScreenSurface.inset ? {{ "bgColor-inset" | tok }} : {{ "bgColor-default" | tok }};
 
     VerticalLayout {
         bar := AppBar {
@@ -78,7 +79,7 @@ export component MobileScreen inherits Rectangle {
             }
         }
         if root.footer-label != "": KeyboardFooter {
-            Button { text: root.footer-label; variant: "primary"; clicked => { root.footer-clicked(); } }
+            Button { text: root.footer-label; variant: ButtonVariant.primary; clicked => { root.footer-clicked(); } }
         }
         if root.nav-items.length > 0: BottomNav {
             items: root.nav-items;

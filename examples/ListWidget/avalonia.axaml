@@ -11,14 +11,14 @@
       </pm:ListWidget.Items>
     </pm:ListWidget>
     <StackPanel Orientation="Horizontal" Spacing="22">
-      <pm:ListWidget Size="small" Title="Errands" IconName="list-unordered" IsInteractive="True">
+      <pm:ListWidget Size="Small" Title="Errands" IconName="list-unordered" IsInteractive="True">
         <pm:ListWidget.Items>
           <pm:ListWidgetItem Label="Cat food" IsDone="True" />
           <pm:ListWidgetItem Label="Train pass" />
           <pm:ListWidgetItem Label="Post office" />
         </pm:ListWidget.Items>
       </pm:ListWidget>
-      <pm:ListWidget Size="small" Title="Inbox" IconName="bell" EmptyText="All caught up." IsInteractive="True" />
+      <pm:ListWidget Size="Small" Title="Inbox" IconName="bell" EmptyText="All caught up." IsInteractive="True" />
     </StackPanel>
   </StackPanel>
 </UserControl>

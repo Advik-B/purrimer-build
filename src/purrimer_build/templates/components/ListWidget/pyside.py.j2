@@ -10,6 +10,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..icons import paint_icon
 from ..theme import theme
 from .widget import Widget, draw_line, text_font, text_width
@@ -36,7 +37,7 @@ class ListWidget(Widget):
     argument and defaults to medium."""
 
     def __init__(self, items: list[ListWidgetItem], max_items: int = 0, empty_text: str = "{{ c.spec.props.emptyText.default }}",
-                 size: str = "medium", header_trailing: str = "", **frame) -> None:
+                 size: {{ etype(c, "size") }} = {{ ev(c, "size", "medium") }}, header_trailing: str = "", **frame) -> None:
         self.items = list(items)
         self.empty_text = empty_text
         limit = max_items or ROWS.get(size, 3)

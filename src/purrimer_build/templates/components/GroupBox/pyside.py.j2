@@ -7,6 +7,8 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGroupBox, QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
+
 _ALIGN = {"left": Qt.AlignmentFlag.AlignLeft, "center": Qt.AlignmentFlag.AlignHCenter, "right": Qt.AlignmentFlag.AlignRight}
 
 
@@ -16,7 +18,7 @@ class GroupBox(QGroupBox):
     A checkable group disables its contents while unchecked (QGroupBox does that itself)."""
 
     def __init__(self, title: str = "", checkable: bool = False, checked: bool = True, flat: bool = False,
-                 alignment: str = "left", parent: QWidget | None = None) -> None:
+                 alignment: {{ etype(c, "alignment") }} = {{ ev(c, "alignment", "left") }}, parent: QWidget | None = None) -> None:
         super().__init__(title, parent)
         self.setCheckable(checkable)
         if checkable:

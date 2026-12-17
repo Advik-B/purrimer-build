@@ -1,4 +1,4 @@
-import { ListWidget, PurrimerIcons } from "purrimer-components.slint";
+import { ListWidget, PurrimerIcons, WidgetSize } from "purrimer-components.slint";
 
 export component Example inherits VerticalLayout {
     spacing: 16px;
@@ -23,14 +23,14 @@ export component Example inherits VerticalLayout {
         spacing: 22px;
         alignment: start;
         ListWidget {
-            size: "small";
+            size: WidgetSize.small;
             title: "Errands";
             icon: PurrimerIcons.list-unordered-16;
             interactive: true;
             items: [{ label: "Cat food", done: true }, { label: "Train pass" }, { label: "Post office" }];
         }
         ListWidget {
-            size: "small";
+            size: WidgetSize.small;
             title: "Inbox";
             icon: PurrimerIcons.bell-16;
             interactive: true;

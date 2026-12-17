@@ -3,12 +3,13 @@
 import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
+import type { IconButtonSize, IconButtonVariant } from "../enums";
 
 export type IconButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "class"> & {
   icon: string;
   label: string;
-  variant?: "default" | "primary" | "danger" | "invisible";
-  size?: "small" | "medium" | "large";
+  variant?: IconButtonVariant;
+  size?: IconButtonSize;
   class?: JSX.ClassValue;
 };
 

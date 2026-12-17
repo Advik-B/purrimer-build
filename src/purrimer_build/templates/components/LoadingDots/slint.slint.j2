@@ -1,6 +1,7 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { LoadingDotsVariant, MotionKind } from "../enums.slint";
 
 component Dot inherits Rectangle {
     in property <length> size: 6px;
@@ -12,15 +13,15 @@ component Dot inherits Rectangle {
 
 export component LoadingDots {
     // steps or snooze
-    in property <string> variant: "steps";
+    in property <LoadingDotsVariant> variant: LoadingDotsVariant.steps;
     in property <string> label;
     // sleepy or playful
     // sleepy or playful; empty follows PurrimerMotion.playful (Slint cannot see a MotionScope).
-    in property <string> kind: "";
-    property <bool> loop-playful: root.kind == "" ? PurrimerMotion.playful && !PurrimerMotion.reduce : root.kind == "playful";
+    in property <MotionKind> kind: MotionKind.auto;
+    property <bool> loop-playful: root.kind == MotionKind.auto ? PurrimerMotion.playful && !PurrimerMotion.reduce : root.kind == MotionKind.playful;
     in property <brush> color: {{ "fgColor-muted" | tok }};
 
-    property <bool> snooze: root.variant == "snooze";
+    property <bool> snooze: root.variant == LoadingDotsVariant.snooze;
     property <bool> playful: root.loop-playful;
     property <duration> step-cycle: root.playful ? {{ (ms("duration-playful-loop") * 0.7) | int }}ms : {{ (ms("duration-sleepy-loop") * 0.45) | int }}ms;
     property <duration> snooze-cycle: root.playful ? {{ (ms("duration-playful-loop") * 0.75) | int }}ms : {{ (ms("duration-sleepy-loop") * 0.75) | int }}ms;

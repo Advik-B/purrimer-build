@@ -3,12 +3,13 @@
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { PmMotionCatalog, PmMotionControls, PmTween } from "../motion.slint";
+import { ProgressBarTone } from "../enums.slint";
 
 export component ProgressBar inherits Rectangle {
     // 0 to 100
     in property <float> value;
     in property <bool> indeterminate;
-    in property <string> tone: "accent";
+    in property <ProgressBarTone> tone: ProgressBarTone.accent;
     // sleepy or playful; empty follows PurrimerMotion.playful. Slint cannot see a MotionScope, so set it by hand.
     in property <string> kind: "";
     in property <bool> reduce: false;
@@ -32,6 +33,6 @@ export component ProgressBar inherits Rectangle {
         width: root.indeterminate ? root.width * 0.4 : root.width * fill.value / 100;
         height: parent.height;
         border-radius: 4px;
-        background: root.tone == "success" ? {{ "bgColor-success-emphasis" | tok }} : root.tone == "attention" ? {{ "bgColor-attention-emphasis" | tok }} : root.tone == "danger" ? {{ "bgColor-danger-emphasis" | tok }} : {{ "bgColor-accent-emphasis" | tok }};
+        background: root.tone == ProgressBarTone.success ? {{ "bgColor-success-emphasis" | tok }} : root.tone == ProgressBarTone.attention ? {{ "bgColor-attention-emphasis" | tok }} : root.tone == ProgressBarTone.danger ? {{ "bgColor-danger-emphasis" | tok }} : {{ "bgColor-accent-emphasis" | tok }};
     }
 }

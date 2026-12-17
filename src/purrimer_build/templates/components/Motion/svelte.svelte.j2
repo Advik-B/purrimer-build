@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { inView, motionStyleText, restart, type MotionKind, type MotionName } from "../motion";
+  import type { MotionTrigger } from "../enums";
 
   let {
     name = "{{ c.spec.props.name.default }}",
@@ -26,7 +27,7 @@
   }: {
     name?: MotionName;
     as?: string;
-    trigger?: {{ c.spec.props.trigger["values"] | map("tojson") | join(" | ") }};
+    trigger?: MotionTrigger;
     play?: boolean;
     // Change any value to play again.
     replay?: unknown;

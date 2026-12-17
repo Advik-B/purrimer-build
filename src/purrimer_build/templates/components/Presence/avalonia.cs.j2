@@ -36,7 +36,7 @@ public class Presence : Motion
 
     public Presence()
     {
-        Trigger = "presence";
+        Trigger = MotionTrigger.Presence;
         _gapTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => CloseGap());
         Done += (_, _) => Finished();
     }

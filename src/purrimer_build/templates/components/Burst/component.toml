@@ -46,6 +46,7 @@ doc = "A seed makes the burst repeat exactly; 0 picks a new one each time."
 
 [props.kind]
 type = "enum"
+enum = "MotionKind"
 default = ""
 doc = "Forces a kind; empty follows the scope. Reduced motion shows nothing in sleepy and motes in playful."
 values = ["", "sleepy", "playful"]

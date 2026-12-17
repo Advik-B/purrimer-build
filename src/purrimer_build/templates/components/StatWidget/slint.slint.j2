@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { Widget } from "widget.slint";
+import { WidgetSize } from "../enums.slint";
 
 // A change beside the figure: trend is up, down or flat; tone (success, danger, attention or neutral) overrides the
 // colour, for when down is good. Leave value empty for no change.
@@ -23,7 +24,7 @@ export component StatWidget inherits Widget {
     in property <StatWidgetDelta> delta;
     in property <[float]> sparkline;
     in property <string> caption;
-    property <bool> large: root.size == "large";
+    property <bool> large: root.size == WidgetSize.large;
     property <string> trend: root.delta.trend == "up" || root.delta.trend == "down" ? root.delta.trend : "flat";
     property <string> delta-tone: root.delta.tone != "" ? root.delta.tone
         : root.trend == "up" ? "{{ c.spec.trends.up.tone }}" : root.trend == "down" ? "{{ c.spec.trends.down.tone }}" : "{{ c.spec.trends.flat.tone }}";

@@ -8,6 +8,7 @@ from PySide6.QtCore import QElapsedTimer, QPointF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import loop_kind
 from ..theme import theme
 
@@ -24,7 +25,7 @@ BUBBLES = (7, 5, 4)
 class LoadingDots(QWidget):
     """Three dots stepping in turn, or three bubbles drifting up. They animate while visible."""
 
-    def __init__(self, variant: str = "steps", label: str = "", kind: str = "",
+    def __init__(self, variant: {{ etype(c, "variant") }} = {{ ev(c, "variant", "steps") }}, label: str = "", kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }},
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._snooze = variant == "snooze"

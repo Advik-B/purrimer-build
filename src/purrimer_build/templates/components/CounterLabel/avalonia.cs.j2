@@ -43,8 +43,8 @@ public class CounterLabel : TemplatedControl
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<CounterLabel, string?>(nameof(Text));
 
-    public static readonly StyledProperty<string> VariantProperty =
-        AvaloniaProperty.Register<CounterLabel, string>(nameof(Variant), "secondary");
+    public static readonly StyledProperty<CounterLabelVariant> VariantProperty =
+        AvaloniaProperty.Register<CounterLabel, CounterLabelVariant>(nameof(Variant), CounterLabelVariant.Secondary);
 
     public string? Text
     {
@@ -53,7 +53,7 @@ public class CounterLabel : TemplatedControl
     }
 
     // secondary or primary
-    public string Variant
+    public CounterLabelVariant Variant
     {
         get => GetValue(VariantProperty);
         set => SetValue(VariantProperty, value);

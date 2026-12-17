@@ -30,8 +30,8 @@ public class Banner : ContentControl
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<Banner, string?>(nameof(Text));
 
-    public static readonly StyledProperty<string> ToneProperty =
-        AvaloniaProperty.Register<Banner, string>(nameof(Tone), "info");
+    public static readonly StyledProperty<BannerTone> ToneProperty =
+        AvaloniaProperty.Register<Banner, BannerTone>(nameof(Tone), BannerTone.Info);
 
     public static readonly StyledProperty<bool> IsDismissibleProperty =
         AvaloniaProperty.Register<Banner, bool>(nameof(IsDismissible));
@@ -99,7 +99,7 @@ public class Banner : ContentControl
         set => SetValue(TextProperty, value);
     }
 
-    public string Tone
+    public BannerTone Tone
     {
         get => GetValue(ToneProperty);
         set => SetValue(ToneProperty, value);
@@ -130,10 +130,10 @@ public class Banner : ContentControl
         {
             IconName = Tone switch
             {
-                "success" => "check-circle",
-                "attention" => "alert",
-                "danger" => "stop",
-                "done" => "check-circle-fill",
+                BannerTone.Success => "check-circle",
+                BannerTone.Attention => "alert",
+                BannerTone.Danger => "stop",
+                BannerTone.Done => "check-circle-fill",
                 _ => "info",
             };
         }

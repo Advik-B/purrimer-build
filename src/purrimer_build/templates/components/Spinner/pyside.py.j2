@@ -8,6 +8,7 @@ from PySide6.QtCore import QElapsedTimer, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import loop_kind
 from ..theme import theme
 
@@ -21,7 +22,7 @@ STRETCH = ((8, 0), (60, -16), (8, -92))
 class Spinner(QWidget):
     """A turning arc on a faint track. It animates while it is visible."""
 
-    def __init__(self, size: str | int = "medium", label: str = "{{ c.spec.props.label.default }}", kind: str = "",
+    def __init__(self, size: {{ etype(c, "size") }} | int = {{ ev(c, "size", "medium") }}, label: str = "{{ c.spec.props.label.default }}", kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }},
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._px = size if isinstance(size, int) else SIZES[size]
@@ -38,7 +39,7 @@ class Spinner(QWidget):
         self.setAccessibleName(label)
         theme.changed.connect(self.update)
 
-    def set_kind(self, kind: str) -> None:
+    def set_kind(self, kind: {{ etype(c, "kind") }}) -> None:
         self._explicit = kind
         self._resolve_kind()
         self.update()

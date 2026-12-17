@@ -23,17 +23,17 @@ public class Skeleton : Control
     private const double LinePitch = 20;
     private const double Blur = 14;
 
-    public static readonly StyledProperty<string> VariantProperty =
-        AvaloniaProperty.Register<Skeleton, string>(nameof(Variant), "text");
+    public static readonly StyledProperty<SkeletonVariant> VariantProperty =
+        AvaloniaProperty.Register<Skeleton, SkeletonVariant>(nameof(Variant), SkeletonVariant.Text);
 
-    public static readonly StyledProperty<string> LoadingEffectProperty =
-        AvaloniaProperty.Register<Skeleton, string>(nameof(LoadingEffect), "sunbeam");
+    public static readonly StyledProperty<SkeletonEffect> LoadingEffectProperty =
+        AvaloniaProperty.Register<Skeleton, SkeletonEffect>(nameof(LoadingEffect), SkeletonEffect.Sunbeam);
 
     public static readonly StyledProperty<int> LinesProperty =
         AvaloniaProperty.Register<Skeleton, int>(nameof(Lines), 1);
 
-    public static readonly StyledProperty<string> KindProperty =
-        AvaloniaProperty.Register<Skeleton, string>(nameof(Kind), "");
+    public static readonly StyledProperty<MotionKind> KindProperty =
+        AvaloniaProperty.Register<Skeleton, MotionKind>(nameof(Kind), MotionKind.Auto);
 
     public static readonly StyledProperty<IBrush?> BoneBrushProperty =
         AvaloniaProperty.Register<Skeleton, IBrush?>(nameof(BoneBrush));
@@ -51,14 +51,14 @@ public class Skeleton : Control
     }
 
     // text, block or circle
-    public string Variant
+    public SkeletonVariant Variant
     {
         get => GetValue(VariantProperty);
         set => SetValue(VariantProperty, value);
     }
 
     // sunbeam or snore. Named LoadingEffect because Visual.Effect is a bitmap effect.
-    public string LoadingEffect
+    public SkeletonEffect LoadingEffect
     {
         get => GetValue(LoadingEffectProperty);
         set => SetValue(LoadingEffectProperty, value);
@@ -73,9 +73,9 @@ public class Skeleton : Control
 
     // sleepy or playful
     // Empty follows the closest MotionScope; reduced motion keeps loops going, at sleepy speed.
-    private string LoopKind => Kind is "sleepy" or "playful" ? Kind : PurrimerMotion.Reduced(this) ? "sleepy" : PurrimerMotion.KindOf(this);
+    private string LoopKind => Kind is MotionKind.Sleepy or MotionKind.Playful ? Kind.ToValue() : PurrimerMotion.Reduced(this) ? "sleepy" : PurrimerMotion.KindOf(this);
 
-    public string Kind
+    public MotionKind Kind
     {
         get => GetValue(KindProperty);
         set => SetValue(KindProperty, value);
@@ -87,13 +87,13 @@ public class Skeleton : Control
         set => SetValue(BoneBrushProperty, value);
     }
 
-    private int Count => Variant == "text" ? Math.Max(1, Lines) : 1;
+    private int Count => Variant == SkeletonVariant.Text ? Math.Max(1, Lines) : 1;
     private double Loop => LoopKind == "playful" ? {{ ms("duration-playful-loop") }} : {{ ms("duration-sleepy-loop") }};
 
     protected override Size MeasureOverride(Size availableSize) => Variant switch
     {
-        "text" => new Size(0, LinePitch * Count),
-        "circle" => new Size(40, double.IsNaN(Height) ? (double.IsNaN(Width) ? 40 : Width) : Height),
+        SkeletonVariant.Text => new Size(0, LinePitch * Count),
+        SkeletonVariant.Circle => new Size(40, double.IsNaN(Height) ? (double.IsNaN(Width) ? 40 : Width) : Height),
         _ => new Size(0, 64),
     };
 
@@ -161,7 +161,7 @@ public class Skeleton : Control
         var now = PurrimerMotion.PauseLoops ? 0 : _clock.Elapsed.TotalMilliseconds;
         var baseColor = (BoneBrush as ISolidColorBrush)?.Color ?? Colors.LightGray;
         var opacity = 1.0;
-        if (LoadingEffect == "snore")
+        if (LoadingEffect == SkeletonEffect.Snore)
         {
             var phase = now % Loop / Loop;
             var t = phase < 0.5 ? phase * 2 : 2 - phase * 2;
@@ -169,7 +169,7 @@ public class Skeleton : Control
         }
         using var faded = context.PushOpacity(opacity);
         var shapes = new List<(Rect Rect, double Radius)>();
-        if (Variant == "text")
+        if (Variant == SkeletonVariant.Text)
         {
             for (var i = 0; i < Count; i++)
             {
@@ -177,14 +177,14 @@ public class Skeleton : Control
                 shapes.Add((new Rect(0, i * LinePitch + 4, lineWidth, Line), Line / 2));
             }
         }
-        else if (Variant == "circle")
+        else if (Variant == SkeletonVariant.Circle)
             shapes.Add((new Rect(Bounds.Size), Math.Min(width, Bounds.Height) / 2));
         else
             shapes.Add((new Rect(Bounds.Size), {{ px("borderRadius-large") | num }}));
         foreach (var (rect, radius) in shapes)
         {
             IBrush fill = BoneBrush ?? Brushes.LightGray;
-            if (LoadingEffect == "sunbeam")
+            if (LoadingEffect == SkeletonEffect.Sunbeam)
             {
                 var sweep = Loop * 0.55;
                 var p = PurrimerMotion.PauseLoops ? 1.2 / 4.4 : now % sweep / sweep;

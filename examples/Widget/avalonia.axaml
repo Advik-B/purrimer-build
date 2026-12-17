@@ -26,14 +26,14 @@
           <TextBlock Classes="detail" Text="14:30 · Room 2" />
         </StackPanel>
       </pm:Widget>
-      <pm:Widget Tone="tinted" Title="Streak" IconName="star" IsInteractive="True">
+      <pm:Widget Tone="Tinted" Title="Streak" IconName="star" IsInteractive="True">
         <StackPanel Classes="summary">
           <TextBlock Classes="headline" Text="Nine days" />
           <TextBlock Classes="detail" Text="Keep it going tonight." />
         </StackPanel>
       </pm:Widget>
     </StackPanel>
-    <pm:Widget Size="medium" Title="Purrimer" IconName="repo" HeaderTrailing="Updated 9:41" IsInteractive="True">
+    <pm:Widget Size="Medium" Title="Purrimer" IconName="repo" HeaderTrailing="Updated 9:41" IsInteractive="True">
       <StackPanel Classes="summary">
         <TextBlock Classes="headline" Text="3 reviews wait on you" />
         <TextBlock Classes="detail" Text="The oldest has waited two hours." />

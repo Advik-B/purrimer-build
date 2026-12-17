@@ -15,7 +15,7 @@
   import BottomSheet from "./BottomSheet.svelte";
   import Button from "./Button.svelte";
 
-  type Tone = "accent" | "info" | "success" | "attention" | "danger" | "neutral";
+  import type { SheetTone as Tone } from "../enums";
   type AlertButton = { label: string; variant?: "default" | "primary" | "danger" };
 
   let {

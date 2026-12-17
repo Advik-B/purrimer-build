@@ -4,13 +4,14 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { PmMotionCatalog, PmMotionControls, PmTween } from "../motion.slint";
+import { ButtonSize, ButtonVariant } from "../enums.slint";
 
 export component Button inherits Rectangle {
     in property <string> text;
     // "default", "primary", "danger" or "invisible"
-    in property <string> variant: "default";
+    in property <ButtonVariant> variant: ButtonVariant.default;
     // "small", "medium" or "large"
-    in property <string> size: "medium";
+    in property <ButtonSize> size: ButtonSize.medium;
     in property <string> leading-icon;
     in property <string> trailing-icon;
     in property <bool> enabled: true;

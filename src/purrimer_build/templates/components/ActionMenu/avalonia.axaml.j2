@@ -69,20 +69,20 @@
       <Setter Property="Padding" Value="0" />
       <Setter Property="Width" Value="{{ "control-medium-size" | tok }}" />
     </Style>
-    <Style Selector="^[Variant=primary]">
+    <Style Selector="^[Variant=Primary]">
       <Setter Property="Background" Value="{{ "button-primary-bgColor-rest" | tok }}" />
       <Setter Property="BorderBrush" Value="{{ "button-primary-bgColor-rest" | tok }}" />
       <Setter Property="Foreground" Value="{{ "fgColor-onEmphasis" | tok }}" />
     </Style>
-    <Style Selector="^[Variant=primary]:pointerover">
+    <Style Selector="^[Variant=Primary]:pointerover">
       <Setter Property="Background" Value="{{ "button-primary-bgColor-hover" | tok }}" />
       <Setter Property="BorderBrush" Value="{{ "button-primary-bgColor-hover" | tok }}" />
     </Style>
-    <Style Selector="^[Variant=invisible]">
+    <Style Selector="^[Variant=Invisible]">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
-    <Style Selector="^[Variant=invisible]:pointerover">
+    <Style Selector="^[Variant=Invisible]:pointerover">
       <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
     </Style>
     <Style Selector="^:focus-visible:not(:open) /template/ Border#focusRing">

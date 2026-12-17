@@ -2,11 +2,12 @@
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
+import { LabelTone } from "../enums.slint";
 
 export component Label inherits Rectangle {
     in property <string> text;
     // "default", "accent", "success", "attention", "severe", "danger", "done" or "info"
-    in property <string> tone: "default";
+    in property <LabelTone> tone: LabelTone.default;
 {% set when = {"tone": "root.tone"} %}
     height: {{ sv(c, "root", "height") }};
     width: row.preferred-width;

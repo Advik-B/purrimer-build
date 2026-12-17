@@ -2,7 +2,10 @@
 // Springs and gesture helpers for the touch layer. Direct manipulation follows the pointer with no easing;
 // releases hand the pointer's velocity to a spring that settles on the current motion kind.
 
-export type MotionKind = "sleepy" | "playful";
+// MotionKind and BurstVariant live here rather than in enums.ts, which re-exports them, because the runtime needs
+// them whichever components a build includes.
+export const MotionKind = { Sleepy: "sleepy", Playful: "playful" } as const;
+export type MotionKind = (typeof MotionKind)[keyof typeof MotionKind];
 
 export interface SpringConfig {
   stiffness: number;
@@ -1924,7 +1927,8 @@ export function seeded(seed: number): () => number {
 }
 
 // Burst: celebration particles in the role colours. Circles, rounded squares and short bars; never emoji.
-export type BurstVariant = "confetti" | "motes" | "ring" | "rain";
+export const BurstVariant = { Confetti: "confetti", Motes: "motes", Ring: "ring", Rain: "rain" } as const;
+export type BurstVariant = (typeof BurstVariant)[keyof typeof BurstVariant];
 
 export interface BurstOptions {
   kind?: MotionKind;

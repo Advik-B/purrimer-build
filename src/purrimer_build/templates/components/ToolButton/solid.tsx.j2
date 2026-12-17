@@ -3,17 +3,18 @@
 import { Show, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
+import type { ToolButtonSize, ToolButtonStyle } from "../enums";
 
 export type ToolButtonProps = {
   label: string;
   icon?: string;
-  buttonStyle?: {{ c.spec.props.buttonStyle["values"] | map("tojson") | join(" | ") }};
+  buttonStyle?: ToolButtonStyle;
   checkable?: boolean;
   checked?: boolean;
   defaultChecked?: boolean;
   autoRaise?: boolean;
   hasMenu?: boolean;
-  size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+  size?: ToolButtonSize;
   disabled?: boolean;
   onClick?: () => void;
   onToggle?: (checked: boolean) => void;

@@ -3,11 +3,12 @@
 import { Show, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
+import type { ButtonSize, ButtonVariant } from "../enums";
 
 export type ButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "class"> & {
   label?: string;
-  variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
-  size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   leadingIcon?: string;
   trailingIcon?: string;
   block?: boolean;

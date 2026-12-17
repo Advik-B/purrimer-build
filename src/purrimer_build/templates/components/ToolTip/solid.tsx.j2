@@ -2,10 +2,11 @@
 // {{ c.summary }}
 import { Show, createEffect, createSignal, createUniqueId } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { ToolTipPlacement } from "../enums";
 
 export type ToolTipProps = {
   text: string;
-  placement?: {{ c.spec.props.placement["values"] | map("tojson") | join(" | ") }};
+  placement?: ToolTipPlacement;
   delay?: number;
   whatsThis?: boolean;
   disabled?: boolean;

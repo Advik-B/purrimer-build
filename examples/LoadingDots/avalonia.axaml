@@ -7,11 +7,11 @@
     </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="4">
       <TextBlock Text="Mona is typing" VerticalAlignment="Center" />
-      <pm:LoadingDots Variant="snooze" />
+      <pm:LoadingDots Variant="Snooze" />
     </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="8">
       <TextBlock Text="Fetching treats" VerticalAlignment="Center" />
-      <pm:LoadingDots Kind="playful" />
+      <pm:LoadingDots Kind="Playful" />
     </StackPanel>
   </StackPanel>
 </UserControl>

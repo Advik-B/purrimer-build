@@ -1,4 +1,5 @@
 from purrimer_qt.components import ProgressWidget
+from purrimer_qt.enums import ProgressWidgetDisplay
 from PySide6.QtWidgets import QGridLayout, QWidget
 
 
@@ -49,7 +50,7 @@ def example() -> QWidget:
             label="of 50 GB used",
             caption="Photos take the most space.",
             value_text="38 GB",
-            display="bar",
+            display=ProgressWidgetDisplay.BAR,
             size="medium",
             title="Storage",
             icon="database",

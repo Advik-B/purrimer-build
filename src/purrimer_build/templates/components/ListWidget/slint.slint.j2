@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { Widget } from "widget.slint";
+import { WidgetSize, WidgetTone } from "../enums.slint";
 
 // One row: a label, an optional meta (a time, a count) and an optional leading icon as path commands, such as
 // PurrimerIcons.people-16. done strikes the label through and shows a check-circle.
@@ -21,11 +22,11 @@ export component ListWidget inherits Widget {
     in property <[ListWidgetItem]> items;
     in property <int> max-items: 0;
     in property <string> empty-text: "{{ c.spec.props.emptyText.default }}";
-    property <int> limit: root.max-items > 0 ? root.max-items : root.size == "large" ? {{ c.spec.rows.large }} : root.size == "small" ? {{ c.spec.rows.small }} : {{ c.spec.rows.medium }};
+    property <int> limit: root.max-items > 0 ? root.max-items : root.size == WidgetSize.large ? {{ c.spec.rows.large }} : root.size == WidgetSize.small ? {{ c.spec.rows.small }} : {{ c.spec.rows.medium }};
     property <int> shown: min(root.items.length, root.limit);
-    property <length> pad: root.size == "small" ? 5px : root.size == "large" ? 8px : 6px;
+    property <length> pad: root.size == WidgetSize.small ? 5px : root.size == WidgetSize.large ? 8px : 6px;
 
-    size: "medium";
+    size: WidgetSize.medium;
     header-trailing: root.items.length > root.shown ? (root.items.length - root.shown) + " more" : "";
 
     if root.items.length == 0: Text {
@@ -49,7 +50,7 @@ export component ListWidget inherits Widget {
         height: 20px + 2 * root.pad + (i > 0 ? 1px : 0px);
         accessible-role: text;
         accessible-label: item.done ? item.label + ", done" : item.label;
-        if i > 0 && root.tone == "default": Rectangle {
+        if i > 0 && root.tone == WidgetTone.default: Rectangle {
             x: 0;
             y: 0;
             width: parent.width;

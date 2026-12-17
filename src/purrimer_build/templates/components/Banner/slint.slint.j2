@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { IconButton } from "icon-button.slint";
+import { BannerTone, IconButtonSize, IconButtonVariant } from "../enums.slint";
 
 // Inside a touch scope a dismissible banner also swipes sideways to dismiss: it follows the pointer and fades over a
 // panel with a close mark, which fills past 30% of its width. A release there, or a flick, slides it out and closes the
@@ -12,7 +13,7 @@ import { IconButton } from "icon-button.slint";
 // inside a MobileScreen or another touch scope.
 export component Banner inherits Rectangle {
     // "info", "success", "attention", "danger" or "done"
-    in property <string> tone: "info";
+    in property <BannerTone> tone: BannerTone.info;
     in property <string> title;
     in property <string> text;
     in property <bool> dismissible;
@@ -92,9 +93,9 @@ export component Banner inherits Rectangle {
             ? (1 - min(1, abs(root.released-at) / max(1px, root.width)) * 0.6) * max(0, 1 - (abs(root.dx) - abs(root.released-at)) / max(1px, root.width - abs(root.released-at)))
             : 1 - min(1, abs(root.dx) / max(1px, root.width)) * 0.6;
         border-radius: {{ "borderRadius-large" | tok }};
-        background: root.tone == "success" ? {{ "bgColor-success-muted" | tok }} : root.tone == "attention" ? {{ "bgColor-attention-muted" | tok }} : root.tone == "danger" ? {{ "bgColor-danger-muted" | tok }} : root.tone == "done" ? {{ "bgColor-done-muted" | tok }} : {{ "bgColor-info-muted" | tok }};
+        background: root.tone == BannerTone.success ? {{ "bgColor-success-muted" | tok }} : root.tone == BannerTone.attention ? {{ "bgColor-attention-muted" | tok }} : root.tone == BannerTone.danger ? {{ "bgColor-danger-muted" | tok }} : root.tone == BannerTone.done ? {{ "bgColor-done-muted" | tok }} : {{ "bgColor-info-muted" | tok }};
         border-width: {{ "borderWidth-thin" | tok }};
-        border-color: root.tone == "success" ? {{ "borderColor-success-emphasis" | tok }} : root.tone == "attention" ? {{ "borderColor-attention-emphasis" | tok }} : root.tone == "danger" ? {{ "borderColor-danger-emphasis" | tok }} : root.tone == "done" ? {{ "borderColor-done-emphasis" | tok }} : {{ "borderColor-info-emphasis" | tok }};
+        border-color: root.tone == BannerTone.success ? {{ "borderColor-success-emphasis" | tok }} : root.tone == BannerTone.attention ? {{ "borderColor-attention-emphasis" | tok }} : root.tone == BannerTone.danger ? {{ "borderColor-danger-emphasis" | tok }} : root.tone == BannerTone.done ? {{ "borderColor-done-emphasis" | tok }} : {{ "borderColor-info-emphasis" | tok }};
 
         TouchArea {
             enabled: root.swipeable || root.axis == "x";
@@ -158,8 +159,8 @@ export component Banner inherits Rectangle {
             alignment: stretch;
             Icon {
                 y: 2px;
-                path: root.tone == "success" ? PurrimerIcons.check-circle-16 : root.tone == "attention" ? PurrimerIcons.alert-16 : root.tone == "danger" ? PurrimerIcons.stop-16 : root.tone == "done" ? PurrimerIcons.check-circle-fill-16 : PurrimerIcons.info-16;
-                color: root.tone == "success" ? {{ "fgColor-success" | tok }} : root.tone == "attention" ? {{ "fgColor-attention" | tok }} : root.tone == "danger" ? {{ "fgColor-danger" | tok }} : root.tone == "done" ? {{ "fgColor-done" | tok }} : {{ "fgColor-info" | tok }};
+                path: root.tone == BannerTone.success ? PurrimerIcons.check-circle-16 : root.tone == BannerTone.attention ? PurrimerIcons.alert-16 : root.tone == BannerTone.danger ? PurrimerIcons.stop-16 : root.tone == BannerTone.done ? PurrimerIcons.check-circle-fill-16 : PurrimerIcons.info-16;
+                color: root.tone == BannerTone.success ? {{ "fgColor-success" | tok }} : root.tone == BannerTone.attention ? {{ "fgColor-attention" | tok }} : root.tone == BannerTone.danger ? {{ "fgColor-danger" | tok }} : root.tone == BannerTone.done ? {{ "fgColor-done" | tok }} : {{ "fgColor-info" | tok }};
             }
             VerticalLayout {
                 horizontal-stretch: 1;
@@ -181,7 +182,7 @@ export component Banner inherits Rectangle {
             }
             if root.dismissible: VerticalLayout {
                 alignment: start;
-                IconButton { icon: PurrimerIcons.x-16; label: "Dismiss"; variant: "invisible"; size: "small"; clicked => { root.dismissed(); } }
+                IconButton { icon: PurrimerIcons.x-16; label: "Dismiss"; variant: IconButtonVariant.invisible; size: IconButtonSize.small; clicked => { root.dismissed(); } }
             }
         }
     }

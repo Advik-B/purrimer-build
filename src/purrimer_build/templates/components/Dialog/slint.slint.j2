@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { IconButton } from "icon-button.slint";
 import { PmMotionCatalog, PmMotionFrame } from "../motion.slint";
+import { IconButtonVariant } from "../enums.slint";
 
 // Place it last in the window so it covers the screen; it shows while open is true. It opens with the dialog
 // choreography (rise when sleepy, pounce when playful) over a backdrop that fades in, and leaves with dialog-out and
@@ -119,7 +120,7 @@ export component Dialog inherits Rectangle {
                     }
                     VerticalLayout {
                         alignment: center;
-                        IconButton { icon: PurrimerIcons.x-16; label: "Close"; variant: "invisible"; clicked => { root.close(); } }
+                        IconButton { icon: PurrimerIcons.x-16; label: "Close"; variant: IconButtonVariant.invisible; clicked => { root.close(); } }
                     }
                 }
                 Rectangle { height: {{ "borderWidth-thin" | tok }}; background: {{ "borderColor-default" | tok }}; }

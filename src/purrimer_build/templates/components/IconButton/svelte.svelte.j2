@@ -3,12 +3,13 @@
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
   import Icon from "./Icon.svelte";
+  import type { IconButtonSize, IconButtonVariant } from "../enums";
 
   type Props = HTMLButtonAttributes & {
     icon: string;
     label: string;
-    variant?: "default" | "primary" | "danger" | "invisible";
-    size?: "small" | "medium" | "large";
+    variant?: IconButtonVariant;
+    size?: IconButtonSize;
   };
 
   let { icon, label, variant = "default", size = "medium", type = "button", class: className = "", ...rest }: Props = $props();

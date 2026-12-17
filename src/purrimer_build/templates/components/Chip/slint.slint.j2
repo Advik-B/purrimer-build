@@ -3,11 +3,12 @@
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
+import { ChipTone } from "../enums.slint";
 
 export component Chip inherits Rectangle {
     in property <string> text;
     // "neutral", "accent", "success", "attention", "severe", "danger", "done" or "info"
-    in property <string> tone: "accent";
+    in property <ChipTone> tone: ChipTone.accent;
     in property <string> icon;
     in property <bool> removable;
     callback removed();

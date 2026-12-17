@@ -3,10 +3,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
+  import type { FrameShadow, FrameShape } from "../enums";
 
   type Props = HTMLAttributes<HTMLDivElement> & {
-    shape?: {{ c.spec.props.shape["values"] | map("tojson") | join(" | ") }};
-    shadow?: {{ c.spec.props.shadow["values"] | map("tojson") | join(" | ") }};
+    shape?: FrameShape;
+    shadow?: FrameShadow;
     children?: Snippet;
   };
 

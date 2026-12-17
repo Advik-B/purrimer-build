@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { wireStagger, type AttentionMotion, type ChoreographyMotion, type EnterMotion, type MotionKind } from "../motion";
+  import type { StaggerTrigger } from "../enums";
 
   let {
     name = "{{ c.spec.props.name.default }}",
@@ -22,7 +23,7 @@
     as?: string;
     step?: number;
     start?: number;
-    trigger?: "mount" | "inView";
+    trigger?: StaggerTrigger;
     // Change any value to play again.
     replay?: unknown;
     kind?: MotionKind;

@@ -4,6 +4,7 @@ import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { PmTween } from "../motion.slint";
 import { Widget } from "widget.slint";
+import { ProgressWidgetDisplay, WidgetSize } from "../enums.slint";
 
 // How far along something is: a ring (display: "ring") or the value large over a bar (display: "bar"), with a label
 // and caption. value-text is shown in place of the percentage; keep it to four characters in a ring. A new value fills
@@ -14,11 +15,11 @@ export component ProgressWidget inherits Widget {
     in property <string> label;
     in property <string> caption;
     in property <string> value-text;
-    in property <string> display: "ring";
+    in property <ProgressWidgetDisplay> display: ProgressWidgetDisplay.ring;
     property <float> fraction: Math.clamp(root.value / (root.max == 0 ? 100 : root.max), 0, 1);
     property <string> shown-text: root.value-text != "" ? root.value-text : Math.round(root.fraction * 100) + "%";
-    property <bool> ring: root.display != "bar";
-    property <length> ring-size: root.size == "small" ? {{ c.spec.rings.small }}px : root.size == "large" ? {{ c.spec.rings.large }}px : {{ c.spec.rings.medium }}px;
+    property <bool> ring: root.display != ProgressWidgetDisplay.bar;
+    property <length> ring-size: root.size == WidgetSize.small ? {{ c.spec.rings.small }}px : root.size == WidgetSize.large ? {{ c.spec.rings.large }}px : {{ c.spec.rings.medium }}px;
     // Drawn like the web's 72px ring scaled to its box, so the stroke scales with it.
     property <length> stroke: 8px * root.ring-size / 72px;
     property <length> radius: (root.ring-size - root.stroke) / 2;
@@ -34,7 +35,7 @@ export component ProgressWidget inherits Widget {
     }
 
     if root.ring: Rectangle {
-        y: root.size == "small" ? 0px : (root.body-height - self.height) / 2;
+        y: root.size == WidgetSize.small ? 0px : (root.body-height - self.height) / 2;
         x: 0;
         width: root.ring-size;
         height: root.ring-size;
@@ -66,16 +67,16 @@ export component ProgressWidget inherits Widget {
             horizontal-alignment: center;
             vertical-alignment: center;
             font-family: {{ "text-stat" | tok }}.font-family;
-            font-size: root.size == "large" ? 20px : 16px;
+            font-size: root.size == WidgetSize.large ? 20px : 16px;
             font-weight: 500;
             color: root.ink({{ "fgColor-default" | tok }});
         }
     }
 
     VerticalLayout {
-        x: root.ring && root.size != "small" ? root.ring-size + 16px : 0px;
+        x: root.ring && root.size != WidgetSize.small ? root.ring-size + 16px : 0px;
         y: !root.ring ? root.body-height - 16px - self.height
-            : root.size == "small" ? root.ring-size + 8px : (root.body-height - self.height) / 2;
+            : root.size == WidgetSize.small ? root.ring-size + 8px : (root.body-height - self.height) / 2;
         width: root.body-width - self.x;
         height: (root.ring ? 0px : 40px) + root.text-height;
         alignment: start;

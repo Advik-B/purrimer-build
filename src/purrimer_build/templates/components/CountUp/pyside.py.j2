@@ -10,6 +10,7 @@ from PySide6.QtCore import QElapsedTimer, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QFont, QFontMetricsF, QPainter
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import EASINGS, CATALOG, STAGGER, ease, effective_kind
 from ..theme import theme
 
@@ -31,8 +32,8 @@ class CountUp(QWidget):
     number. Screen readers hear only the final value. `set_value()` counts on from the current number."""
 
     def __init__(self, to: float = 0, from_: float = 0, decimals: int = 0, prefix: str = "", suffix: str = "",
-                 mode: str = "{{ c.spec.props.mode.default }}", duration: int = 0, trigger: str = "mount",
-                 kind: str = "", text_style: str = "{{ c.spec.props.textStyle.default }}",
+                 mode: {{ etype(c, "mode") }} = {{ edefault(c, "mode") }}, duration: int = 0, trigger: {{ etype(c, "trigger") }} = {{ ev(c, "trigger", "mount") }},
+                 kind: {{ etype(c, "kind") }} = {{ ev(c, "kind", "") }}, text_style: str = "{{ c.spec.props.textStyle.default }}",
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.to = float(to)

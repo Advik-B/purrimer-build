@@ -86,6 +86,8 @@ class Style:
     axes: dict[str, tuple[str, ...]] = field(default_factory=dict)
     defaults: dict[str, str] = field(default_factory=dict)
     layers: list[Layer] = field(default_factory=list)
+    # axis -> its enum type name, for targets that compare against enum members.
+    enum_types: dict[str, str] = field(default_factory=dict)
 
     def __bool__(self) -> bool:
         return bool(self.layers)
@@ -201,7 +203,7 @@ class Style:
             else:
                 seen.append(([v], subs[v]))
         for vals, sub in reversed(seen):
-            cond = lang.any([lang.eq(when[axis], v) for v in vals])
+            cond = lang.any([lang.eq(when[axis], v, self.enum_types.get(axis, "")) for v in vals])
             out = lang.ternary(cond, self._switch(rest_axes, sub_combos, sub, lang, when, prop), out)
         return out
 
@@ -222,11 +224,15 @@ class Lang:
     eq_op: str = "=="
     or_op: str = "||"
     python: bool = False
+    # (enum type, value) -> the member, for targets with typed enums; None compares against the string.
+    enum_literal: Callable[[str, str], str] | None = None
 
     def value(self, v: object, prop: str) -> str:
         return self.fmt(v, prop)
 
-    def eq(self, var: str, value: str) -> str:
+    def eq(self, var: str, value: str, enum_type: str = "") -> str:
+        if self.enum_literal and enum_type:
+            return f"{var} {self.eq_op} {self.enum_literal(enum_type, value)}"
         return f'{var} {self.eq_op} "{value}"'
 
     def any(self, conds: list[str]) -> str:

@@ -1,11 +1,12 @@
 // {{ note }}
 // {{ c.summary }}
 import type { JSX } from "@solidjs/web";
+import type { LoadingDotsVariant, MotionKind } from "../enums";
 
 export type LoadingDotsProps = {
-  variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
+  variant?: LoadingDotsVariant;
   label?: string;
-  kind?: {{ c.spec.props.kind["values"] | map("tojson") | join(" | ") }};
+  kind?: MotionKind;
   class?: JSX.ClassValue;
 };
 

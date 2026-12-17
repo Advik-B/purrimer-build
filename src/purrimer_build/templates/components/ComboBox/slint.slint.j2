@@ -3,6 +3,7 @@
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
+import { ComboBoxFilterMode } from "../enums.slint";
 
 // QComboBox with setEditable(true): typing filters the list, the chevron shows every option.
 // Slint strings have starts-with but no substring search, so filter-mode "contains" filters like "startsWith".
@@ -12,7 +13,7 @@ export component ComboBox inherits VerticalLayout {
     in-out property <string> value;
     in property <string> placeholder;
     // "startsWith" or "contains" (see above)
-    in property <string> filter-mode: "startsWith";
+    in property <ComboBoxFilterMode> filter-mode: ComboBoxFilterMode.starts-with;
     in property <bool> allow-custom: true;
     in property <bool> enabled: true;
     callback edited(string);

@@ -7,6 +7,7 @@ from __future__ import annotations
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QLabel, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 from .bottom_sheet import BottomSheet
 from .button import Button
@@ -21,7 +22,7 @@ class AlertSheet(BottomSheet):
 
     button_clicked = Signal(int)
 
-    def __init__(self, parent: QWidget, title: str, message: str = "", icon: str = "", tone: str = "",
+    def __init__(self, parent: QWidget, title: str, message: str = "", icon: str = "", tone: {{ etype(c, "tone") }} = {{ ev(c, "tone", "") }},
                  buttons: list[tuple[str, str]] | None = None, description: str = "", dismissible: bool = True,
                  inline: bool = False) -> None:
         super().__init__(parent, title, description, icon=icon, tone=tone, dismissible=dismissible, inline=inline)

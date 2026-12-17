@@ -3,11 +3,12 @@
 <script lang="ts">
   import ActionList, { type ActionListItem } from "./ActionList.svelte";
   import Icon from "./Icon.svelte";
+  import type { ActionMenuVariant } from "../enums";
 
   let { label, icon = "", variant = "default", items = [], closeOnSelect = true, open = $bindable(false), onselect }: {
     label: string;
     icon?: string;
-    variant?: {{ c.spec.props.variant["values"] | map("tojson") | join(" | ") }};
+    variant?: ActionMenuVariant;
     items?: ActionListItem[];
     closeOnSelect?: boolean;
     open?: boolean;

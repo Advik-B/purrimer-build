@@ -34,8 +34,8 @@ public class BottomSheet : ContentControl
         AvaloniaProperty.Register<BottomSheet, string?>(nameof(IconName));
 
     // accent, info, success, attention, danger or neutral. Empty picks the named icon's tone, or accent.
-    public static readonly StyledProperty<string> ToneProperty =
-        AvaloniaProperty.Register<BottomSheet, string>(nameof(Tone), "");
+    public static readonly StyledProperty<SheetTone> ToneProperty =
+        AvaloniaProperty.Register<BottomSheet, SheetTone>(nameof(Tone), SheetTone.Auto);
 
     public static readonly DirectProperty<BottomSheet, string?> TileIconProperty =
         AvaloniaProperty.RegisterDirect<BottomSheet, string?>(nameof(TileIcon), o => o.TileIcon);
@@ -45,8 +45,8 @@ public class BottomSheet : ContentControl
     public static readonly StyledProperty<object?> ActionsProperty =
         AvaloniaProperty.Register<BottomSheet, object?>(nameof(Actions));
 
-    public static readonly StyledProperty<string> SizeProperty =
-        AvaloniaProperty.Register<BottomSheet, string>(nameof(Size), "auto");
+    public static readonly StyledProperty<BottomSheetSize> SizeProperty =
+        AvaloniaProperty.Register<BottomSheet, BottomSheetSize>(nameof(Size), BottomSheetSize.Auto);
 
     public static readonly StyledProperty<bool> IsDismissibleProperty =
         AvaloniaProperty.Register<BottomSheet, bool>(nameof(IsDismissible), true);
@@ -119,7 +119,7 @@ public class BottomSheet : ContentControl
         private set => SetAndRaise(TileIconProperty, ref _tileIcon, value);
     }
 
-    public string Tone
+    public SheetTone Tone
     {
         get => GetValue(ToneProperty);
         set => SetValue(ToneProperty, value);
@@ -133,7 +133,7 @@ public class BottomSheet : ContentControl
     }
 
     // "auto" fits the content; "half" and "full" set the height.
-    public string Size
+    public BottomSheetSize Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
@@ -281,7 +281,7 @@ public class BottomSheet : ContentControl
     {
         var known = Known(IconName);
         TileIcon = known?.Glyph ?? IconName;
-        var tone = !string.IsNullOrEmpty(Tone) ? Tone : known?.Tone ?? "accent";
+        var tone = Tone != SheetTone.Auto ? Tone.ToValue() : known?.Tone ?? "accent";
         foreach (var name in new[] { "info", "success", "attention", "danger", "neutral" })
             PseudoClasses.Set(":" + name, tone == name);
     }
@@ -294,8 +294,8 @@ public class BottomSheet : ContentControl
         _sheet.MaxHeight = IsInline ? double.PositiveInfinity : limit;
         _sheet.Height = !double.IsNaN(SheetHeight) ? SheetHeight
             : IsInline ? double.NaN
-            : Size == "half" ? Bounds.Height / 2
-            : Size == "full" ? limit
+            : Size == BottomSheetSize.Half ? Bounds.Height / 2
+            : Size == BottomSheetSize.Full ? limit
             : double.NaN;
     }
 

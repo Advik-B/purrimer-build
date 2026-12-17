@@ -2,10 +2,11 @@
 // {{ c.summary }}
 import { Show, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { FrameShadow, FrameShape } from "../enums";
 
 export type FrameProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class"> & {
-  shape?: {{ c.spec.props.shape["values"] | map("tojson") | join(" | ") }};
-  shadow?: {{ c.spec.props.shadow["values"] | map("tojson") | join(" | ") }};
+  shape?: FrameShape;
+  shadow?: FrameShadow;
   class?: JSX.ClassValue;
   children?: JSX.Element;
 };

@@ -2,6 +2,7 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import { effectiveKind, inView, typewrite, type MotionKind } from "../motion";
+  import type { TypewriterTrigger } from "../enums";
 
   let {
     text,
@@ -22,7 +23,7 @@
     delay?: number;
     // true hides the caret when done; "always" keeps it blinking.
     caret?: boolean | "always";
-    trigger?: "mount" | "inView";
+    trigger?: TypewriterTrigger;
     play?: boolean;
     // Change any value to type again.
     replay?: unknown;

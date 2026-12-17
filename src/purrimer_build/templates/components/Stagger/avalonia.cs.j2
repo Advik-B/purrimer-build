@@ -20,8 +20,8 @@ public class Stagger : StackPanel
     public static readonly StyledProperty<int> StartProperty =
         AvaloniaProperty.Register<Stagger, int>(nameof(Start));
 
-    public static readonly StyledProperty<string> KindProperty =
-        AvaloniaProperty.Register<Stagger, string>(nameof(Kind), "");
+    public static readonly StyledProperty<MotionKind> KindProperty =
+        AvaloniaProperty.Register<Stagger, MotionKind>(nameof(Kind), MotionKind.Auto);
 
     public static readonly StyledProperty<int> ReplayProperty =
         AvaloniaProperty.Register<Stagger, int>(nameof(Replay));
@@ -41,7 +41,7 @@ public class Stagger : StackPanel
     public int Start { get => GetValue(StartProperty); set => SetValue(StartProperty, value); }
 
     // Empty follows the scope.
-    public string Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
+    public MotionKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
 
     public int Replay { get => GetValue(ReplayProperty); set => SetValue(ReplayProperty, value); }
 

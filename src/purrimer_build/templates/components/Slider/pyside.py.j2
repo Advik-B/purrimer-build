@@ -10,6 +10,7 @@ from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPen
 from PySide6.QtWidgets import QAbstractSlider, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..motion import Spring, in_touch_scope
 from ..theme import theme
 
@@ -578,7 +579,7 @@ class Slider(QWidget):
 
     def __init__(self, label: str = "", value: int = {{ c.spec.props.value.default }}, minimum: int = {{ c.spec.props.min.default }},
                  maximum: int = {{ c.spec.props.max.default }}, step: int = {{ c.spec.props.step.default }}, page_step: int = {{ c.spec.props.pageStep.default }},
-                 orientation: str = "horizontal", tick_position: str = "none", tick_interval: int = 0, length: int = 0,
+                 orientation: {{ etype(c, "orientation") }} = {{ ev(c, "orientation", "horizontal") }}, tick_position: {{ etype(c, "tickPosition") }} = {{ ev(c, "tickPosition", "none") }}, tick_interval: int = 0, length: int = 0,
                  show_value: bool = False, suffix: str = "", range: bool = False, low: int | None = None,
                  high: int | None = None, marks: list[SliderMark] | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)

@@ -1,11 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:pm="using:Advik.Purrimer.Avalonia">
   <StackPanel Spacing="12">
-    <pm:Frame Shadow="raised">
+    <pm:Frame Shadow="Raised">
       <TextBlock Text="Raised panel" />
     </pm:Frame>
-    <pm:Frame Shape="hLine" />
-    <pm:Frame Shape="panel" Shadow="sunken">
+    <pm:Frame Shape="HLine" />
+    <pm:Frame Shape="Panel" Shadow="Sunken">
       <TextBlock Text="Sunken well" />
     </pm:Frame>
   </StackPanel>
