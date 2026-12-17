@@ -1,0 +1,120 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QPoint, QRect, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import QWidget
+
+from ..theme import theme
+
+
+class _Band(QWidget):
+    """QRubberBand's look: an accent hairline over a 14% accent wash, or a 2px accent rule."""
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.line = False
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.hide()
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        accent = theme.color({{ "bgColor-accent-emphasis" | tok }})
+        if self.line:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(accent)
+            r = QRectF(self.rect())
+            painter.drawRoundedRect(r, r.height() / 2, r.height() / 2)
+            return
+        wash = QColor(accent)
+        wash.setAlphaF(0.14)
+        painter.setBrush(wash)
+        painter.setPen(QPen(theme.color({{ "borderColor-accent-emphasis" | tok }}), 1))
+        radius = {{ px("borderRadius-small") | num }}
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+
+
+class RubberBand(QWidget):
+    """The drag-select area that draws a QRubberBand. Drag on it (or on children that ignore the mouse) to draw
+    the band; selectionChanged(rect, keys) and selectionEnded(rect, keys) report the band and the "rubberKey"
+    property of every child it touches. set_geometry(QRect) shows a fixed band and turns dragging off."""
+
+    selectionChanged = Signal(QRect, list)
+    selectionEnded = Signal(QRect, list)
+
+    def __init__(self, shape: str = "{{ c.spec.props.shape.default }}", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._shape = shape
+        self._fixed: QRect | None = None
+        self._start: QPoint | None = None
+        self._band = _Band(self)
+        self._band.line = self._shape == "line"
+        theme.changed.connect(self._band.update)
+
+    def set_shape(self, shape: str) -> None:
+        """rectangle or line."""
+        self._shape = shape
+        self._band.line = self._shape == "line"
+        if self._fixed is not None:
+            self._show(self._fixed)
+
+    def set_geometry(self, rect: QRect | None) -> None:
+        self._fixed = rect
+        if rect is None:
+            self._band.hide()
+        else:
+            self._show(rect)
+
+    def keys_in(self, rect: QRect) -> list[str]:
+        out = []
+        for child in self.findChildren(QWidget):
+            key = child.property("rubberKey")
+            if key is None or not child.isVisible():
+                continue
+            box = QRect(child.mapTo(self, QPoint(0, 0)), child.size())
+            if box.intersects(rect):
+                out.append(str(key))
+        return out
+
+    def _show(self, rect: QRect) -> None:
+        if self._band.line:
+            rect = QRect(rect.x(), rect.y(), rect.width(), {{ px("borderWidth-thick") | int }})
+        self._band.setGeometry(rect)
+        self._band.raise_()
+        self._band.show()
+        self._band.update()
+
+    def _rect_to(self, pos: QPoint) -> QRect:
+        x = max(0, min(pos.x(), self.width()))
+        y = max(0, min(pos.y(), self.height()))
+        s = self._start
+        if self._band.line:
+            return QRect(min(s.x(), x), s.y() - 1, abs(x - s.x()), 2)
+        return QRect(min(s.x(), x), min(s.y(), y), abs(x - s.x()), abs(y - s.y()))
+
+    def mousePressEvent(self, event) -> None:
+        if self._fixed is None and event.button() == Qt.MouseButton.LeftButton:
+            self._start = event.position().toPoint()
+            self._band.hide()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._start is not None:
+            rect = self._rect_to(event.position().toPoint())
+            if rect.width() >= 3 or rect.height() >= 3:
+                self._show(rect)
+                self.selectionChanged.emit(rect, self.keys_in(rect))
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if self._start is not None:
+            rect = self._rect_to(event.position().toPoint())
+            self._start = None
+            self._band.hide()
+            if rect.width() >= 3 or rect.height() >= 3:
+                self.selectionEnded.emit(rect, self.keys_in(rect))
+        super().mouseReleaseEvent(event)

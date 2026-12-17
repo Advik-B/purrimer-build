@@ -1,0 +1,157 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+
+namespace {{ ns }};
+
+public class RubberBandEventArgs : EventArgs
+{
+    public RubberBandEventArgs(Rect band, IReadOnlyList<string> keys)
+    {
+        Band = band;
+        Keys = keys;
+    }
+
+    public Rect Band { get; }
+    public IReadOnlyList<string> Keys { get; }
+}
+
+// The drag-select area that draws a QRubberBand. Drag on it to draw the band; SelectionChanged and
+// SelectionEnded report the band and the pm:RubberBand.Key of every descendant it touches. A non-empty
+// Geometry shows a fixed band and turns dragging off.
+public class RubberBand : ContentControl
+{
+    public static readonly StyledProperty<string> ShapeProperty =
+        AvaloniaProperty.Register<RubberBand, string>(nameof(Shape), "{{ c.spec.props.shape.default }}");
+
+    public static readonly StyledProperty<Rect> GeometryProperty =
+        AvaloniaProperty.Register<RubberBand, Rect>(nameof(Geometry));
+
+    public static readonly AttachedProperty<string?> KeyProperty =
+        AvaloniaProperty.RegisterAttached<RubberBand, Control, string?>("Key");
+
+    public static string? GetKey(Control control) => control.GetValue(KeyProperty);
+    public static void SetKey(Control control, string? value) => control.SetValue(KeyProperty, value);
+
+    /// <summary>rectangle, or line for a 2px accent rule.</summary>
+    public string Shape
+    {
+        get => GetValue(ShapeProperty);
+        set => SetValue(ShapeProperty, value);
+    }
+
+    public Rect Geometry
+    {
+        get => GetValue(GeometryProperty);
+        set => SetValue(GeometryProperty, value);
+    }
+
+    public event EventHandler<RubberBandEventArgs>? SelectionChanged;
+    public event EventHandler<RubberBandEventArgs>? SelectionEnded;
+
+    private Border? _band;
+    private Point? _start;
+
+    protected override Type StyleKeyOverride => typeof(RubberBand);
+
+    private bool IsLine => Shape == "line";
+    private bool IsFixed => Geometry.Width > 0 || Geometry.Height > 0;
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _band = e.NameScope.Find<Border>("PART_Band");
+        Show(IsFixed ? Geometry : null);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == GeometryProperty || change.Property == ShapeProperty)
+        {
+            PseudoClasses.Set(":line", IsLine);
+            if (_start is null)
+                Show(IsFixed ? Geometry : null);
+        }
+    }
+
+    private void Show(Rect? band)
+    {
+        if (_band is null)
+            return;
+        _band.IsVisible = band is not null;
+        if (band is not { } r)
+            return;
+        Canvas.SetLeft(_band, r.X);
+        Canvas.SetTop(_band, r.Y);
+        _band.Width = r.Width;
+        _band.Height = IsLine ? {{ px("borderWidth-thick") | num }} : r.Height;
+    }
+
+    public IReadOnlyList<string> KeysIn(Rect band)
+    {
+        var keys = new List<string>();
+        foreach (var visual in this.GetVisualDescendants())
+        {
+            if (visual is not Control control || GetKey(control) is not { } key || !control.IsVisible)
+                continue;
+            var origin = control.TranslatePoint(new Point(0, 0), this);
+            if (origin is null)
+                continue;
+            if (new Rect(origin.Value, control.Bounds.Size).Intersects(band))
+                keys.Add(key);
+        }
+        return keys;
+    }
+
+    private Rect RectTo(Point p)
+    {
+        var s = _start!.Value;
+        var x = Math.Clamp(p.X, 0, Bounds.Width);
+        var y = Math.Clamp(p.Y, 0, Bounds.Height);
+        return IsLine
+            ? new Rect(Math.Min(s.X, x), s.Y - 1, Math.Abs(x - s.X), 2)
+            : new Rect(Math.Min(s.X, x), Math.Min(s.Y, y), Math.Abs(x - s.X), Math.Abs(y - s.Y));
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (IsFixed || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        _start = e.GetPosition(this);
+        e.Pointer.Capture(this);
+        Show(null);
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (_start is null)
+            return;
+        var r = RectTo(e.GetPosition(this));
+        if (r.Width < 3 && r.Height < 3)
+            return;
+        Show(r);
+        SelectionChanged?.Invoke(this, new RubberBandEventArgs(r, KeysIn(r)));
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (_start is null)
+            return;
+        var r = RectTo(e.GetPosition(this));
+        _start = null;
+        e.Pointer.Capture(null);
+        Show(null);
+        if (r.Width >= 3 || r.Height >= 3)
+            SelectionEnded?.Invoke(this, new RubberBandEventArgs(r, KeysIn(r)));
+    }
+}

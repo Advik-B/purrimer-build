@@ -1,0 +1,69 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+
+// The drag-select area that draws a QRubberBand; children sit under it. Drag to draw the band:
+// selection-changed and selection-ended report it (Slint cannot look up children, so hit-test your items
+// yourself). Set fixed with band-x, band-y, band-width and band-height to show a band without dragging.
+export component RubberBand inherits Rectangle {
+    in property <string> shape: "{{ c.spec.props.shape.default }}";
+    in property <bool> fixed;
+    in-out property <length> band-x;
+    in-out property <length> band-y;
+    in-out property <length> band-width;
+    in-out property <length> band-height;
+    callback selection-changed(length, length, length, length);
+    callback selection-ended(length, length, length, length);
+
+    property <bool> line: root.shape == "line";
+    property <bool> dragging;
+
+    function track(px: length, py: length) {
+        let x = clamp(px, 0px, root.width);
+        let y = clamp(py, 0px, root.height);
+        root.band-x = min(touch.pressed-x, x);
+        root.band-width = abs(x - touch.pressed-x);
+        root.band-y = root.line ? touch.pressed-y - 1px : min(touch.pressed-y, y);
+        root.band-height = root.line ? 2px : abs(y - touch.pressed-y);
+    }
+
+    @children
+
+    touch := TouchArea {
+        enabled: !root.fixed;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.dragging = true;
+                root.band-width = 0px;
+                root.band-height = 0px;
+            }
+            if (event.kind == PointerEventKind.up && root.dragging) {
+                root.dragging = false;
+                if (root.band-width >= 3px || root.band-height >= 3px) {
+                    root.selection-ended(root.band-x, root.band-y, root.band-width, root.band-height);
+                }
+                root.band-width = 0px;
+                root.band-height = 0px;
+            }
+        }
+        moved => {
+            if (root.dragging) {
+                root.track(self.mouse-x, self.mouse-y);
+                if (root.band-width >= 3px || root.band-height >= 3px) {
+                    root.selection-changed(root.band-x, root.band-y, root.band-width, root.band-height);
+                }
+            }
+        }
+    }
+
+    if (root.fixed || root.dragging) && (root.band-width > 0px || root.band-height > 0px): Rectangle {
+        x: root.band-x;
+        y: root.band-y;
+        width: root.band-width;
+        height: root.line ? {{ "borderWidth-thick" | tok }} : root.band-height;
+        border-radius: root.line ? self.height / 2 : {{ "borderRadius-small" | tok }};
+        background: root.line ? {{ "bgColor-accent-emphasis" | tok }} : {{ "bgColor-accent-emphasis" | tok }}.with-alpha(0.14);
+        border-width: root.line ? 0px : {{ "borderWidth-thin" | tok }};
+        border-color: {{ "borderColor-accent-emphasis" | tok }};
+    }
+}

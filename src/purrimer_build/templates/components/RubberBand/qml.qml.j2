@@ -1,0 +1,81 @@
+// {{ note }}
+// {{ c.summary }}
+import QtQuick
+
+// The drag-select area that draws a QRubberBand. Drag on it to draw the band; selectionChanged(rect, keys) and
+// selectionEnded(rect, keys) report the band and the objectName of every child it touches. A non-empty
+// `geometry` shows a fixed band and turns dragging off.
+Item {
+    id: root
+    property string shape: "{{ c.spec.props.shape.default }}"
+    property rect geometry: Qt.rect(0, 0, 0, 0)
+    default property alias content: contentBox.data
+    signal selectionChanged(rect band, var keys)
+    signal selectionEnded(rect band, var keys)
+
+    readonly property bool line: shape === "line"
+    readonly property bool fixed: geometry.width > 0 || geometry.height > 0
+    property rect dragged: Qt.rect(0, 0, 0, 0)
+    property bool dragging: false
+    property point start
+    readonly property rect band: fixed ? geometry : dragged
+
+    function keysIn(r: rect): var {
+        const out = [];
+        for (let i = 0; i < contentBox.children.length; ++i) {
+            const child = contentBox.children[i];
+            if (!child.visible || child.objectName === "") continue;
+            if (child.x < r.x + r.width && child.x + child.width > r.x && child.y < r.y + r.height && child.y + child.height > r.y)
+                out.push(child.objectName);
+        }
+        return out;
+    }
+    function rectTo(px: real, py: real): rect {
+        const x = Math.max(0, Math.min(px, width));
+        const y = Math.max(0, Math.min(py, height));
+        if (line) return Qt.rect(Math.min(start.x, x), start.y - 1, Math.abs(x - start.x), 2);
+        return Qt.rect(Math.min(start.x, x), Math.min(start.y, y), Math.abs(x - start.x), Math.abs(y - start.y));
+    }
+
+    implicitWidth: contentBox.childrenRect.x + contentBox.childrenRect.width
+    implicitHeight: contentBox.childrenRect.y + contentBox.childrenRect.height
+
+    Item {
+        id: contentBox
+        anchors.fill: parent
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: !root.fixed
+        onPressed: mouse => {
+            root.start = Qt.point(mouse.x, mouse.y);
+            root.dragging = true;
+            root.dragged = Qt.rect(0, 0, 0, 0);
+        }
+        onPositionChanged: mouse => {
+            const r = root.rectTo(mouse.x, mouse.y);
+            if (r.width < 3 && r.height < 3) return;
+            root.dragged = r;
+            root.selectionChanged(r, root.keysIn(r));
+        }
+        onReleased: mouse => {
+            const r = root.rectTo(mouse.x, mouse.y);
+            root.dragging = false;
+            root.dragged = Qt.rect(0, 0, 0, 0);
+            if (r.width >= 3 || r.height >= 3) root.selectionEnded(r, root.keysIn(r));
+        }
+    }
+
+    Rectangle {
+        visible: root.band.width > 0 || root.band.height > 0
+        x: root.band.x
+        y: root.band.y
+        width: root.band.width
+        height: root.line ? {{ "borderWidth-thick" | tok }} : root.band.height
+        radius: root.line ? height / 2 : {{ "borderRadius-small" | tok }}
+        color: root.line ? {{ "bgColor-accent-emphasis" | tok }} : Qt.alpha({{ "bgColor-accent-emphasis" | tok }}, 0.14)
+        border.width: root.line ? 0 : {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-accent-emphasis" | tok }}
+    }
+}

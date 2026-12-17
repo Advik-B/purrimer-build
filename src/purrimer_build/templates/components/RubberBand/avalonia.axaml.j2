@@ -1,0 +1,32 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:RubberBand}" TargetType="pm:RubberBand">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:RubberBand">
+        <Panel Background="{TemplateBinding Background}">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}" />
+          <Canvas IsHitTestVisible="False">
+            <Border Name="PART_Band" IsVisible="False" UseLayoutRounding="False"
+                    BorderThickness="{{ "borderWidth-thin" | tokx("Thickness") }}"
+                    BorderBrush="{{ "borderColor-accent-emphasis" | tok }}"
+                    CornerRadius="{{ "borderRadius-small" | tok }}">
+              <Border.Background>
+                <SolidColorBrush Color="{DynamicResource PmBgColorAccentEmphasisColor}" Opacity="0.14" />
+              </Border.Background>
+            </Border>
+          </Canvas>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:line /template/ Border#PART_Band">
+      <Setter Property="Background" Value="{{ "bgColor-accent-emphasis" | tok }}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="{{ "borderRadius-full" | tok }}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

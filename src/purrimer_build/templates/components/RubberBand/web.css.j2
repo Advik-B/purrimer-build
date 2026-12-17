@@ -1,0 +1,16 @@
+.pm-rubber-area { position: relative; user-select: none; touch-action: none; }
+.pm-rubberband {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  background: color-mix(in srgb, {{ "bgColor-accent-emphasis" | tok }} 14%, transparent);
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-accent-emphasis" | tok }};
+  border-radius: {{ "borderRadius-small" | tok }};
+  pointer-events: none;
+}
+.pm-rubberband--line {
+  height: {{ "borderWidth-thick" | tok }};
+  background: {{ "bgColor-accent-emphasis" | tok }};
+  border: 0;
+  border-radius: {{ "borderRadius-full" | tok }};
+}
