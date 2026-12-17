@@ -1,6 +1,7 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 
@@ -42,10 +43,9 @@ component ScrollBarArrow inherits Rectangle {
 }
 
 // QScrollBar as a 14px pill with step arrows and a thumb sized by page-step, for content you scroll yourself.
-// orientation: "vertical" or "horizontal".
 export component ScrollBar inherits Rectangle {
     in property <string> label;
-    in property <string> orientation: "{{ c.spec.props.orientation.default }}";
+    in property <{{ etype(c, "orientation") }}> orientation: {{ edefault(c, "orientation") }};
     in-out property <float> value: {{ c.spec.props.value.default }};
     in property <float> minimum: {{ c.spec.props.min.default }};
     in property <float> maximum: {{ c.spec.props.max.default }};
@@ -56,7 +56,7 @@ export component ScrollBar inherits Rectangle {
     in property <bool> enabled: true;
     callback moved(float);
 
-    property <bool> horizontal: orientation == "horizontal";
+    property <bool> horizontal: orientation == {{ ev(c, "orientation", "horizontal") }};
     property <float> range: maximum - minimum;
     property <float> share: max(range + page-step > 0 ? page-step / (range + page-step) : 1, 0.08);
     property <float> position: range > 0 ? (value - minimum) / range : 0;

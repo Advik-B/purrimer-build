@@ -2,10 +2,11 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import Icon from "./Icon.svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
 
   let {
     label = "",
-    orientation = "vertical",
+    orientation = {{ edefault(c, "orientation") }},
     value = $bindable({{ c.spec.props.value.default }}),
     min = {{ c.spec.props.min.default }},
     max = {{ c.spec.props.max.default }},
@@ -18,7 +19,7 @@
     onchange,
   }: {
     label?: string;
-    orientation?: "vertical" | "horizontal";
+    orientation?: {{ etype(c, "orientation") }};
     value?: number;
     min?: number;
     max?: number;

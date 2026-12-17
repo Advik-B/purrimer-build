@@ -2,11 +2,12 @@
 // {{ c.summary }}
 import { createSignal, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
 
 export type RubberBandRect = { x: number; y: number; width: number; height: number };
 
 export type RubberBandProps = {
-  shape?: {{ c.spec.props.shape["values"] | map("tojson") | join(" | ") }};
+  shape?: {{ etype(c, "shape") }};
   // A fixed band (setGeometry); dragging is off while it is set.
   geometry?: RubberBandRect;
   height?: number | string;

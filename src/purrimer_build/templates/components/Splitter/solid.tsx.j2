@@ -2,9 +2,10 @@
 // {{ c.summary }}
 import { For, Show, children, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
 
 export type SplitterProps = {
-  orientation?: "horizontal" | "vertical";
+  orientation?: {{ etype(c, "orientation") }};
   // Weights; empty splits evenly.
   sizes?: number[];
   defaultSizes?: number[];

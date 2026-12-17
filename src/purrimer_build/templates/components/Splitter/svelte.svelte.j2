@@ -2,10 +2,11 @@
 <!-- {{ c.summary }} -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
 
   let {
     panes,
-    orientation = "horizontal",
+    orientation = {{ edefault(c, "orientation") }},
     sizes = $bindable([]),
     minSize = {{ c.spec.props.minSize.default }},
     handleWidth = {{ c.spec.props.handleWidth.default }},
@@ -14,7 +15,7 @@
   }: {
     // One snippet per pane, in order.
     panes: Snippet[];
-    orientation?: "horizontal" | "vertical";
+    orientation?: {{ etype(c, "orientation") }};
     // Weights; empty splits evenly. Written back as fractions that sum to 1.
     sizes?: number[];
     minSize?: number;

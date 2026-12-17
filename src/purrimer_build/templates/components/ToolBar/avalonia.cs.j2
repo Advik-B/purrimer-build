@@ -15,11 +15,11 @@ public class ToolBar : ItemsControl
     public static readonly StyledProperty<Orientation> OrientationProperty =
         AvaloniaProperty.Register<ToolBar, Orientation>(nameof(Orientation), Orientation.{{ c.spec.props.orientation.default | capitalize }});
 
-    public static readonly StyledProperty<string> ToolButtonStyleProperty =
-        AvaloniaProperty.Register<ToolBar, string>(nameof(ToolButtonStyle), "{{ c.spec.props.toolButtonStyle.default }}");
+    public static readonly StyledProperty<{{ etype(c, "toolButtonStyle") }}> ToolButtonStyleProperty =
+        AvaloniaProperty.Register<ToolBar, {{ etype(c, "toolButtonStyle") }}>(nameof(ToolButtonStyle), {{ edefault(c, "toolButtonStyle") }});
 
-    public static readonly StyledProperty<string> SizeProperty =
-        AvaloniaProperty.Register<ToolBar, string>(nameof(Size), "{{ c.spec.props.size.default }}");
+    public static readonly StyledProperty<{{ etype(c, "size") }}> SizeProperty =
+        AvaloniaProperty.Register<ToolBar, {{ etype(c, "size") }}>(nameof(Size), {{ edefault(c, "size") }});
 
     public static readonly StyledProperty<bool> IsMovableProperty =
         AvaloniaProperty.Register<ToolBar, bool>(nameof(IsMovable));
@@ -33,13 +33,13 @@ public class ToolBar : ItemsControl
         set => SetValue(OrientationProperty, value);
     }
 
-    public string ToolButtonStyle
+    public {{ etype(c, "toolButtonStyle") }} ToolButtonStyle
     {
         get => GetValue(ToolButtonStyleProperty);
         set => SetValue(ToolButtonStyleProperty, value);
     }
 
-    public string Size
+    public {{ etype(c, "size") }} Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);

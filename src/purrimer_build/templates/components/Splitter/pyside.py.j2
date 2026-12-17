@@ -8,6 +8,7 @@ from PySide6.QtCore import QEvent, QRectF, Qt
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QSplitter, QSplitterHandle, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 
 
@@ -80,10 +81,10 @@ class _Handle(QSplitterHandle):
 class Splitter(QSplitter):
     """QSplitter with Purrimer handles. Panes keep min_size px so none can vanish; QSplitter does the rest."""
 
-    def __init__(self, orientation: str = "{{ c.spec.props.orientation.default }}", min_size: int = {{ c.spec.props.minSize.default }},
+    def __init__(self, orientation: {{ etype(c, "orientation") }} = {{ edefault(c, "orientation") }}, min_size: int = {{ c.spec.props.minSize.default }},
                  handle_width: int = {{ c.spec.props.handleWidth.default }}, handle_label: str = "{{ c.spec.props.handleLabel.default }}",
                  parent: QWidget | None = None) -> None:
-        super().__init__(Qt.Orientation.Vertical if orientation == "vertical" else Qt.Orientation.Horizontal, parent)
+        super().__init__(Qt.Orientation.Vertical if orientation == {{ ev(c, "orientation", "vertical") }} else Qt.Orientation.Horizontal, parent)
         self._label = handle_label
         self.setProperty("minSize", min_size)
         self.setHandleWidth(handle_width)

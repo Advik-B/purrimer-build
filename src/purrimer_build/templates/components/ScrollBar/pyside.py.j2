@@ -9,6 +9,7 @@ from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QScrollBar, QStyle, QStyleOptionSlider, QWidget
 
 from ..icons import icon_pixmap
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 
 
@@ -23,11 +24,11 @@ class ScrollBar(QScrollBar):
     The app-wide QScrollBar style stays thin and arrowless for ordinary scroll areas; this one is for content you
     scroll yourself. QScrollBar keeps the behaviour: dragging, paging, auto-repeat and keys."""
 
-    def __init__(self, orientation: str = "{{ c.spec.props.orientation.default }}", value: int = 0, minimum: int = 0,
+    def __init__(self, orientation: {{ etype(c, "orientation") }} = {{ edefault(c, "orientation") }}, value: int = 0, minimum: int = 0,
                  maximum: int = {{ c.spec.props.max.default }}, step: int = 1, page_step: int = {{ c.spec.props.pageStep.default }},
                  length: int = {{ c.spec.props.length.default }}, arrows: bool = True, label: str = "",
                  parent: QWidget | None = None) -> None:
-        super().__init__(Qt.Orientation.Horizontal if orientation == "horizontal" else Qt.Orientation.Vertical, parent)
+        super().__init__(Qt.Orientation.Horizontal if orientation == {{ ev(c, "orientation", "horizontal") }} else Qt.Orientation.Vertical, parent)
         self._arrows = arrows
         self._length = length
         self.setRange(minimum, maximum)

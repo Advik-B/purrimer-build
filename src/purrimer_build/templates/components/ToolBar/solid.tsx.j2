@@ -2,6 +2,7 @@
 // {{ c.summary }}
 import { For, Match, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
 import { Icon } from "./Icon";
 import { ToolButton, type ToolButtonProps } from "./ToolButton";
 
@@ -10,11 +11,11 @@ export type ToolBarItem = (ToolButtonProps & { key?: string }) | { separator: tr
 export type ToolBarProps = {
   label: string;
   items?: ToolBarItem[];
-  toolButtonStyle?: ToolButtonProps["buttonStyle"];
-  orientation?: "horizontal" | "vertical";
+  toolButtonStyle?: {{ etype(c, "toolButtonStyle") }};
+  orientation?: {{ etype(c, "orientation") }};
   movable?: boolean;
   floating?: boolean;
-  size?: ToolButtonProps["size"];
+  size?: {{ etype(c, "size") }};
   // Widgets after the items (QToolBar.addWidget).
   children?: JSX.Element;
 };
@@ -25,7 +26,7 @@ function ToolBarButton(p: { item: ToolButtonProps; buttonStyle?: ToolButtonProps
     <ToolButton
       label={p.item.label}
       icon={p.item.icon}
-      buttonStyle={p.item.buttonStyle ?? p.buttonStyle ?? "{{ c.spec.props.toolButtonStyle.default }}"}
+      buttonStyle={p.item.buttonStyle ?? p.buttonStyle ?? {{ edefault(c, "toolButtonStyle") }}}
       size={p.item.size ?? p.size}
       checkable={p.item.checkable}
       checked={p.item.checked}

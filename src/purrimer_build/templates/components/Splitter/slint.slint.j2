@@ -1,20 +1,21 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
 
 // QSplitter. Slint cannot lay out arbitrary children one by one, so the panes place themselves with the
 // splitter's functions: x: s.pane-start(0); width: s.pane-length(0); (y and height when vertical).
 // splits holds the boundaries as fractions of the space between handles, one fewer than the panes: [0.3] splits
-// two panes 30/70, [0.25, 0.75] three panes 25/50/25. orientation: "horizontal" or "vertical".
+// two panes 30/70, [0.25, 0.75] three panes 25/50/25.
 export component Splitter inherits Rectangle {
-    in property <string> orientation: "{{ c.spec.props.orientation.default }}";
+    in property <{{ etype(c, "orientation") }}> orientation: {{ edefault(c, "orientation") }};
     in-out property <[float]> splits: [0.5];
     in property <length> min-size: {{ c.spec.props.minSize.default }}px;
     in property <length> handle-width: {{ c.spec.props.handleWidth.default }}px;
     in property <string> handle-label: "{{ c.spec.props.handleLabel.default }}";
     callback moved([float]);
 
-    property <bool> horizontal: orientation != "vertical";
+    property <bool> horizontal: orientation != {{ ev(c, "orientation", "vertical") }};
     property <length> extent: horizontal ? self.width : self.height;
     property <length> available: max(1px, extent - splits.length * handle-width);
 

@@ -1,4 +1,4 @@
-import { Splitter, Purrimer } from "purrimer-components.slint";
+import { Splitter, SplitterOrientation, Purrimer } from "purrimer-components.slint";
 
 export component Example inherits Rectangle {
     width: 440px;
@@ -17,7 +17,7 @@ export component Example inherits Rectangle {
         inner := Splitter {
             x: outer.pane-start(1);
             width: outer.pane-length(1);
-            orientation: "vertical";
+            orientation: SplitterOrientation.vertical;
             splits: [0.6];
             Text { x: 12px; y: inner.pane-start(0) + 12px; text: "Editor"; color: Purrimer.fg-color-default; font-size: 14px; }
             Text { x: 12px; y: inner.pane-start(1) + 12px; text: "Terminal"; color: Purrimer.fg-color-muted; font-size: 14px; }

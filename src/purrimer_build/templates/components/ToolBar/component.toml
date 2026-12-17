@@ -17,6 +17,7 @@ doc = "The actions in order: ToolButton props, { separator: true } or { spacer: 
 
 [props.toolButtonStyle]
 type = "enum"
+enum = "ToolButtonStyle"
 default = "iconOnly"
 doc = "The buttonStyle of every item that sets none."
 values = ["iconOnly", "textOnly", "textBesideIcon", "textUnderIcon"]
@@ -39,6 +40,7 @@ doc = "Draws the toolbar as an overlay surface: hairline, large radius and a sma
 
 [props.size]
 type = "enum"
+enum = "ToolButtonSize"
 default = "medium"
 doc = "Size of the buttons."
 values = ["small", "medium", "large"]

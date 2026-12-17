@@ -10,24 +10,25 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Icon from "./Icon.svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
 
   let {
     label,
     items = [],
-    toolButtonStyle = "{{ c.spec.props.toolButtonStyle.default }}",
-    orientation = "horizontal",
+    toolButtonStyle = {{ edefault(c, "toolButtonStyle") }},
+    orientation = {{ edefault(c, "orientation") }},
     movable = false,
     floating = false,
-    size = "{{ c.spec.props.size.default }}",
+    size = {{ edefault(c, "size") }},
     children,
   }: {
     label: string;
     items?: ToolBarItem[];
-    toolButtonStyle?: {{ c.spec.props.toolButtonStyle["values"] | map("tojson") | join(" | ") }};
-    orientation?: "horizontal" | "vertical";
+    toolButtonStyle?: {{ etype(c, "toolButtonStyle") }};
+    orientation?: {{ etype(c, "orientation") }};
     movable?: boolean;
     floating?: boolean;
-    size?: {{ c.spec.props.size["values"] | map("tojson") | join(" | ") }};
+    size?: {{ etype(c, "size") }};
     // Widgets after the items (QToolBar.addWidget).
     children?: Snippet;
   } = $props();

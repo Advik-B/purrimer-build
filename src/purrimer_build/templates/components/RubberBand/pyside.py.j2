@@ -8,6 +8,7 @@ from PySide6.QtCore import QPoint, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 
 
@@ -46,19 +47,18 @@ class RubberBand(QWidget):
     selectionChanged = Signal(QRect, list)
     selectionEnded = Signal(QRect, list)
 
-    def __init__(self, shape: str = "{{ c.spec.props.shape.default }}", parent: QWidget | None = None) -> None:
+    def __init__(self, shape: {{ etype(c, "shape") }} = {{ edefault(c, "shape") }}, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._shape = shape
         self._fixed: QRect | None = None
         self._start: QPoint | None = None
         self._band = _Band(self)
-        self._band.line = self._shape == "line"
+        self._band.line = self._shape == {{ ev(c, "shape", "line") }}
         theme.changed.connect(self._band.update)
 
-    def set_shape(self, shape: str) -> None:
-        """rectangle or line."""
+    def set_shape(self, shape: {{ etype(c, "shape") }}) -> None:
         self._shape = shape
-        self._band.line = self._shape == "line"
+        self._band.line = self._shape == {{ ev(c, "shape", "line") }}
         if self._fixed is not None:
             self._show(self._fixed)
 

@@ -2,11 +2,12 @@
 // {{ c.summary }}
 import { Show, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
 import { Icon } from "./Icon";
 
 export type ScrollBarProps = {
   label?: string;
-  orientation?: "vertical" | "horizontal";
+  orientation?: {{ etype(c, "orientation") }};
   value?: number;
   defaultValue?: number;
   min?: number;

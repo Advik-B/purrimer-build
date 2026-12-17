@@ -7,6 +7,7 @@ from __future__ import annotations
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QToolBar, QWidget
 
+from ..enums import {{ enums_of(c) | join(", ") }}
 from ..theme import theme
 from .tool_button import ToolButton
 
@@ -22,12 +23,12 @@ class ToolBar(QToolBar):
     add_button adds a ToolButton in the toolbar's button style; addSeparator and addWidget work as in Qt, and
     add_spacer pushes what follows to the far end. Qt moves focus between the buttons with the arrow keys."""
 
-    def __init__(self, label: str = "", tool_button_style: str = "{{ c.spec.props.toolButtonStyle.default }}",
-                 orientation: str = "{{ c.spec.props.orientation.default }}", movable: bool = False,
-                 floating: bool = False, size: str = "{{ c.spec.props.size.default }}", parent: QWidget | None = None) -> None:
+    def __init__(self, label: str = "", tool_button_style: {{ etype(c, "toolButtonStyle") }} = {{ edefault(c, "toolButtonStyle") }},
+                 orientation: {{ etype(c, "orientation") }} = {{ edefault(c, "orientation") }}, movable: bool = False,
+                 floating: bool = False, size: {{ etype(c, "size") }} = {{ edefault(c, "size") }}, parent: QWidget | None = None) -> None:
         super().__init__(label, parent)
         self.setAccessibleName(label)
-        self.setOrientation(Qt.Orientation.Vertical if orientation == "vertical" else Qt.Orientation.Horizontal)
+        self.setOrientation(Qt.Orientation.Vertical if orientation == {{ ev(c, "orientation", "vertical") }} else Qt.Orientation.Horizontal)
         self.setMovable(movable)
         self.setFloatable(False)
         self.setIconSize(QSize(16, 16))

@@ -27,8 +27,8 @@ public class RubberBandEventArgs : EventArgs
 // Geometry shows a fixed band and turns dragging off.
 public class RubberBand : ContentControl
 {
-    public static readonly StyledProperty<string> ShapeProperty =
-        AvaloniaProperty.Register<RubberBand, string>(nameof(Shape), "{{ c.spec.props.shape.default }}");
+    public static readonly StyledProperty<{{ etype(c, "shape") }}> ShapeProperty =
+        AvaloniaProperty.Register<RubberBand, {{ etype(c, "shape") }}>(nameof(Shape), {{ edefault(c, "shape") }});
 
     public static readonly StyledProperty<Rect> GeometryProperty =
         AvaloniaProperty.Register<RubberBand, Rect>(nameof(Geometry));
@@ -39,8 +39,8 @@ public class RubberBand : ContentControl
     public static string? GetKey(Control control) => control.GetValue(KeyProperty);
     public static void SetKey(Control control, string? value) => control.SetValue(KeyProperty, value);
 
-    /// <summary>rectangle, or line for a 2px accent rule.</summary>
-    public string Shape
+    /// <summary>Rectangle, or Line for a 2px accent rule.</summary>
+    public {{ etype(c, "shape") }} Shape
     {
         get => GetValue(ShapeProperty);
         set => SetValue(ShapeProperty, value);
@@ -60,7 +60,7 @@ public class RubberBand : ContentControl
 
     protected override Type StyleKeyOverride => typeof(RubberBand);
 
-    private bool IsLine => Shape == "line";
+    private bool IsLine => Shape == {{ ev(c, "shape", "line") }};
     private bool IsFixed => Geometry.Width > 0 || Geometry.Height > 0;
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

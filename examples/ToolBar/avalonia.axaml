@@ -10,6 +10,6 @@
     <pm:ToolButton Label="Code" IconName="code" />
     <pm:ToolButton Label="Link" IconName="link" />
     <pm:ToolBarSeparator />
-    <pm:ToolButton Label="Comment" IconName="comment" ButtonStyle="textBesideIcon" />
+    <pm:ToolButton Label="Comment" IconName="comment" ButtonStyle="TextBesideIcon" />
   </pm:ToolBar>
 </UserControl>

@@ -1,12 +1,13 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer } from "../purrimer.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
 
 // The drag-select area that draws a QRubberBand; children sit under it. Drag to draw the band:
 // selection-changed and selection-ended report it (Slint cannot look up children, so hit-test your items
 // yourself). Set fixed with band-x, band-y, band-width and band-height to show a band without dragging.
 export component RubberBand inherits Rectangle {
-    in property <string> shape: "{{ c.spec.props.shape.default }}";
+    in property <{{ etype(c, "shape") }}> shape: {{ edefault(c, "shape") }};
     in property <bool> fixed;
     in-out property <length> band-x;
     in-out property <length> band-y;
@@ -15,7 +16,7 @@ export component RubberBand inherits Rectangle {
     callback selection-changed(length, length, length, length);
     callback selection-ended(length, length, length, length);
 
-    property <bool> line: root.shape == "line";
+    property <bool> line: root.shape == {{ ev(c, "shape", "line") }};
     property <bool> dragging;
 
     function track(px: length, py: length) {

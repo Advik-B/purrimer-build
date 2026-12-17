@@ -1,16 +1,19 @@
 // {{ note }}
 // {{ c.summary }}
 import { Purrimer } from "../purrimer.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { ToolButton } from "tool-button.slint";
 
-// One toolbar entry: a ToolButton (icon is a PurrimerIcons path; an empty button-style uses the toolbar's),
+// One toolbar entry: a ToolButton (icon is a PurrimerIcons path; button-style applies when own-style is set,
+// otherwise the toolbar's tool-button-style does),
 // or a separator, or a spacer that pushes what follows to the far end.
 export struct ToolBarItem {
     label: string,
     icon: string,
-    button-style: string,
+    own-style: bool,
+    button-style: {{ etype(c, "toolButtonStyle") }},
     checkable: bool,
     checked: bool,
     has-menu: bool,
@@ -21,8 +24,8 @@ export struct ToolBarItem {
 
 component ToolBarSlot inherits HorizontalLayout {
     in property <ToolBarItem> item;
-    in property <string> button-style;
-    in property <string> size;
+    in property <{{ etype(c, "toolButtonStyle") }}> button-style;
+    in property <{{ etype(c, "size") }}> size;
     in property <bool> vertical;
     callback clicked();
     callback toggled(bool);
@@ -48,7 +51,7 @@ component ToolBarSlot inherits HorizontalLayout {
         ToolButton {
             label: root.item.label;
             icon: root.item.icon;
-            button-style: root.item.button-style != "" ? root.item.button-style : root.button-style;
+            button-style: root.item.own-style ? root.item.button-style : root.button-style;
             checkable: root.item.checkable;
             checked: root.item.checked;
             has-menu: root.item.has-menu;
@@ -61,20 +64,19 @@ component ToolBarSlot inherits HorizontalLayout {
 }
 
 // QToolBar: items are the actions (Slint cannot mix repeated items and arbitrary children, so place other widgets
-// beside the toolbar). orientation: "horizontal" or
-// "vertical". triggered(index) fires when item `index` is clicked, toggled(index, on) when a checkable one flips.
+// beside the toolbar). triggered(index) fires when item `index` is clicked, toggled(index, on) when a checkable one flips.
 export component ToolBar inherits Rectangle {
     in property <string> label;
     in property <[ToolBarItem]> items;
-    in property <string> tool-button-style: "{{ c.spec.props.toolButtonStyle.default }}";
-    in property <string> orientation: "{{ c.spec.props.orientation.default }}";
+    in property <{{ etype(c, "toolButtonStyle") }}> tool-button-style: {{ edefault(c, "toolButtonStyle") }};
+    in property <{{ etype(c, "orientation") }}> orientation: {{ edefault(c, "orientation") }};
     in property <bool> movable;
     in property <bool> floating;
-    in property <string> size: "{{ c.spec.props.size.default }}";
+    in property <{{ etype(c, "size") }}> size: {{ edefault(c, "size") }};
     callback triggered(int);
     callback toggled(int, bool);
 
-    property <bool> vertical: orientation == "vertical";
+    property <bool> vertical: orientation == {{ ev(c, "orientation", "vertical") }};
 
     background: floating ? {{ "overlay-bgColor" | tok }} : {{ "bgColor-default" | tok }};
     border-radius: floating ? {{ "borderRadius-large" | tok }} : 0px;

@@ -4,6 +4,7 @@ import { Purrimer } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { IconButton } from "icon-button.slint";
+import { IconButtonSize, IconButtonVariant } from "../enums.slint";
 
 // One document tab. icon is a PurrimerIcons path.
 export struct TabBarTab {
@@ -187,8 +188,8 @@ export component TabBar inherits Rectangle {
                     IconButton {
                         icon: PurrimerIcons.plus-16;
                         label: root.add-label;
-                        variant: "invisible";
-                        size: "small";
+                        variant: IconButtonVariant.invisible;
+                        size: IconButtonSize.small;
                         clicked => { root.add-requested(); }
                     }
                 }
