@@ -49,13 +49,16 @@ def test_python_package_keeps_the_import_name(packaged: Path) -> None:
     assert (root / "purrimer_qt" / "__init__.py").is_file()
 
 
-def test_crate_points_slint_at_its_ui_folder(packaged: Path) -> None:
-    root = packaged / "crate" / "purrimer-slint"
+def test_crate_puts_slint_behind_a_feature(packaged: Path) -> None:
+    root = packaged / "crate" / "advik"
     cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
-    assert cargo["package"]["name"] == "advik-purrimer-slint"
+    assert cargo["package"]["name"] == "advik"
+    assert cargo["features"]["default"] == []
+    assert "purrimer-slint" in cargo["features"]
     assert cargo["package"]["version"] == "1.2.3-preview.4"
-    assert '"/ui"' in (root / "src" / "lib.rs").read_text(encoding="utf-8")
-    assert (root / "ui" / "purrimer-components.slint").is_file()
+    lib = (root / "src" / "lib.rs").read_text(encoding="utf-8")
+    assert '#[cfg(feature = "purrimer-slint")]' in lib and '"/purrimer-slint"' in lib
+    assert (root / "purrimer-slint" / "purrimer-components.slint").is_file()
 
 
 @pytest.mark.parametrize(

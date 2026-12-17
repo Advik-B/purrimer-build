@@ -19,7 +19,9 @@ from .engine import package_templates
 
 # Package names carry the owner, so the bare name "Purrimer" stays free on every registry.
 NPM_SCOPE = "advik-b"
-PREFIX = "advik-purrimer"  # PyPI, crates.io and release archives have no scopes
+PREFIX = "advik-purrimer"  # PyPI and release archives have no scopes
+# crates.io: one crate named after the owner; each Purrimer target is a feature, e.g. features = ["purrimer-slint"].
+CRATE = "advik"
 
 PACKAGED_TARGETS = ("css", "svelte", "solid", "qtwidgets", "qtquick", "slint")
 REPOSITORY = "https://github.com/Advik-B/purrimer-build"
@@ -46,7 +48,7 @@ def packages(scope: str = NPM_SCOPE) -> list[Package]:
         Package("solid", "npm", f"@{scope}/purrimer-solid", "npm/purrimer-solid"),
         Package("qtwidgets", "pypi", f"{PREFIX}-qtwidgets", "pypi/purrimer-qtwidgets"),
         Package("qtquick", "archive", f"{PREFIX}-qtquick", "archive/purrimer-qtquick"),
-        Package("slint", "crate", f"{PREFIX}-slint", "crate/purrimer-slint"),
+        Package("slint", "crate", CRATE, f"crate/{CRATE}"),
         Package("slint", "archive", f"{PREFIX}-slint", "archive/purrimer-slint"),
     ]
 
@@ -114,7 +116,7 @@ def build_package(dist: Path, out: Path, pkg: Package, version: str, context: di
         _render(env, "pypi/pyproject.toml.j2", root / "pyproject.toml", **ctx)
         _render(env, "pypi/README.md.j2", root / "README.md", **ctx)
     elif pkg.kind == "crate":
-        _copy(dist / "slint", root / "ui")
+        _copy(dist / "slint", root / "purrimer-slint")
         _render(env, "crate/Cargo.toml.j2", root / "Cargo.toml", **ctx)
         _render(env, "crate/lib.rs.j2", root / "src" / "lib.rs", **ctx)
         _render(env, "crate/README.md.j2", root / "README.md", **ctx)
