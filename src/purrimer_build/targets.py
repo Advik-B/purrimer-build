@@ -295,6 +295,7 @@ def build_avalonia(build: Build, namespace: str, assembly: str) -> None:
     build.render(env, "t/styles/avalonia/Controls.axaml.j2", f"{base}/Controls.axaml", done=done)
     # A class library around Purrimer/, so `dotnet pack avalonia/` makes the NuGet package.
     build.render(env, "t/styles/avalonia/Purrimer.Avalonia.csproj.j2", f"avalonia/{assembly}.csproj")
+    build.render(env, "t/styles/avalonia/README.md.j2", "avalonia/README.md")
 
 
 def _ava_shadow(layers) -> str:
