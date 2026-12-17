@@ -16,3 +16,6 @@ showcase/web/stage/
 node_modules/
 bin/
 obj/
+
+# purrimer package output
+/packages/
