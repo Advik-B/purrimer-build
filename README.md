@@ -13,9 +13,8 @@ templates.
 | `avalonia` | `avalonia/` | `Advik.Purrimer.Avalonia.csproj` around `Purrimer/`: Avalonia 12 resources, theme variants, icon geometries, control themes and control classes |
 | `slint` | `slint/` | Slint globals (`Purrimer`, `PurrimerMotion`, `PurrimerIcons`) and one `.slint` file per component |
 
-Every target covers the same 25 components: Icon, Button, IconButton, TextField, Checkbox, Radio, Toggle, Select,
-Label, Chip, Banner, ProgressBar, Card, Dialog, AppBar, BottomNav, BottomSheet, ListItem, ListSection, FAB, Snackbar,
-SearchBar, SegmentedControl, Tabs and Avatar. The themes are Blanc (default), Noir, Latte and Mocha.
+Every target covers the same 73 components, from mobile pieces such as AppBar and BottomSheet to desktop
+widgets such as GroupBox, SpinBox and ToolButton; the gallery below lists them all. The themes are Blanc (default), Noir, Latte and Mocha.
 
 ## Components
 
