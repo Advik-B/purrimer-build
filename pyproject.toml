@@ -3,6 +3,8 @@ name = "purrimer-build"
 version = "0.1.0"
 description = "Generate Purrimer design system styles and components for Qt Widgets, Qt Quick, CSS, Svelte, Solid, Avalonia and Slint from tokens.json."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Advik", email = "advik.b@gmail.com" }
 ]
