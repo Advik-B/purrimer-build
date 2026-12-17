@@ -39,18 +39,29 @@ class TextReveal(QWidget):
         self._row.setContentsMargins(0, 0, 0, 0)
         self._row.setSpacing(0)
         self._pieces: list[Motion] = []
+        self._labels: list[QLabel] = []
         self._tangle: QLabel | None = None
         self._clock = QElapsedTimer()
         self._timer = QTimer(self)
         self._timer.setInterval(16)
         self._timer.timeout.connect(self._scramble)
         self._build()
+        theme.changed.connect(self._restyle)
 
     def _label(self, text: str) -> QLabel:
         label = QLabel(text)
-        label.setStyleSheet(theme.text_css(self.text_style) + f" color: {theme.color({{ "fgColor-default" | tok }}).name()};")
         label.setAccessibleName("")
+        self._labels.append(label)
+        self._style_label(label)
         return label
+
+    def _style_label(self, label: QLabel) -> None:
+        label.setStyleSheet(theme.text_css(self.text_style) + f" color: {theme.color({{ "fgColor-default" | tok }}).name()};")
+
+    def _restyle(self) -> None:
+        # The colour is baked into each label's stylesheet, so a theme switch has to rewrite them.
+        for label in self._labels:
+            self._style_label(label)
 
     def _build(self) -> None:
         if self.effect == "tangle":
