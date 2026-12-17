@@ -11,6 +11,7 @@ from pathlib import Path
 
 import jinja2
 
+from . import enums as enum_types
 from .components import Component
 from .fonts import StaticFont, WebFont
 from .model import Tokens
@@ -41,10 +42,12 @@ class Build:
     written: list[Path] = field(default_factory=list)
     icons: dict[str, dict[str, str]] = field(default_factory=load_octicons)
     motion: Catalog = field(default_factory=Catalog.load)
+    enums: dict[str, enum_types.EnumType] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         for comp in self.components:
             check_tokens(comp.style, self.tokens.kind)
+        self.enums = enum_types.collect(self.components)
 
     def environment(
         self, filters: dict[str, Callable] | None = None, globals_: dict | None = None
@@ -85,6 +88,11 @@ class Build:
                 "themes": self.tokens.themes,
                 "labels": self.tokens.theme_labels,
                 "components": self.components,
+                "enums": self.enums,
+                "cs_member": enum_types.cs_member,
+                "py_member": enum_types.py_member,
+                "slint_member": enum_types.slint_member,
+                "ts_member": enum_types.ts_member,
                 "icon_path": self.icon_path,
                 "px": self.px,
                 "ms": self.ms,
