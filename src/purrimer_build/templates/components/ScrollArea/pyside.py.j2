@@ -1,0 +1,60 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
+
+from ..enums import {{ enums_of(c) | join(", ") }}
+from ..theme import theme
+
+_POLICIES = {
+    {{ ev(c, "horizontalScrollBarPolicy", "asNeeded") }}: Qt.ScrollBarPolicy.ScrollBarAsNeeded,
+    {{ ev(c, "horizontalScrollBarPolicy", "alwaysOn") }}: Qt.ScrollBarPolicy.ScrollBarAlwaysOn,
+    {{ ev(c, "horizontalScrollBarPolicy", "alwaysOff") }}: Qt.ScrollBarPolicy.ScrollBarAlwaysOff,
+}
+
+
+class ScrollArea(QScrollArea):
+    """QScrollArea in a hairline frame with thin scroll bars and 16px content padding. set_content(widget) puts
+    the widget in; widget() is the padded holder around it. The area takes focus so keys scroll it."""
+
+    def __init__(self, label: str = "",
+                 horizontal_scroll_bar_policy: {{ etype(c, "horizontalScrollBarPolicy") }} = {{ edefault(c, "horizontalScrollBarPolicy") }},
+                 vertical_scroll_bar_policy: {{ etype(c, "verticalScrollBarPolicy") }} = {{ edefault(c, "verticalScrollBarPolicy") }},
+                 widget_resizable: bool = True, frame: bool = True, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAccessibleName(label)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setHorizontalScrollBarPolicy(_POLICIES[horizontal_scroll_bar_policy])
+        self.setVerticalScrollBarPolicy(_POLICIES[vertical_scroll_bar_policy])
+        self.setWidgetResizable(widget_resizable)
+        self._frame = frame
+        self.viewport().setObjectName("pmScrollAreaViewport")
+        pad = {{ px("stack-padding-normal") | int }}
+        self._holder = QWidget()
+        self._holder.setObjectName("pmScrollAreaHolder")
+        self._body = QVBoxLayout(self._holder)
+        self._body.setContentsMargins(pad, pad, pad, pad)
+        self.setWidget(self._holder)
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def set_content(self, widget: QWidget) -> QWidget:
+        self._body.addWidget(widget)
+        return widget
+
+    def set_frame(self, frame: bool) -> None:
+        self._frame = frame
+        self._restyle()
+
+    def _restyle(self) -> None:
+        if self._frame:
+            frame = "background: %s; border: 1px solid %s; border-radius: {{ px("borderRadius-large") | int }}px;" % (
+                theme.color({{ "bgColor-default" | tok }}).name(), theme.color({{ "borderColor-default" | tok }}).name())
+        else:
+            frame = "background: transparent; border: none;"
+        # The viewport and holder stay clear so the frame's rounded background shows through.
+        self.setStyleSheet("ScrollArea { %s } #pmScrollAreaViewport, #pmScrollAreaHolder { background: transparent; }" % frame)

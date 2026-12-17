@@ -1,0 +1,14 @@
+.pm-scrollarea {
+  position: relative;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: {{ "control-borderColor-rest" | tok }} transparent;
+}
+.pm-scrollarea--frame {
+  background: {{ "bgColor-default" | tok }};
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-radius: {{ "borderRadius-large" | tok }};
+}
+.pm-scrollarea:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -2px; }
+.pm-scrollarea__content { padding: {{ "stack-padding-normal" | tok }}; }
+.pm-scrollarea__content--fixed { width: max-content; }

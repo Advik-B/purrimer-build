@@ -1,0 +1,38 @@
+name = "ScrollArea"
+group = "Containers"
+order = 51
+summary = "A focusable, framed region that scrolls its content behind thin scroll bars, with Qt's scroll bar policies."
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name of the region. It takes focus, so keyboard users can scroll it."
+
+[props.horizontalScrollBarPolicy]
+type = "enum"
+enum = "ScrollBarPolicy"
+default = "asNeeded"
+doc = "When the horizontal bar shows. alwaysOff still scrolls with the wheel and keys."
+values = ["asNeeded", "alwaysOn", "alwaysOff"]
+
+[props.verticalScrollBarPolicy]
+type = "enum"
+enum = "ScrollBarPolicy"
+default = "asNeeded"
+doc = "When the vertical bar shows."
+values = ["asNeeded", "alwaysOn", "alwaysOff"]
+
+[props.widgetResizable]
+type = "bool"
+default = true
+doc = "Content takes the area's width; false lets it keep its own and scroll sideways."
+
+[props.frame]
+type = "bool"
+default = true
+doc = "The hairline frame on bgColor-default; false is setFrameShape(NoFrame)."
+
+[props.height]
+type = "length"
+default = ""
+doc = "Height of the area (or maxHeight on the web)."
