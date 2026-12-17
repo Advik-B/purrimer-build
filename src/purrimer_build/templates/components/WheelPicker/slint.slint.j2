@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmSpring, PmFocusScope } from "../purrimer.slint";
 
 // One wheel: its options, the chosen index, an optional fixed width (0px shares the space) and an align of
 // "start", "center" or "end".
@@ -111,7 +111,7 @@ component Wheel inherits Rectangle {
         }
     }
 
-    keys := FocusScope {
+    keys := PmFocusScope {
         key-pressed(event) => {
             if event.text == Key.UpArrow { root.go(root.index - 1, 0); return accept; }
             if event.text == Key.DownArrow { root.go(root.index + 1, 0); return accept; }
@@ -123,7 +123,7 @@ component Wheel inherits Rectangle {
         }
     }
 
-    if keys.has-focus: Rectangle {
+    if keys.focus-visible: Rectangle {
         border-radius: {{ "borderRadius-medium" | tok }};
         border-width: {{ "borderWidth-thick" | tok }};
         border-color: {{ "focus-outlineColor" | tok }};

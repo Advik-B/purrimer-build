@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
 
 // QSplitter. Slint cannot lay out arbitrary children one by one, so the panes place themselves with the
@@ -61,12 +61,12 @@ export component Splitter inherits Rectangle {
             width: root.horizontal ? 4px : 24px;
             height: root.horizontal ? 24px : 4px;
             border-radius: 2px;
-            opacity: drag.has-hover || drag.pressed || keys.has-focus ? 1 : 0;
+            opacity: drag.has-hover || drag.pressed || keys.focus-visible ? 1 : 0;
             background: drag.pressed ? {{ "bgColor-accent-emphasis" | tok }} : {{ "control-borderColor-rest" | tok }};
             animate opacity, background { duration: {{ "duration-fast" | tok }}; }
         }
         Rectangle {
-            visible: keys.has-focus;
+            visible: keys.focus-visible;
             border-width: 2px;
             border-color: {{ "focus-outlineColor" | tok }};
         }
@@ -84,7 +84,7 @@ export component Splitter inherits Rectangle {
                 }
             }
         }
-        keys := FocusScope {
+        keys := PmFocusScope {
             key-pressed(event) => {
                 let by = event.modifiers.shift ? 0.1 : 0.02;
                 if (event.text == (root.horizontal ? Key.LeftArrow : Key.UpArrow)) {

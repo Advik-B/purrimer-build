@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { Icon } from "icon.slint";
 import { HoldMenuAlign, HoldMenuDirection, HoldMenuLayout } from "../enums.slint";
 
@@ -115,7 +115,7 @@ component HoldOption {
 // HoldMenu takes the button's pointer input, so wire its tap to HoldMenu's clicked rather than the button's own. Place
 // it last among its siblings so the options draw above them, and set screen-width and screen-height to the window's
 // size for the scrim.
-export component HoldMenu inherits FocusScope {
+export component HoldMenu inherits PmFocusScope {
     in property <[HoldMenuItem]> items;
     // "stack": labelled options in a column. "arc": two to four icon-only options fanned around a corner button.
     in property <HoldMenuLayout> layout: HoldMenuLayout.stack;
@@ -339,7 +339,7 @@ export component HoldMenu inherits FocusScope {
         shown: root.mode != "";
         visible: root.mode != "";
         active: root.active == i;
-        ring: root.mode == "sticky" && root.has-focus && root.active == i;
+        ring: root.mode == "sticky" && root.focus-visible && root.active == i;
         px: root.px;
         py: root.py;
         pointer-angle: root.pointer-angle;

@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmSpring, PmFocusScope } from "../purrimer.slint";
 import { SliderOrientation, SliderTickPosition } from "../enums.slint";
 
 // A named detent: the thumb snaps to it within 10px and its label sits under the track.
@@ -579,7 +579,7 @@ export component Slider inherits VerticalLayout {
             drop-shadow-color: root.enabled ? (bar.active ? {{ "shadow-resting-medium" | tok }}.color : {{ "shadow-resting-small" | tok }}.color) : transparent;
             animate border-color { duration: {{ "duration-fast" | tok }}; }
         }
-        if focus.has-focus && root.enabled: Rectangle {
+        if focus.focus-visible && root.enabled: Rectangle {
             x: thumb.x - 3px;
             y: thumb.y - 3px;
             width: 22px;
@@ -613,7 +613,7 @@ export component Slider inherits VerticalLayout {
             }
         }
 
-        focus := FocusScope {
+        focus := PmFocusScope {
             enabled: root.enabled;
             key-pressed(event) => {
                 if (event.text == Key.RightArrow || event.text == Key.UpArrow) { root.set(root.value + root.step); return accept; }

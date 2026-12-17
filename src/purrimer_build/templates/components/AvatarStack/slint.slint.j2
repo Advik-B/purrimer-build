@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 
 export component AvatarStack {
     // Names, first on top.
@@ -73,8 +73,8 @@ export component AvatarStack {
     }
 
     touch := TouchArea { }
-    focus := FocusScope { }
-    if focus.has-focus: Rectangle {
+    focus := PmFocusScope { }
+    if focus.focus-visible: Rectangle {
         x: -2px;
         y: -2px;
         width: root.width + 4px;

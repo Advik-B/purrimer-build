@@ -170,3 +170,16 @@ export component PmSpring {
     }
 }
 
+
+// A FocusScope that knows whether its focus ring should show, like CSS :focus-visible. focus-visible is true only
+// while focus came from Tab or Shift+Tab, so a click, tap or programmatic focus shows no ring. Use it in place of
+// FocusScope wherever a focus ring is drawn, and bind the ring to focus-visible, not has-focus.
+export component PmFocusScope inherits FocusScope {
+    out property <bool> focus-visible;
+    focus-gained(reason) => {
+        self.focus-visible = reason == FocusReason.tab-navigation;
+    }
+    focus-lost(reason) => {
+        self.focus-visible = false;
+    }
+}

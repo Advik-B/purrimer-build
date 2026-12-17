@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { ActionList, ActionListEntry } from "action-list.slint";
@@ -78,7 +78,7 @@ export component ActionMenu inherits Rectangle {
         clicked => { root.show-menu(); }
     }
 
-    focus := FocusScope {
+    focus := PmFocusScope {
         key-pressed(event) => {
             if (event.text == "\n" || event.text == " " || event.text == Key.DownArrow) {
                 root.show-menu();
@@ -88,7 +88,7 @@ export component ActionMenu inherits Rectangle {
         }
     }
 
-    if focus.has-focus: Rectangle {
+    if focus.focus-visible: Rectangle {
         x: -4px;
         y: -4px;
         width: parent.width + 8px;

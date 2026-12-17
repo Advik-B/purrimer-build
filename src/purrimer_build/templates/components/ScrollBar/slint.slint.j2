@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
@@ -145,7 +145,7 @@ export component ScrollBar inherits Rectangle {
         }
     }
 
-    focus := FocusScope {
+    focus := PmFocusScope {
         enabled: root.enabled;
         key-pressed(event) => {
             if (event.text == (root.horizontal ? Key.LeftArrow : Key.UpArrow)) {
@@ -167,7 +167,7 @@ export component ScrollBar inherits Rectangle {
         }
     }
     Rectangle {
-        visible: focus.has-focus;
+        visible: focus.focus-visible;
         x: -3px;
         y: -3px;
         width: parent.width + 6px;

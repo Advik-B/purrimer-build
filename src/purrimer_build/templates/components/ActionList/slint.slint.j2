@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 
@@ -39,7 +39,7 @@ export component ActionList inherits VerticalLayout {
             : touch.pressed || item.current ? {{ "control-transparent-bgColor-selected" | tok }}
             : touch.has-hover ? (item.danger ? {{ "bgColor-danger-muted" | tok }} : {{ "control-transparent-bgColor-hover" | tok }})
             : transparent;
-        border-width: focus.has-focus ? {{ "borderWidth-thick" | tok }} : 0px;
+        border-width: focus.focus-visible ? {{ "borderWidth-thick" | tok }} : 0px;
         border-color: {{ "focus-outlineColor" | tok }};
         animate background { duration: {{ "duration-fast" | tok }}; }
         accessible-role: list-item;
@@ -131,7 +131,7 @@ export component ActionList inherits VerticalLayout {
             mouse-cursor: pointer;
             clicked => { root.triggered(i); }
         }
-        focus := FocusScope {
+        focus := PmFocusScope {
             enabled: is-item && !item.disabled;
             key-pressed(event) => {
                 if (event.text == "\n" || event.text == " ") {

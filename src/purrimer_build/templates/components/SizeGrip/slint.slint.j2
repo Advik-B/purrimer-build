@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 
 // QSizeGrip: six dots in the corner. resized gives the offset since the drag or key press began; the parent
 // resizes whatever the grip belongs to.
@@ -12,7 +12,7 @@ export component SizeGrip inherits Rectangle {
     width: 16px;
     height: 16px;
     border-radius: {{ "borderRadius-small" | tok }};
-    border-width: keys.has-focus ? 2px : 0px;
+    border-width: keys.focus-visible ? 2px : 0px;
     border-color: {{ "focus-outlineColor" | tok }};
     accessible-role: none;
     accessible-label: label;
@@ -41,7 +41,7 @@ export component SizeGrip inherits Rectangle {
             }
         }
     }
-    keys := FocusScope {
+    keys := PmFocusScope {
         key-pressed(event) => {
             let s = event.modifiers.shift ? 40px : 8px;
             if (event.text == Key.LeftArrow) {

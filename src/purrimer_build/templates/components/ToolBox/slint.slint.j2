@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { CounterLabel } from "counter-label.slint";
@@ -47,7 +47,7 @@ component ToolBoxTab inherits Rectangle {
             keys.focus();
         }
     }
-    keys := FocusScope {
+    keys := PmFocusScope {
         enabled: !root.item.disabled;
         key-pressed(event) => {
             if (event.text == Key.DownArrow) { root.step(1); return accept; }
@@ -90,7 +90,7 @@ component ToolBoxTab inherits Rectangle {
             CounterLabel { text: root.item.count; }
         }
     }
-    if keys.has-focus: Rectangle {
+    if keys.focus-visible: Rectangle {
         border-width: {{ "borderWidth-thick" | tok }};
         border-color: {{ "focus-outlineColor" | tok }};
         border-radius: parent.border-top-left-radius;

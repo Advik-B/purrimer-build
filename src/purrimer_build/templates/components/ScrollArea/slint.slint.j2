@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer } from "../purrimer.slint";
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
 import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
 
 component ScrollAreaThumb inherits Rectangle {
@@ -63,7 +63,7 @@ export component ScrollArea inherits Rectangle {
     accessible-label: root.label;
     forward-focus: keys;
 
-    keys := FocusScope {
+    keys := PmFocusScope {
         key-pressed(event) => {
             let span = max(0px, flick.content-height - flick.height);
             if (event.text == Key.DownArrow) { flick.content-y = max(-span, flick.content-y - 40px); return accept; }
@@ -112,7 +112,7 @@ export component ScrollArea inherits Rectangle {
         offset <=> flick.content-x;
     }
 
-    if keys.has-focus: Rectangle {
+    if keys.focus-visible: Rectangle {
         border-width: {{ "borderWidth-thick" | tok }};
         border-color: {{ "focus-outlineColor" | tok }};
         border-radius: {{ "borderRadius-large" | tok }};

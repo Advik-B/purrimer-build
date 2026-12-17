@@ -1,6 +1,6 @@
 // {{ note }}
 // {{ c.summary }}
-import { Purrimer, PurrimerMotion, PmSpring } from "../purrimer.slint";
+import { Purrimer, PurrimerMotion, PmSpring, PmFocusScope } from "../purrimer.slint";
 import { PurrimerIcons } from "../icons.slint";
 import { Icon } from "icon.slint";
 
@@ -38,7 +38,7 @@ component StageButton inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
-    focus := FocusScope {
+    focus := PmFocusScope {
         enabled: root.enabled;
         key-pressed(event) => {
             if event.text == " " || event.text == Key.Return {
@@ -49,7 +49,7 @@ component StageButton inherits Rectangle {
         }
     }
     Rectangle {
-        visible: focus.has-focus;
+        visible: focus.focus-visible;
         x: -3px;
         y: -3px;
         width: parent.width + 6px;
@@ -193,7 +193,7 @@ export component ImageViewer inherits Rectangle {
         opacity: root.backdrop;
     }
 
-    stage := FocusScope {
+    stage := PmFocusScope {
         opacity: root.fade;
         accessible-role: image;
         accessible-label: root.alt + ". " + root.stage-label;
@@ -229,7 +229,7 @@ export component ImageViewer inherits Rectangle {
         }
 
         Rectangle {
-            visible: stage.has-focus;
+            visible: stage.focus-visible;
             x: 4px;
             y: 4px;
             width: parent.width - 8px;
