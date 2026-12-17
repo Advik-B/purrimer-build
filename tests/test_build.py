@@ -128,9 +128,9 @@ def test_class_based_css_leaves_plain_elements_alone(built: Path) -> None:
 
 
 def test_avalonia_target_is_a_packable_project(built: Path) -> None:
-    project = (built / "avalonia" / "Purrimer.Avalonia.csproj").read_text(encoding="utf-8")
-    assert "<AssemblyName>Purrimer.Avalonia</AssemblyName>" in project
-    assert "<PackageId>Purrimer.Avalonia</PackageId>" in project
+    project = (built / "avalonia" / "Advik.Purrimer.Avalonia.csproj").read_text(encoding="utf-8")
+    assert "<AssemblyName>Advik.Purrimer.Avalonia</AssemblyName>" in project
+    assert "<PackageId>Advik.Purrimer.Avalonia</PackageId>" in project
     assert '<AvaloniaResource Include="Purrimer/Fonts/**" />' in project
     assert (built / "avalonia" / "README.md").is_file()
 
@@ -139,5 +139,5 @@ def test_avalonia_project_uses_the_showcase_avalonia_version(built: Path) -> Non
     showcase = (ROOT / "showcase" / "avalonia" / "Showcase.csproj").read_text(encoding="utf-8")
     wanted = re.search(r'Include="Avalonia" Version="([^"]+)"', showcase)
     assert wanted
-    project = (built / "avalonia" / "Purrimer.Avalonia.csproj").read_text(encoding="utf-8")
+    project = (built / "avalonia" / "Advik.Purrimer.Avalonia.csproj").read_text(encoding="utf-8")
     assert f'Include="Avalonia" Version="{wanted.group(1)}"' in project

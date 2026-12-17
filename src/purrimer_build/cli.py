@@ -113,10 +113,10 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--targets", default="all", help=f"'all' or a comma-separated list of: {', '.join(ALL_TARGETS)}")
     b.add_argument("--only", default="", help="Comma-separated component names to build.")
     b.add_argument("--clean", action="store_true", help="Delete the output folder first.")
-    b.add_argument("--avalonia-namespace", default="Purrimer.Avalonia")
+    b.add_argument("--avalonia-namespace", default="Advik.Purrimer.Avalonia")
     b.add_argument(
         "--avalonia-assembly",
-        default="Purrimer.Avalonia",
+        default="Advik.Purrimer.Avalonia",
         help="Assembly name used in avares:// URIs for fonts and control themes.",
     )
     b.set_defaults(func=cmd_build)
