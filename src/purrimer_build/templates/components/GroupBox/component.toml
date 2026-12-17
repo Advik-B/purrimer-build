@@ -1,0 +1,30 @@
+name = "GroupBox"
+group = "Containers"
+order = 43
+summary = "A titled group of controls that can be switched off as a whole."
+
+[props.title]
+type = "string"
+default = ""
+doc = "The group's title."
+
+[props.checkable]
+type = "bool"
+default = false
+doc = "Puts a check box in the title; unchecked, the contents are disabled."
+
+[props.checked]
+type = "bool"
+default = true
+doc = "Whether a checkable group is on."
+
+[props.flat]
+type = "bool"
+default = false
+doc = "Keeps only the top rule."
+
+[props.alignment]
+type = "enum"
+default = "left"
+doc = "Where the title sits."
+values = ["left", "center", "right"]

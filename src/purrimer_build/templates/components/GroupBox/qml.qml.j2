@@ -1,0 +1,79 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QGroupBox: a hairline box with its title on the top rule. A checkable box disables its contents while unchecked.
+Item {
+    id: root
+    property string title
+    property bool checkable: false
+    property bool checked: true
+    property bool flat: false
+    property string alignment: "left"
+    property color surface: {{ "bgColor-default" | tok }}
+    default property alias content: body.data
+    readonly property bool on: !checkable || checked
+    signal toggled(bool checked)
+
+    implicitWidth: Math.max(body.childrenRect.width + (flat ? 0 : 2 * {{ "stack-padding-normal" | tok }}), head.implicitWidth + 24)
+    implicitHeight: head.implicitHeight / 2 + frame.topInset + body.childrenRect.height + (flat ? 0 : {{ "stack-padding-normal" | tok }})
+
+    Rectangle {
+        id: frame
+        readonly property real topInset: root.flat ? head.implicitHeight / 2 + 8 : head.implicitHeight / 2 + 12
+        y: head.implicitHeight / 2
+        width: parent.width
+        height: root.flat ? {{ "borderWidth-thin" | tok }} : parent.height - y
+        color: root.flat ? {{ "borderColor-default" | tok }} : "transparent"
+        radius: root.flat ? 0 : {{ "borderRadius-large" | tok }}
+        border.width: root.flat ? 0 : {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+    }
+
+    Rectangle {
+        id: head
+        x: root.alignment === "center" ? (root.width - width) / 2
+         : root.alignment === "right" ? root.width - width - (root.flat ? 0 : {{ "stack-padding-normal" | tok }} - 6)
+         : (root.flat ? 0 : {{ "stack-padding-normal" | tok }} - 6)
+        implicitWidth: (root.checkable ? check.implicitWidth : label.implicitWidth) + 12
+        implicitHeight: root.checkable ? check.implicitHeight : label.implicitHeight
+        width: implicitWidth
+        height: implicitHeight
+        color: root.surface
+        Text {
+            id: label
+            visible: !root.checkable
+            x: 6
+            text: root.title
+            color: {{ "fgColor-default" | tok }}
+            font.family: {{ "text-body-medium" | tok }}.family
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
+        }
+        Checkbox {
+            id: check
+            visible: root.checkable
+            x: 6
+            text: root.title
+            checked: root.checked
+            onToggled: {
+                root.checked = checked;
+                root.toggled(checked);
+            }
+        }
+    }
+
+    Item {
+        id: body
+        x: root.flat ? 0 : {{ "stack-padding-normal" | tok }}
+        y: head.implicitHeight / 2 + frame.topInset
+        width: parent.width - 2 * x
+        height: childrenRect.height
+        enabled: root.on
+        opacity: root.on ? 1 : 0.55
+    }
+
+    Accessible.role: Accessible.Grouping
+    Accessible.name: title
+}

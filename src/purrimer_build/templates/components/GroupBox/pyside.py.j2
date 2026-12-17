@@ -1,0 +1,27 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QGroupBox, QVBoxLayout, QWidget
+
+_ALIGN = {"left": Qt.AlignmentFlag.AlignLeft, "center": Qt.AlignmentFlag.AlignHCenter, "right": Qt.AlignmentFlag.AlignRight}
+
+
+class GroupBox(QGroupBox):
+    """A titled group; the stylesheet draws the hairline box. Add widgets to `body`.
+
+    A checkable group disables its contents while unchecked (QGroupBox does that itself)."""
+
+    def __init__(self, title: str = "", checkable: bool = False, checked: bool = True, flat: bool = False,
+                 alignment: str = "left", parent: QWidget | None = None) -> None:
+        super().__init__(title, parent)
+        self.setCheckable(checkable)
+        if checkable:
+            self.setChecked(checked)
+        self.setFlat(flat)
+        self.setAlignment(_ALIGN[alignment])
+        self.body = QVBoxLayout(self)
+        self.body.setSpacing({{ px("stack-gap-condensed") | int }})

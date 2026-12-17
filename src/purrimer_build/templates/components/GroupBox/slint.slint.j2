@@ -1,0 +1,76 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+import { Checkbox } from "checkbox.slint";
+
+// QGroupBox: a hairline box with its title on the top rule. A checkable box disables its contents while unchecked.
+export component GroupBox inherits Rectangle {
+    in property <string> title;
+    in property <bool> checkable;
+    in-out property <bool> checked: true;
+    in property <bool> flat;
+    // "left", "center" or "right"
+    in property <string> alignment: "left";
+    // The colour behind the box, so the title can cut the rule.
+    in property <brush> surface: {{ "bgColor-default" | tok }};
+    callback toggled(bool);
+    out property <bool> on: !checkable || checked;
+    property <length> head-h: 20px;
+    property <length> inset: flat ? 0px : {{ "stack-padding-normal" | tok }};
+
+    accessible-role: groupbox;
+    accessible-label: title;
+
+    frame := Rectangle {
+        y: root.head-h / 2;
+        height: root.flat ? {{ "borderWidth-thin" | tok }} : parent.height - self.y;
+        background: root.flat ? {{ "borderColor-default" | tok }} : transparent;
+        border-radius: root.flat ? 0px : {{ "borderRadius-large" | tok }};
+        border-width: root.flat ? 0px : {{ "borderWidth-thin" | tok }};
+        border-color: {{ "borderColor-default" | tok }};
+    }
+
+    VerticalLayout {
+        padding-top: root.head-h + (root.flat ? 8px : 12px);
+        padding-left: root.inset;
+        padding-right: root.inset;
+        padding-bottom: root.inset;
+        spacing: {{ "stack-gap-condensed" | tok }};
+        Rectangle {
+            opacity: root.on ? 1 : 0.55;
+            VerticalLayout {
+                spacing: {{ "stack-gap-condensed" | tok }};
+                @children
+            }
+            if !root.on: TouchArea { }
+        }
+    }
+
+    head := Rectangle {
+        property <length> w: root.checkable ? check.preferred-width + 12px : label.preferred-width + 12px;
+        width: self.w;
+        height: root.head-h;
+        x: root.alignment == "center" ? (root.width - self.w) / 2
+            : root.alignment == "right" ? root.width - self.w - max(0px, root.inset - 6px)
+            : max(0px, root.inset - 6px);
+        y: 0px;
+        background: root.surface;
+        label := Text {
+            visible: !root.checkable;
+            x: 6px;
+            text: root.title;
+            color: {{ "fgColor-default" | tok }};
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        check := Checkbox {
+            visible: root.checkable;
+            x: 6px;
+            text: root.title;
+            checked <=> root.checked;
+            toggled(value) => { root.toggled(value); }
+        }
+    }
+}
