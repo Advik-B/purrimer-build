@@ -264,7 +264,7 @@ With a bundler such as Vite:
 ```
 
 Or import `purrimer-classless.css` on its own to style plain HTML with no classes; see
-[Using the output](#using-the-output) for which elements it covers.
+[Using the build output](#using-the-build-output) for which elements it covers.
 
 ## Components
 
@@ -422,7 +422,9 @@ system. To take in a new export, run `uv run scripts/sync_tokens.py DIR` on a fo
 (and optionally `exports/fonts/woff2/`): it copies what changed into `tokens/` and bumps the patch version. When
 that lands on master, the Release workflow tags the version and attaches a zip per target to a GitHub Release.
 
-## Using the output
+## Using the build output
+
+This is for the folders that `purrimer build` writes. The packages above wrap the same files.
 
 **CSS.** Copy `fonts/woff2/` next to `css/` and set `data-theme` on `<html>` to `noir`, `light` (Latte) or `dark`
 (Mocha); without it you get Blanc. Then pick one of the two flavours:
