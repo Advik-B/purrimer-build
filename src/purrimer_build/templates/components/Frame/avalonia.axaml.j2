@@ -1,0 +1,68 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:Frame}" TargetType="pm:Frame">
+    <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-large" | tok }}" />
+    <Setter Property="Padding" Value="{{ "stack-padding-normal" | tokx("Thickness") }}" />
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:Frame">
+        <Border Name="surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^[Shape=box]">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="^[Shape=panel]">
+      <Setter Property="Background" Value="{{ "bgColor-muted" | tok }}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="^[Shape=noFrame]">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="^[Shadow=raised]">
+      <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+    </Style>
+    <Style Selector="^[Shadow=raised] /template/ Border#surface">
+      <Setter Property="BoxShadow" Value="{{ "shadow-resting-small" | tok }}" />
+    </Style>
+    <Style Selector="^[Shadow=sunken]">
+      <Setter Property="Background" Value="{{ "bgColor-inset" | tok }}" />
+    </Style>
+    <Style Selector="^[Shadow=sunken] /template/ Border#surface">
+      <Setter Property="BoxShadow" Value="{{ "shadow-inset" | tok }}" />
+    </Style>
+    <Style Selector="^[Shape=hLine]">
+      <Setter Property="Height" Value="{{ "borderWidth-thin" | tok }}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="^[Shape=vLine]">
+      <Setter Property="Width" Value="{{ "borderWidth-thin" | tok }}" />
+      <Setter Property="MinHeight" Value="16" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="^[Shape=hLine], ^[Shape=vLine]">
+      <Setter Property="Background" Value="{{ "borderColor-muted" | tok }}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="^[Shape=hLine][Shadow=sunken], ^[Shape=vLine][Shadow=sunken]">
+      <Setter Property="Background" Value="{{ "borderColor-default" | tok }}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

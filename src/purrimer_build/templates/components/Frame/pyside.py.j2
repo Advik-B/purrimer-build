@@ -1,0 +1,76 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtGui import QPainter, QPen
+from PySide6.QtWidgets import QSizePolicy, QVBoxLayout, QWidget
+
+from ..theme import theme
+
+
+class Frame(QWidget):
+    """QFrame's shapes in Purrimer's look. Add widgets to `body`.
+
+    shape: box, panel, styledPanel, hLine, vLine or noFrame. shadow: plain, raised or sunken."""
+
+    def __init__(self, shape: str = "styledPanel", shadow: str = "plain", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._shape = shape
+        self._shadow = shadow
+        self.body = QVBoxLayout(self)
+        pad = 0 if self._line() or shape == "noFrame" else {{ px("stack-padding-normal") | int }}
+        self.body.setContentsMargins(pad, pad, pad, pad)
+        self.body.setSpacing({{ px("stack-gap-condensed") | int }})
+        if shape == "hLine":
+            self.setFixedHeight({{ px("borderWidth-thin") | int }})
+            self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        elif shape == "vLine":
+            self.setFixedWidth({{ px("borderWidth-thin") | int }})
+            self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def _line(self) -> bool:
+        return self._shape in ("hLine", "vLine")
+
+    def _restyle(self) -> None:
+        raised = self._shadow == "raised" and not self._line() and self._shape != "noFrame"
+        if raised:
+            theme.apply_shadow(self, {{ "shadow-resting-small" | tok }})
+        else:
+            self.setGraphicsEffect(None)
+        self.update()
+
+    def sizeHint(self) -> QSize:
+        if self._shape == "vLine":
+            return QSize({{ px("borderWidth-thin") | int }}, 16)
+        return super().sizeHint()
+
+    def _fill(self) -> str | None:
+        if self._line():
+            return {{ "borderColor-default" | tok }} if self._shadow == "sunken" else {{ "borderColor-muted" | tok }}
+        if self._shape == "noFrame":
+            return None
+        if self._shadow == "sunken":
+            return {{ "bgColor-inset" | tok }}
+        if self._shadow == "raised" or self._shape == "styledPanel":
+            return {{ "bgColor-default" | tok }}
+        if self._shape == "panel":
+            return {{ "bgColor-muted" | tok }}
+        return None
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        fill = self._fill()
+        if self._line():
+            painter.fillRect(self.rect(), theme.color(fill))
+            return
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        hairline = self._shape in ("box", "styledPanel")
+        painter.setPen(QPen(theme.color({{ "borderColor-default" | tok }}), 1) if hairline else Qt.PenStyle.NoPen)
+        painter.setBrush(theme.color(fill) if fill else Qt.BrushStyle.NoBrush)
+        radius = 0 if self._shape == "noFrame" else {{ px("borderRadius-large") | num }}
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)

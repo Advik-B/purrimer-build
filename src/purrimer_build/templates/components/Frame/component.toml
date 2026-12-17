@@ -1,0 +1,16 @@
+name = "Frame"
+group = "Containers"
+order = 42
+summary = "A plain container with a hairline or fill, or a dividing line."
+
+[props.shape]
+type = "enum"
+default = "styledPanel"
+doc = "box (hairline), panel (muted fill), styledPanel (surface and hairline), hLine, vLine or noFrame."
+values = ["box", "panel", "styledPanel", "hLine", "vLine", "noFrame"]
+
+[props.shadow]
+type = "enum"
+default = "plain"
+doc = "raised adds a resting shadow; sunken uses the inset surface (or a stronger line)."
+values = ["plain", "raised", "sunken"]
