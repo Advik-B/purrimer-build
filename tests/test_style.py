@@ -101,5 +101,5 @@ def test_generated_css_keeps_disabled_last(built):
 
 def test_generated_avalonia_tone_styles(built):
     axaml = (built / "avalonia" / "Purrimer" / "Themes" / "Label.axaml").read_text(encoding="utf-8")
-    assert '<Style Selector="^[Tone=severe]">' in axaml
+    assert '<Style Selector="^[Tone=Severe]">' in axaml
     assert "PmBgColorSevereEmphasis" in axaml
