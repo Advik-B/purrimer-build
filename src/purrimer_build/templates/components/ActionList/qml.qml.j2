@@ -72,7 +72,7 @@ Column {
                      : tap.pressed || entry.current ? {{ "control-transparent-bgColor-selected" | tok }}
                      : hover.hovered ? (entry.danger ? {{ "bgColor-danger-muted" | tok }} : {{ "control-transparent-bgColor-hover" | tok }})
                      : "transparent"
-                border.width: entry.activeFocus ? {{ "borderWidth-thick" | tok }} : 0
+                border.width: entryFocus.shown ? {{ "borderWidth-thick" | tok }} : 0
                 border.color: {{ "focus-outlineColor" | tok }}
                 Behavior on color { ColorAnimation { duration: {{ "duration-fast" | tok }} } }
             }
@@ -153,6 +153,11 @@ Column {
                 id: tap
                 enabled: entry.isItem && !entry.disabled
                 onTapped: root.triggered(entry.index, entry.modelData)
+            }
+
+            PmFocusTracker {
+                id: entryFocus
+                target: entry
             }
         }
     }

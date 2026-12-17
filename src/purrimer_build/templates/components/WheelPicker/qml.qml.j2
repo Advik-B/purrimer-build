@@ -117,8 +117,13 @@ Item {
                     }
                 }
 
+                PmFocusTracker {
+                    id: focusTracker
+                    target: spinner
+                }
+
                 Rectangle {
-                    visible: spinner.activeFocus
+                    visible: focusTracker.shown
                     anchors.fill: parent
                     color: "transparent"
                     radius: {{ "borderRadius-medium" | tok }}

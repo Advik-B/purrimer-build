@@ -189,7 +189,7 @@ Item {
                         Accessible.name: "Close " + tab.modelData.label
                     }
                     Rectangle {
-                        visible: tab.activeFocus
+                        visible: tabFocus.shown
                         anchors.fill: parent
                         anchors.margins: 2
                         radius: {{ "borderRadius-small" | tok }}
@@ -229,6 +229,11 @@ Item {
                             return;
                         }
                         event.accepted = true;
+                    }
+
+                    PmFocusTracker {
+                        id: tabFocus
+                        target: tab
                     }
                 }
             }

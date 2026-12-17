@@ -85,6 +85,11 @@ Item {
         color: "transparent"
         border.width: {{ "borderWidth-thick" | tok }}
         border.color: {{ "focus-outlineColor" | tok }}
-        visible: root.activeFocus
+        visible: rootFocus.shown
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

@@ -41,7 +41,7 @@ Item {
         }
     }
     Rectangle {
-        visible: root.activeFocus
+        visible: rootFocus.shown
         anchors.fill: parent
         radius: {{ "borderRadius-small" | tok }}
         color: "transparent"
@@ -54,5 +54,10 @@ Item {
         dragThreshold: 0
         onActiveChanged: if (active) root.resizeStarted()
         onTranslationChanged: if (active) root.resized(translation.x, translation.y)
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
     }
 }

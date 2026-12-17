@@ -56,7 +56,7 @@ Item {
                     height: 28
                     radius: {{ "borderRadius-medium" | tok }}
                     color: hover.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
-                    border.width: entry.activeFocus ? {{ "borderWidth-thick" | tok }} : 0
+                    border.width: entryFocus.shown ? {{ "borderWidth-thick" | tok }} : 0
                     border.color: {{ "focus-outlineColor" | tok }}
                     Behavior on color { ColorAnimation { duration: {{ "duration-fast" | tok }} } }
 
@@ -103,6 +103,11 @@ Item {
                         root.current = entry.index
                         root.selected(entry.index)
                     }
+                }
+
+                PmFocusTracker {
+                    id: entryFocus
+                    target: entry
                 }
             }
         }
