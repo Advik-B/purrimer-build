@@ -1,0 +1,142 @@
+// {{ note }}
+// {{ c.summary }}
+import { createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Icon } from "./Icon";
+import type { TreeNode } from "./TreeView";
+
+export type ColumnViewProps = {
+  label: string;
+  nodes: TreeNode[];
+  path?: string[];
+  defaultPath?: string[];
+  onPathChange?: (path: string[]) => void;
+  onSelect?: (node: TreeNode, path: string[]) => void;
+  // Enter or double-click (QColumnView::activated).
+  onActivated?: (node: TreeNode, path: string[]) => void;
+  columnWidth?: number;
+  preview?: boolean;
+  height?: number | string;
+};
+
+type Item = { id: string; node: TreeNode };
+
+export function ColumnView(props: ColumnViewProps): JSX.Element {
+  const [own, setOwn] = createSignal<string[]>(props.defaultPath ?? []);
+  const path = () => props.path ?? own();
+  let root: HTMLDivElement | undefined;
+
+  const items = (list: TreeNode[], prefix: string): Item[] =>
+    list.map((node, i) => ({ id: node.id != null ? String(node.id) : prefix ? `${prefix}.${i}` : String(i), node }));
+  const view = () => {
+    const p = path();
+    const cols: Item[][] = [items(props.nodes, "")];
+    let leaf: Item | null = null;
+    for (let k = 0; k < p.length; k++) {
+      const at = cols[k]?.findIndex((it) => it.id === p[k]) ?? -1;
+      if (at < 0) break;
+      const it = cols[k][at];
+      if (it.node.children?.length) cols.push(items(it.node.children, it.id));
+      else leaf = k === p.length - 1 ? it : null;
+    }
+    return { cols, leaf };
+  };
+
+  function setPath(next: string[]) {
+    setOwn(next);
+    props.onPathChange?.(next);
+  }
+  function choose(k: number, it: Item) {
+    if (it.node.disabled) return;
+    const next = [...path().slice(0, k), it.id];
+    setPath(next);
+    props.onSelect?.(it.node, next);
+  }
+  function focus(k: number, i: number) {
+    queueMicrotask(() => root?.querySelector<HTMLElement>(`[data-at='${k}:${i}']`)?.focus());
+  }
+  function keydown(e: KeyboardEvent, k: number, i: number) {
+    const col = view().cols[k];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const j = Math.min(Math.max(i + (e.key === "ArrowDown" ? 1 : -1), 0), col.length - 1);
+      choose(k, col[j]);
+      focus(k, j);
+    } else if (e.key === "ArrowRight") {
+      if (path()[k] !== col[i].id) choose(k, col[i]);
+      const next = view().cols[k + 1];
+      if (next?.length) {
+        choose(k + 1, next[0]);
+        focus(k + 1, 0);
+      }
+    } else if (e.key === "ArrowLeft") {
+      if (k === 0) return;
+      const back = path().slice(0, k);
+      setPath(back);
+      focus(k - 1, view().cols[k - 1].findIndex((it) => it.id === back[k - 1]));
+    } else if (e.key === "Enter") {
+      if (!col[i].node.disabled) props.onActivated?.(col[i].node, [...path().slice(0, k), col[i].id]);
+    } else return;
+    e.preventDefault();
+  }
+  const rootStyle = (): JSX.CSSProperties => ({ height: typeof props.height === "number" ? `${props.height}px` : props.height });
+  const colStyle = (): JSX.CSSProperties => ({ width: `${props.columnWidth ?? 200}px` });
+
+  return (
+    <div ref={root} role="tree" aria-label={props.label} style={rootStyle()} class="pm-columnview">
+      <For each={view().cols}>
+        {(col, k) => (
+          <div role="group" class="pm-columnview__column" style={colStyle()}>
+            <For each={col}>
+              {(it, i) => {
+                const on = () => path()[k()] === it.id;
+                const last = () => on() && k() === path().length - 1;
+                return (
+                  <div
+                    data-at={`${k()}:${i()}`}
+                    role="treeitem"
+                    aria-selected={on() ? "true" : "false"}
+                    aria-level={k() + 1}
+                    aria-expanded={it.node.children?.length ? (on() ? "true" : "false") : undefined}
+                    aria-disabled={it.node.disabled ? "true" : undefined}
+                    tabindex={on() || (path()[k()] === undefined && i() === 0) ? 0 : -1}
+                    class={["pm-columnview__item", last() && "pm-columnview__item--selected", on() && !last() && "pm-columnview__item--trail"]}
+                    onClick={() => choose(k(), it)}
+                    onKeyDown={(e) => keydown(e, k(), i())}
+                    onDblClick={() => {
+                      if (!it.node.disabled) props.onActivated?.(it.node, [...path().slice(0, k()), it.id]);
+                    }}
+                  >
+                    <Show when={it.node.icon}>
+                      <span class="pm-columnview__icon">
+                        <Icon name={it.node.icon!} />
+                      </span>
+                    </Show>
+                    <span class="pm-columnview__label">{it.node.label}</span>
+                    <Show when={it.node.children?.length}>
+                      <span class="pm-columnview__arrow">
+                        <Icon name="chevron-right" />
+                      </span>
+                    </Show>
+                  </div>
+                );
+              }}
+            </For>
+          </div>
+        )}
+      </For>
+      <Show when={props.preview !== false && view().leaf}>
+        {(leaf) => (
+          <div class="pm-columnview__preview">
+            <Show when={leaf().node.icon}>
+              <span class="pm-columnview__preview-icon">
+                <Icon name={leaf().node.icon!} size={24} />
+              </span>
+            </Show>
+            <span class="pm-columnview__preview-label">{leaf().node.label}</span>
+            <For each={leaf().node.columns ?? []}>{(meta) => <span class="pm-columnview__preview-meta">{meta}</span>}</For>
+          </div>
+        )}
+      </Show>
+    </div>
+  );
+}

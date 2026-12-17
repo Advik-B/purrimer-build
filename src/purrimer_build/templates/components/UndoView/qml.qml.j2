@@ -1,0 +1,120 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QUndoView. commands are the stack's texts, oldest first; index is how many are applied (-1: all).
+// Clicking a step sets index; cleanIndex marks the saved state.
+Item {
+    id: root
+    property string label: "Undo history"
+    property var commands: []
+    property int index: -1
+    property string emptyLabel: "Original state"
+    property int cleanIndex: -1
+    readonly property int current: index < 0 ? commands.length : Math.min(index, commands.length)
+
+    function go(i: int) {
+        index = Math.min(Math.max(i, 0), commands.length);
+    }
+
+    implicitWidth: 240
+    implicitHeight: 180
+    activeFocusOnTab: true
+    Accessible.role: Accessible.List
+    Accessible.name: label
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Down) go(current + 1);
+        else if (event.key === Qt.Key_Up) go(current - 1);
+        else if (event.key === Qt.Key_Home) go(0);
+        else if (event.key === Qt.Key_End) go(commands.length);
+        else return;
+        event.accepted = true;
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        radius: {{ "borderRadius-large" | tok }}
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.margins: 4
+        clip: true
+        contentHeight: column.height
+        boundsBehavior: Flickable.StopAtBounds
+
+        Column {
+            id: column
+            width: flick.width
+            spacing: 2
+            Repeater {
+                model: [root.emptyLabel].concat(root.commands)
+                Rectangle {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property bool isCurrent: index === root.current
+                    width: column.width
+                    height: {{ "control-medium-size" | tok }}
+                    radius: {{ "borderRadius-medium" | tok }}
+                    color: isCurrent ? {{ "bgColor-accent-muted" | tok }} : hover.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData
+                    Accessible.selected: isCurrent
+
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: rootFocus.shown && row.isCurrent
+                        color: "transparent"
+                        radius: parent.radius
+                        border.width: {{ "borderWidth-thick" | tok }}
+                        border.color: {{ "focus-outlineColor" | tok }}
+                    }
+                    Row {
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        Icon {
+                            visible: row.index === 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "history"
+                            color: row.isCurrent ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: row.modelData
+                            color: row.index > root.current ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }}
+                            font.family: {{ "text-body-medium" | tok }}.family
+                            font.pixelSize: 14
+                        }
+                    }
+                    Label {
+                        visible: row.index === root.cleanIndex
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Saved"
+                        tone: "success"
+                    }
+                    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler {
+                        onTapped: {
+                            root.forceActiveFocus();
+                            root.go(row.index);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
+    }
+}

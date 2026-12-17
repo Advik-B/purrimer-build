@@ -1,0 +1,494 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace {{ ns }};
+
+// A header section of a TableView. Width 0 stretches.
+public class TableColumn : AvaloniaObject
+{
+    public static readonly StyledProperty<string?> HeaderProperty =
+        AvaloniaProperty.Register<TableColumn, string?>(nameof(Header));
+
+    public static readonly StyledProperty<double> WidthProperty =
+        AvaloniaProperty.Register<TableColumn, double>(nameof(Width));
+
+    public static readonly StyledProperty<TextAlignment> AlignProperty =
+        AvaloniaProperty.Register<TableColumn, TextAlignment>(nameof(Align), TextAlignment.Left);
+
+    public static readonly StyledProperty<bool> CanSortProperty =
+        AvaloniaProperty.Register<TableColumn, bool>(nameof(CanSort), true);
+
+    public static readonly StyledProperty<bool> IsReadOnlyProperty =
+        AvaloniaProperty.Register<TableColumn, bool>(nameof(IsReadOnly));
+
+    public string? Header { get => GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
+    public double Width { get => GetValue(WidthProperty); set => SetValue(WidthProperty, value); }
+    public TextAlignment Align { get => GetValue(AlignProperty); set => SetValue(AlignProperty, value); }
+    public bool CanSort { get => GetValue(CanSortProperty); set => SetValue(CanSortProperty, value); }
+    public bool IsReadOnly { get => GetValue(IsReadOnlyProperty); set => SetValue(IsReadOnlyProperty, value); }
+
+    internal GridLength GridWidth => Width > 0 ? new GridLength(Width) : new GridLength(1, GridUnitType.Star);
+}
+
+public sealed class TableCellChangedEventArgs(TableViewRow row, int column, string value) : EventArgs
+{
+    public TableViewRow Row { get; } = row;
+    public int Column { get; } = column;
+    public string Value { get; } = value;
+}
+
+// QTableView: Columns, then pm:TableViewRow items whose Cells fill them. With SortingEnabled, a header click
+// reorders the rows (numbers as numbers) and raises SortChanged. SelectionBehavior rows selects rows;
+// items highlights the current cell. Editable cells open on double-click, Enter or F2.
+public class TableView : ListBox
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<TableView, string?>(nameof(Label));
+
+    public static readonly StyledProperty<bool> SortingEnabledProperty =
+        AvaloniaProperty.Register<TableView, bool>(nameof(SortingEnabled));
+
+    public static readonly StyledProperty<int> SortColumnProperty =
+        AvaloniaProperty.Register<TableView, int>(nameof(SortColumn), -1);
+
+    public static readonly StyledProperty<bool> SortAscendingProperty =
+        AvaloniaProperty.Register<TableView, bool>(nameof(SortAscending), true);
+
+    public static readonly StyledProperty<{{ etype(c, "selectionBehavior") }}> SelectionBehaviorProperty =
+        AvaloniaProperty.Register<TableView, {{ etype(c, "selectionBehavior") }}>(nameof(SelectionBehavior), {{ edefault(c, "selectionBehavior") }});
+
+    public static readonly new StyledProperty<{{ etype(c, "selectionMode") }}> SelectionModeProperty =
+        AvaloniaProperty.Register<TableView, {{ etype(c, "selectionMode") }}>(nameof(SelectionMode), {{ edefault(c, "selectionMode") }});
+
+    public static readonly StyledProperty<bool> EditableProperty =
+        AvaloniaProperty.Register<TableView, bool>(nameof(Editable));
+
+    public static readonly StyledProperty<bool> ShowGridProperty =
+        AvaloniaProperty.Register<TableView, bool>(nameof(ShowGrid), true);
+
+    public static readonly StyledProperty<bool> AlternatingRowColorsProperty =
+        AvaloniaProperty.Register<TableView, bool>(nameof(AlternatingRowColors));
+
+    public static readonly StyledProperty<bool> VerticalHeaderProperty =
+        AvaloniaProperty.Register<TableView, bool>(nameof(VerticalHeader));
+
+    public static readonly StyledProperty<bool> HorizontalHeaderProperty =
+        AvaloniaProperty.Register<TableView, bool>(nameof(HorizontalHeader), true);
+
+    public static readonly StyledProperty<string?> EmptyTextProperty =
+        AvaloniaProperty.Register<TableView, string?>(nameof(EmptyText));
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public bool SortingEnabled { get => GetValue(SortingEnabledProperty); set => SetValue(SortingEnabledProperty, value); }
+    public int SortColumn { get => GetValue(SortColumnProperty); set => SetValue(SortColumnProperty, value); }
+    public bool SortAscending { get => GetValue(SortAscendingProperty); set => SetValue(SortAscendingProperty, value); }
+
+    public {{ etype(c, "selectionBehavior") }} SelectionBehavior
+    {
+        get => GetValue(SelectionBehaviorProperty);
+        set => SetValue(SelectionBehaviorProperty, value);
+    }
+
+    public new {{ etype(c, "selectionMode") }} SelectionMode
+    {
+        get => GetValue(SelectionModeProperty);
+        set => SetValue(SelectionModeProperty, value);
+    }
+
+    public bool Editable { get => GetValue(EditableProperty); set => SetValue(EditableProperty, value); }
+    public bool ShowGrid { get => GetValue(ShowGridProperty); set => SetValue(ShowGridProperty, value); }
+    public bool AlternatingRowColors { get => GetValue(AlternatingRowColorsProperty); set => SetValue(AlternatingRowColorsProperty, value); }
+    public bool VerticalHeader { get => GetValue(VerticalHeaderProperty); set => SetValue(VerticalHeaderProperty, value); }
+    public bool HorizontalHeader { get => GetValue(HorizontalHeaderProperty); set => SetValue(HorizontalHeaderProperty, value); }
+    public string? EmptyText { get => GetValue(EmptyTextProperty); set => SetValue(EmptyTextProperty, value); }
+
+    public AvaloniaList<TableColumn> Columns { get; } = new();
+
+    /// <summary>The current cell's column; the row is SelectedIndex.</summary>
+    public int CurrentColumn { get; private set; }
+
+    public event EventHandler<int>? Activated;
+    public event EventHandler<TableCellChangedEventArgs>? CellChanged;
+    public event EventHandler? SortChanged;
+
+    private Grid? _header;
+
+    public TableView()
+    {
+        Columns.CollectionChanged += (_, _) => Refresh();
+        Apply();
+    }
+
+    protected override Type StyleKeyOverride => typeof(TableView);
+
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
+        NeedsContainer<TableViewRow>(item, out recycleKey);
+
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new TableViewRow();
+
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        if (container is TableViewRow row)
+            row.Layout(this, index);
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _header = e.NameScope.Find<Grid>("PART_Header");
+        Refresh();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == LabelProperty)
+            AutomationProperties.SetName(this, Label);
+        else if (change.Property == SelectionModeProperty || change.Property == SelectionBehaviorProperty)
+            Apply();
+        else if (change.Property == ShowGridProperty || change.Property == AlternatingRowColorsProperty || change.Property == VerticalHeaderProperty
+                 || change.Property == HorizontalHeaderProperty || change.Property == SortColumnProperty
+                 || change.Property == SortAscendingProperty || change.Property == SortingEnabledProperty)
+            Refresh();
+        else if (change.Property == SelectedItemProperty && SelectionMode == {{ ev(c, "selectionMode", "none") }} && SelectedItem is not null)
+            SelectedItem = null;
+    }
+
+    private void Apply()
+    {
+        base.SelectionMode = SelectionMode switch
+        {
+            {{ ev(c, "selectionMode", "multi") }} => global::Avalonia.Controls.SelectionMode.Multiple | global::Avalonia.Controls.SelectionMode.Toggle,
+            {{ ev(c, "selectionMode", "extended") }} => global::Avalonia.Controls.SelectionMode.Multiple,
+            _ => global::Avalonia.Controls.SelectionMode.Single,
+        };
+        PseudoClasses.Set(":items", SelectionBehavior == {{ ev(c, "selectionBehavior", "items") }});
+    }
+
+    // Rebuilds the header and re-lays every realised row.
+    internal void Refresh()
+    {
+        PseudoClasses.Set(":header", HorizontalHeader);
+        PseudoClasses.Set(":empty", ItemCount == 0 && !string.IsNullOrEmpty(EmptyText));
+        if (_header is not null)
+        {
+            _header.Children.Clear();
+            _header.ColumnDefinitions.Clear();
+            if (VerticalHeader)
+                _header.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(44)));
+            var offset = VerticalHeader ? 1 : 0;
+            for (var i = 0; i < Columns.Count; i++)
+            {
+                _header.ColumnDefinitions.Add(new ColumnDefinition(Columns[i].GridWidth));
+                var cell = HeaderCell(i);
+                Grid.SetColumn(cell, i + offset);
+                _header.Children.Add(cell);
+            }
+        }
+        for (var i = 0; i < ItemCount; i++)
+            if (ContainerFromIndex(i) is TableViewRow row)
+                row.Layout(this, i);
+    }
+
+    private Control HeaderCell(int index)
+    {
+        var column = Columns[index];
+        var sorted = SortColumn == index;
+        var text = new TextBlock { Text = column.Header, VerticalAlignment = VerticalAlignment.Center };
+        var panel = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            HorizontalAlignment = column.Align switch
+            {
+                TextAlignment.Right => HorizontalAlignment.Right,
+                TextAlignment.Center => HorizontalAlignment.Center,
+                _ => HorizontalAlignment.Left,
+            },
+        };
+        panel.Children.Add(text);
+        if (SortingEnabled && column.CanSort)
+        {
+            var icon = new Icon
+            {
+                IconName = sorted && !SortAscending ? "sort-desc" : "sort-asc",
+                VerticalAlignment = VerticalAlignment.Center,
+                Opacity = sorted ? 1 : 0,
+            };
+            icon.Bind(Icon.ForegroundProperty, this.GetResourceObservable(sorted ? "PmFgColorAccent" : "PmFgColorMuted"));
+            if (!sorted)
+            {
+                panel.PointerEntered += (_, _) => icon.Opacity = 0.6;
+                panel.PointerExited += (_, _) => icon.Opacity = 0;
+            }
+            if (column.Align == TextAlignment.Right)
+                panel.Children.Insert(0, icon);
+            else
+                panel.Children.Add(icon);
+        }
+        var border = new Border
+        {
+            Padding = new Thickness(12, 0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(ShowGrid && index > 0 ? 1 : 0, 0, 0, 0),
+            Child = panel,
+        };
+        border.Bind(Border.BorderBrushProperty, this.GetResourceObservable("PmBorderColorMuted"));
+        if (SortingEnabled && column.CanSort)
+        {
+            border.Cursor = new Cursor(StandardCursorType.Hand);
+            border.PointerReleased += (_, _) => Sort(index, SortColumn == index ? !SortAscending : true);
+        }
+        return border;
+    }
+
+    /// <summary>Sorts the rows by a column, numbers as numbers, and draws the arrow there.</summary>
+    public void Sort(int column, bool ascending)
+    {
+        var rows = Items.OfType<TableViewRow>().ToList();
+        if (rows.Count == Items.Count)
+        {
+            var selected = SelectedItems?.OfType<object>().ToList() ?? new List<object>();
+            rows.Sort((a, b) => Compare(a.Cell(column), b.Cell(column)) * (ascending ? 1 : -1));
+            Items.Clear();
+            foreach (var row in rows)
+                Items.Add(row);
+            foreach (var item in selected)
+                SelectedItems?.Add(item);
+        }
+        SetCurrentValue(SortColumnProperty, column);
+        SetCurrentValue(SortAscendingProperty, ascending);
+        Refresh();
+        SortChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static int Compare(string a, string b)
+    {
+        if (double.TryParse(a, NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
+            && double.TryParse(b, NumberStyles.Float, CultureInfo.InvariantCulture, out var y))
+            return x.CompareTo(y);
+        return string.Compare(a, b, StringComparison.CurrentCulture);
+    }
+
+    internal void SetCurrent(TableViewRow row, int column)
+    {
+        CurrentColumn = column;
+        for (var i = 0; i < ItemCount; i++)
+            if (ContainerFromIndex(i) is TableViewRow other)
+                other.MarkCurrent(other == row && SelectionBehavior == {{ ev(c, "selectionBehavior", "items") }}
+                                  && SelectionMode != {{ ev(c, "selectionMode", "none") }} ? column : -1);
+    }
+
+    internal bool CanEdit(int column) => Editable && column >= 0 && column < Columns.Count && !Columns[column].IsReadOnly;
+
+    internal void Activate(TableViewRow row)
+    {
+        var index = IndexFromContainer(row);
+        if (index >= 0)
+            Activated?.Invoke(this, index);
+    }
+
+    internal void RaiseCellChanged(TableViewRow row, int column, string value) =>
+        CellChanged?.Invoke(this, new TableCellChangedEventArgs(row, column, value));
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        var row = ContainerFromIndex(SelectedIndex) as TableViewRow;
+        if ((e.Key == Key.Left || e.Key == Key.Right) && row is not null)
+        {
+            SetCurrent(row, Math.Clamp(CurrentColumn + (e.Key == Key.Right ? 1 : -1), 0, Math.Max(0, Columns.Count - 1)));
+            e.Handled = true;
+            return;
+        }
+        if ((e.Key == Key.Enter || e.Key == Key.F2) && row is not null && CanEdit(CurrentColumn))
+        {
+            row.BeginEdit(CurrentColumn);
+            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.Enter && SelectedIndex >= 0)
+        {
+            Activated?.Invoke(this, SelectedIndex);
+            e.Handled = true;
+            return;
+        }
+        base.OnKeyDown(e);
+    }
+}
+
+// One row of a TableView: Cells in column order.
+public class TableViewRow : ListBoxItem
+{
+    public static readonly StyledProperty<bool> IsAlternateProperty =
+        AvaloniaProperty.Register<TableViewRow, bool>(nameof(IsAlternate));
+
+    public bool IsAlternate { get => GetValue(IsAlternateProperty); set => SetValue(IsAlternateProperty, value); }
+
+    public AvaloniaList<string> Cells { get; } = new();
+
+    private Grid? _grid;
+    private TableView? _owner;
+    private int _index;
+
+    public TableViewRow()
+    {
+        Cells.CollectionChanged += (_, _) => Build();
+    }
+
+    protected override Type StyleKeyOverride => typeof(TableViewRow);
+
+    internal string Cell(int column) => column >= 0 && column < Cells.Count ? Cells[column] : "";
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _grid = e.NameScope.Find<Grid>("PART_Cells");
+        Build();
+    }
+
+    internal void Layout(TableView owner, int index)
+    {
+        _owner = owner;
+        _index = index;
+        IsAlternate = owner.AlternatingRowColors && index % 2 == 1;
+        PseudoClasses.Set(":alternate", IsAlternate);
+        PseudoClasses.Set(":last", index == owner.ItemCount - 1);
+        Build();
+    }
+
+    private void Build(int editing = -1)
+    {
+        if (_grid is null || _owner is null)
+            return;
+        _grid.Children.Clear();
+        _grid.ColumnDefinitions.Clear();
+        var offset = 0;
+        if (_owner.VerticalHeader)
+        {
+            _grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(44)));
+            var number = new TextBlock
+            {
+                Text = (_index + 1).ToString(CultureInfo.InvariantCulture),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                FontSize = 12,
+                FontWeight = FontWeight.SemiBold,
+            };
+            number.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("PmFgColorMuted"));
+            var head = new Border { BorderThickness = new Thickness(0, 0, 1, 0), Child = number };
+            head.Bind(Border.BackgroundProperty, this.GetResourceObservable("PmBgColorMuted"));
+            head.Bind(Border.BorderBrushProperty, this.GetResourceObservable("PmBorderColorDefault"));
+            _grid.Children.Add(head);
+            offset = 1;
+        }
+        for (var i = 0; i < _owner.Columns.Count; i++)
+        {
+            var column = _owner.Columns[i];
+            _grid.ColumnDefinitions.Add(new ColumnDefinition(column.GridWidth));
+            Control content;
+            if (i == editing)
+            {
+                var box = new TextBox
+                {
+                    Text = Cell(i),
+                    TextAlignment = column.Align,
+                    Margin = new Thickness(-6, 3),
+                    MinHeight = 26,
+                    Height = 26,
+                    Padding = new Thickness(4, 0),
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    BorderThickness = new Thickness(2),
+                    CornerRadius = new CornerRadius({{ px("borderRadius-small") | num }}),
+                };
+                box.Bind(TextBox.BorderBrushProperty, this.GetResourceObservable("PmFocusOutlineColor"));
+                var at = i;
+                box.KeyDown += (_, e) =>
+                {
+                    if (e.Key == Key.Enter) { Commit(at, box.Text ?? ""); e.Handled = true; }
+                    else if (e.Key == Key.Escape) { Build(); Focus(); e.Handled = true; }
+                };
+                box.LostFocus += (_, _) => Commit(at, box.Text ?? "");
+                box.AttachedToVisualTree += (_, _) => { box.Focus(); box.SelectAll(); };
+                content = box;
+            }
+            else
+            {
+                content = new TextBlock
+                {
+                    Text = Cell(i),
+                    TextAlignment = column.Align,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                };
+            }
+            var border = new Border
+            {
+                Child = content,
+                BorderThickness = new Thickness(_owner.ShowGrid && i > 0 ? 1 : 0, 0, 0, 0),
+                Padding = new Thickness(12, 0),
+                Background = Brushes.Transparent,
+                Tag = i,
+            };
+            border.Bind(Border.BorderBrushProperty, this.GetResourceObservable("PmBorderColorMuted"));
+            var index = i;
+            border.PointerPressed += (_, _) => _owner?.SetCurrent(this, index);
+            border.DoubleTapped += (_, e) =>
+            {
+                e.Handled = true;
+                if (_owner is null)
+                    return;
+                if (_owner.CanEdit(index))
+                    BeginEdit(index);
+                else
+                    _owner.Activate(this);
+            };
+            Grid.SetColumn(border, i + offset);
+            _grid.Children.Add(border);
+        }
+    }
+
+    internal void BeginEdit(int column) => Build(column);
+
+    private void Commit(int column, string text)
+    {
+        if (_owner is null || _grid is null || !_grid.Children.OfType<Border>().Any(b => b.Child is TextBox))
+            return;
+        var changed = text != Cell(column);
+        while (Cells.Count <= column)
+            Cells.Add("");
+        if (changed)
+            Cells[column] = text;
+        Build();
+        Focus();
+        if (changed)
+            _owner.RaiseCellChanged(this, column, text);
+    }
+
+    internal void MarkCurrent(int column)
+    {
+        if (_grid is null)
+            return;
+        foreach (var border in _grid.Children.OfType<Border>())
+        {
+            if (border.Tag is not int i)
+                continue;
+            if (i == column)
+                border.Bind(Border.BackgroundProperty, this.GetResourceObservable("PmBgColorAccentMuted"));
+            else
+                border.Background = Brushes.Transparent;
+        }
+    }
+}

@@ -1,0 +1,408 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QTableView. columns: { key, label, width, align, sortable, editable } (key defaults to the index); rows:
+// objects read by key, or arrays read by position. `sort` is { key, order: "asc" | "desc" } or null;
+// selectedRows holds indexes into the unsorted rows. cellChanged(row, key, value) fires after an edit,
+// activated(row) on Enter or double-click.
+Item {
+    id: root
+    property string label
+    property var columns: []
+    property var rows: []
+    property bool sortingEnabled: false
+    property var sort: null
+    property string selectionBehavior: "{{ c.spec.props.selectionBehavior.default }}"
+    property string selectionMode: "{{ c.spec.props.selectionMode.default }}"
+    property var selectedRows: []
+    property var selectedCells: []
+    property bool editable: false
+    property bool showGrid: true
+    property bool alternatingRowColors: false
+    property bool verticalHeader: false
+    property bool horizontalHeader: true
+    property string emptyText
+    property var edits: ({})
+    property int curRow: 0
+    property int curCol: 0
+    property int anchor: -1
+    property int editRow: -1
+    property int editCol: -1
+    signal cellChanged(int row, string key, string value)
+    signal activated(int row)
+
+    readonly property bool items: selectionBehavior === "items"
+    readonly property real headWidth: verticalHeader ? 44 : 0
+    readonly property real fixedWidth: {
+        let w = 0;
+        for (let i = 0; i < columns.length; ++i) w += columns[i].width ?? 0;
+        return w;
+    }
+    readonly property int flexCount: {
+        let n = 0;
+        for (let i = 0; i < columns.length; ++i) if (!columns[i].width) ++n;
+        return n;
+    }
+    readonly property var order: {
+        const idx = rows.map((_, i) => i);
+        if (!sort) return idx;
+        let c = -1;
+        for (let i = 0; i < columns.length; ++i) if (keyOf(i) === sort.key) c = i;
+        if (c < 0) return idx;
+        const dir = sort.order === "asc" ? 1 : -1;
+        return idx.sort((a, b) => {
+            const x = value(a, c), y = value(b, c);
+            const nx = Number(x), ny = Number(y);
+            return (x !== "" && y !== "" && !isNaN(nx) && !isNaN(ny) ? nx - ny : x.localeCompare(y)) * dir;
+        });
+    }
+
+    function keyOf(c: int): string {
+        return columns[c].key ?? String(c);
+    }
+    function value(r: int, c: int): string {
+        const k = keyOf(c);
+        const override = edits[r + ":" + k];
+        if (override !== undefined) return override;
+        const row = rows[r];
+        const v = Array.isArray(row) ? row[c] : row[k];
+        return v === undefined || v === null ? "" : String(v);
+    }
+    function widthOf(c: int, total: real): real {
+        return columns[c].width ? columns[c].width : Math.max(0, (total - headWidth - fixedWidth) / Math.max(1, flexCount));
+    }
+    function setSort(c: int) {
+        if (!sortingEnabled || columns[c].sortable === false) return;
+        const k = keyOf(c);
+        sort = { key: k, order: sort && sort.key === k && sort.order === "asc" ? "desc" : "asc" };
+    }
+    function selectRow(v: int, shift: bool, ctrl: bool) {
+        const r = order[v];
+        const has = selectedRows.indexOf(r) >= 0;
+        if (selectionMode === "none") return;
+        if (selectionMode === "single") selectedRows = [r];
+        else if (selectionMode === "multi") selectedRows = has ? selectedRows.filter(x => x !== r) : selectedRows.concat([r]);
+        else if (shift && anchor >= 0) {
+            const span = order.slice(Math.min(anchor, v), Math.max(anchor, v) + 1);
+            selectedRows = ctrl ? selectedRows.concat(span.filter(x => selectedRows.indexOf(x) < 0)) : span;
+        } else if (ctrl) selectedRows = has ? selectedRows.filter(x => x !== r) : selectedRows.concat([r]);
+        else selectedRows = [r];
+        if (!shift) anchor = v;
+    }
+    function selectCell(v: int, c: int, ctrl: bool) {
+        if (selectionMode === "none") return;
+        const id = order[v] + ":" + c;
+        const has = selectedCells.indexOf(id) >= 0;
+        const toggle = selectionMode === "multi" || (selectionMode === "extended" && ctrl);
+        selectedCells = toggle ? (has ? selectedCells.filter(x => x !== id) : selectedCells.concat([id])) : [id];
+        const rowsOf = [];
+        for (const cell of selectedCells) {
+            const r = Number(cell.split(":")[0]);
+            if (rowsOf.indexOf(r) < 0) rowsOf.push(r);
+        }
+        selectedRows = rowsOf;
+    }
+    function pick(v: int, c: int, shift: bool, ctrl: bool) {
+        curRow = v;
+        curCol = c;
+        if (items) selectCell(v, c, ctrl);
+        else selectRow(v, shift, ctrl);
+    }
+    function move(dr: int, dc: int, shift: bool, ctrl: bool) {
+        curRow = Math.min(Math.max(curRow + dr, 0), order.length - 1);
+        curCol = Math.min(Math.max(curCol + dc, 0), columns.length - 1);
+        if (items) {
+            if (selectionMode !== "multi") selectCell(curRow, curCol, false);
+        } else if (dr !== 0 && (selectionMode === "single" || (selectionMode === "extended" && !ctrl))) {
+            selectRow(curRow, shift, false);
+        }
+    }
+    function canEdit(c: int): bool {
+        return editable && columns[c].editable !== false;
+    }
+    function startEdit(v: int, c: int) {
+        editRow = v;
+        editCol = c;
+    }
+    function finishEdit(save: bool, text: string) {
+        if (editRow < 0) return;
+        const r = order[editRow], c = editCol;
+        editRow = -1;
+        editCol = -1;
+        root.forceActiveFocus();
+        if (save && text !== value(r, c)) {
+            const next = Object.assign({}, edits);
+            next[r + ":" + keyOf(c)] = text;
+            edits = next;
+            cellChanged(r, keyOf(c), text);
+        }
+    }
+    function align(c: int): int {
+        const a = columns[c].align;
+        return a === "right" ? Text.AlignRight : a === "center" ? Text.AlignHCenter : Text.AlignLeft;
+    }
+
+    implicitWidth: 360
+    implicitHeight: 180
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Table
+    Accessible.name: label
+    Keys.onPressed: event => {
+        const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+        if (event.key === Qt.Key_Down) move(1, 0, shift, ctrl);
+        else if (event.key === Qt.Key_Up) move(-1, 0, shift, ctrl);
+        else if (event.key === Qt.Key_Right) move(0, 1, shift, ctrl);
+        else if (event.key === Qt.Key_Left) move(0, -1, shift, ctrl);
+        else if (event.key === Qt.Key_Home) move(-order.length, 0, shift, ctrl);
+        else if (event.key === Qt.Key_End) move(order.length, 0, shift, ctrl);
+        else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_F2) && canEdit(curCol)) startEdit(curRow, curCol);
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) activated(order[curRow]);
+        else if (event.key === Qt.Key_Space) {
+            if (items) selectCell(curRow, curCol, selectionMode === "extended");
+            else selectRow(curRow, false, selectionMode === "extended");
+        } else return;
+        event.accepted = true;
+    }
+
+    Rectangle {
+        id: box
+        anchors.fill: parent
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        radius: {{ "borderRadius-large" | tok }}
+    }
+
+    Item {
+        id: inner
+        anchors.fill: parent
+        anchors.margins: {{ "borderWidth-thin" | tok }}
+        clip: true
+
+        Rectangle {
+            id: header
+            visible: root.horizontalHeader
+            width: parent.width
+            height: visible ? 32 : 0
+            z: 2
+            topLeftRadius: {{ "borderRadius-large" | tok }} - 1
+            topRightRadius: topLeftRadius
+            color: {{ "bgColor-muted" | tok }}
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: {{ "borderWidth-thin" | tok }}
+                color: {{ "borderColor-default" | tok }}
+            }
+            Row {
+                height: parent.height
+                Item { width: root.headWidth; height: parent.height }
+                Repeater {
+                    model: root.columns
+                    Item {
+                        id: head
+                        required property var modelData
+                        required property int index
+                        readonly property bool sorted: root.sort !== null && root.sort.key === root.keyOf(index)
+                        width: root.widthOf(index, inner.width)
+                        height: parent.height
+                        Rectangle {
+                            visible: root.showGrid && head.index > 0
+                            width: {{ "borderWidth-thin" | tok }}
+                            height: parent.height - 1
+                            color: {{ "borderColor-muted" | tok }}
+                        }
+                        Row {
+                            x: 12
+                            width: parent.width - 24
+                            height: parent.height
+                            spacing: 4
+                            layoutDirection: head.modelData.align === "right" ? Qt.RightToLeft : Qt.LeftToRight
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: head.modelData.label
+                                color: hoverHead.hovered && root.sortingEnabled ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+                                font.family: {{ "text-body-medium" | tok }}.family
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                            }
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: root.sortingEnabled && head.modelData.sortable !== false
+                                opacity: head.sorted ? 1 : hoverHead.hovered ? 0.6 : 0
+                                name: head.sorted && root.sort.order === "desc" ? "sort-desc" : "sort-asc"
+                                color: head.sorted ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+                            }
+                        }
+                        HoverHandler { id: hoverHead }
+                        TapHandler { onTapped: root.setSort(head.index) }
+                    }
+                }
+            }
+        }
+
+        Text {
+            visible: root.rows.length === 0 && root.emptyText !== ""
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: header.height + 24
+            text: root.emptyText
+            color: {{ "fgColor-muted" | tok }}
+            font.family: {{ "text-body-medium" | tok }}.family
+            font.pixelSize: 14
+        }
+
+        Flickable {
+            id: flick
+            y: header.height
+            width: parent.width
+            height: parent.height - y
+            contentHeight: body.height
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            Column {
+                id: body
+                width: flick.width
+                Repeater {
+                    model: root.order
+                    Item {
+                        id: line
+                        required property var modelData
+                        required property int index
+                        readonly property bool rowSelected: !root.items && root.selectedRows.indexOf(modelData) >= 0
+                        width: body.width
+                        height: 32
+                        HoverHandler { id: hoverRow }
+                        Row {
+                            height: parent.height
+                            Rectangle {
+                                visible: root.verticalHeader
+                                width: root.headWidth
+                                height: parent.height
+                                color: {{ "bgColor-muted" | tok }}
+                                Rectangle {
+                                    anchors.right: parent.right
+                                    width: {{ "borderWidth-thin" | tok }}
+                                    height: parent.height
+                                    color: {{ "borderColor-default" | tok }}
+                                }
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: line.modelData + 1
+                                    color: {{ "fgColor-muted" | tok }}
+                                    font.family: {{ "text-body-medium" | tok }}.family
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+                            Repeater {
+                                model: root.columns
+                                Rectangle {
+                                    id: cell
+                                    required property var modelData
+                                    required property int index
+                                    readonly property bool cellSelected: root.items && root.selectedCells.indexOf(line.modelData + ":" + index) >= 0
+                                    readonly property bool editingHere: root.editRow === line.index && root.editCol === index
+                                    width: root.widthOf(index, inner.width)
+                                    height: parent.height
+                                    color: line.rowSelected || cell.cellSelected ? {{ "bgColor-accent-muted" | tok }}
+                                        : hoverRow.hovered ? {{ "control-transparent-bgColor-hover" | tok }}
+                                        : root.alternatingRowColors && line.index % 2 === 1 ? {{ "bgColor-muted" | tok }} : "transparent"
+                                    Accessible.role: Accessible.Cell
+                                    Accessible.name: root.value(line.modelData, index)
+                                    Rectangle {
+                                        visible: root.showGrid && cell.index > 0
+                                        width: {{ "borderWidth-thin" | tok }}
+                                        height: parent.height
+                                        color: {{ "borderColor-muted" | tok }}
+                                    }
+                                    Rectangle {
+                                        visible: line.index < root.order.length - 1
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: {{ "borderWidth-thin" | tok }}
+                                        color: {{ "borderColor-muted" | tok }}
+                                    }
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        visible: rootFocus.shown && root.curRow === line.index && root.curCol === cell.index
+                                        color: "transparent"
+                                        border.width: {{ "borderWidth-thick" | tok }}
+                                        border.color: {{ "focus-outlineColor" | tok }}
+                                    }
+                                    Text {
+                                        visible: !cell.editingHere
+                                        x: 12
+                                        width: parent.width - 24
+                                        height: parent.height
+                                        text: root.value(line.modelData, cell.index)
+                                        elide: Text.ElideRight
+                                        verticalAlignment: Text.AlignVCenter
+                                        horizontalAlignment: root.align(cell.index)
+                                        color: {{ "fgColor-default" | tok }}
+                                        font.family: {{ "text-body-medium" | tok }}.family
+                                        font.pixelSize: 14
+                                        font.features: { "tnum": 1 }
+                                    }
+                                    Loader {
+                                        active: cell.editingHere
+                                        x: 6
+                                        y: 3
+                                        width: parent.width - 12
+                                        height: parent.height - 6
+                                        sourceComponent: Rectangle {
+                                            radius: {{ "borderRadius-small" | tok }}
+                                            color: {{ "bgColor-default" | tok }}
+                                            border.width: {{ "borderWidth-thick" | tok }}
+                                            border.color: {{ "focus-outlineColor" | tok }}
+                                            TextInput {
+                                                id: editor
+                                                anchors.fill: parent
+                                                anchors.leftMargin: 6
+                                                anchors.rightMargin: 6
+                                                verticalAlignment: TextInput.AlignVCenter
+                                                horizontalAlignment: root.align(cell.index)
+                                                text: root.value(line.modelData, cell.index)
+                                                color: {{ "fgColor-default" | tok }}
+                                                font.family: {{ "text-body-medium" | tok }}.family
+                                                font.pixelSize: 14
+                                                clip: true
+                                                Component.onCompleted: {
+                                                    forceActiveFocus();
+                                                    selectAll();
+                                                }
+                                                Keys.onEscapePressed: root.finishEdit(false, text)
+                                                onAccepted: root.finishEdit(true, text)
+                                                onActiveFocusChanged: if (!activeFocus && cell.editingHere) root.finishEdit(true, text)
+                                            }
+                                        }
+                                    }
+                                    TapHandler {
+                                        id: tap
+                                        onTapped: {
+                                            root.forceActiveFocus();
+                                            const mods = tap.point.modifiers;
+                                            root.pick(line.index, cell.index, (mods & Qt.ShiftModifier) !== 0, (mods & Qt.ControlModifier) !== 0);
+                                        }
+                                        onDoubleTapped: {
+                                            if (root.canEdit(cell.index)) root.startEdit(line.index, cell.index);
+                                            else root.activated(line.modelData);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    PmFocusTracker {
+        id: rootFocus
+        target: root
+    }
+}

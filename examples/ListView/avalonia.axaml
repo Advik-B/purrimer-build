@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:ListView Label="Files" Width="308" Height="168" HorizontalAlignment="Left" VerticalAlignment="Top" SelectedIndex="0">
+    <pm:ListViewItem Content="README.md" IconName="file" Trailing="4 KB" />
+    <pm:ListViewItem Content="src" IconName="file-directory" Description="12 files" />
+    <pm:ListViewItem Content="tokens.json" IconName="file-code" Trailing="18 KB" />
+    <pm:ListViewItem Content="LICENSE" IconName="law" Trailing="1 KB" IsMuted="True" />
+  </pm:ListView>
+</UserControl>

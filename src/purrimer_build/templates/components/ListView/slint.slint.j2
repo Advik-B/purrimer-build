@@ -1,0 +1,299 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
+
+// One row. icon is a PurrimerIcons path; selected and checked are kept in the array, so bind `items` two-way.
+export struct ListViewItem {
+    label: string,
+    icon: string,
+    description: string,
+    trailing: string,
+    checkable: bool,
+    checked: bool,
+    disabled: bool,
+    muted: bool,
+    selected: bool,
+}
+
+component ListViewRow inherits Rectangle {
+    in property <ListViewItem> item;
+    in property <bool> icons;
+    in property <bool> alternate;
+    in property <bool> focused;
+    callback clicked(bool, bool);
+    callback double-clicked();
+    callback check-toggled();
+    in property <int> span-serial;
+
+    property <brush> ink: root.item.disabled ? {{ "fgColor-disabled" | tok }} : root.item.muted ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }};
+    property <brush> icon-ink: root.item.disabled ? {{ "fgColor-disabled" | tok }} : root.item.selected ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+
+    border-radius: {{ "borderRadius-medium" | tok }};
+    background: root.item.selected ? {{ "bgColor-accent-muted" | tok }}
+        : touch.has-hover && !root.item.disabled ? {{ "control-transparent-bgColor-hover" | tok }}
+        : root.alternate ? {{ "bgColor-muted" | tok }} : transparent;
+    accessible-role: list-item;
+    accessible-label: root.item.label;
+    accessible-item-selected: root.item.selected;
+
+    touch := TouchArea {
+        enabled: !root.item.disabled;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
+                root.clicked(event.modifiers.shift, event.modifiers.control);
+            }
+        }
+        double-clicked => { root.double-clicked(); }
+    }
+
+    if !root.icons: HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 8px;
+        if root.item.checkable: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 16px;
+                height: 16px;
+                border-radius: {{ "borderRadius-small" | tok }};
+                background: root.item.disabled ? {{ "bgColor-disabled" | tok }} : root.item.checked ? {{ "bgColor-accent-emphasis" | tok }} : {{ "control-bgColor-rest" | tok }};
+                border-width: root.item.checked || root.item.disabled ? 0px : {{ "borderWidth-thin" | tok }};
+                border-color: {{ "control-borderColor-rest" | tok }};
+                if root.item.checked: Icon {
+                    path: PurrimerIcons.check-16;
+                    size: 12px;
+                    color: {{ "fgColor-onEmphasis" | tok }};
+                }
+                TouchArea {
+                    enabled: !root.item.disabled;
+                    clicked => { root.check-toggled(); }
+                }
+            }
+        }
+        if root.item.icon != "": VerticalLayout {
+            alignment: center;
+            Icon { path: root.item.icon; color: root.icon-ink; }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text {
+                text: root.item.label;
+                overflow: elide;
+                color: root.ink;
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 14px;
+            }
+            if root.item.description != "": Text {
+                text: root.item.description;
+                overflow: elide;
+                color: {{ "fgColor-muted" | tok }};
+                font-family: {{ "text-body-medium" | tok }}.font-family;
+                font-size: 12px;
+            }
+        }
+        if root.item.trailing != "": Text {
+            text: root.item.trailing;
+            vertical-alignment: center;
+            color: {{ "fgColor-muted" | tok }};
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 12px;
+        }
+    }
+    if root.icons: VerticalLayout {
+        padding-top: 10px;
+        padding-left: 6px;
+        padding-right: 6px;
+        padding-bottom: 8px;
+        spacing: 6px;
+        alignment: start;
+        HorizontalLayout {
+            alignment: center;
+            Icon { path: root.item.icon; size: 24px; color: root.icon-ink; }
+        }
+        Text {
+            text: root.item.label;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            color: root.ink;
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 12px;
+        }
+    }
+    if root.focused: Rectangle {
+        border-radius: root.border-radius;
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+    }
+}
+
+// QListView. Bind items two-way: selection and checks are written back into it. view-mode list or icon
+// (96px tiles); selection-mode single, multi, extended (Shift extends, Ctrl toggles, Ctrl+A) or none.
+export component ListView inherits Rectangle {
+    in property <string> label;
+    in-out property <[ListViewItem]> items;
+    in property <{{ etype(c, "viewMode") }}> view-mode: {{ edefault(c, "viewMode") }};
+    in property <{{ etype(c, "selectionMode") }}> selection-mode: {{ edefault(c, "selectionMode") }};
+    in property <bool> alternating-row-colors;
+    in property <bool> frame: true;
+    in property <string> empty-text;
+    in-out property <int> current-index;
+    callback selection-changed();
+    callback activated(int);
+    callback item-changed(int, bool);
+
+    property <bool> icons: root.view-mode == {{ ev(c, "viewMode", "icon") }};
+    property <int> anchor: -1;
+    property <int> span-lo;
+    property <int> span-hi;
+    property <bool> span-keep;
+    property <int> span-serial;
+    property <int> cols: max(1, floor((flick.width) / 100px));
+
+    function select(i: int, shift: bool, ctrl: bool) {
+        if (root.items[i].disabled || root.selection-mode == {{ ev(c, "selectionMode", "none") }}) {
+            return;
+        }
+        if (root.selection-mode == {{ ev(c, "selectionMode", "multi") }}
+            || (root.selection-mode == {{ ev(c, "selectionMode", "extended") }} && ctrl && !shift)) {
+            root.items[i].selected = !root.items[i].selected;
+            root.selection-changed();
+        } else if (root.selection-mode == {{ ev(c, "selectionMode", "extended") }} && shift && root.anchor >= 0) {
+            root.mark-span(min(root.anchor, i), max(root.anchor, i), ctrl);
+        } else {
+            root.mark-span(i, i, false);
+        }
+        if (!shift) {
+            root.anchor = i;
+        }
+    }
+    // Selects rows lo..hi; keep leaves the other rows as they are. Slint functions cannot loop, so every row
+    // applies the span itself when span-serial changes.
+    function mark-span(lo: int, hi: int, keep: bool) {
+        root.span-lo = lo;
+        root.span-hi = hi;
+        root.span-keep = keep;
+        root.span-serial += 1;
+    }
+    changed span-serial => { root.selection-changed(); }
+
+    function move-to(i: int, shift: bool, ctrl: bool) {
+        root.current-index = clamp(i, 0, root.items.length - 1);
+        if (root.selection-mode == {{ ev(c, "selectionMode", "single") }} || (root.selection-mode == {{ ev(c, "selectionMode", "extended") }} && !ctrl)) {
+            root.select(root.current-index, shift, false);
+        }
+    }
+    function toggle-check(i: int) {
+        root.items[i].checked = !root.items[i].checked;
+        root.item-changed(i, root.items[i].checked);
+    }
+
+    background: root.frame ? {{ "bgColor-default" | tok }} : transparent;
+    border-radius: root.frame ? {{ "borderRadius-large" | tok }} : 0px;
+    border-width: root.frame ? {{ "borderWidth-thin" | tok }} : 0px;
+    border-color: {{ "borderColor-default" | tok }};
+    clip: true;
+    accessible-role: list;
+    accessible-label: root.label;
+    forward-focus: keys;
+
+    keys := PmFocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) { root.move-to(root.current-index + (root.icons ? root.cols : 1), event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.UpArrow) { root.move-to(root.current-index - (root.icons ? root.cols : 1), event.modifiers.shift, event.modifiers.control); return accept; }
+            if (root.icons && event.text == Key.RightArrow) { root.move-to(root.current-index + 1, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (root.icons && event.text == Key.LeftArrow) { root.move-to(root.current-index - 1, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.Home) { root.move-to(0, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == Key.End) { root.move-to(root.items.length - 1, event.modifiers.shift, event.modifiers.control); return accept; }
+            if (event.text == " ") {
+                if (root.items[root.current-index].checkable) {
+                    root.toggle-check(root.current-index);
+                } else {
+                    root.select(root.current-index, false, root.selection-mode == {{ ev(c, "selectionMode", "extended") }});
+                }
+                return accept;
+            }
+            if (event.text == Key.Return) { root.activated(root.current-index); return accept; }
+            if (event.modifiers.control && (event.text == "a" || event.text == "A")
+                && (root.selection-mode == {{ ev(c, "selectionMode", "multi") }} || root.selection-mode == {{ ev(c, "selectionMode", "extended") }})) {
+                root.mark-span(0, root.items.length - 1, false);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    if root.items.length == 0 && root.empty-text != "": Text {
+        y: 24px;
+        width: parent.width;
+        horizontal-alignment: center;
+        text: root.empty-text;
+        color: {{ "fgColor-muted" | tok }};
+        font-family: {{ "text-body-medium" | tok }}.font-family;
+        font-size: 14px;
+    }
+
+    flick := Flickable {
+        x: root.frame ? (root.icons ? 8px : 4px) : 0px;
+        y: self.x;
+        width: root.width - 2 * self.x;
+        height: root.height - 2 * self.y;
+        content-height: root.icons ? ceil(root.items.length / root.cols) * 88px : body.preferred-height;
+
+        body := VerticalLayout {
+            spacing: 2px;
+            alignment: start;
+            for item[i] in root.icons ? [] : root.items: ListViewRow {
+                height: item.description != "" ? 52px : {{ "control-medium-size" | tok }};
+                item: item;
+                icons: false;
+                alternate: root.alternating-row-colors && mod(i, 2) == 1;
+                focused: keys.focus-visible && root.current-index == i;
+                clicked(shift, ctrl) => {
+                    keys.focus();
+                    root.current-index = i;
+                    root.select(i, shift, ctrl);
+                }
+                double-clicked => { root.activated(i); }
+                check-toggled => { root.toggle-check(i); }
+                span-serial: root.span-serial;
+                changed span-serial => {
+                    if (i >= root.span-lo && i <= root.span-hi) {
+                        root.items[i].selected = !root.items[i].disabled;
+                    } else if (!root.span-keep) {
+                        root.items[i].selected = false;
+                    }
+                }
+            }
+        }
+        for item[i] in root.icons ? root.items : []: ListViewRow {
+            x: mod(i, root.cols) * 100px;
+            y: floor(i / root.cols) * 88px;
+            width: 96px;
+            height: 84px;
+            item: item;
+            icons: true;
+            alternate: false;
+            focused: keys.focus-visible && root.current-index == i;
+            clicked(shift, ctrl) => {
+                keys.focus();
+                root.current-index = i;
+                root.select(i, shift, ctrl);
+            }
+            double-clicked => { root.activated(i); }
+            check-toggled => { root.toggle-check(i); }
+            span-serial: root.span-serial;
+            changed span-serial => {
+                if (i >= root.span-lo && i <= root.span-hi) {
+                    root.items[i].selected = !root.items[i].disabled;
+                } else if (!root.span-keep) {
+                    root.items[i].selected = false;
+                }
+            }
+        }
+    }
+}

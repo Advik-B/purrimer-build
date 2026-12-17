@@ -1,0 +1,90 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using System.Collections.Generic;
+using Avalonia;
+using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Layout;
+
+namespace {{ ns }};
+
+// QUndoView: a ListView over Commands. The first row is the original state; Index (-1: all) is how many
+// commands are applied, so later rows go muted. Picking a row sets Index; CleanIndex wears a Saved Label.
+public class UndoView : ListView
+{
+    public static readonly StyledProperty<int> IndexProperty =
+        AvaloniaProperty.Register<UndoView, int>(nameof(Index), -1);
+
+    public static readonly StyledProperty<string> EmptyLabelProperty =
+        AvaloniaProperty.Register<UndoView, string>(nameof(EmptyLabel), "Original state");
+
+    public static readonly StyledProperty<int> CleanIndexProperty =
+        AvaloniaProperty.Register<UndoView, int>(nameof(CleanIndex), -1);
+
+    /// <summary>Command texts, oldest first.</summary>
+    public AvaloniaList<string> Commands { get; } = new();
+    public int Index { get => GetValue(IndexProperty); set => SetValue(IndexProperty, value); }
+    public string EmptyLabel { get => GetValue(EmptyLabelProperty); set => SetValue(EmptyLabelProperty, value); }
+    public int CleanIndex { get => GetValue(CleanIndexProperty); set => SetValue(CleanIndexProperty, value); }
+
+    public event EventHandler<int>? IndexChanged;
+
+    private bool _building;
+
+    public UndoView()
+    {
+        Label = "Undo history";
+        Commands.CollectionChanged += (_, _) => Rebuild();
+        Rebuild();
+    }
+
+    protected override Type StyleKeyOverride => typeof(ListView);
+
+    private int Count => Commands.Count;
+    private int Current => Index < 0 ? Count : Math.Min(Index, Count);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == EmptyLabelProperty || change.Property == CleanIndexProperty)
+            Rebuild();
+        else if (change.Property == IndexProperty)
+            Mark();
+        else if (change.Property == SelectedIndexProperty && !_building && SelectedIndex >= 0 && SelectedIndex != Current)
+        {
+            SetCurrentValue(IndexProperty, SelectedIndex);
+            IndexChanged?.Invoke(this, SelectedIndex);
+        }
+    }
+
+    private void Rebuild()
+    {
+        _building = true;
+        Items.Clear();
+        var texts = new List<string> { EmptyLabel };
+        texts.AddRange(Commands);
+        for (var i = 0; i < texts.Count; i++)
+        {
+            var row = new ListViewItem { Content = texts[i], IconName = i == 0 ? "history" : null };
+            if (i == CleanIndex)
+            {
+                var saved = new Label { Text = "Saved", Tone = LabelTone.Success, VerticalAlignment = VerticalAlignment.Center };
+                row.TrailingContent = saved;
+            }
+            Items.Add(row);
+        }
+        _building = false;
+        Mark();
+    }
+
+    private void Mark()
+    {
+        _building = true;
+        for (var i = 0; i < Items.Count; i++)
+            if (Items[i] is ListViewItem row)
+                row.IsMuted = i > Current;
+        SelectedIndex = Current;
+        _building = false;
+    }
+}

@@ -1,0 +1,94 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from PySide6.QtCore import QModelIndex, QRectF, Qt, Signal
+from PySide6.QtGui import QPainter, QPen
+from PySide6.QtWidgets import QStyleOptionViewItem, QWidget
+
+from ..theme import theme
+from .list_view import ListView, _Delegate
+
+SAVED = Qt.ItemDataRole.UserRole + 10
+
+
+class _UndoDelegate(_Delegate):
+    """A ListView row, plus the success Label on the saved state."""
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        super().paint(painter, option, index)
+        if not index.data(SAVED):
+            return
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        font = theme.font({{ "text-body-medium" | tok }})
+        font.setPixelSize(12)
+        font.setWeight(font.Weight.Medium)
+        painter.setFont(font)
+        text = "Saved"
+        width = painter.fontMetrics().horizontalAdvance(text) + 14
+        rect = QRectF(option.rect)
+        pill = QRectF(rect.right() - 8 - width, rect.center().y() - 10, width, 20)
+        painter.setPen(QPen(theme.color({{ "borderColor-success-emphasis" | tok }}), 1))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(pill.adjusted(0.5, 0.5, -0.5, -0.5), 10, 10)
+        painter.setPen(theme.color({{ "fgColor-success" | tok }}))
+        painter.drawText(pill, Qt.AlignmentFlag.AlignCenter, text)
+        painter.restore()
+
+
+class UndoView(ListView):
+    """QUndoView look-alike over plain command texts: the first row is the original state, the current step is
+    selected and undone steps are muted. Clicking a step emits indexChanged(index); clean_index marks the saved
+    state with a success Label."""
+
+    indexChanged = Signal(int)  # noqa: N815 - Qt naming
+
+    def __init__(self, commands: Sequence[str] = (), index: int = -1, empty_label: str = "Original state",
+                 clean_index: int = -1, label: str = "Undo history", parent: QWidget | None = None) -> None:
+        super().__init__(label, parent=parent)
+        self.setItemDelegate(_UndoDelegate(self))
+        self._empty_label = empty_label
+        self._clean = clean_index
+        self._index = 0
+        self._commands: list[str] = []
+        self.currentRowChanged.connect(self._picked)
+        self.set_commands(commands, index)
+
+    def set_commands(self, commands: Sequence[str], index: int = -1) -> None:
+        self._commands = list(commands)
+        self.blockSignals(True)
+        self.clear()
+        for i, text in enumerate([self._empty_label, *self._commands]):
+            item = self.add_item(text, "history" if i == 0 else "")
+            item.setData(SAVED, i == self._clean)
+        self.blockSignals(False)
+        self.set_index(len(self._commands) if index < 0 else index)
+
+    def index(self) -> int:  # noqa: D102
+        return self._index
+
+    def set_index(self, index: int) -> None:
+        self._index = max(0, min(index, len(self._commands)))
+        for i in range(self.count()):
+            item = self.item(i)
+            item.setData(Qt.ItemDataRole.UserRole + 4, i > self._index)
+        self.blockSignals(True)
+        self.setCurrentRow(self._index)
+        self.blockSignals(False)
+        self.viewport().update()
+
+    def set_clean_index(self, index: int) -> None:
+        self._clean = index
+        for i in range(self.count()):
+            self.item(i).setData(SAVED, i == index)
+
+    def _picked(self, row: int) -> None:
+        if row < 0 or row == self._index:
+            return
+        self.set_index(row)
+        self.indexChanged.emit(row)

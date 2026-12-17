@@ -1,0 +1,19 @@
+import { ListView, PurrimerIcons } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        ListView {
+            label: "Files";
+            width: 308px;
+            height: 168px;
+            items: [
+                { label: "README.md", icon: PurrimerIcons.file-16, trailing: "4 KB", selected: true },
+                { label: "src", icon: PurrimerIcons.file-directory-16, description: "12 files" },
+                { label: "tokens.json", icon: PurrimerIcons.file-code-16, trailing: "18 KB" },
+                { label: "LICENSE", icon: PurrimerIcons.law-16, trailing: "1 KB", muted: true },
+            ];
+        }
+    }
+}

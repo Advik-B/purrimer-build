@@ -1,0 +1,60 @@
+.pm-columnview {
+  display: flex;
+  box-sizing: border-box;
+  overflow-x: auto;
+  background: {{ "bgColor-default" | tok }};
+  border: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-default" | tok }};
+  border-radius: {{ "borderRadius-large" | tok }};
+  font: 400 14px/20px var(--font-sans);
+  color: {{ "fgColor-default" | tok }};
+  scrollbar-width: thin;
+  scrollbar-color: {{ "control-borderColor-rest" | tok }} transparent;
+}
+.pm-columnview__column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 4px;
+  overflow-y: auto;
+  border-right: {{ "borderWidth-thin" | tok }} solid {{ "borderColor-muted" | tok }};
+}
+.pm-columnview__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 28px;
+  padding: 4px 6px 4px 8px;
+  box-sizing: border-box;
+  border-radius: {{ "borderRadius-medium" | tok }};
+  cursor: pointer;
+  user-select: none;
+}
+.pm-columnview__item:hover { background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-columnview__item:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: -2px; }
+.pm-columnview__item--trail,
+.pm-columnview__item--trail:hover { background: {{ "control-transparent-bgColor-selected" | tok }}; }
+.pm-columnview__item--selected,
+.pm-columnview__item--selected:hover { background: {{ "bgColor-accent-muted" | tok }}; }
+.pm-columnview__item[aria-disabled="true"] { color: {{ "fgColor-disabled" | tok }}; cursor: not-allowed; }
+.pm-columnview__icon,
+.pm-columnview__arrow { display: flex; color: {{ "fgColor-muted" | tok }}; }
+.pm-columnview__item--selected .pm-columnview__icon { color: {{ "fgColor-accent" | tok }}; }
+.pm-columnview__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-columnview__preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 160px;
+  padding: 16px;
+  text-align: center;
+  background: {{ "bgColor-muted" | tok }};
+}
+.pm-columnview__preview-icon { display: flex; color: {{ "fgColor-muted" | tok }}; }
+.pm-columnview__preview-label { font-weight: 600; overflow-wrap: anywhere; }
+.pm-columnview__preview-meta { font-size: 12px; line-height: 16px; color: {{ "fgColor-muted" | tok }}; }

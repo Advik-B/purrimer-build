@@ -1,0 +1,226 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QModelIndex, QPointF, QRectF, QSize, Qt
+from PySide6.QtGui import QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import (QAbstractItemView, QListView, QListWidget, QListWidgetItem, QStyle, QStyledItemDelegate,
+                               QStyleOptionViewItem, QWidget)
+
+from ..enums import {{ enums_of(c) | join(", ") }}
+from ..icons import icon_pixmap
+from ..theme import theme
+
+ICON = Qt.ItemDataRole.UserRole + 1
+DESCRIPTION = Qt.ItemDataRole.UserRole + 2
+TRAILING = Qt.ItemDataRole.UserRole + 3
+MUTED = Qt.ItemDataRole.UserRole + 4
+
+_MODES = {
+    {{ ev(c, "selectionMode", "single") }}: QAbstractItemView.SelectionMode.SingleSelection,
+    {{ ev(c, "selectionMode", "multi") }}: QAbstractItemView.SelectionMode.MultiSelection,
+    {{ ev(c, "selectionMode", "extended") }}: QAbstractItemView.SelectionMode.ExtendedSelection,
+    {{ ev(c, "selectionMode", "none") }}: QAbstractItemView.SelectionMode.NoSelection,
+}
+
+
+def paint_check(painter: QPainter, box: QRectF, checked: bool, enabled: bool) -> None:
+    """The Purrimer checkbox: a 16px rounded square, accent and ticked when checked."""
+    painter.save()
+    path = QPainterPath()
+    path.addRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 4, 4)
+    if not enabled:
+        painter.fillPath(path, theme.color({{ "bgColor-disabled" | tok }}))
+    elif checked:
+        painter.fillPath(path, theme.color({{ "bgColor-accent-emphasis" | tok }}))
+    else:
+        painter.fillPath(path, theme.color({{ "control-bgColor-rest" | tok }}))
+        painter.setPen(QPen(theme.color({{ "control-borderColor-rest" | tok }}), 1))
+        painter.drawPath(path)
+    if checked:
+        pen = QPen(theme.color({{ "fgColor-onEmphasis" | tok }}), 1.6)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        painter.setPen(pen)
+        x, y = box.x(), box.y()
+        painter.drawPolyline([QPointF(x + 4, y + 8.5), QPointF(x + 7, y + 11.5), QPointF(x + 12, y + 5)])
+    painter.restore()
+
+
+class _Delegate(QStyledItemDelegate):
+    def __init__(self, view: ListView) -> None:
+        super().__init__(view)
+        self._view = view
+
+    def sizeHint(self, option: QStyleOptionViewItem, index: QModelIndex) -> QSize:
+        if self._view.viewMode() == QListView.ViewMode.IconMode:
+            return QSize(96, 84)
+        return QSize(option.rect.width(), 52 if index.data(DESCRIPTION) else {{ px("control-medium-size") | int }})
+
+    def editorEvent(self, event, model, option, index) -> bool:
+        flags = index.flags()
+        if (event.type() == event.Type.MouseButtonRelease and flags & Qt.ItemFlag.ItemIsUserCheckable
+                and flags & Qt.ItemFlag.ItemIsEnabled and self._check_rect(option.rect).contains(event.position())):
+            state = index.data(Qt.ItemDataRole.CheckStateRole)
+            model.setData(index, Qt.CheckState.Unchecked if state == Qt.CheckState.Checked else Qt.CheckState.Checked,
+                          Qt.ItemDataRole.CheckStateRole)
+            return True
+        return super().editorEvent(event, model, option, index)
+
+    def _check_rect(self, rect) -> QRectF:
+        return QRectF(rect.x() + 8, rect.center().y() - 7.5, 16, 16)
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(option.rect)
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
+        enabled = bool(index.flags() & Qt.ItemFlag.ItemIsEnabled)
+        icons = self._view.viewMode() == QListView.ViewMode.IconMode
+        radius = {{ px("borderRadius-medium") | num }}
+        path = QPainterPath()
+        path.addRoundedRect(rect, radius, radius)
+        if selected:
+            painter.fillPath(path, theme.color({{ "bgColor-accent-muted" | tok }}))
+        else:
+            if self._view.alternatingRowColors() and index.row() % 2 == 1 and not icons:
+                painter.fillPath(path, theme.color({{ "bgColor-muted" | tok }}))
+            if hovered and enabled:
+                painter.fillPath(path, theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+        if option.state & QStyle.StateFlag.State_HasFocus and theme.focus_visible(self._view):
+            painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
+            painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius, radius)
+
+        ink = theme.color({{ "fgColor-default" | tok }})
+        muted = theme.color({{ "fgColor-muted" | tok }})
+        if not enabled:
+            ink = muted = theme.color({{ "fgColor-disabled" | tok }})
+        elif index.data(MUTED):
+            ink = muted
+        icon_ink = theme.color({{ "fgColor-accent" | tok }}) if selected and enabled else muted
+        ratio = self._view.devicePixelRatioF()
+        name = index.data(ICON) or ""
+        label = index.data(Qt.ItemDataRole.DisplayRole) or ""
+        font = theme.font({{ "text-body-medium" | tok }})
+
+        if icons:
+            if name:
+                painter.drawPixmap(QRectF(rect.center().x() - 12, rect.y() + 10, 24, 24),
+                                   icon_pixmap(name, 24, icon_ink, ratio), QRectF())
+            font.setPixelSize(12)
+            painter.setFont(font)
+            painter.setPen(ink)
+            painter.drawText(rect.adjusted(6, 40, -6, -8),
+                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap, label)
+            painter.restore()
+            return
+
+        x = rect.x() + 8
+        if index.flags() & Qt.ItemFlag.ItemIsUserCheckable:
+            checked = index.data(Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
+            paint_check(painter, self._check_rect(option.rect), checked, enabled)
+            x += 24
+        if name:
+            painter.drawPixmap(QRectF(x, rect.center().y() - 8, 16, 16), icon_pixmap(name, 16, icon_ink, ratio), QRectF())
+            x += 24
+        right = rect.right() - 8
+        trailing = index.data(TRAILING) or ""
+        if trailing:
+            small = theme.font({{ "text-body-medium" | tok }})
+            small.setPixelSize(12)
+            painter.setFont(small)
+            painter.setPen(muted)
+            width = painter.fontMetrics().horizontalAdvance(trailing)
+            painter.drawText(QRectF(right - width, rect.y(), width, rect.height()), Qt.AlignmentFlag.AlignVCenter, trailing)
+            right -= width + 8
+        description = index.data(DESCRIPTION) or ""
+        painter.setFont(font)
+        painter.setPen(ink)
+        text = painter.fontMetrics().elidedText(label, Qt.TextElideMode.ElideRight, int(right - x))
+        if description:
+            painter.drawText(QRectF(x, rect.y() + 6, right - x, 20), Qt.AlignmentFlag.AlignVCenter, text)
+            small = theme.font({{ "text-body-medium" | tok }})
+            small.setPixelSize(12)
+            painter.setFont(small)
+            painter.setPen(muted)
+            painter.drawText(QRectF(x, rect.y() + 26, right - x, 16), Qt.AlignmentFlag.AlignVCenter,
+                             painter.fontMetrics().elidedText(description, Qt.TextElideMode.ElideRight, int(right - x)))
+        else:
+            painter.drawText(QRectF(x, rect.y(), right - x, rect.height()), Qt.AlignmentFlag.AlignVCenter, text)
+        painter.restore()
+
+
+class ListView(QListWidget):
+    """QListWidget with Purrimer rows: 32px, rounded, accent-muted when selected, or a grid of 96px tiles in icon
+    mode. add_item(label, icon, description, trailing, checkable, checked, disabled, muted) returns the
+    QListWidgetItem; itemSelectionChanged, itemActivated and itemChanged come from QListWidget."""
+
+    def __init__(self, label: str = "", view_mode: {{ etype(c, "viewMode") }} = {{ edefault(c, "viewMode") }},
+                 selection_mode: {{ etype(c, "selectionMode") }} = {{ edefault(c, "selectionMode") }},
+                 alternating_row_colors: bool = False, frame: bool = True, empty_text: str = "",
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAccessibleName(label)
+        self._frame = frame
+        self._empty = empty_text
+        self.setItemDelegate(_Delegate(self))
+        self.setMouseTracking(True)
+        self.setUniformItemSizes(False)
+        self.setAlternatingRowColors(alternating_row_colors)
+        self.setSelectionMode(_MODES[selection_mode])
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.set_view_mode(view_mode)
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def set_view_mode(self, mode: {{ etype(c, "viewMode") }}) -> None:
+        if mode == {{ ev(c, "viewMode", "icon") }}:
+            self.setViewMode(QListView.ViewMode.IconMode)
+            self.setResizeMode(QListView.ResizeMode.Adjust)
+            self.setMovement(QListView.Movement.Static)
+            self.setGridSize(QSize(100, 88))
+            self.setSpacing(0)
+        else:
+            self.setViewMode(QListView.ViewMode.ListMode)
+            self.setGridSize(QSize())
+            self.setSpacing(1)
+
+    def add_item(self, label: str, icon: str = "", description: str = "", trailing: str = "", checkable: bool = False,
+                 checked: bool = False, disabled: bool = False, muted: bool = False) -> QListWidgetItem:
+        item = QListWidgetItem(label, self)
+        item.setData(ICON, icon)
+        item.setData(DESCRIPTION, description)
+        item.setData(TRAILING, trailing)
+        item.setData(MUTED, muted)
+        flags = item.flags()
+        if checkable:
+            flags |= Qt.ItemFlag.ItemIsUserCheckable
+            item.setCheckState(Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
+        else:
+            flags &= ~Qt.ItemFlag.ItemIsUserCheckable
+        if disabled:
+            flags &= ~(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+        item.setFlags(flags)
+        return item
+
+    def _restyle(self) -> None:
+        if self._frame:
+            box = "background: %s; border: 1px solid %s; border-radius: {{ px("borderRadius-large") | int }}px; padding: 4px;" % (
+                theme.color({{ "bgColor-default" | tok }}).name(), theme.color({{ "borderColor-default" | tok }}).name())
+        else:
+            box = "background: transparent; border: none;"
+        self.setStyleSheet("ListView { %s } ListView::item { border: none; }" % box)
+        self.viewport().update()
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        if self.count() == 0 and self._empty:
+            painter = QPainter(self.viewport())
+            font = theme.font({{ "text-body-medium" | tok }})
+            painter.setFont(font)
+            painter.setPen(theme.color({{ "fgColor-muted" | tok }}))
+            painter.drawText(self.viewport().rect().adjusted(12, 24, -12, -24),
+                             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, self._empty)

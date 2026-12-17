@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:ColumnView Label="Project" Width="648" Height="168" ColumnWidth="160" IndexPath="0.0.0"
+                 HorizontalAlignment="Left" VerticalAlignment="Top">
+    <pm:ColumnNode Header="src" IconName="file-directory">
+      <pm:ColumnNode Header="Components" IconName="file-directory">
+        <pm:ColumnNode Header="Button.axaml" IconName="file-code">
+          <pm:ColumnNode.Meta>
+            <x:String>Avalonia control</x:String>
+            <x:String>4 KB</x:String>
+          </pm:ColumnNode.Meta>
+        </pm:ColumnNode>
+        <pm:ColumnNode Header="Dial.axaml" IconName="file-code" />
+      </pm:ColumnNode>
+      <pm:ColumnNode Header="App.axaml" IconName="file-code" />
+    </pm:ColumnNode>
+    <pm:ColumnNode Header="docs" IconName="file-directory">
+      <pm:ColumnNode Header="guide.md" IconName="file" />
+    </pm:ColumnNode>
+    <pm:ColumnNode Header="README.md" IconName="file" />
+  </pm:ColumnView>
+</UserControl>

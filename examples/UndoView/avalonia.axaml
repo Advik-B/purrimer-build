@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:UndoView Width="268" Height="188" HorizontalAlignment="Left" VerticalAlignment="Top" Index="3" CleanIndex="2">
+    <pm:UndoView.Commands>
+      <x:String>Add button</x:String>
+      <x:String>Move button</x:String>
+      <x:String>Rename to Save</x:String>
+      <x:String>Change colour</x:String>
+    </pm:UndoView.Commands>
+  </pm:UndoView>
+</UserControl>

@@ -1,0 +1,194 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QRect, QRectF, QSize, Qt
+from PySide6.QtGui import QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import (QAbstractItemView, QHeaderView, QStyle, QStyledItemDelegate, QStyleOptionViewItem,
+                               QTreeWidget, QTreeWidgetItem, QWidget)
+
+from ..enums import {{ enums_of(c) | join(", ") }}
+from ..icons import icon_pixmap
+from ..theme import theme
+
+ICON = Qt.ItemDataRole.UserRole + 1
+OPEN_ICON = Qt.ItemDataRole.UserRole + 2
+ROW = 28
+INSET = 4
+
+
+class _Delegate(QStyledItemDelegate):
+    """Paints cell contents only; TreeView.drawRow paints the rounded row behind them."""
+
+    def __init__(self, view: TreeView) -> None:
+        super().__init__(view)
+        self._view = view
+
+    def sizeHint(self, option: QStyleOptionViewItem, index: QModelIndex) -> QSize:
+        return QSize(super().sizeHint(option, index).width() + 16, ROW)
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(option.rect)
+        enabled = bool(index.flags() & Qt.ItemFlag.ItemIsEnabled)
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        muted = theme.color({{ "fgColor-muted" | tok }})
+        ink = theme.color({{ "fgColor-default" | tok }}) if enabled else theme.color({{ "fgColor-disabled" | tok }})
+        font = theme.font({{ "text-body-medium" | tok }})
+        painter.setFont(font)
+        text = index.data(Qt.ItemDataRole.DisplayRole) or ""
+        if index.column() == 0:
+            x = rect.x() + 12
+            name = index.data(ICON) or ""
+            if self._view.isExpanded(index) and index.data(OPEN_ICON):
+                name = index.data(OPEN_ICON)
+            if name:
+                color = theme.color({{ "fgColor-accent" | tok }}) if selected and enabled else muted
+                if not enabled:
+                    color = ink
+                painter.drawPixmap(QRectF(x, rect.center().y() - 8, 16, 16),
+                                   icon_pixmap(name, 16, color, self._view.devicePixelRatioF()), QRectF())
+                x += 22
+            painter.setPen(ink)
+            right = rect.right() - 8
+            painter.drawText(QRectF(x, rect.y(), right - x, rect.height()), Qt.AlignmentFlag.AlignVCenter,
+                             painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, int(right - x)))
+        else:
+            painter.setPen(muted if enabled else ink)
+            align = index.data(Qt.ItemDataRole.TextAlignmentRole) or Qt.AlignmentFlag.AlignLeft
+            painter.drawText(rect.adjusted(8, 0, -8, 0), Qt.AlignmentFlag(int(align)) | Qt.AlignmentFlag.AlignVCenter,
+                             painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, int(rect.width() - 16)))
+        painter.restore()
+
+
+class TreeView(QTreeWidget):
+    """QTreeWidget with Purrimer rows: 28px, rounded, accent-muted when selected, chevrons that turn, and a muted
+    12px header. columns takes labels or (label, width, align) tuples. add_node(label, icon, open_icon, columns,
+    parent, disabled, expanded) returns the QTreeWidgetItem; currentItemChanged, itemActivated, itemExpanded and
+    itemCollapsed come from QTreeWidget."""
+
+    def __init__(self, label: str = "", columns: Sequence[str | tuple] = (),
+                 selection_mode: {{ etype(c, "selectionMode") }} = {{ edefault(c, "selectionMode") }},
+                 indentation: int = 16, root_is_decorated: bool = True, alternating_row_colors: bool = False,
+                 header_hidden: bool = False, expands_on_double_click: bool = True, frame: bool = True,
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAccessibleName(label)
+        self._frame = frame
+        self._alternate = alternating_row_colors
+        self._hover = QPersistentModelIndex()
+        self.setItemDelegate(_Delegate(self))
+        self.setMouseTracking(True)
+        self.setUniformRowHeights(True)
+        self.setIndentation(indentation)
+        self.setRootIsDecorated(root_is_decorated)
+        self.setExpandsOnDoubleClick(expands_on_double_click)
+        self.setAnimated(False)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection
+                              if selection_mode == {{ ev(c, "selectionMode", "none") }}
+                              else QAbstractItemView.SelectionMode.SingleSelection)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        specs = [(col,) if isinstance(col, str) else tuple(col) for col in columns] or [("",)]
+        self.setColumnCount(len(specs))
+        self.setHeaderLabels([spec[0] for spec in specs])
+        self._aligns = [_align(spec[2] if len(spec) > 2 else "left") for spec in specs]
+        header = self.header()
+        header.setStretchLastSection(False)
+        header.setSectionsMovable(False)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        for i, spec in enumerate(specs[1:], start=1):
+            header.setSectionResizeMode(i, QHeaderView.ResizeMode.Fixed)
+            header.resizeSection(i, int(spec[1]) if len(spec) > 1 and spec[1] else 80)
+            self.headerItem().setTextAlignment(i, self._aligns[i] | Qt.AlignmentFlag.AlignVCenter)
+        self.setHeaderHidden(header_hidden or not columns)
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def add_node(self, label: str, icon: str = "", open_icon: str = "", columns: Sequence[str] = (),
+                 parent: QTreeWidgetItem | None = None, disabled: bool = False,
+                 expanded: bool = False) -> QTreeWidgetItem:
+        item = QTreeWidgetItem(parent if parent is not None else self)
+        item.setText(0, label)
+        item.setData(0, ICON, icon)
+        item.setData(0, OPEN_ICON, open_icon)
+        for i, value in enumerate(columns, start=1):
+            if i < self.columnCount():
+                item.setText(i, value)
+                item.setTextAlignment(i, self._aligns[i])
+        item.setDisabled(disabled)
+        if expanded:
+            item.setExpanded(True)
+        return item
+
+    def _restyle(self) -> None:
+        header = "QHeaderView::section { background: %s; color: %s; border: none; border-bottom: 1px solid %s;" \
+            " padding: 0 8px; min-height: 32px; font-size: 12px; font-weight: 600; }" \
+            " QHeaderView::section:first { border-top-left-radius: 7px; }" \
+            " QHeaderView::section:last { border-top-right-radius: 7px; }" % (
+                theme.color({{ "bgColor-muted" | tok }}).name(), theme.color({{ "fgColor-muted" | tok }}).name(),
+                theme.color({{ "borderColor-default" | tok }}).name())
+        if self._frame:
+            box = "background: %s; border: 1px solid %s; border-radius: {{ px("borderRadius-large") | int }}px;" % (
+                theme.color({{ "bgColor-default" | tok }}).name(), theme.color({{ "borderColor-default" | tok }}).name())
+        else:
+            box = "background: transparent; border: none;"
+        self.setStyleSheet("TreeView { %s padding: 0; } TreeView::item, TreeView::branch { background: transparent;"
+                           " border: none; } %s" % (box, header))
+        self.header().setFixedHeight(32)
+        self.viewport().update()
+
+    def mouseMoveEvent(self, event) -> None:
+        index = self.indexAt(event.position().toPoint())
+        hover = QPersistentModelIndex(index.siblingAtColumn(0)) if index.isValid() else QPersistentModelIndex()
+        if hover != self._hover:
+            self._hover = hover
+            self.viewport().update()
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self._hover = QPersistentModelIndex()
+        self.viewport().update()
+        super().leaveEvent(event)
+
+    def drawRow(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        first = index.siblingAtColumn(0)
+        rect = QRectF(INSET, option.rect.y(), self.viewport().width() - 2 * INSET, option.rect.height())
+        radius = {{ px("borderRadius-medium") | num }}
+        path = QPainterPath()
+        path.addRoundedRect(rect, radius, radius)
+        enabled = bool(first.flags() & Qt.ItemFlag.ItemIsEnabled)
+        if self.selectionModel().isSelected(first):
+            painter.fillPath(path, theme.color({{ "bgColor-accent-muted" | tok }}))
+        else:
+            row = (option.rect.y() + self.verticalOffset()) // ROW
+            if self._alternate and row % 2 == 1:
+                painter.fillPath(path, theme.color({{ "bgColor-muted" | tok }}))
+            if enabled and QPersistentModelIndex(first) == self._hover:
+                painter.fillPath(path, theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+        if theme.focus_visible(self) and first == self.currentIndex().siblingAtColumn(0):
+            painter.setPen(QPen(theme.color({{ "focus-outlineColor" | tok }}), 2))
+            painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius, radius)
+        painter.restore()
+        super().drawRow(painter, option, index)
+
+    def drawBranches(self, painter: QPainter, rect: QRect, index: QModelIndex) -> None:
+        if not index.model().hasChildren(index):
+            return
+        name = "chevron-down" if self.isExpanded(index) else "chevron-right"
+        color = theme.color({{ "fgColor-muted" | tok }})
+        x = rect.right() + 1 - self.indentation() + 4 + INSET
+        painter.drawPixmap(QRectF(x, rect.center().y() - 7.5, 16, 16),
+                           icon_pixmap(name, 16, color, self.devicePixelRatioF()), QRectF())
+
+
+def _align(name: str) -> Qt.AlignmentFlag:
+    return {"right": Qt.AlignmentFlag.AlignRight, "center": Qt.AlignmentFlag.AlignHCenter}.get(name,
+                                                                                            Qt.AlignmentFlag.AlignLeft)

@@ -1,0 +1,106 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PmFocusScope } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { Label } from "label.slint";
+import { LabelTone } from "../enums.slint";
+
+// QUndoView. commands are the stack's texts, oldest first; index is how many are applied (-1: all).
+// Clicking a step sets index and fires index-changed; clean-index marks the saved state.
+export component UndoView inherits Rectangle {
+    in property <string> label: "Undo history";
+    in property <[string]> commands;
+    in-out property <int> index: -1;
+    in property <string> empty-label: "Original state";
+    in property <int> clean-index: -1;
+    callback index-changed(int);
+
+    property <int> current: root.index < 0 ? root.commands.length : min(root.index, root.commands.length);
+
+    function go(i: int) {
+        if (clamp(i, 0, root.commands.length) == root.current) {
+            return;
+        }
+        root.index = clamp(i, 0, root.commands.length);
+        root.index-changed(root.index);
+    }
+
+    background: {{ "bgColor-default" | tok }};
+    border-radius: {{ "borderRadius-large" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: {{ "borderColor-default" | tok }};
+    clip: true;
+    accessible-role: list;
+    accessible-label: root.label;
+    forward-focus: keys;
+
+    keys := PmFocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) { root.go(root.current + 1); return accept; }
+            if (event.text == Key.UpArrow) { root.go(root.current - 1); return accept; }
+            if (event.text == Key.Home) { root.go(0); return accept; }
+            if (event.text == Key.End) { root.go(root.commands.length); return accept; }
+            reject
+        }
+    }
+
+    Flickable {
+        x: 4px;
+        y: 4px;
+        width: root.width - 8px;
+        height: root.height - 8px;
+        content-height: body.preferred-height;
+
+        body := VerticalLayout {
+            spacing: 2px;
+            alignment: start;
+            for i in root.commands.length + 1: Rectangle {
+                property <bool> is-current: i == root.current;
+                height: {{ "control-medium-size" | tok }};
+                border-radius: {{ "borderRadius-medium" | tok }};
+                background: self.is-current ? {{ "bgColor-accent-muted" | tok }} : touch.has-hover ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+                accessible-role: list-item;
+                accessible-label: i == 0 ? root.empty-label : root.commands[i - 1];
+                accessible-item-selected: self.is-current;
+                touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        keys.focus();
+                        root.go(i);
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    spacing: 8px;
+                    if i == 0: VerticalLayout {
+                        alignment: center;
+                        Icon {
+                            path: PurrimerIcons.history-16;
+                            color: i == root.current ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+                        }
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: i == 0 ? root.empty-label : root.commands[i - 1];
+                        overflow: elide;
+                        vertical-alignment: center;
+                        color: i > root.current ? {{ "fgColor-muted" | tok }} : {{ "fgColor-default" | tok }};
+                        font-family: {{ "text-body-medium" | tok }}.font-family;
+                        font-size: 14px;
+                    }
+                    if i == root.clean-index: VerticalLayout {
+                        alignment: center;
+                        Label { text: "Saved"; tone: LabelTone.success; }
+                    }
+                }
+                if keys.focus-visible && self.is-current: Rectangle {
+                    border-radius: parent.border-radius;
+                    border-width: {{ "borderWidth-thick" | tok }};
+                    border-color: {{ "focus-outlineColor" | tok }};
+                }
+            }
+        }
+    }
+}

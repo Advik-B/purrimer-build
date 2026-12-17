@@ -1,0 +1,111 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import type { TreeNode } from "./TreeView.svelte";
+
+  let {
+    label,
+    nodes = [],
+    path = $bindable([]),
+    columnWidth = 200,
+    preview = true,
+    height,
+    onpathchange,
+    onselect,
+    onactivate,
+  }: {
+    label: string;
+    nodes?: TreeNode[];
+    path?: string[];
+    columnWidth?: number;
+    preview?: boolean;
+    height?: number | string;
+    onpathchange?: (path: string[]) => void;
+    onselect?: (node: TreeNode, path: string[]) => void;
+    // Enter or double-click (QColumnView::activated).
+    onactivate?: (node: TreeNode, path: string[]) => void;
+  } = $props();
+
+  type Item = { id: string; node: TreeNode };
+  type Column = Item[];
+  const idOf = (node: TreeNode, at: string) => (node.id != null ? String(node.id) : at);
+  const items = (list: TreeNode[], prefix: string): Column =>
+    list.map((node, i) => ({ id: idOf(node, prefix ? `${prefix}.${i}` : String(i)), node }));
+  // The visible columns, and the node the path ends on.
+  const view = $derived.by(() => {
+    const cols: Column[] = [items(nodes, "")];
+    let leaf: Item | null = null;
+    for (let k = 0; k < path.length; k++) {
+      const at = cols[k]?.findIndex((it) => it.id === path[k]) ?? -1;
+      if (at < 0) break;
+      const it = cols[k][at];
+      if (it.node.children?.length) cols.push(items(it.node.children, it.id));
+      else leaf = k === path.length - 1 ? it : null;
+    }
+    return { cols, leaf };
+  });
+  let root: HTMLDivElement | undefined = $state();
+
+  function choose(k: number, it: Item) {
+    if (it.node.disabled) return;
+    path = [...path.slice(0, k), it.id];
+    onpathchange?.(path);
+    onselect?.(it.node, path);
+  }
+  function focus(k: number, i: number) {
+    queueMicrotask(() => root?.querySelector<HTMLElement>(`[data-at='${k}:${i}']`)?.focus());
+  }
+  function keydown(e: KeyboardEvent, k: number, i: number) {
+    const col = view.cols[k];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const j = Math.min(Math.max(i + (e.key === "ArrowDown" ? 1 : -1), 0), col.length - 1);
+      choose(k, col[j]);
+      focus(k, j);
+    } else if (e.key === "ArrowRight") {
+      if (path[k] !== col[i].id) choose(k, col[i]);
+      const next = view.cols[k + 1];
+      if (next?.length) {
+        choose(k + 1, next[0]);
+        focus(k + 1, 0);
+      }
+    } else if (e.key === "ArrowLeft") {
+      if (k === 0) return;
+      path = path.slice(0, k);
+      onpathchange?.(path);
+      focus(k - 1, view.cols[k - 1].findIndex((it) => it.id === path[k - 1]));
+    } else if (e.key === "Enter") {
+      if (!col[i].node.disabled) onactivate?.(col[i].node, [...path.slice(0, k), col[i].id]);
+    } else return;
+    e.preventDefault();
+  }
+  const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+</script>
+
+<div bind:this={root} role="tree" aria-label={label} style:height={css(height)} class="pm-columnview">
+  {#each view.cols as col, k (k)}
+    <div role="group" class="pm-columnview__column" style:width="{columnWidth}px">
+      {#each col as it, i (it.id)}
+        {@const on = path[k] === it.id}
+        {@const last = on && k === path.length - 1}
+        <div data-at="{k}:{i}" role="treeitem" aria-selected={on} aria-level={k + 1}
+          aria-expanded={it.node.children?.length ? on : undefined} aria-disabled={it.node.disabled ? "true" : undefined}
+          tabindex={on || (path[k] === undefined && i === 0) ? 0 : -1}
+          class={["pm-columnview__item", last && "pm-columnview__item--selected", on && !last && "pm-columnview__item--trail"]}
+          onclick={() => choose(k, it)} onkeydown={(e) => keydown(e, k, i)}
+          ondblclick={() => { if (!it.node.disabled) onactivate?.(it.node, [...path.slice(0, k), it.id]); }}>
+          {#if it.node.icon}<span class="pm-columnview__icon"><Icon name={it.node.icon} /></span>{/if}
+          <span class="pm-columnview__label">{it.node.label}</span>
+          {#if it.node.children?.length}<span class="pm-columnview__arrow"><Icon name="chevron-right" /></span>{/if}
+        </div>
+      {/each}
+    </div>
+  {/each}
+  {#if preview && view.leaf}
+    <div class="pm-columnview__preview">
+      {#if view.leaf.node.icon}<span class="pm-columnview__preview-icon"><Icon name={view.leaf.node.icon} size={24} /></span>{/if}
+      <span class="pm-columnview__preview-label">{view.leaf.node.label}</span>
+      {#each view.leaf.node.columns ?? [] as meta, m (m)}<span class="pm-columnview__preview-meta">{meta}</span>{/each}
+    </div>
+  {/if}
+</div>

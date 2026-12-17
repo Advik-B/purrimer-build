@@ -1,0 +1,27 @@
+import { TableView } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        TableView {
+            label: "Components";
+            width: 388px;
+            height: 168px;
+            sorting-enabled: true;
+            sort-column: 2;
+            sort-ascending: false;
+            columns: [
+                { label: "Name" },
+                { label: "Group", width: 120px },
+                { label: "Lines", width: 88px, align: TextHorizontalAlignment.right },
+            ];
+            rows: [
+                { cells: ["ListView", "Item views", "1553"], selected: true },
+                { cells: ["Splitter", "Containers", "640"] },
+                { cells: ["Dial", "Controls", "512"] },
+                { cells: ["Button", "Controls", "214"] },
+            ];
+        }
+    }
+}

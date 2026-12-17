@@ -1,0 +1,223 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+
+namespace {{ ns }};
+
+// QListView: put pm:ListViewItem rows in (or bind ItemsSource; plain items get a row with their text).
+// SelectionMode maps Qt's single, multi, extended and none onto ListBox selection; ViewMode icon wraps
+// 96px tiles. Activated fires on Enter or double-click.
+public class ListView : ListBox
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<ListView, string?>(nameof(Label));
+
+    public static readonly StyledProperty<{{ etype(c, "viewMode") }}> ViewModeProperty =
+        AvaloniaProperty.Register<ListView, {{ etype(c, "viewMode") }}>(nameof(ViewMode), {{ edefault(c, "viewMode") }});
+
+    public static readonly new StyledProperty<{{ etype(c, "selectionMode") }}> SelectionModeProperty =
+        AvaloniaProperty.Register<ListView, {{ etype(c, "selectionMode") }}>(nameof(SelectionMode), {{ edefault(c, "selectionMode") }});
+
+    public static readonly StyledProperty<bool> AlternatingRowColorsProperty =
+        AvaloniaProperty.Register<ListView, bool>(nameof(AlternatingRowColors));
+
+    public static readonly StyledProperty<bool> HasFrameProperty =
+        AvaloniaProperty.Register<ListView, bool>(nameof(HasFrame), true);
+
+    public static readonly StyledProperty<string?> EmptyTextProperty =
+        AvaloniaProperty.Register<ListView, string?>(nameof(EmptyText));
+
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public {{ etype(c, "viewMode") }} ViewMode
+    {
+        get => GetValue(ViewModeProperty);
+        set => SetValue(ViewModeProperty, value);
+    }
+
+    public new {{ etype(c, "selectionMode") }} SelectionMode
+    {
+        get => GetValue(SelectionModeProperty);
+        set => SetValue(SelectionModeProperty, value);
+    }
+
+    public bool AlternatingRowColors
+    {
+        get => GetValue(AlternatingRowColorsProperty);
+        set => SetValue(AlternatingRowColorsProperty, value);
+    }
+
+    /// <summary>The hairline box; false sits the rows on the parent.</summary>
+    public bool HasFrame
+    {
+        get => GetValue(HasFrameProperty);
+        set => SetValue(HasFrameProperty, value);
+    }
+
+    public string? EmptyText
+    {
+        get => GetValue(EmptyTextProperty);
+        set => SetValue(EmptyTextProperty, value);
+    }
+
+    public event EventHandler<int>? Activated;
+
+    public ListView()
+    {
+        Apply();
+    }
+
+    protected override Type StyleKeyOverride => typeof(ListView);
+
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
+        NeedsContainer<ListViewItem>(item, out recycleKey);
+
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new ListViewItem();
+
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        if (container is ListViewItem row)
+            row.IsAlternate = AlternatingRowColors && index % 2 == 1;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SelectionModeProperty || change.Property == ViewModeProperty || change.Property == HasFrameProperty
+            || change.Property == AlternatingRowColorsProperty)
+            Apply();
+        else if (change.Property == LabelProperty)
+            AutomationProperties.SetName(this, Label);
+        else if (change.Property == SelectedItemProperty && SelectionMode == {{ ev(c, "selectionMode", "none") }} && SelectedItem is not null)
+            SelectedItem = null;
+    }
+
+    private void Apply()
+    {
+        base.SelectionMode = SelectionMode switch
+        {
+            {{ ev(c, "selectionMode", "multi") }} => global::Avalonia.Controls.SelectionMode.Multiple | global::Avalonia.Controls.SelectionMode.Toggle,
+            {{ ev(c, "selectionMode", "extended") }} => global::Avalonia.Controls.SelectionMode.Multiple,
+            _ => global::Avalonia.Controls.SelectionMode.Single,
+        };
+        PseudoClasses.Set(":icons", ViewMode == {{ ev(c, "viewMode", "icon") }});
+        PseudoClasses.Set(":frame", HasFrame);
+        for (var i = 0; i < ItemCount; i++)
+        {
+            if (ContainerFromIndex(i) is ListViewItem row)
+            {
+                row.IsAlternate = AlternatingRowColors && i % 2 == 1;
+                row.IsIcon = ViewMode == {{ ev(c, "viewMode", "icon") }};
+            }
+        }
+    }
+
+    internal void Activate(ListViewItem row)
+    {
+        var index = IndexFromContainer(row);
+        if (index >= 0)
+            Activated?.Invoke(this, index);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && SelectedIndex >= 0)
+        {
+            Activated?.Invoke(this, SelectedIndex);
+            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.Space && ContainerFromIndex(SelectedIndex) is ListViewItem { IsCheckable: true } row)
+        {
+            row.IsChecked = !row.IsChecked;
+            e.Handled = true;
+            return;
+        }
+        base.OnKeyDown(e);
+    }
+}
+
+// One row: icon, label over description, trailing text, and an optional check box.
+public class ListViewItem : ListBoxItem
+{
+    public static readonly StyledProperty<string?> IconNameProperty =
+        AvaloniaProperty.Register<ListViewItem, string?>(nameof(IconName));
+
+    public static readonly StyledProperty<string?> DescriptionProperty =
+        AvaloniaProperty.Register<ListViewItem, string?>(nameof(Description));
+
+    public static readonly StyledProperty<string?> TrailingProperty =
+        AvaloniaProperty.Register<ListViewItem, string?>(nameof(Trailing));
+
+    public static readonly StyledProperty<object?> TrailingContentProperty =
+        AvaloniaProperty.Register<ListViewItem, object?>(nameof(TrailingContent));
+
+    public static readonly StyledProperty<bool> IsCheckableProperty =
+        AvaloniaProperty.Register<ListViewItem, bool>(nameof(IsCheckable));
+
+    public static readonly StyledProperty<bool> IsCheckedProperty =
+        AvaloniaProperty.Register<ListViewItem, bool>(nameof(IsChecked));
+
+    public static readonly StyledProperty<bool> IsMutedProperty =
+        AvaloniaProperty.Register<ListViewItem, bool>(nameof(IsMuted));
+
+    public static readonly StyledProperty<bool> IsAlternateProperty =
+        AvaloniaProperty.Register<ListViewItem, bool>(nameof(IsAlternate));
+
+    public static readonly StyledProperty<bool> IsIconProperty =
+        AvaloniaProperty.Register<ListViewItem, bool>(nameof(IsIcon));
+
+    public string? IconName { get => GetValue(IconNameProperty); set => SetValue(IconNameProperty, value); }
+    public string? Description { get => GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
+    public string? Trailing { get => GetValue(TrailingProperty); set => SetValue(TrailingProperty, value); }
+
+    /// <summary>A control at the row's end, after Trailing, such as a Label.</summary>
+    public object? TrailingContent { get => GetValue(TrailingContentProperty); set => SetValue(TrailingContentProperty, value); }
+    public bool IsCheckable { get => GetValue(IsCheckableProperty); set => SetValue(IsCheckableProperty, value); }
+    public bool IsChecked { get => GetValue(IsCheckedProperty); set => SetValue(IsCheckedProperty, value); }
+    public bool IsMuted { get => GetValue(IsMutedProperty); set => SetValue(IsMutedProperty, value); }
+    public bool IsAlternate { get => GetValue(IsAlternateProperty); set => SetValue(IsAlternateProperty, value); }
+    public bool IsIcon { get => GetValue(IsIconProperty); set => SetValue(IsIconProperty, value); }
+
+    protected override Type StyleKeyOverride => typeof(ListViewItem);
+
+    protected override void OnAttachedToLogicalTree(global::Avalonia.LogicalTree.LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        if (Parent is ListView view)
+            IsIcon = view.ViewMode == {{ ev(c, "viewMode", "icon") }};
+        UpdatePseudoClasses();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsAlternateProperty || change.Property == IsIconProperty || change.Property == IsMutedProperty
+            || change.Property == DescriptionProperty || change.Property == IsCheckedProperty)
+            UpdatePseudoClasses();
+    }
+
+    private void UpdatePseudoClasses()
+    {
+        PseudoClasses.Set(":alternate", IsAlternate);
+        PseudoClasses.Set(":icon", IsIcon);
+        PseudoClasses.Set(":muted", IsMuted);
+        PseudoClasses.Set(":described", !string.IsNullOrEmpty(Description));
+        PseudoClasses.Set(":checked", IsChecked);
+    }
+
+    protected override void OnDoubleTapped(TappedEventArgs e)
+    {
+        base.OnDoubleTapped(e);
+        (Parent as ListView)?.Activate(this);
+    }
+}
