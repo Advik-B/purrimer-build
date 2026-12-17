@@ -12,6 +12,6 @@ purrimer-build ships and generates files that include work by others.
 
 The native targets use static TTF instances that `purrimer build` cuts from the variable fonts. Mona Sans reserves
 the font name "Mona" and Quicksand reserves "Quicksand", and the OFL does not let a modified font keep a reserved name.
-Before you ship an app with those two families, swap the generated instances for the static files the authors publish
-(github.com/github/mona-sans releases, github.com/andrew-paglinawan/QuicksandFamily). Ship each family's `OFL.txt`
-with the fonts in every case.
+So those instances are renamed: Mona Sans becomes Purrimer Sans, Mona Sans Mono becomes Purrimer Sans Mono and
+Quicksand becomes Purrimer Rounded. They keep the authors' copyright notices. The web targets ship the authors'
+variable fonts unchanged, under their own names. Ship each family's `OFL.txt` with the fonts.

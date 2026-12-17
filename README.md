@@ -226,7 +226,7 @@ and TabControl get Purrimer as their default theme; the other components are `pm
 **Slint.** Rust projects can add the `advik` crate with `features = ["purrimer-slint"]` and register
 `advik::purrimer_slint::library()` in `build.rs`. Import from `slint/purrimer-components.slint` and set `Purrimer.theme = PurrimerTheme.noir` (or `latte`,
 `mocha`). Icons are path commands such as `PurrimerIcons.search-16`. Set
-`default-font-family: Purrimer.text-body-medium.font-family` on your `Window` so plain `Text` uses Mona Sans.
+`default-font-family: Purrimer.text-body-medium.font-family` on your `Window` so plain `Text` uses Purrimer Sans (the native name for Mona Sans).
 
 **Overlays.** Dialog, BottomSheet and Snackbar on Avalonia and Slint, and BottomSheet and Snackbar on PySide6, draw
 inside their parent: place them last in a panel that covers the window or screen. The PySide6 Dialog is a `QDialog`;
@@ -352,5 +352,5 @@ the checks.
 
 ## Licences
 
-See [NOTICE.md](NOTICE.md) for Octicons and the fonts, including the reserved font name caveat for Mona Sans and
-Quicksand.
+purrimer-build is MIT licensed, see [LICENSE](LICENSE). See [NOTICE.md](NOTICE.md) for Octicons and the fonts,
+including why native targets use Purrimer names for Mona Sans and Quicksand.
