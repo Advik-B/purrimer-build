@@ -1,0 +1,13 @@
+name = "SizeGrip"
+group = "Containers"
+order = 46
+summary = "The dotted corner that resizes a window or panel by dragging or with the arrow keys."
+
+[props.label]
+type = "string"
+default = "Resize"
+doc = "Accessible name."
+
+[dots]
+# The six dots of the 12px grip, bottom-right aligned, as in QSizeGrip.
+points = [[10, 2], [10, 6], [6, 6], [10, 10], [6, 10], [2, 10]]

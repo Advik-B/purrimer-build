@@ -1,0 +1,99 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Show, children, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+export type SplitterProps = {
+  orientation?: {{ etype(c, "orientation") }};
+  // Weights; empty splits evenly.
+  sizes?: number[];
+  defaultSizes?: number[];
+  // Reports fractions that sum to 1.
+  onMoved?: (sizes: number[]) => void;
+  minSize?: number;
+  handleWidth?: number;
+  handleLabel?: string;
+  // One child per pane.
+  children: JSX.Element;
+};
+
+export function Splitter(props: SplitterProps): JSX.Element {
+  const resolved = children(() => props.children);
+  const panes = () => resolved.toArray();
+  const [own, setOwn] = createSignal<number[]>(props.defaultSizes ?? []);
+  const vertical = () => props.orientation === "vertical";
+  const handle = () => props.handleWidth ?? {{ c.spec.props.handleWidth.default }};
+  const fractions = () => {
+    const n = panes().length;
+    const sizes = props.sizes ?? own();
+    if (sizes.length !== n) return panes().map(() => 1 / n);
+    const total = sizes.reduce((a, b) => a + b, 0) || 1;
+    return sizes.map((s) => s / total);
+  };
+  let root: HTMLDivElement | undefined;
+  let drag: { i: number; at: number; from: number[] } | null = null;
+
+  const totalPx = () => {
+    const r = root!.getBoundingClientRect();
+    return Math.max(1, (vertical() ? r.height : r.width) - handle() * (panes().length - 1));
+  };
+  // Moves the boundary after pane i by delta (a fraction), keeping both panes at least minSize.
+  const resize = (from: number[], i: number, delta: number) => {
+    const least = (props.minSize ?? {{ c.spec.props.minSize.default }}) / totalPx();
+    let a = from[i] + delta;
+    let b = from[i + 1] - delta;
+    if (a < least) [a, b] = [least, b - (least - a)];
+    if (b < least) [a, b] = [a - (least - b), least];
+    if (a < least || b < least) return;
+    const next = from.slice();
+    next[i] = a;
+    next[i + 1] = b;
+    setOwn(next);
+    props.onMoved?.(next);
+  };
+
+  return (
+    <div ref={root} class={["pm-splitter", vertical() && "pm-splitter--vertical"]}>
+      <For each={panes()}>
+        {(pane, i) => (
+          <>
+            <div class="pm-splitter__pane" style={ { flex: `${fractions()[i()]} 1 0px` } }>{pane}</div>
+            <Show when={i() < panes().length - 1}>
+              <div
+                class="pm-splitter__handle"
+                role="separator"
+                tabindex={0}
+                aria-orientation={vertical() ? "horizontal" : "vertical"}
+                aria-valuenow={Math.round(fractions()[i()] * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={props.handleLabel ?? "{{ c.spec.props.handleLabel.default }}"}
+                style={vertical() ? { height: `${handle()}px` } : { width: `${handle()}px` }}
+                onPointerDown={(e) => {
+                  if (e.button !== 0) return;
+                  e.preventDefault();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  drag = { i: i(), at: vertical() ? e.clientY : e.clientX, from: fractions().slice() };
+                }}
+                onPointerMove={(e) => {
+                  if (drag) resize(drag.from, drag.i, ((vertical() ? e.clientY : e.clientX) - drag.at) / totalPx());
+                }}
+                onPointerUp={() => (drag = null)}
+                onKeyDown={(e) => {
+                  const less = vertical() ? "ArrowUp" : "ArrowLeft";
+                  const more = vertical() ? "ArrowDown" : "ArrowRight";
+                  if (e.key !== less && e.key !== more) return;
+                  e.preventDefault();
+                  resize(fractions(), i(), (e.key === more ? 1 : -1) * (e.shiftKey ? 0.1 : 0.02));
+                }}
+              >
+                <span class="pm-splitter__grip" aria-hidden="true" />
+              </div>
+            </Show>
+          </>
+        )}
+      </For>
+    </div>
+  );
+}

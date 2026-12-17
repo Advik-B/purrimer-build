@@ -1,0 +1,99 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:ToolBoxPage}" TargetType="pm:ToolBoxPage">
+    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:ToolBoxPage">
+        <DockPanel>
+          <Border Name="divider" DockPanel.Dock="Top" Height="{{ px("borderWidth-thin") | num }}"
+                  Background="{{ "borderColor-muted" | tok }}" />
+          <Button Name="PART_Tab" DockPanel.Dock="Top" MinHeight="40" Padding="12,0"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                  Background="{{ "bgColor-muted" | tok }}" BorderThickness="0" CornerRadius="0" Cursor="Hand"
+                  Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold">
+            <Button.Styles>
+              <Style Selector="Button:focus-visible /template/ Border#focusRing">
+                <Setter Property="IsVisible" Value="True" />
+              </Style>
+            </Button.Styles>
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Panel>
+                  <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center"
+                                      HorizontalContentAlignment="Stretch" />
+                  </Border>
+                  <Border Name="focusRing" IsVisible="False" IsHitTestVisible="False" BorderThickness="2"
+                          BorderBrush="{{ "focus-outlineColor" | tok }}" />
+                </Panel>
+              </ControlTemplate>
+            </Button.Template>
+            <DockPanel>
+              <pm:Icon Name="chevron" DockPanel.Dock="Left" IconName="chevron-right" Margin="0,0,8,0"
+                       VerticalAlignment="Center" Foreground="{{ "fgColor-muted" | tok }}" RenderTransformOrigin="50%,50%">
+                <pm:Icon.Transitions>
+                  <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{{ "duration-base" | tok }}" />
+                  </Transitions>
+                </pm:Icon.Transitions>
+              </pm:Icon>
+              <pm:Icon Name="icon" DockPanel.Dock="Left" IconName="{TemplateBinding IconName}" Margin="0,0,8,0"
+                       VerticalAlignment="Center" Foreground="{{ "fgColor-muted" | tok }}"
+                       IsVisible="{TemplateBinding IconName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <pm:CounterLabel DockPanel.Dock="Right" Text="{TemplateBinding Count}" VerticalAlignment="Center"
+                               IsVisible="{TemplateBinding Count, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ContentPresenter Name="header" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+          </Button>
+          <pm:Collapse IsOpen="{TemplateBinding IsSelected}">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" Padding="12,4,12,12" />
+          </pm:Collapse>
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:first /template/ Border#divider">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^ /template/ Button#PART_Tab:pointerover">
+      <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
+    </Style>
+    <Style Selector="^:open /template/ Button#PART_Tab">
+      <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+      <Setter Property="Foreground" Value="{{ "fgColor-accent" | tok }}" />
+    </Style>
+    <Style Selector="^:open /template/ pm|Icon#chevron">
+      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+      <Setter Property="Foreground" Value="{{ "fgColor-accent" | tok }}" />
+    </Style>
+    <Style Selector="^:open /template/ pm|Icon#icon">
+      <Setter Property="Foreground" Value="{{ "fgColor-accent" | tok }}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Button#PART_Tab">
+      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
+      <Setter Property="Cursor" Value="No" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type pm:ToolBox}" TargetType="pm:ToolBox">
+    <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+    <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+    <Setter Property="CornerRadius" Value="{{ "borderRadius-large" | tok }}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:ToolBox">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                ClipToBounds="True">
+          <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

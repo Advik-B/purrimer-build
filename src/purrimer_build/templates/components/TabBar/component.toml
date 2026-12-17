@@ -1,0 +1,41 @@
+name = "TabBar"
+group = "Navigation"
+order = 83
+summary = "Document tabs on a muted strip that can close, move and be added; the current tab joins its panel."
+requires = ["IconButton"]
+slint_exports = ["TabBar", "TabBarTab"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name of the tab list."
+
+[props.tabs]
+type = "list"
+default = []
+doc = "The tabs: { label, icon?, closable?, modified?, disabled? }. modified shows an unsaved dot."
+
+[props.currentIndex]
+type = "int"
+default = 0
+doc = "The current tab."
+
+[props.tabsClosable]
+type = "bool"
+default = false
+doc = "Gives every tab a close button (a tab's own closable wins). Delete, Ctrl+W and middle-click close too."
+
+[props.movable]
+type = "bool"
+default = false
+doc = "Tabs can be dragged, or moved with Ctrl+Shift+Left and Right."
+
+[props.addButton]
+type = "bool"
+default = false
+doc = "Shows a + button after the tabs that asks for a new tab."
+
+[props.addLabel]
+type = "string"
+default = "New tab"
+doc = "Accessible name of the + button."

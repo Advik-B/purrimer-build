@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <UserControl.Styles>
+    <Style Selector="Border.tile">
+      <Setter Property="Width" Value="96" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="{DynamicResource PmBgColorMuted}" />
+    </Style>
+    <Style Selector="Border.tile.picked">
+      <Setter Property="Background" Value="{DynamicResource PmBgColorAccentMuted}" />
+    </Style>
+    <Style Selector="Border.tile > TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <pm:RubberBand Width="312" Height="104" HorizontalAlignment="Left" VerticalAlignment="Top" Geometry="56,24,120,56">
+    <WrapPanel>
+      <Border Classes="tile picked" pm:RubberBand.Key="whiskers"><TextBlock Text="Whiskers" /></Border>
+      <Border Classes="tile picked" pm:RubberBand.Key="mochi"><TextBlock Text="Mochi" /></Border>
+      <Border Classes="tile" pm:RubberBand.Key="biscuit"><TextBlock Text="Biscuit" /></Border>
+      <Border Classes="tile picked" pm:RubberBand.Key="pebble"><TextBlock Text="Pebble" /></Border>
+      <Border Classes="tile picked" pm:RubberBand.Key="noodle"><TextBlock Text="Noodle" /></Border>
+      <Border Classes="tile" pm:RubberBand.Key="tofu"><TextBlock Text="Tofu" /></Border>
+    </WrapPanel>
+  </pm:RubberBand>
+</UserControl>

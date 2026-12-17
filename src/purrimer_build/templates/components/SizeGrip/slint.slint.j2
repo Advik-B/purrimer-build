@@ -1,0 +1,65 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+
+// QSizeGrip: six dots in the corner. resized gives the offset since the drag or key press began; the parent
+// resizes whatever the grip belongs to.
+export component SizeGrip inherits Rectangle {
+    in property <string> label: "{{ c.spec.props.label.default }}";
+    callback resize-started();
+    callback resized(length, length);
+
+    width: 16px;
+    height: 16px;
+    border-radius: {{ "borderRadius-small" | tok }};
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: {{ "focus-outlineColor" | tok }};
+    accessible-role: none;
+    accessible-label: label;
+
+    {% for p in c.spec.dots.points %}
+    Rectangle {
+        x: {{ p[0] + 2 }}px - 1.1px;
+        y: {{ p[1] + 2 }}px - 1.1px;
+        width: 2.2px;
+        height: 2.2px;
+        border-radius: 1.1px;
+        background: touch.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+    }
+    {% endfor %}
+    touch := TouchArea {
+        mouse-cursor: nwse-resize;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                keys.focus();
+                root.resize-started();
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.resized(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y);
+            }
+        }
+    }
+    keys := FocusScope {
+        key-pressed(event) => {
+            let s = event.modifiers.shift ? 40px : 8px;
+            if (event.text == Key.LeftArrow) {
+                root.resize-started();
+                root.resized(-s, 0px);
+            } else if (event.text == Key.RightArrow) {
+                root.resize-started();
+                root.resized(s, 0px);
+            } else if (event.text == Key.UpArrow) {
+                root.resize-started();
+                root.resized(0px, -s);
+            } else if (event.text == Key.DownArrow) {
+                root.resize-started();
+                root.resized(0px, s);
+            } else {
+                return reject;
+            }
+            accept
+        }
+    }
+}

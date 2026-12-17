@@ -1,0 +1,60 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type ToolBoxItem = { label: string; icon?: string; count?: number | string; disabled?: boolean };
+</script>
+
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import Collapse from "./Collapse.svelte";
+  import CounterLabel from "./CounterLabel.svelte";
+  import Icon from "./Icon.svelte";
+
+  let {
+    items = [],
+    currentIndex = $bindable({{ c.spec.props.currentIndex.default }}),
+    page,
+    onchange,
+  }: {
+    items?: ToolBoxItem[];
+    currentIndex?: number;
+    // The page under tab i.
+    page?: Snippet<[number]>;
+    onchange?: (index: number) => void;
+  } = $props();
+
+  const uid = $props.id();
+  let root: HTMLDivElement | undefined = $state();
+
+  function open(i: number) {
+    if (i === currentIndex) return;
+    currentIndex = i;
+    onchange?.(i);
+  }
+  function keydown(e: KeyboardEvent) {
+    const k = e.key;
+    if (k !== "ArrowDown" && k !== "ArrowUp" && k !== "Home" && k !== "End") return;
+    e.preventDefault();
+    const tabs = Array.from(root!.querySelectorAll<HTMLButtonElement>(":scope > .pm-toolbox__page > .pm-toolbox__tab:not(:disabled)"));
+    const at = tabs.indexOf(e.currentTarget as HTMLButtonElement);
+    const next = k === "Home" ? tabs[0] : k === "End" ? tabs[tabs.length - 1] : tabs[(at + (k === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length];
+    next?.focus();
+  }
+</script>
+
+<div bind:this={root} class="pm-toolbox">
+  {#each items as item, i (i)}
+    <div class={["pm-toolbox__page", i === currentIndex && "pm-toolbox__page--open"]}>
+      <button type="button" id="pm-toolbox-{uid}-tab-{i}" class="pm-toolbox__tab" aria-expanded={i === currentIndex}
+        aria-controls="pm-toolbox-{uid}-panel-{i}" disabled={item.disabled} onclick={() => open(i)} onkeydown={keydown}>
+        <span class="pm-toolbox__chevron" aria-hidden="true"><Icon name="chevron-right" /></span>
+        {#if item.icon}<Icon name={item.icon} />{/if}
+        <span class="pm-toolbox__label">{item.label}</span>
+        {#if item.count != null}<CounterLabel text={item.count} />{/if}
+      </button>
+      <Collapse open={i === currentIndex} id="pm-toolbox-{uid}-panel-{i}">
+        <div role="region" aria-labelledby="pm-toolbox-{uid}-tab-{i}" class="pm-toolbox__content">{@render page?.(i)}</div>
+      </Collapse>
+    </div>
+  {/each}
+</div>

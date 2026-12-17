@@ -1,0 +1,30 @@
+import { StackedWidget, Purrimer } from "purrimer-components.slint";
+
+component Page inherits Rectangle {
+    in property <string> title;
+    in property <string> text;
+    height: 76px;
+    border-radius: 6px;
+    border-width: 1px;
+    background: Purrimer.bg-color-muted;
+    border-color: Purrimer.border-color-default;
+    VerticalLayout {
+        padding: 16px;
+        Text { text: root.title; font-weight: 600; color: Purrimer.fg-color-default; }
+        Text { text: root.text; color: Purrimer.fg-color-muted; }
+    }
+}
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    spacing: 12px;
+    width: 320px;
+    Text { text: "Page 2 of 3"; font-weight: 600; color: Purrimer.fg-color-default; }
+    stack := StackedWidget {
+        height: 76px;
+        current-index: 1;
+        Page { width: parent.width; visible: stack.shows(0); title: "General"; text: "Name and language."; }
+        Page { width: parent.width; visible: stack.shows(1); title: "Appearance"; text: "Theme, density and motion."; }
+        Page { width: parent.width; visible: stack.shows(2); title: "Shortcuts"; text: "Keys for every command."; }
+    }
+}

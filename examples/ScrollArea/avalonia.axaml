@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:ScrollArea Label="Cat log" Width="308" Height="168" HorizontalAlignment="Left" VerticalAlignment="Top">
+    <StackPanel Spacing="8">
+      <TextBlock Text="Mochi knocked a mug off the desk." />
+      <TextBlock Text="Biscuit napped in the laundry basket." />
+      <TextBlock Text="Pebble chased a moth for an hour." />
+      <TextBlock Text="Noodle learned to open the cupboard." />
+      <TextBlock Text="Tofu sat on the keyboard during a call." />
+      <TextBlock Text="Whiskers brought in a leaf, proudly." />
+    </StackPanel>
+  </pm:ScrollArea>
+</UserControl>

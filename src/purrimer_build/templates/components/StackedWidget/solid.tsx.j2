@@ -1,0 +1,28 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show, children } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { EnterMotion, ExitMotion } from "../motion";
+import { Swap } from "./Swap";
+
+export type StackedWidgetProps = {
+  currentIndex?: number;
+  animated?: boolean;
+  enter?: EnterMotion;
+  exit?: ExitMotion;
+  // One child per page (QStackedWidget.addWidget).
+  children: JSX.Element;
+};
+
+export function StackedWidget(props: StackedWidgetProps): JSX.Element {
+  const resolved = children(() => props.children);
+  const pages = () => resolved.toArray();
+  const index = () => Math.min(Math.max(props.currentIndex ?? 0, 0), Math.max(0, pages().length - 1));
+  return (
+    <Show when={props.animated !== false} fallback={<div class="pm-stacked">{pages()[index()]}</div>}>
+      <Swap swapKey={index()} enter={props.enter} exit={props.exit} as="div" class="pm-stacked">
+        {pages()[index()]}
+      </Swap>
+    </Show>
+  );
+}

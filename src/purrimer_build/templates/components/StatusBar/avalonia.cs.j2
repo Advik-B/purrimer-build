@@ -1,0 +1,41 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Controls;
+
+namespace {{ ns }};
+
+// QStatusBar: a 28px muted line. Message on the left, Content after it (addWidget), Permanent on the right behind
+// a hairline (addPermanentWidget), and a SizeGrip at the end when ShowSizeGrip is set (handle its drag events).
+public class StatusBar : ContentControl
+{
+    public static readonly StyledProperty<string?> MessageProperty =
+        AvaloniaProperty.Register<StatusBar, string?>(nameof(Message));
+
+    public static readonly StyledProperty<object?> PermanentProperty =
+        AvaloniaProperty.Register<StatusBar, object?>(nameof(Permanent));
+
+    public static readonly StyledProperty<bool> ShowSizeGripProperty =
+        AvaloniaProperty.Register<StatusBar, bool>(nameof(ShowSizeGrip));
+
+    public string? Message
+    {
+        get => GetValue(MessageProperty);
+        set => SetValue(MessageProperty, value);
+    }
+
+    public object? Permanent
+    {
+        get => GetValue(PermanentProperty);
+        set => SetValue(PermanentProperty, value);
+    }
+
+    public bool ShowSizeGrip
+    {
+        get => GetValue(ShowSizeGripProperty);
+        set => SetValue(ShowSizeGripProperty, value);
+    }
+
+    protected override Type StyleKeyOverride => typeof(StatusBar);
+}

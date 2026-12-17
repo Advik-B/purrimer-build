@@ -1,0 +1,25 @@
+import { ScrollArea, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        ScrollArea {
+            label: "Cat log";
+            width: 308px;
+            height: 168px;
+            for line in [
+                "Mochi knocked a mug off the desk.",
+                "Biscuit napped in the laundry basket.",
+                "Pebble chased a moth for an hour.",
+                "Noodle learned to open the cupboard.",
+                "Tofu sat on the keyboard during a call.",
+                "Whiskers brought in a leaf, proudly.",
+            ]: Text {
+                text: line;
+                color: Purrimer.fg-color-default;
+                font-size: 14px;
+            }
+        }
+    }
+}

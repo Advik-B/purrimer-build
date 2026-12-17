@@ -1,0 +1,110 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QScrollBar, QStyle, QStyleOptionSlider, QWidget
+
+from ..icons import icon_pixmap
+from ..enums import {{ enums_of(c) | join(", ") }}
+from ..theme import theme
+
+
+def _rgba(token: str) -> str:
+    color = theme.color(token)
+    return "rgba(%d, %d, %d, %d)" % (color.red(), color.green(), color.blue(), color.alpha())
+
+
+class ScrollBar(QScrollBar):
+    """QScrollBar as a 14px pill with step arrows and a thumb that darkens on hover.
+
+    The app-wide QScrollBar style stays thin and arrowless for ordinary scroll areas; this one is for content you
+    scroll yourself. QScrollBar keeps the behaviour: dragging, paging, auto-repeat and keys."""
+
+    def __init__(self, orientation: {{ etype(c, "orientation") }} = {{ edefault(c, "orientation") }}, value: int = 0, minimum: int = 0,
+                 maximum: int = {{ c.spec.props.max.default }}, step: int = 1, page_step: int = {{ c.spec.props.pageStep.default }},
+                 length: int = {{ c.spec.props.length.default }}, arrows: bool = True, label: str = "",
+                 parent: QWidget | None = None) -> None:
+        super().__init__(Qt.Orientation.Horizontal if orientation == {{ ev(c, "orientation", "horizontal") }} else Qt.Orientation.Vertical, parent)
+        self._arrows = arrows
+        self._length = length
+        self.setRange(minimum, maximum)
+        self.setSingleStep(step)
+        self.setPageStep(page_step)
+        self.setValue(value)
+        self.setAccessibleName(label)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        if self.orientation() == Qt.Orientation.Horizontal:
+            self.setFixedHeight(14)
+        else:
+            self.setFixedWidth(14)
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def sizeHint(self) -> QSize:
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        return QSize(self._length, 14) if horizontal else QSize(14, self._length)
+
+    def _restyle(self) -> None:
+        arrow = 12 if self._arrows else 0
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        across = "height" if horizontal else "width"
+        along = "width" if horizontal else "height"
+        margin = ("1px %dpx" if horizontal else "%dpx 1px") % (arrow + 3)
+        sheet = [
+            "QScrollBar { background: transparent; border: none; %s: 14px; margin: %s; }" % (across, margin),
+            "QScrollBar::handle { background: %s; border-radius: 5px; margin: 1px; min-%s: 16px; }"
+            % (_rgba({{ "control-borderColor-rest" | tok }}), along),
+            "QScrollBar::handle:hover, QScrollBar::handle:pressed { background: %s; }" % _rgba({{ "fgColor-muted" | tok }}),
+            "QScrollBar::add-line, QScrollBar::sub-line { background: transparent; border: none; %s: %dpx;"
+            " subcontrol-origin: margin; }" % (along, arrow),
+            "QScrollBar::add-line { subcontrol-position: %s; }" % ("right" if horizontal else "bottom"),
+            "QScrollBar::sub-line { subcontrol-position: %s; }" % ("left" if horizontal else "top"),
+            "QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }",
+            "QScrollBar::up-arrow, QScrollBar::down-arrow, QScrollBar::left-arrow, QScrollBar::right-arrow"
+            " { image: none; width: 0; height: 0; }",
+        ]
+        self.setStyleSheet(" ".join(sheet))
+        self.update()
+
+    def paintEvent(self, event) -> None:
+        # The pill goes under QScrollBar's own painting, which only covers the area inside the arrows.
+        pill = QPainter(self)
+        pill.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pill.setPen(Qt.PenStyle.NoPen)
+        pill.setBrush(theme.color({{ "bgColor-muted" | tok }}))
+        pill.drawRoundedRect(QRectF(self.rect()), 7, 7)
+        pill.end()
+        super().paintEvent(event)
+        if not self._arrows:
+            return
+        option = QStyleOptionSlider()
+        self.initStyleOption(option)
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        hovered = self.underMouse()
+        for control, name in (
+            (QStyle.SubControl.SC_ScrollBarSubLine, "triangle-left" if horizontal else "triangle-up"),
+            (QStyle.SubControl.SC_ScrollBarAddLine, "triangle-right" if horizontal else "triangle-down"),
+        ):
+            rect = self.style().subControlRect(QStyle.ComplexControl.CC_ScrollBar, option, control, self)
+            token = {{ "fgColor-disabled" | tok }} if not self.isEnabled() else {{ "fgColor-muted" | tok }}
+            if hovered and option.activeSubControls & control:
+                painter.setBrush(theme.color({{ "control-transparent-bgColor-hover" | tok }}))
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.drawEllipse(QRectF(rect))
+                token = {{ "fgColor-default" | tok }}
+            pixmap = icon_pixmap(name, 12, theme.color(token), self.devicePixelRatioF())
+            painter.drawPixmap(rect.center().x() - 5, rect.center().y() - 5, pixmap)
+        if self.hasFocus():
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            pen = painter.pen()
+            pen.setColor(theme.color({{ "focus-outlineColor" | tok }}))
+            pen.setWidth(2)
+            painter.setPen(pen)
+            painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 6, 6)

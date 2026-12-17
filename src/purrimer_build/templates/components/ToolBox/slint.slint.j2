@@ -1,0 +1,158 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { CounterLabel } from "counter-label.slint";
+
+// One tab. icon is a PurrimerIcons path; an empty count shows no counter.
+export struct ToolBoxItem {
+    label: string,
+    icon: string,
+    count: string,
+    disabled: bool,
+}
+
+component ToolBoxTab inherits Rectangle {
+    in property <ToolBoxItem> item;
+    in property <bool> open;
+    in property <bool> first;
+    in property <bool> last;
+    callback activate();
+    callback step(int);
+
+    height: 40px;
+    border-top-left-radius: root.first ? {{ "borderRadius-large" | tok }} - 1px : 0px;
+    border-top-right-radius: self.border-top-left-radius;
+    border-bottom-left-radius: root.last && !root.open ? {{ "borderRadius-large" | tok }} - 1px : 0px;
+    border-bottom-right-radius: self.border-bottom-left-radius;
+    background: root.open ? {{ "bgColor-default" | tok }} : {{ "bgColor-muted" | tok }};
+    accessible-role: button;
+    accessible-label: root.item.label;
+    accessible-expandable: true;
+    accessible-expanded: root.open;
+    accessible-action-default => { root.activate(); }
+
+    property <brush> tint: root.item.disabled ? {{ "fgColor-disabled" | tok }} : root.open ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+
+    if touch.has-hover && !root.open && !root.item.disabled: Rectangle {
+        border-radius: parent.border-top-left-radius;
+        background: {{ "control-transparent-bgColor-hover" | tok }};
+    }
+    touch := TouchArea {
+        enabled: !root.item.disabled;
+        mouse-cursor: pointer;
+        clicked => {
+            root.activate();
+            keys.focus();
+        }
+    }
+    keys := FocusScope {
+        enabled: !root.item.disabled;
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) { root.step(1); return accept; }
+            if (event.text == Key.UpArrow) { root.step(-1); return accept; }
+            if (event.text == " " || event.text == Key.Return) { root.activate(); return accept; }
+            reject
+        }
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                path: root.open ? PurrimerIcons.chevron-down-16 : PurrimerIcons.chevron-right-16;
+                color: root.tint;
+            }
+        }
+        if root.item.icon != "": VerticalLayout {
+            alignment: center;
+            Icon {
+                path: root.item.icon;
+                color: root.tint;
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.item.label;
+            vertical-alignment: center;
+            overflow: elide;
+            font-family: {{ "text-body-medium" | tok }}.font-family;
+            font-size: 14px;
+            font-weight: 600;
+            color: root.item.disabled ? {{ "fgColor-disabled" | tok }} : root.open ? {{ "fgColor-accent" | tok }} : {{ "fgColor-default" | tok }};
+        }
+        if root.item.count != "": VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            CounterLabel { text: root.item.count; }
+        }
+    }
+    if keys.has-focus: Rectangle {
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+        border-radius: parent.border-top-left-radius;
+    }
+}
+
+// QToolBox. Slint children cannot be split per tab, so the children are the open page: show the page for
+// current-index there. It sits under the open tab. Up and Down open the tab above or below.
+export component ToolBox inherits Rectangle {
+    in property <[ToolBoxItem]> items;
+    in-out property <int> current-index: {{ c.spec.props.currentIndex.default }};
+    callback current-changed(int);
+
+    function select(i: int) {
+        if (i != root.current-index && !root.items[i].disabled) {
+            root.current-index = i;
+            root.current-changed(i);
+        }
+    }
+
+    background: {{ "bgColor-default" | tok }};
+    border-radius: {{ "borderRadius-large" | tok }};
+    border-width: {{ "borderWidth-thin" | tok }};
+    border-color: {{ "borderColor-default" | tok }};
+    clip: true;
+
+    VerticalLayout {
+        padding: {{ "borderWidth-thin" | tok }};
+        for item[i] in root.items: VerticalLayout {
+            if i > 0 && i <= root.current-index: Rectangle {
+                height: {{ "borderWidth-thin" | tok }};
+                background: {{ "borderColor-muted" | tok }};
+            }
+            if i <= root.current-index: ToolBoxTab {
+                item: item;
+                open: i == root.current-index;
+                first: i == 0;
+                last: i == root.items.length - 1;
+                activate => { root.select(i); }
+                step(d) => { root.select(Math.clamp(i + d, 0, root.items.length - 1)); }
+            }
+        }
+        VerticalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 4px;
+            padding-bottom: 12px;
+            @children
+        }
+        for item[i] in root.items: VerticalLayout {
+            if i > root.current-index: Rectangle {
+                height: {{ "borderWidth-thin" | tok }};
+                background: {{ "borderColor-muted" | tok }};
+            }
+            if i > root.current-index: ToolBoxTab {
+                item: item;
+                open: false;
+                first: false;
+                last: i == root.items.length - 1;
+                activate => { root.select(i); }
+                step(d) => { root.select(Math.clamp(i + d, 0, root.items.length - 1)); }
+            }
+        }
+    }
+}

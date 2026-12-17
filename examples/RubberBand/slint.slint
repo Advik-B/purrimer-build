@@ -1,0 +1,30 @@
+import { RubberBand, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    HorizontalLayout {
+        alignment: start;
+        RubberBand {
+            width: 304px;
+            height: 104px;
+            fixed: true;
+            band-x: 56px;
+            band-y: 24px;
+            band-width: 120px;
+            band-height: 56px;
+            for cat[i] in ["Whiskers", "Mochi", "Biscuit", "Pebble", "Noodle", "Tofu"]: Rectangle {
+                x: mod(i, 3) * 104px;
+                y: floor(i / 3) * 56px;
+                width: 96px;
+                height: 48px;
+                border-radius: 6px;
+                background: i == 2 || i == 5 ? Purrimer.bg-color-muted : Purrimer.bg-color-accent-muted;
+                Text {
+                    text: cat;
+                    color: Purrimer.fg-color-default;
+                    font-size: 14px;
+                }
+            }
+        }
+    }
+}

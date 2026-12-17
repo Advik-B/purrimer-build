@@ -1,0 +1,46 @@
+.pm-scrollbar {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 14px;
+  box-sizing: border-box;
+  padding: 1px;
+  background: {{ "bgColor-muted" | tok }};
+  border-radius: {{ "borderRadius-full" | tok }};
+  user-select: none;
+  vertical-align: top;
+}
+.pm-scrollbar:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: 1px; }
+.pm-scrollbar--horizontal { flex-direction: row; width: auto; height: 14px; }
+.pm-scrollbar__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  color: {{ "fgColor-muted" | tok }};
+  background: transparent;
+  border: 0;
+  border-radius: {{ "borderRadius-full" | tok }};
+  cursor: pointer;
+}
+.pm-scrollbar__arrow:hover { color: {{ "fgColor-default" | tok }}; background: {{ "control-transparent-bgColor-hover" | tok }}; }
+.pm-scrollbar__track { position: relative; flex: 1; align-self: stretch; margin: 2px 0; }
+.pm-scrollbar--horizontal .pm-scrollbar__track { margin: 0 2px; }
+.pm-scrollbar__thumb {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  min-height: 16px;
+  background: {{ "control-borderColor-rest" | tok }};
+  border-radius: {{ "borderRadius-full" | tok }};
+  touch-action: none;
+  cursor: pointer;
+  transition: background-color {{ "duration-fast" | tok }} {{ "easing-standard" | tok }};
+}
+.pm-scrollbar--horizontal .pm-scrollbar__thumb { top: 1px; bottom: 1px; left: auto; right: auto; min-width: 16px; min-height: 0; }
+.pm-scrollbar__thumb:hover, .pm-scrollbar__thumb:active { background: {{ "fgColor-muted" | tok }}; }
+.pm-scrollbar--disabled { opacity: 0.5; pointer-events: none; }
+.pm-scrollbar__arrow .pm-icon { width: 12px; height: 12px; }

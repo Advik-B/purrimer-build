@@ -1,0 +1,69 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import QToolBar, QWidget
+
+from ..enums import {{ enums_of(c) | join(", ") }}
+from ..theme import theme
+from .tool_button import ToolButton
+
+
+def _rgba(token: str) -> str:
+    color = theme.color(token)
+    return "rgba(%d, %d, %d, %d)" % (color.red(), color.green(), color.blue(), color.alpha())
+
+
+class ToolBar(QToolBar):
+    """QToolBar with Purrimer ToolButtons, 20px hairline separators and an optional floating surface.
+
+    add_button adds a ToolButton in the toolbar's button style; addSeparator and addWidget work as in Qt, and
+    add_spacer pushes what follows to the far end. Qt moves focus between the buttons with the arrow keys."""
+
+    def __init__(self, label: str = "", tool_button_style: {{ etype(c, "toolButtonStyle") }} = {{ edefault(c, "toolButtonStyle") }},
+                 orientation: {{ etype(c, "orientation") }} = {{ edefault(c, "orientation") }}, movable: bool = False,
+                 floating: bool = False, size: {{ etype(c, "size") }} = {{ edefault(c, "size") }}, parent: QWidget | None = None) -> None:
+        super().__init__(label, parent)
+        self.setAccessibleName(label)
+        self.setOrientation(Qt.Orientation.Vertical if orientation == {{ ev(c, "orientation", "vertical") }} else Qt.Orientation.Horizontal)
+        self.setMovable(movable)
+        self.setFloatable(False)
+        self.setIconSize(QSize(16, 16))
+        self._style = tool_button_style
+        self._size = size
+        self._floating = floating
+        if floating:
+            theme.apply_shadow(self, {{ "shadow-floating-small" | tok }})
+        theme.changed.connect(self._restyle)
+        self._restyle()
+
+    def add_button(self, label: str, icon: str = "", button_style: str | None = None, **options) -> ToolButton:
+        button = ToolButton(label, icon, button_style or self._style, size=self._size, **options)
+        self.addWidget(button)
+        return button
+
+    def add_spacer(self) -> QWidget:
+        spacer = QWidget(self)
+        spacer.setSizePolicy(spacer.sizePolicy().Policy.Expanding, spacer.sizePolicy().Policy.Expanding)
+        self.addWidget(spacer)
+        return spacer
+
+
+    def _restyle(self) -> None:
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        surface = (
+            "background-color: %s; border: 1px solid %s; border-radius: 12px;"
+            % (_rgba({{ "overlay-bgColor" | tok }}), _rgba({{ "borderColor-default" | tok }}))
+            if self._floating
+            else "background-color: %s; border: none;" % _rgba({{ "bgColor-default" | tok }})
+        )
+        separator = "width: 1px; margin: 6px 4px;" if horizontal else "height: 1px; margin: 4px 6px;"
+        self.setStyleSheet(
+            "QToolBar { %s padding: 4px; spacing: 2px; }" % surface
+            + " QToolBar::separator { background: %s; %s }" % (_rgba({{ "borderColor-default" | tok }}), separator)
+            + " QToolBar::handle { image: none; width: 8px; margin: 6px 2px;"
+            " border-left: 2px dotted %s; }" % _rgba({{ "fgColor-muted" | tok }})
+        )

@@ -1,0 +1,52 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { SizeGrip } from "size-grip.slint";
+
+// QStatusBar: a 28px muted line with the message on the left. Slint has one place for children, so they are the
+// permanent widgets on the right, behind a hairline (addPermanentWidget); set has-permanent when you add some.
+export component StatusBar inherits Rectangle {
+    in property <string> message;
+    in property <bool> size-grip;
+    in property <bool> has-permanent;
+    callback resize-started();
+    callback resized(length, length);
+
+    min-height: 28px;
+    background: {{ "bgColor-muted" | tok }};
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 4px;
+        spacing: 12px;
+        Text {
+            text: root.message;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            overflow: elide;
+            color: {{ "fgColor-muted" | tok }};
+            font-family: {{ "text-caption" | tok }}.font-family;
+            font-size: 12px;
+            accessible-role: text;
+        }
+        if root.has-permanent: Rectangle {
+            width: {{ "borderWidth-thin" | tok }};
+            VerticalLayout {
+                alignment: center;
+                Rectangle { height: 16px; background: {{ "borderColor-default" | tok }}; }
+            }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: end;
+            @children
+        }
+        if root.size-grip: VerticalLayout {
+            alignment: center;
+            SizeGrip {
+                resize-started => { root.resize-started(); }
+                resized(dx, dy) => { root.resized(dx, dy); }
+            }
+        }
+    }
+}

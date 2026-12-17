@@ -1,0 +1,57 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Layout;
+
+namespace {{ ns }};
+
+// QScrollBar as a 14px pill with step arrows and a thumb sized by ViewportSize (Qt's pageStep), for content you
+// scroll yourself. Avalonia's ScrollBar keeps the behaviour: dragging, paging, auto-repeat. Length sets the long side.
+public class ScrollBar : global::Avalonia.Controls.Primitives.ScrollBar
+{
+    public static readonly StyledProperty<double> LengthProperty =
+        AvaloniaProperty.Register<ScrollBar, double>(nameof(Length), {{ c.spec.props.length.default }});
+
+    public static readonly StyledProperty<bool> ShowArrowsProperty =
+        AvaloniaProperty.Register<ScrollBar, bool>(nameof(ShowArrows), true);
+
+    public double Length
+    {
+        get => GetValue(LengthProperty);
+        set => SetValue(LengthProperty, value);
+    }
+
+    public bool ShowArrows
+    {
+        get => GetValue(ShowArrowsProperty);
+        set => SetValue(ShowArrowsProperty, value);
+    }
+
+    public ScrollBar()
+    {
+        Orientation = Orientation.{{ c.spec.props.orientation.default | capitalize }};
+        Maximum = {{ c.spec.props.max.default }};
+        SmallChange = {{ c.spec.props.step.default }};
+        LargeChange = {{ c.spec.props.pageStep.default }};
+        ViewportSize = {{ c.spec.props.pageStep.default }};
+        AllowAutoHide = false;
+        Fit();
+    }
+
+    protected override Type StyleKeyOverride => typeof(ScrollBar);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == OrientationProperty || change.Property == LengthProperty)
+            Fit();
+    }
+
+    private void Fit()
+    {
+        var horizontal = Orientation == Orientation.Horizontal;
+        Width = horizontal ? Length : 14;
+        Height = horizontal ? 14 : Length;
+    }
+}

@@ -1,0 +1,85 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts" module>
+  export type RubberBandRect = { x: number; y: number; width: number; height: number };
+</script>
+
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+  let {
+    shape = {{ edefault(c, "shape") }},
+    geometry,
+    height,
+    onselectionchange,
+    onselectionend,
+    children,
+  }: {
+    shape?: {{ etype(c, "shape") }};
+    // A fixed band (setGeometry); dragging is off while it is set.
+    geometry?: RubberBandRect;
+    height?: number | string;
+    // keys: the data-rubber-key of every child the band touches.
+    onselectionchange?: (rect: RubberBandRect, keys: string[]) => void;
+    onselectionend?: (rect: RubberBandRect, keys: string[]) => void;
+    children?: Snippet;
+  } = $props();
+
+  let area: HTMLDivElement | undefined = $state();
+  let dragged: RubberBandRect | null = $state(null);
+  let start: { x: number; y: number } | null = null;
+  const rect = $derived(geometry ?? dragged);
+  const line = $derived(shape === "line");
+
+  function keysIn(r: RubberBandRect): string[] {
+    const a = area!.getBoundingClientRect();
+    const out: string[] = [];
+    area!.querySelectorAll<HTMLElement>("[data-rubber-key]").forEach((el) => {
+      const b = el.getBoundingClientRect();
+      const bx = b.left - a.left;
+      const by = b.top - a.top;
+      if (bx < r.x + r.width && bx + b.width > r.x && by < r.y + r.height && by + b.height > r.y) out.push(el.dataset.rubberKey!);
+    });
+    return out;
+  }
+  function rectFrom(e: PointerEvent): RubberBandRect {
+    const a = area!.getBoundingClientRect();
+    const x = Math.min(Math.max(e.clientX - a.left, 0), a.width);
+    const y = Math.min(Math.max(e.clientY - a.top, 0), a.height);
+    const s = start!;
+    if (line) return { x: Math.min(s.x, x), y: s.y - 1, width: Math.abs(x - s.x), height: 2 };
+    return { x: Math.min(s.x, x), y: Math.min(s.y, y), width: Math.abs(x - s.x), height: Math.abs(y - s.y) };
+  }
+  const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions (drag-select is a pointer shortcut; items keep their own click and key selection) -->
+<div bind:this={area} class="pm-rubber-area" style:height={css(height)}
+  onpointerdown={(e) => {
+    if (geometry || e.button !== 0) return;
+    const a = area!.getBoundingClientRect();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    start = { x: e.clientX - a.left, y: e.clientY - a.top };
+    dragged = null;
+  }}
+  onpointermove={(e) => {
+    if (!start) return;
+    const r = rectFrom(e);
+    if (r.width < 3 && r.height < 3) return;
+    dragged = r;
+    onselectionchange?.(r, keysIn(r));
+  }}
+  onpointerup={(e) => {
+    if (!start) return;
+    const r = rectFrom(e);
+    start = null;
+    dragged = null;
+    if (r.width >= 3 || r.height >= 3) onselectionend?.(r, keysIn(r));
+  }}>
+  {@render children?.()}
+  {#if rect}
+    <div class={["pm-rubberband", line && "pm-rubberband--line"]} aria-hidden="true"
+      style:left="{rect.x}px" style:top="{rect.y}px" style:width="{rect.width}px" style:height={line ? undefined : `${rect.height}px`}></div>
+  {/if}
+</div>

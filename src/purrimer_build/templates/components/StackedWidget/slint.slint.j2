@@ -1,0 +1,36 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer, PurrimerMotion } from "../purrimer.slint";
+
+// QStackedWidget. Slint cannot hide children by position, so each page shows itself:
+// visible: stack.shows(0); and so on. The whole stack fades in when current-index changes, unless animated is off.
+export component StackedWidget {
+    in-out property <int> current-index: 0;
+    in property <bool> animated: true;
+    property <float> fade: 1;
+
+    public pure function shows(i: int) -> bool {
+        return i == root.current-index;
+    }
+
+    changed current-index => {
+        if (root.animated) {
+            root.fade = 0;
+            settle.running = true;
+        }
+    }
+    settle := Timer {
+        interval: 16ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            root.fade = 1;
+        }
+    }
+
+    Rectangle {
+        opacity: root.fade;
+        animate opacity { duration: root.fade == 1 ? {{ "duration-base" | tok }} : 0ms; easing: ease-out; }
+        @children
+    }
+}

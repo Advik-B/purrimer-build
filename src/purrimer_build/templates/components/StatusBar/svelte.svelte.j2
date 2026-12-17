@@ -1,0 +1,25 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import SizeGrip from "./SizeGrip.svelte";
+
+  let { message = "", sizeGrip = false, children, permanent, onresize, onresizestart }: {
+    message?: string;
+    sizeGrip?: boolean;
+    // Widgets after the message (QStatusBar.addWidget).
+    children?: Snippet;
+    // Widgets on the right behind a hairline (QStatusBar.addPermanentWidget).
+    permanent?: Snippet;
+    onresize?: (dx: number, dy: number) => void;
+    onresizestart?: () => void;
+  } = $props();
+</script>
+
+<div class="pm-statusbar">
+  <span class="pm-statusbar__message" role="status" aria-live="polite">{message}</span>
+  {#if children}<span class="pm-statusbar__widgets">{@render children()}</span>{/if}
+  <span class="pm-statusbar__spacer"></span>
+  {#if permanent}<span class="pm-statusbar__permanent">{@render permanent()}</span>{/if}
+  {#if sizeGrip}<SizeGrip {onresize} {onresizestart} />{/if}
+</div>

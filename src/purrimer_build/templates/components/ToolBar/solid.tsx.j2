@@ -1,0 +1,89 @@
+// {{ note }}
+// {{ c.summary }}
+import { For, Match, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+import { Icon } from "./Icon";
+import { ToolButton, type ToolButtonProps } from "./ToolButton";
+
+export type ToolBarItem = (ToolButtonProps & { key?: string }) | { separator: true } | { spacer: true };
+
+export type ToolBarProps = {
+  label: string;
+  items?: ToolBarItem[];
+  toolButtonStyle?: {{ etype(c, "toolButtonStyle") }};
+  orientation?: {{ etype(c, "orientation") }};
+  movable?: boolean;
+  floating?: boolean;
+  size?: {{ etype(c, "size") }};
+  // Widgets after the items (QToolBar.addWidget).
+  children?: JSX.Element;
+};
+
+// Spelled out rather than spread: a spread pulls Solid's store helpers into this chunk.
+function ToolBarButton(p: { item: ToolButtonProps; buttonStyle?: ToolButtonProps["buttonStyle"]; size?: ToolButtonProps["size"] }): JSX.Element {
+  return (
+    <ToolButton
+      label={p.item.label}
+      icon={p.item.icon}
+      buttonStyle={p.item.buttonStyle ?? p.buttonStyle ?? {{ edefault(c, "toolButtonStyle") }}}
+      size={p.item.size ?? p.size}
+      checkable={p.item.checkable}
+      checked={p.item.checked}
+      defaultChecked={p.item.defaultChecked}
+      autoRaise={p.item.autoRaise}
+      hasMenu={p.item.hasMenu}
+      disabled={p.item.disabled}
+      onClick={p.item.onClick}
+      onToggle={p.item.onToggle}
+      onMenu={p.item.onMenu}
+    />
+  );
+}
+
+export function ToolBar(props: ToolBarProps): JSX.Element {
+  let root: HTMLDivElement | undefined;
+  const vertical = () => props.orientation === "vertical";
+  // Left and Right (Up and Down when vertical) move focus between the buttons, as in a QToolBar.
+  const keydown = (e: KeyboardEvent) => {
+    const prev = vertical() ? "ArrowUp" : "ArrowLeft";
+    const next = vertical() ? "ArrowDown" : "ArrowRight";
+    if (![prev, next, "Home", "End"].includes(e.key)) return;
+    const target = e.target as HTMLElement;
+    if (target.tagName === "INPUT" || target.getAttribute("role") === "combobox") return;
+    const list = Array.from(root!.querySelectorAll<HTMLElement>(".pm-toolbar__items button:not(:disabled):not([tabindex='-1'])"));
+    const at = list.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    e.preventDefault();
+    const to = e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : (at + (e.key === next ? 1 : -1) + list.length) % list.length;
+    list[to].focus();
+  };
+  return (
+    <div
+      ref={root}
+      role="toolbar"
+      aria-label={props.label}
+      aria-orientation={vertical() ? "vertical" : "horizontal"}
+      onKeyDown={keydown}
+      class={["pm-toolbar", vertical() && "pm-toolbar--vertical", props.floating && "pm-toolbar--floating"]}
+    >
+      <Show when={props.movable}><span class="pm-toolbar__handle" aria-hidden="true"><Icon name="grabber" /></span></Show>
+      <div class="pm-toolbar__items">
+        <For each={props.items ?? []}>
+          {(item) => (
+            <Switch>
+              <Match when={"separator" in item}>
+                <span role="separator" aria-orientation={vertical() ? "horizontal" : "vertical"} class="pm-toolbar__sep" />
+              </Match>
+              <Match when={"spacer" in item}><span class="pm-toolbar__spacer" /></Match>
+              <Match when={true}>
+                <ToolBarButton item={item as ToolButtonProps} buttonStyle={props.toolButtonStyle} size={props.size} />
+              </Match>
+            </Switch>
+          )}
+        </For>
+        <Show when={props.children}><span class="pm-toolbar__widget">{props.children}</span></Show>
+      </div>
+    </div>
+  );
+}

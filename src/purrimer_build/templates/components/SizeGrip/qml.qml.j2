@@ -1,0 +1,58 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QSizeGrip: six dots in the corner. resized gives the offset in px since the drag or key press began;
+// the parent resizes whatever the grip belongs to.
+Item {
+    id: root
+    property string label: "{{ c.spec.props.label.default }}"
+    signal resizeStarted()
+    signal resized(real dx, real dy)
+
+    implicitWidth: 16
+    implicitHeight: 16
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Grip
+    Accessible.name: label
+
+    Keys.onPressed: event => {
+        const s = event.modifiers & Qt.ShiftModifier ? 40 : 8;
+        const d = event.key === Qt.Key_Left ? [-s, 0] : event.key === Qt.Key_Right ? [s, 0]
+            : event.key === Qt.Key_Up ? [0, -s] : event.key === Qt.Key_Down ? [0, s] : null;
+        if (!d) return;
+        resizeStarted();
+        resized(d[0], d[1]);
+        event.accepted = true;
+    }
+
+    Repeater {
+        model: [{% for p in c.spec.dots.points %}[{{ p[0] }}, {{ p[1] }}]{{ ", " if not loop.last }}{% endfor %}]
+        Rectangle {
+            id: dot
+            required property var modelData
+            x: dot.modelData[0] + 2 - 1.1
+            y: dot.modelData[1] + 2 - 1.1
+            width: 2.2
+            height: 2.2
+            radius: 1.1
+            color: hover.hovered ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+        }
+    }
+    Rectangle {
+        visible: root.activeFocus
+        anchors.fill: parent
+        radius: {{ "borderRadius-small" | tok }}
+        color: "transparent"
+        border.width: 2
+        border.color: {{ "focus-outlineColor" | tok }}
+    }
+    HoverHandler { id: hover; cursorShape: Qt.SizeFDiagCursor }
+    DragHandler {
+        target: null
+        dragThreshold: 0
+        onActiveChanged: if (active) root.resizeStarted()
+        onTranslationChanged: if (active) root.resized(translation.x, translation.y)
+    }
+}

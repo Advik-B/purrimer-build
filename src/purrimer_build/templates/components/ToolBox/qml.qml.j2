@@ -1,0 +1,202 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QToolBox. items: [{ label, icon, count, disabled }]; children are the pages, in the same order, each opening
+// under its tab with Collapse. Up and Down move between tabs.
+Item {
+    id: root
+    property var items: []
+    property int currentIndex: {{ c.spec.props.currentIndex.default }}
+    default property alias pages: pageBox.data
+    property var pageList: []
+
+    implicitWidth: 240
+    implicitHeight: column.implicitHeight + 2
+
+    property var slots: []
+    signal focusTab(int index)
+
+    function place() {
+        if (pageList.length === 0 && pageBox.children.length > 0) {
+            const list = [];
+            for (let i = 0; i < pageBox.children.length; ++i) list.push(pageBox.children[i]);
+            pageList = list;
+        }
+        for (let i = 0; i < slots.length && i < pageList.length; ++i) {
+            if (slots[i] && pageList[i].parent !== slots[i]) pageList[i].parent = slots[i];
+        }
+    }
+    function adopt(i: int, slot: Item) {
+        const next = slots.slice();
+        next[i] = slot;
+        slots = next;
+        place();
+    }
+    // Focuses the first enabled tab from `start`, walking by `dir` (wrapping).
+    function focusFrom(start: int, dir: int) {
+        const n = items.length;
+        for (let k = 0; k < n; ++k) {
+            const i = ((start + dir * k) % n + n) % n;
+            if (!items[i].disabled) {
+                focusTab(i);
+                return;
+            }
+        }
+    }
+
+    Component.onCompleted: place()
+
+    Item {
+        id: pageBox
+        visible: false
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        radius: {{ "borderRadius-large" | tok }}
+    }
+
+    Column {
+        id: column
+        x: 1
+        y: 1
+        width: root.width - 2
+
+        Repeater {
+            id: repeater
+            model: root.items
+
+            Column {
+                id: row
+                required property var modelData
+                required property int index
+                readonly property bool open: index === root.currentIndex
+                readonly property bool enabledTab: !modelData.disabled
+                width: column.width
+
+                Component.onCompleted: root.adopt(index, slot)
+                Connections {
+                    target: root
+                    function onFocusTab(i: int) {
+                        if (i === row.index) tab.forceActiveFocus(Qt.TabFocusReason);
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: {{ "borderWidth-thin" | tok }}
+                    visible: row.index > 0
+                    color: {{ "borderColor-muted" | tok }}
+                }
+
+                Rectangle {
+                    id: tab
+                    width: parent.width
+                    height: 40
+                    activeFocusOnTab: row.enabledTab
+                    topLeftRadius: row.index === 0 ? {{ "borderRadius-large" | tok }} - 1 : 0
+                    topRightRadius: topLeftRadius
+                    bottomLeftRadius: row.index === repeater.count - 1 && !row.open ? {{ "borderRadius-large" | tok }} - 1 : 0
+                    bottomRightRadius: bottomLeftRadius
+                    color: row.open ? {{ "bgColor-default" | tok }} : {{ "bgColor-muted" | tok }}
+                    Accessible.role: Accessible.Button
+                    Accessible.name: row.modelData.label
+                    Accessible.onPressAction: if (row.enabledTab) root.currentIndex = row.index
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Down) root.focusFrom(row.index + 1, 1);
+                        else if (event.key === Qt.Key_Up) root.focusFrom(row.index - 1, -1);
+                        else if (event.key === Qt.Key_Home) root.focusFrom(0, 1);
+                        else if (event.key === Qt.Key_End) root.focusFrom(root.items.length - 1, -1);
+                        else if (event.key === Qt.Key_Space || event.key === Qt.Key_Return) root.currentIndex = row.index;
+                        else return;
+                        event.accepted = true;
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.topLeftRadius
+                        visible: hover.hovered && row.enabledTab && !row.open
+                        color: {{ "control-transparent-bgColor-hover" | tok }}
+                    }
+
+                    Row {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "chevron-right"
+                            rotation: row.open ? 90 : 0
+                            color: !row.enabledTab ? {{ "fgColor-disabled" | tok }} : row.open ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+                            Behavior on rotation {
+                                NumberAnimation { duration: Purrimer.pauseLoops ? 0 : {{ "duration-base" | tok }}; easing.type: Easing.OutCubic }
+                            }
+                        }
+                        Icon {
+                            visible: (row.modelData.icon ?? "") !== ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: row.modelData.icon ?? ""
+                            color: !row.enabledTab ? {{ "fgColor-disabled" | tok }} : row.open ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: tab.width - x - 12 - (counter.visible ? counter.width + 8 : 0) - 32
+                            text: row.modelData.label
+                            elide: Text.ElideRight
+                            font.family: {{ "text-body-medium" | tok }}.family
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            color: !row.enabledTab ? {{ "fgColor-disabled" | tok }} : row.open ? {{ "fgColor-accent" | tok }} : {{ "fgColor-default" | tok }}
+                        }
+                    }
+                    CounterLabel {
+                        id: counter
+                        visible: row.modelData.count !== undefined
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: row.modelData.count ?? ""
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: tab.activeFocus
+                        color: "transparent"
+                        radius: parent.topLeftRadius
+                        border.width: {{ "borderWidth-thick" | tok }}
+                        border.color: {{ "focus-outlineColor" | tok }}
+                    }
+                    HoverHandler {
+                        id: hover
+                        cursorShape: row.enabledTab ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    }
+                    TapHandler {
+                        enabled: row.enabledTab
+                        onTapped: root.currentIndex = row.index
+                    }
+                }
+
+                Collapse {
+                    width: parent.width
+                    open: row.open
+                    Item {
+                        id: slot
+                        width: parent.width
+                        implicitHeight: childrenRect.height + 16
+                        onChildrenChanged: {
+                            for (let i = 0; i < children.length; ++i) {
+                                children[i].x = 12;
+                                children[i].y = 4;
+                                children[i].width = Qt.binding(() => slot.width - 24);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

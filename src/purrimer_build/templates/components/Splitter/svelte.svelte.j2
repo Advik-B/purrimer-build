@@ -1,0 +1,84 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+  let {
+    panes,
+    orientation = {{ edefault(c, "orientation") }},
+    sizes = $bindable([]),
+    minSize = {{ c.spec.props.minSize.default }},
+    handleWidth = {{ c.spec.props.handleWidth.default }},
+    handleLabel = "{{ c.spec.props.handleLabel.default }}",
+    onmoved,
+  }: {
+    // One snippet per pane, in order.
+    panes: Snippet[];
+    orientation?: {{ etype(c, "orientation") }};
+    // Weights; empty splits evenly. Written back as fractions that sum to 1.
+    sizes?: number[];
+    minSize?: number;
+    handleWidth?: number;
+    handleLabel?: string;
+    onmoved?: (sizes: number[]) => void;
+  } = $props();
+
+  let root: HTMLDivElement | undefined = $state();
+  let drag: { i: number; at: number; from: number[] } | null = null;
+  const vertical = $derived(orientation === "vertical");
+  const fractions = $derived.by(() => {
+    const n = panes.length;
+    if (sizes.length !== n) return panes.map(() => 1 / n);
+    const total = sizes.reduce((a, b) => a + b, 0) || 1;
+    return sizes.map((s) => s / total);
+  });
+
+  function totalPx(): number {
+    const r = root!.getBoundingClientRect();
+    return Math.max(1, (vertical ? r.height : r.width) - handleWidth * (panes.length - 1));
+  }
+  // Moves the boundary after pane i by delta (a fraction), keeping both panes at least minSize.
+  function resize(from: number[], i: number, delta: number) {
+    const least = minSize / totalPx();
+    let a = from[i] + delta;
+    let b = from[i + 1] - delta;
+    if (a < least) [a, b] = [least, b - (least - a)];
+    if (b < least) [a, b] = [a - (least - b), least];
+    if (a < least || b < least) return;
+    const next = from.slice();
+    next[i] = a;
+    next[i + 1] = b;
+    sizes = next;
+    onmoved?.(next);
+  }
+</script>
+
+<div bind:this={root} class={["pm-splitter", vertical && "pm-splitter--vertical"]}>
+  {#each panes as pane, i (i)}
+    <div class="pm-splitter__pane" style:flex="{fractions[i]} 1 0px">{@render pane()}</div>
+    {#if i < panes.length - 1}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (a focusable separator is a widget: WAI-ARIA window splitter) -->
+      <div class="pm-splitter__handle" role="separator" tabindex="0" aria-orientation={vertical ? "horizontal" : "vertical"}
+        aria-valuenow={Math.round(fractions[i] * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={handleLabel}
+        style={vertical ? `height: ${handleWidth}px` : `width: ${handleWidth}px`}
+        onpointerdown={(e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag = { i, at: vertical ? e.clientY : e.clientX, from: fractions.slice() };
+        }}
+        onpointermove={(e) => drag && resize(drag.from, drag.i, ((vertical ? e.clientY : e.clientX) - drag.at) / totalPx())}
+        onpointerup={() => (drag = null)}
+        onkeydown={(e) => {
+          const less = vertical ? "ArrowUp" : "ArrowLeft";
+          const more = vertical ? "ArrowDown" : "ArrowRight";
+          if (e.key !== less && e.key !== more) return;
+          e.preventDefault();
+          resize(fractions, i, (e.key === more ? 1 : -1) * (e.shiftKey ? 0.1 : 0.02));
+        }}>
+        <span class="pm-splitter__grip" aria-hidden="true"></span>
+      </div>
+    {/if}
+  {/each}
+</div>

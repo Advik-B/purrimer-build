@@ -1,0 +1,28 @@
+// {{ note }}
+// {{ c.summary }}
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { SizeGrip } from "./SizeGrip";
+
+export type StatusBarProps = {
+  message?: JSX.Element;
+  sizeGrip?: boolean;
+  // Widgets after the message (QStatusBar.addWidget).
+  children?: JSX.Element;
+  // Widgets on the right behind a hairline (QStatusBar.addPermanentWidget).
+  permanent?: JSX.Element;
+  onResize?: (dx: number, dy: number) => void;
+  onResizeStart?: () => void;
+};
+
+export function StatusBar(props: StatusBarProps): JSX.Element {
+  return (
+    <div class="pm-statusbar">
+      <span class="pm-statusbar__message" role="status" aria-live="polite">{props.message}</span>
+      <Show when={props.children}><span class="pm-statusbar__widgets">{props.children}</span></Show>
+      <span class="pm-statusbar__spacer" />
+      <Show when={props.permanent}><span class="pm-statusbar__permanent">{props.permanent}</span></Show>
+      <Show when={props.sizeGrip}><SizeGrip onResize={props.onResize} onResizeStart={props.onResizeStart} /></Show>
+    </div>
+  );
+}

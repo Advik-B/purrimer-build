@@ -1,0 +1,263 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Effects
+
+// QTabBar for documents. tabs: [{ label, icon, closable, modified, disabled }]. Children are pages: with them it
+// works as a QTabWidget in document mode, the current page under the bar. Without a closeRequested handler that
+// takes `handled`, closing removes the tab from `tabs`; set movable for Ctrl+Shift+Left and Right.
+Item {
+    id: root
+    property string label
+    property var tabs: []
+    property int currentIndex: 0
+    property bool tabsClosable: false
+    property bool movable: false
+    property bool addButton: false
+    property string addLabel: "{{ c.spec.props.addLabel.default }}"
+    property bool manageTabs: true
+    default property alias pages: pageBox.data
+    property alias corner: cornerBox.data
+    signal tabCloseRequested(int index)
+    signal tabMoved(int from, int to)
+    signal addRequested()
+
+    readonly property bool hasPages: pageBox.children.length > 0
+
+    function closes(i: int): bool {
+        const t = tabs[i];
+        return t.closable === undefined ? tabsClosable : t.closable;
+    }
+    function close(i: int) {
+        tabCloseRequested(i);
+        if (!manageTabs) return;
+        const next = tabs.slice();
+        next.splice(i, 1);
+        tabs = next;
+        if (i < currentIndex || (i === currentIndex && currentIndex === tabs.length)) currentIndex = Math.max(0, currentIndex - 1);
+    }
+    function move(from: int, to: int) {
+        if (to < 0 || to >= tabs.length || from === to) return;
+        tabMoved(from, to);
+        if (manageTabs) {
+            const next = tabs.slice();
+            next.splice(to, 0, next.splice(from, 1)[0]);
+            tabs = next;
+        }
+        if (currentIndex === from) currentIndex = to;
+        else if (from < currentIndex && to >= currentIndex) currentIndex -= 1;
+        else if (from > currentIndex && to <= currentIndex) currentIndex += 1;
+    }
+    function syncPages() {
+        for (let i = 0; i < pageBox.children.length; ++i)
+            pageBox.children[i].visible = i === currentIndex;
+    }
+    onCurrentIndexChanged: syncPages()
+
+    implicitWidth: Math.max(strip.implicitWidth, 320)
+    implicitHeight: strip.height + (hasPages ? pageBox.childrenRect.height + 2 * {{ "stack-padding-normal" | tok }} : 0)
+
+    Rectangle {
+        id: frame
+        visible: root.hasPages
+        anchors.fill: parent
+        radius: {{ "borderRadius-large" | tok }}
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        RectangularShadow {
+            readonly property var key: {{ "shadow-resting-small" | tok }}[0]
+            anchors.fill: parent
+            z: -1
+            radius: parent.radius
+            offset.x: key.x
+            offset.y: key.y
+            blur: key.blur
+            spread: key.spread
+            color: key.color
+        }
+    }
+
+    Item {
+        id: strip
+        width: parent.width
+        height: 38
+        implicitWidth: row.width + 12
+        clip: true
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: root.hasPages ? {{ "borderWidth-thin" | tok }} : 0
+            anchors.bottomMargin: 0
+            topLeftRadius: root.hasPages ? {{ "borderRadius-large" | tok }} : 0
+            topRightRadius: root.hasPages ? {{ "borderRadius-large" | tok }} : 0
+            color: {{ "bgColor-muted" | tok }}
+        }
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: {{ "borderWidth-thin" | tok }}
+            color: {{ "borderColor-default" | tok }}
+        }
+        Row {
+            id: row
+            x: 6
+            anchors.bottom: parent.bottom
+            spacing: 2
+            Accessible.role: Accessible.PageTabList
+            Accessible.name: root.label
+
+            Repeater {
+                model: root.tabs
+                Rectangle {
+                    id: tab
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: index === root.currentIndex
+                    readonly property bool enabledTab: !modelData.disabled
+                    width: Math.min(220, content.width + 24 + (closeButton.visible ? 14 : 0))
+                    height: 32
+                    topLeftRadius: {{ "borderRadius-medium" | tok }}
+                    topRightRadius: {{ "borderRadius-medium" | tok }}
+                    color: current ? {{ "bgColor-default" | tok }} : hover.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                    border.width: current ? {{ "borderWidth-thin" | tok }} : 0
+                    border.color: {{ "borderColor-default" | tok }}
+                    activeFocusOnTab: current
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData.label
+                    Accessible.selected: current
+
+                    // Covers the bottom border so the current tab joins the panel.
+                    Rectangle {
+                        visible: tab.current
+                        x: {{ "borderWidth-thin" | tok }}
+                        y: parent.height - {{ "borderWidth-thin" | tok }}
+                        width: parent.width - 2 * {{ "borderWidth-thin" | tok }}
+                        height: {{ "borderWidth-thin" | tok }} + 1
+                        color: {{ "bgColor-default" | tok }}
+                    }
+                    Row {
+                        id: content
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+                        Icon {
+                            visible: (tab.modelData.icon ?? "") !== ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: tab.modelData.icon ?? ""
+                            color: !tab.enabledTab ? {{ "fgColor-disabled" | tok }} : tab.current ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }}
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tab.modelData.label
+                            elide: Text.ElideRight
+                            font.family: {{ "text-body-medium" | tok }}.family
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            color: !tab.enabledTab ? {{ "fgColor-disabled" | tok }} : tab.current ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+                        }
+                        Rectangle {
+                            visible: tab.modelData.modified ?? false
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 6
+                            height: 6
+                            radius: 3
+                            color: {{ "fgColor-attention" | tok }}
+                            Accessible.role: Accessible.Graphic
+                            Accessible.name: "Unsaved changes"
+                        }
+                    }
+                    Rectangle {
+                        id: closeButton
+                        visible: root.closes(tab.index)
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 20
+                        height: 20
+                        radius: {{ "borderRadius-small" | tok }}
+                        color: closeHover.hovered ? {{ "control-transparent-bgColor-hover" | tok }} : "transparent"
+                        Icon {
+                            anchors.centerIn: parent
+                            scale: 0.75
+                            name: "x"
+                            color: closeHover.hovered ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }}
+                        }
+                        HoverHandler { id: closeHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.close(tab.index) }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Close " + tab.modelData.label
+                    }
+                    Rectangle {
+                        visible: tab.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: {{ "borderRadius-small" | tok }}
+                        color: "transparent"
+                        border.width: 2
+                        border.color: {{ "focus-outlineColor" | tok }}
+                    }
+                    HoverHandler { id: hover; enabled: tab.enabledTab; cursorShape: Qt.PointingHandCursor }
+                    TapHandler {
+                        enabled: tab.enabledTab
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                        onTapped: (point, button) => {
+                            if (button === Qt.MiddleButton) {
+                                if (root.closes(tab.index)) root.close(tab.index);
+                            } else {
+                                root.currentIndex = tab.index;
+                                tab.forceActiveFocus();
+                            }
+                        }
+                    }
+                    Keys.onPressed: event => {
+                        const n = root.tabs.length;
+                        const ctrl = event.modifiers & Qt.ControlModifier;
+                        if ((event.key === Qt.Key_Left || event.key === Qt.Key_Right) && ctrl && (event.modifiers & Qt.ShiftModifier) && root.movable) {
+                            root.move(tab.index, tab.index + (event.key === Qt.Key_Right ? 1 : -1));
+                        } else if ((event.key === Qt.Key_Delete || (event.key === Qt.Key_W && ctrl)) && root.closes(tab.index)) {
+                            root.close(tab.index);
+                        } else if (event.key === Qt.Key_Right) {
+                            root.currentIndex = (tab.index + 1) % n;
+                        } else if (event.key === Qt.Key_Left) {
+                            root.currentIndex = (tab.index - 1 + n) % n;
+                        } else if (event.key === Qt.Key_Home) {
+                            root.currentIndex = 0;
+                        } else if (event.key === Qt.Key_End) {
+                            root.currentIndex = n - 1;
+                        } else {
+                            return;
+                        }
+                        event.accepted = true;
+                    }
+                }
+            }
+            IconButton {
+                visible: root.addButton
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 2
+                iconName: "plus"
+                label: root.addLabel
+                variant: "invisible"
+                size: "small"
+                onClicked: root.addRequested()
+            }
+        }
+        Row {
+            id: cornerBox
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 2
+        }
+    }
+
+    Item {
+        id: pageBox
+        x: {{ "stack-padding-normal" | tok }}
+        y: strip.height + {{ "stack-padding-normal" | tok }}
+        width: parent.width - 2 * {{ "stack-padding-normal" | tok }}
+        height: childrenRect.height
+        onChildrenChanged: root.syncPages()
+    }
+}

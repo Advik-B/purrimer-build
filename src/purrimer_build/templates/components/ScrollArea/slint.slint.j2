@@ -1,0 +1,120 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { {{ enums_of(c) | join(", ") }} } from "../enums.slint";
+
+component ScrollAreaThumb inherits Rectangle {
+    in property <bool> horizontal;
+    in property <bool> shown;
+    in property <length> track;
+    in property <length> viewport;
+    in property <length> content;
+    in-out property <length> offset;
+
+    property <length> size: max(32px, root.track * min(1, root.viewport / max(1px, root.content)));
+    property <length> room: root.track - root.size;
+    property <float> ratio: root.content > root.viewport ? -root.offset / (root.content - root.viewport) : 0;
+    property <length> drag-start;
+
+    visible: root.shown;
+    // Where the thumb sits along its track; the area places it.
+    out property <length> along: 2px + root.room * root.ratio;
+    width: root.horizontal ? root.size : 6px;
+    height: root.horizontal ? 6px : root.size;
+    border-radius: 3px;
+    background: touch.has-hover || touch.pressed ? {{ "fgColor-muted" | tok }} : {{ "control-borderColor-rest" | tok }};
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.drag-start = root.offset;
+            }
+        }
+        moved => {
+            if (self.pressed && root.room > 0px) {
+                let delta = root.horizontal ? self.mouse-x - self.pressed-x : self.mouse-y - self.pressed-y;
+                let span = root.content - root.viewport;
+                root.offset = clamp(root.drag-start - delta / root.room * span, -span, 0px);
+            }
+        }
+    }
+}
+
+// QScrollArea: children scroll inside a hairline frame behind thin bars, with 16px padding. widget-resizable
+// gives the content the area's width; otherwise set content-width to the content's own width.
+export component ScrollArea inherits Rectangle {
+    in property <string> label;
+    in property <{{ etype(c, "horizontalScrollBarPolicy") }}> horizontal-scroll-bar-policy: {{ edefault(c, "horizontalScrollBarPolicy") }};
+    in property <{{ etype(c, "verticalScrollBarPolicy") }}> vertical-scroll-bar-policy: {{ edefault(c, "verticalScrollBarPolicy") }};
+    in property <bool> widget-resizable: true;
+    in property <bool> frame: true;
+    in property <length> content-width;
+
+    property <length> pad: {{ "stack-padding-normal" | tok }};
+    property <length> inset: root.frame ? {{ "borderWidth-thin" | tok }} : 0px;
+
+    background: root.frame ? {{ "bgColor-default" | tok }} : transparent;
+    border-radius: root.frame ? {{ "borderRadius-large" | tok }} : 0px;
+    border-width: root.frame ? {{ "borderWidth-thin" | tok }} : 0px;
+    border-color: {{ "borderColor-default" | tok }};
+    clip: true;
+    accessible-role: none;
+    accessible-label: root.label;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            let span = max(0px, flick.content-height - flick.height);
+            if (event.text == Key.DownArrow) { flick.content-y = max(-span, flick.content-y - 40px); return accept; }
+            if (event.text == Key.UpArrow) { flick.content-y = min(0px, flick.content-y + 40px); return accept; }
+            if (event.text == Key.PageDown) { flick.content-y = max(-span, flick.content-y - flick.height); return accept; }
+            if (event.text == Key.PageUp) { flick.content-y = min(0px, flick.content-y + flick.height); return accept; }
+            reject
+        }
+    }
+
+    flick := Flickable {
+        x: root.inset;
+        y: root.inset;
+        width: root.width - 2 * root.inset;
+        height: root.height - 2 * root.inset;
+        content-width: root.widget-resizable ? self.width : max(self.width, root.content-width + 2 * root.pad);
+        content-height: body.preferred-height;
+
+        body := VerticalLayout {
+            padding: root.pad;
+            width: flick.content-width;
+            @children
+        }
+    }
+
+    ScrollAreaThumb {
+        horizontal: false;
+        x: root.width - self.width - 2px;
+        y: self.along;
+        shown: root.vertical-scroll-bar-policy == {{ ev(c, "verticalScrollBarPolicy", "alwaysOn") }}
+            || (root.vertical-scroll-bar-policy == {{ ev(c, "verticalScrollBarPolicy", "asNeeded") }} && flick.content-height > flick.height);
+        track: root.height - 4px;
+        viewport: flick.height;
+        content: flick.content-height;
+        offset <=> flick.content-y;
+    }
+    ScrollAreaThumb {
+        horizontal: true;
+        x: self.along;
+        y: root.height - self.height - 2px;
+        shown: root.horizontal-scroll-bar-policy == {{ ev(c, "horizontalScrollBarPolicy", "alwaysOn") }}
+            || (root.horizontal-scroll-bar-policy == {{ ev(c, "horizontalScrollBarPolicy", "asNeeded") }} && flick.content-width > flick.width);
+        track: root.width - 4px;
+        viewport: flick.width;
+        content: flick.content-width;
+        offset <=> flick.content-x;
+    }
+
+    if keys.has-focus: Rectangle {
+        border-width: {{ "borderWidth-thick" | tok }};
+        border-color: {{ "focus-outlineColor" | tok }};
+        border-radius: {{ "borderRadius-large" | tok }};
+    }
+}

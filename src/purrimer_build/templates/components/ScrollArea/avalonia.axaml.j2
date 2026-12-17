@@ -1,0 +1,84 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="PmScrollAreaThumb" TargetType="Thumb">
+    <Setter Property="Background" Value="{{ "control-borderColor-rest" | tok }}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Thumb">
+        <Border Background="{TemplateBinding Background}" CornerRadius="3" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover, ^:pressed">
+      <Setter Property="Background" Value="{{ "fgColor-muted" | tok }}" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="PmScrollAreaBar" TargetType="ScrollBar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="AllowAutoHide" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ScrollBar">
+        <Border Background="{TemplateBinding Background}" Padding="2">
+          <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}"
+                 Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+            <Thumb Name="thumb" Theme="{StaticResource PmScrollAreaThumb}" />
+          </Track>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:vertical">
+      <Setter Property="Width" Value="10" />
+    </Style>
+    <Style Selector="^:horizontal">
+      <Setter Property="Height" Value="10" />
+    </Style>
+    <Style Selector="^:horizontal /template/ Track#PART_Track">
+      <Setter Property="IsDirectionReversed" Value="False" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type pm:ScrollArea}" TargetType="pm:ScrollArea">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="{{ "stack-padding-normal" | tokx("Thickness") }}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:ScrollArea">
+        <Panel>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  ClipToBounds="True">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+              <ScrollContentPresenter Name="PART_ContentPresenter" Grid.RowSpan="2" Grid.ColumnSpan="2"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
+                                      VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                                      HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
+                                      VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
+                                      Content="{TemplateBinding Content}" />
+              <ScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal"
+                         Theme="{StaticResource PmScrollAreaBar}" />
+              <ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical"
+                         Theme="{StaticResource PmScrollAreaBar}" />
+            </Grid>
+          </Border>
+          <Border Name="focusRing" IsVisible="False" IsHitTestVisible="False" BorderThickness="2"
+                  BorderBrush="{{ "focus-outlineColor" | tok }}" CornerRadius="{TemplateBinding CornerRadius}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:frame">
+      <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+      <Setter Property="BorderBrush" Value="{{ "borderColor-default" | tok }}" />
+      <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+      <Setter Property="CornerRadius" Value="{{ "borderRadius-large" | tok }}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#focusRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

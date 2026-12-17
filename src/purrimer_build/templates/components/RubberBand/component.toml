@@ -1,0 +1,20 @@
+name = "RubberBand"
+group = "Containers"
+order = 50
+summary = "The selection rectangle you drag across items: an accent hairline over a 14% accent wash, with the drag area that draws it."
+
+[props.shape]
+type = "enum"
+default = "rectangle"
+doc = "rectangle, or line for a 2px accent rule (drag across a timeline or text)."
+values = ["rectangle", "line"]
+
+[props.geometry]
+type = "object"
+default = ""
+doc = "A fixed band { x, y, width, height } in the area's coordinates (setGeometry); dragging is off while it is set."
+
+[props.height]
+type = "length"
+default = ""
+doc = "Height of the drag area."

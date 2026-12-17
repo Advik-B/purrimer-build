@@ -1,0 +1,63 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:ToolBar}" TargetType="pm:ToolBar">
+    <Setter Property="Background" Value="{{ "bgColor-default" | tok }}" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="2" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:ToolBar">
+        <Border Name="surface" Background="{TemplateBinding Background}" BorderBrush="{{ "borderColor-default" | tok }}"
+                BorderThickness="0" Padding="{TemplateBinding Padding}">
+          <DockPanel>
+            <pm:Icon Name="handle" DockPanel.Dock="Left" IconName="grabber" Foreground="{{ "fgColor-muted" | tok }}"
+                     Margin="0,0,4,0" VerticalAlignment="Center" IsVisible="{TemplateBinding IsMovable}" Cursor="SizeAll" />
+            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:vertical">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Vertical" Spacing="2" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="^:vertical /template/ pm|Icon#handle">
+      <Setter Property="DockPanel.Dock" Value="Top" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+    <Style Selector="^:floating">
+      <Setter Property="Background" Value="{{ "overlay-bgColor" | tok }}" />
+    </Style>
+    <Style Selector="^:floating /template/ Border#surface">
+      <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
+      <Setter Property="CornerRadius" Value="{{ "borderRadius-large" | tok }}" />
+      <Setter Property="BoxShadow" Value="{{ "shadow-floating-small" | tok }}" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type pm:ToolBarSeparator}" TargetType="pm:ToolBarSeparator">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:ToolBarSeparator">
+        <Border Name="line" Width="{{ "borderWidth-thin" | tok }}" Height="20" Margin="4,0"
+                Background="{{ "borderColor-default" | tok }}" VerticalAlignment="Center" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:vertical /template/ Border#line">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="Height" Value="{{ "borderWidth-thin" | tok }}" />
+      <Setter Property="Margin" Value="0,4" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

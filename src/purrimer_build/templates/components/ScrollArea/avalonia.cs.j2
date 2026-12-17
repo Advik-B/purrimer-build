@@ -1,0 +1,95 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+
+namespace {{ ns }};
+
+// QScrollArea: a focusable ScrollViewer in a hairline frame, with thin bars and 16px content padding.
+// The policies set ScrollViewer's bar visibility; WidgetResizable gives the content the area's width.
+public class ScrollArea : ScrollViewer
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<ScrollArea, string?>(nameof(Label));
+
+    public static readonly StyledProperty<{{ etype(c, "horizontalScrollBarPolicy") }}> HorizontalScrollBarPolicyProperty =
+        AvaloniaProperty.Register<ScrollArea, {{ etype(c, "horizontalScrollBarPolicy") }}>(nameof(HorizontalScrollBarPolicy), {{ edefault(c, "horizontalScrollBarPolicy") }});
+
+    public static readonly StyledProperty<{{ etype(c, "verticalScrollBarPolicy") }}> VerticalScrollBarPolicyProperty =
+        AvaloniaProperty.Register<ScrollArea, {{ etype(c, "verticalScrollBarPolicy") }}>(nameof(VerticalScrollBarPolicy), {{ edefault(c, "verticalScrollBarPolicy") }});
+
+    public static readonly StyledProperty<bool> WidgetResizableProperty =
+        AvaloniaProperty.Register<ScrollArea, bool>(nameof(WidgetResizable), true);
+
+    public static readonly StyledProperty<bool> HasFrameProperty =
+        AvaloniaProperty.Register<ScrollArea, bool>(nameof(HasFrame), true);
+
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public {{ etype(c, "horizontalScrollBarPolicy") }} HorizontalScrollBarPolicy
+    {
+        get => GetValue(HorizontalScrollBarPolicyProperty);
+        set => SetValue(HorizontalScrollBarPolicyProperty, value);
+    }
+
+    public {{ etype(c, "verticalScrollBarPolicy") }} VerticalScrollBarPolicy
+    {
+        get => GetValue(VerticalScrollBarPolicyProperty);
+        set => SetValue(VerticalScrollBarPolicyProperty, value);
+    }
+
+    public bool WidgetResizable
+    {
+        get => GetValue(WidgetResizableProperty);
+        set => SetValue(WidgetResizableProperty, value);
+    }
+
+    /// <summary>The hairline frame on bgColor-default; false is Qt's NoFrame.</summary>
+    public bool HasFrame
+    {
+        get => GetValue(HasFrameProperty);
+        set => SetValue(HasFrameProperty, value);
+    }
+
+    public ScrollArea()
+    {
+        Focusable = true;
+        Apply();
+    }
+
+    protected override Type StyleKeyOverride => typeof(ScrollArea);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == HorizontalScrollBarPolicyProperty || change.Property == VerticalScrollBarPolicyProperty
+            || change.Property == WidgetResizableProperty || change.Property == HasFrameProperty)
+            Apply();
+        else if (change.Property == LabelProperty)
+            AutomationProperties.SetName(this, Label);
+    }
+
+    private static ScrollBarVisibility Map({{ etype(c, "horizontalScrollBarPolicy") }} policy) => policy switch
+    {
+        {{ ev(c, "horizontalScrollBarPolicy", "alwaysOn") }} => ScrollBarVisibility.Visible,
+        {{ ev(c, "horizontalScrollBarPolicy", "alwaysOff") }} => ScrollBarVisibility.Hidden,
+        _ => ScrollBarVisibility.Auto,
+    };
+
+    private void Apply()
+    {
+        // A resizable widget never scrolls sideways: Disabled gives it the viewport's width.
+        HorizontalScrollBarVisibility = WidgetResizable && HorizontalScrollBarPolicy != {{ ev(c, "horizontalScrollBarPolicy", "alwaysOn") }}
+            ? ScrollBarVisibility.Disabled
+            : Map(HorizontalScrollBarPolicy);
+        VerticalScrollBarVisibility = Map(VerticalScrollBarPolicy);
+        PseudoClasses.Set(":frame", HasFrame);
+    }
+}

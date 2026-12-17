@@ -1,0 +1,36 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QPointF, QSize, Qt
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QSizeGrip, QWidget
+
+from ..theme import theme
+
+_DOTS = [{% for p in c.spec.dots.points %}({{ p[0] }}, {{ p[1] }}){{ ", " if not loop.last }}{% endfor %}]
+
+
+class SizeGrip(QSizeGrip):
+    """QSizeGrip drawn as Purrimer's six dots; QSizeGrip resizes the top-level window it sits in."""
+
+    def __init__(self, parent: QWidget | None = None, label: str = "{{ c.spec.props.label.default }}") -> None:
+        super().__init__(parent)
+        self.setAccessibleName(label)
+        self.setFixedSize(16, 16)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        theme.changed.connect(self.update)
+
+    def sizeHint(self) -> QSize:
+        return QSize(16, 16)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        hovered = self.underMouse()
+        painter.setBrush(theme.color({{ "fgColor-default" | tok }} if hovered else {{ "fgColor-muted" | tok }}))
+        for x, y in _DOTS:
+            painter.drawEllipse(QPointF(x + 2, y + 2), 1.1, 1.1)

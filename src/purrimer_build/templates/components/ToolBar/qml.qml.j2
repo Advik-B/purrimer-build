@@ -1,0 +1,114 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Effects
+
+// QToolBar. items is a list of ToolButton settings ({ label, icon, buttonStyle, checkable, checked, hasMenu,
+// enabled }), { separator: true } or { spacer: true }; children are widgets after them (addWidget).
+// triggered(index) fires when item `index` is clicked.
+Rectangle {
+    id: root
+    property string label
+    property var items: []
+    property string toolButtonStyle: "{{ c.spec.props.toolButtonStyle.default }}"
+    property string orientation: "{{ c.spec.props.orientation.default }}"
+    property bool movable: false
+    property bool floating: false
+    property string size: "{{ c.spec.props.size.default }}"
+    default property alias widgets: widgetBox.data
+    signal triggered(int index)
+
+    readonly property bool vertical: orientation === "vertical"
+
+    implicitWidth: (vertical ? Math.max(handle.width, strip.implicitWidth) : handle.width + strip.implicitWidth + (movable ? 4 : 0)) + 8
+    implicitHeight: (vertical ? handle.height + strip.implicitHeight + (movable ? 4 : 0) : Math.max(handle.height, strip.implicitHeight)) + 8
+    color: floating ? {{ "overlay-bgColor" | tok }} : {{ "bgColor-default" | tok }}
+    radius: floating ? {{ "borderRadius-large" | tok }} : 0
+    border.width: floating ? {{ "borderWidth-thin" | tok }} : 0
+    border.color: {{ "borderColor-default" | tok }}
+    Accessible.role: Accessible.ToolBar
+    Accessible.name: label
+
+    RectangularShadow {
+        readonly property var key: {{ "shadow-floating-small" | tok }}[0]
+        visible: root.floating
+        anchors.fill: parent
+        z: -1
+        radius: root.radius
+        offset.x: key.x
+        offset.y: key.y
+        blur: key.blur
+        spread: key.spread
+        color: key.color
+    }
+
+    Icon {
+        id: handle
+        visible: root.movable
+        width: visible ? 16 : 0
+        height: visible ? 16 : 0
+        x: 4
+        y: root.vertical ? 4 : (root.height - height) / 2
+        rotation: root.vertical ? 90 : 0
+        name: "grabber"
+        color: {{ "fgColor-muted" | tok }}
+    }
+
+    Grid {
+        id: strip
+        x: root.vertical ? 4 : handle.x + handle.width + (root.movable ? 4 : 0)
+        y: root.vertical ? handle.y + handle.height + (root.movable ? 4 : 0) : (root.height - height) / 2
+        columns: root.vertical ? 1 : -1
+        rows: root.vertical ? -1 : 1
+        spacing: 2
+        verticalItemAlignment: Grid.AlignVCenter
+        horizontalItemAlignment: Grid.AlignHCenter
+
+        Repeater {
+            model: root.items
+            Loader {
+                id: slot
+                required property var modelData
+                required property int index
+                sourceComponent: slot.modelData.separator ? separatorItem : slot.modelData.spacer ? spacerItem : buttonItem
+
+                Component {
+                    id: separatorItem
+                    Item {
+                        width: root.vertical ? 20 : 9
+                        height: root.vertical ? 9 : 20
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: root.vertical ? parent.width : {{ "borderWidth-thin" | tok }}
+                            height: root.vertical ? {{ "borderWidth-thin" | tok }} : parent.height
+                            color: {{ "borderColor-default" | tok }}
+                        }
+                    }
+                }
+                Component {
+                    id: spacerItem
+                    Item { width: 8; height: 8 }
+                }
+                Component {
+                    id: buttonItem
+                    ToolButton {
+                        label: slot.modelData.label ?? ""
+                        iconName: slot.modelData.icon ?? ""
+                        buttonStyle: slot.modelData.buttonStyle ?? root.toolButtonStyle
+                        checkable: slot.modelData.checkable ?? false
+                        checked: slot.modelData.checked ?? false
+                        hasMenu: slot.modelData.hasMenu ?? false
+                        enabled: slot.modelData.enabled ?? true
+                        size: root.size
+                        onClicked: root.triggered(slot.index)
+                    }
+                }
+            }
+        }
+        Row {
+            id: widgetBox
+            spacing: 4
+        }
+    }
+}

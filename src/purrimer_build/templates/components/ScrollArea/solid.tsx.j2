@@ -1,0 +1,35 @@
+// {{ note }}
+// {{ c.summary }}
+import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+export type ScrollAreaProps = {
+  label: string;
+  horizontalScrollBarPolicy?: {{ etype(c, "horizontalScrollBarPolicy") }};
+  verticalScrollBarPolicy?: {{ etype(c, "verticalScrollBarPolicy") }};
+  // Content takes the area's width; false lets it keep its own and scroll sideways.
+  widgetResizable?: boolean;
+  frame?: boolean;
+  height?: number | string;
+  maxHeight?: number | string;
+  width?: number | string;
+  children?: JSX.Element;
+};
+
+const OVERFLOW = { asNeeded: "auto", alwaysOn: "scroll", alwaysOff: "hidden" } as const;
+const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+
+export function ScrollArea(props: ScrollAreaProps): JSX.Element {
+  const style = (): JSX.CSSProperties => ({
+    height: css(props.height),
+    "max-height": css(props.maxHeight),
+    width: css(props.width),
+    "overflow-x": OVERFLOW[props.horizontalScrollBarPolicy ?? {{ edefault(c, "horizontalScrollBarPolicy") }}],
+    "overflow-y": OVERFLOW[props.verticalScrollBarPolicy ?? {{ edefault(c, "verticalScrollBarPolicy") }}],
+  });
+  return (
+    <div class={["pm-scrollarea", props.frame !== false && "pm-scrollarea--frame"]} tabindex="0" role="region" aria-label={props.label} style={style()}>
+      <div class={["pm-scrollarea__content", props.widgetResizable === false && "pm-scrollarea__content--fixed"]}>{props.children}</div>
+    </div>
+  );
+}

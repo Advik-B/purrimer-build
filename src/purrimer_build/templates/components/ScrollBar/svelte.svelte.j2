@@ -1,0 +1,116 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import Icon from "./Icon.svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+  let {
+    label = "",
+    orientation = {{ edefault(c, "orientation") }},
+    value = $bindable({{ c.spec.props.value.default }}),
+    min = {{ c.spec.props.min.default }},
+    max = {{ c.spec.props.max.default }},
+    step = {{ c.spec.props.step.default }},
+    pageStep = {{ c.spec.props.pageStep.default }},
+    length = {{ c.spec.props.length.default }},
+    arrows = true,
+    disabled = false,
+    controls,
+    onchange,
+  }: {
+    label?: string;
+    orientation?: {{ etype(c, "orientation") }};
+    value?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+    pageStep?: number;
+    length?: number;
+    arrows?: boolean;
+    disabled?: boolean;
+    // The id of the region this bar scrolls.
+    controls?: string;
+    onchange?: (value: number) => void;
+  } = $props();
+
+  const horizontal = $derived(orientation === "horizontal");
+  const range = $derived(max - min);
+  const thumb = $derived(Math.max((range + pageStep > 0 ? pageStep / (range + pageStep) : 1) * 100, 8));
+  const offset = $derived((range > 0 ? (value - min) / range : 0) * (100 - thumb));
+  let track: HTMLDivElement | undefined = $state();
+  let drag: { at: number; from: number } | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function set(v: number) {
+    const next = Math.min(Math.max(Math.round(v), min), max);
+    if (next !== value) {
+      value = next;
+      onchange?.(next);
+    }
+  }
+  // Steps once, then repeats while the arrow is held, like QAbstractSlider's auto-repeat.
+  function hold(by: number) {
+    set(value + by);
+    const again = () => {
+      set(value + by);
+      timer = setTimeout(again, 50);
+    };
+    timer = setTimeout(again, 300);
+  }
+  const release = () => clearTimeout(timer);
+
+  function keydown(e: KeyboardEvent) {
+    const back = horizontal ? "ArrowLeft" : "ArrowUp";
+    const fwd = horizontal ? "ArrowRight" : "ArrowDown";
+    const next =
+      e.key === back ? value - step
+      : e.key === fwd ? value + step
+      : e.key === "PageUp" ? value - pageStep
+      : e.key === "PageDown" ? value + pageStep
+      : e.key === "Home" ? min
+      : e.key === "End" ? max
+      : null;
+    if (next === null || disabled) return;
+    e.preventDefault();
+    set(next);
+  }
+</script>
+
+<div class={["pm-scrollbar", horizontal && "pm-scrollbar--horizontal", disabled && "pm-scrollbar--disabled"]} role="scrollbar"
+  tabindex={disabled ? -1 : 0} aria-orientation={orientation} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value}
+  aria-controls={controls} aria-label={label || undefined} aria-disabled={disabled ? "true" : undefined}
+  style:width={horizontal ? `${length}px` : undefined} style:height={horizontal ? undefined : `${length}px`} onkeydown={keydown}>
+  {#if arrows}
+    <button type="button" tabindex="-1" aria-hidden="true" class="pm-scrollbar__arrow" onpointerdown={() => hold(-step)} onpointerup={release} onpointerleave={release}>
+      <Icon name={horizontal ? "triangle-left" : "triangle-up"} />
+    </button>
+  {/if}
+  <!-- svelte-ignore a11y_no_static_element_interactions (the bar itself is the scrollbar; the track only pages) -->
+  <div class="pm-scrollbar__track" bind:this={track}
+    onpointerdown={(e) => {
+      if (e.target !== e.currentTarget || e.button !== 0) return;
+      const r = track!.getBoundingClientRect();
+      const at = horizontal ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
+      set(value + (at * 100 < offset ? -pageStep : pageStep));
+    }}>
+    <div class="pm-scrollbar__thumb" style={horizontal ? `left: ${offset}%; width: ${thumb}%` : `top: ${offset}%; height: ${thumb}%`}
+      onpointerdown={(e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag = { at: horizontal ? e.clientX : e.clientY, from: value };
+      }}
+      onpointermove={(e) => {
+        if (!drag) return;
+        const r = track!.getBoundingClientRect();
+        const px = (horizontal ? r.width : r.height) * (1 - thumb / 100);
+        set(drag.from + (px > 0 ? (((horizontal ? e.clientX : e.clientY) - drag.at) / px) * range : 0));
+      }}
+      onpointerup={() => (drag = null)}></div>
+  </div>
+  {#if arrows}
+    <button type="button" tabindex="-1" aria-hidden="true" class="pm-scrollbar__arrow" onpointerdown={() => hold(step)} onpointerup={release} onpointerleave={release}>
+      <Icon name={horizontal ? "triangle-right" : "triangle-down"} />
+    </button>
+  {/if}
+</div>

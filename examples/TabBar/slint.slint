@@ -1,0 +1,22 @@
+import { TabBar, PurrimerIcons, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits VerticalLayout {
+    alignment: start;
+    padding: 0px;
+    TabBar {
+        label: "Open files";
+        tabs-closable: true;
+        add-button: true;
+        has-panel: true;
+        tabs: [
+            { label: "README.md", icon: PurrimerIcons.file-16, modified: true },
+            { label: "theme.ts", icon: PurrimerIcons.file-code-16 },
+            { label: "Notes", icon: PurrimerIcons.note-16 },
+        ];
+        Text {
+            text: ["Install the package, then import the theme once.", "export const theme = createTheme();",
+                   "Ship the dark palette next week."][parent.current-index];
+            color: Purrimer.fg-color-default; font-size: 14px;
+        }
+    }
+}

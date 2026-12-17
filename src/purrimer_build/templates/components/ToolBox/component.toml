@@ -1,0 +1,16 @@
+name = "ToolBox"
+group = "Containers"
+order = 49
+summary = "A column of 40px tabs where exactly one page is open; the open tab turns its chevron and goes accent."
+requires = ["Collapse", "CounterLabel"]
+slint_exports = ["ToolBox", "ToolBoxItem"]
+
+[props.items]
+type = "list"
+default = []
+doc = "The tabs: { label, icon?, count?, disabled? }. Each tab's page opens under it."
+
+[props.currentIndex]
+type = "int"
+default = 0
+doc = "The open page."

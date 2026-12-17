@@ -1,0 +1,21 @@
+import { StatusBar, Purrimer } from "purrimer-components.slint";
+
+export component Example inherits Rectangle {
+    width: 440px;
+    height: 30px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: Purrimer.border-color-default;
+    clip: true;
+    StatusBar {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: 28px;
+        message: "Saved 2 minutes ago";
+        size-grip: true;
+        has-permanent: true;
+        Text { text: "Ln 12, Col 4"; vertical-alignment: center; font-size: 12px; color: Purrimer.fg-color-muted; }
+        Text { text: "UTF-8"; vertical-alignment: center; font-size: 12px; color: Purrimer.fg-color-muted; }
+    }
+}

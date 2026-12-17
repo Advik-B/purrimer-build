@@ -1,0 +1,15 @@
+name = "StackedWidget"
+group = "Containers"
+order = 48
+summary = "Shows one of several pages at a time, crossfading between them."
+requires = ["Swap"]
+
+[props.currentIndex]
+type = "int"
+default = 0
+doc = "The page that shows."
+
+[props.animated]
+type = "bool"
+default = true
+doc = "Crossfades between pages (through Swap on the web); false switches instantly."

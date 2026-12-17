@@ -1,0 +1,45 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// QStackedWidget: children are the pages; only currentIndex shows, and it fades in unless animated is false.
+// It takes the size of the largest page.
+Item {
+    id: root
+    property int currentIndex: 0
+    property bool animated: true
+    default property alias pages: stack.data
+    readonly property int count: stack.children.length
+
+    implicitWidth: stack.childrenRect.width
+    implicitHeight: stack.childrenRect.height
+
+    function sync() {
+        for (let i = 0; i < stack.children.length; ++i)
+            stack.children[i].visible = i === currentIndex;
+    }
+    onCurrentIndexChanged: {
+        sync();
+        if (animated) {
+            fade.stop();
+            fade.start();
+        }
+    }
+    Component.onCompleted: sync()
+
+    Item {
+        id: stack
+        anchors.fill: parent
+        onChildrenChanged: root.sync()
+    }
+    NumberAnimation {
+        id: fade
+        target: stack
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: {{ "duration-base" | tok }}
+        easing.type: Easing.OutCubic
+    }
+}

@@ -1,0 +1,93 @@
+// {{ note }}
+// {{ c.summary }}
+import { createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+export type RubberBandRect = { x: number; y: number; width: number; height: number };
+
+export type RubberBandProps = {
+  shape?: {{ etype(c, "shape") }};
+  // A fixed band (setGeometry); dragging is off while it is set.
+  geometry?: RubberBandRect;
+  height?: number | string;
+  // keys: the data-rubber-key of every child the band touches.
+  onSelectionChange?: (rect: RubberBandRect, keys: string[]) => void;
+  onSelectionEnd?: (rect: RubberBandRect, keys: string[]) => void;
+  children?: JSX.Element;
+};
+
+export function RubberBand(props: RubberBandProps): JSX.Element {
+  let area: HTMLDivElement | undefined;
+  let start: { x: number; y: number } | null = null;
+  const [dragged, setDragged] = createSignal<RubberBandRect | null>(null);
+  const rect = () => props.geometry ?? dragged();
+  const line = () => props.shape === "line";
+  const areaStyle = (): JSX.CSSProperties => ({ height: typeof props.height === "number" ? `${props.height}px` : props.height });
+  const bandStyle = (r: RubberBandRect): JSX.CSSProperties => ({
+    left: `${r.x}px`,
+    top: `${r.y}px`,
+    width: `${r.width}px`,
+    height: line() ? undefined : `${r.height}px`,
+  });
+
+  function keysIn(r: RubberBandRect): string[] {
+    const a = area!.getBoundingClientRect();
+    const out: string[] = [];
+    area!.querySelectorAll<HTMLElement>("[data-rubber-key]").forEach((el) => {
+      const b = el.getBoundingClientRect();
+      const bx = b.left - a.left;
+      const by = b.top - a.top;
+      if (bx < r.x + r.width && bx + b.width > r.x && by < r.y + r.height && by + b.height > r.y) out.push(el.dataset.rubberKey!);
+    });
+    return out;
+  }
+  function rectFrom(e: PointerEvent): RubberBandRect {
+    const a = area!.getBoundingClientRect();
+    const x = Math.min(Math.max(e.clientX - a.left, 0), a.width);
+    const y = Math.min(Math.max(e.clientY - a.top, 0), a.height);
+    const s = start!;
+    if (line()) return { x: Math.min(s.x, x), y: s.y - 1, width: Math.abs(x - s.x), height: 2 };
+    return { x: Math.min(s.x, x), y: Math.min(s.y, y), width: Math.abs(x - s.x), height: Math.abs(y - s.y) };
+  }
+
+  return (
+    <div
+      ref={area}
+      class="pm-rubber-area"
+      style={areaStyle()}
+      onPointerDown={(e) => {
+        if (props.geometry || e.button !== 0) return;
+        const a = area!.getBoundingClientRect();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        start = { x: e.clientX - a.left, y: e.clientY - a.top };
+        setDragged(null);
+      }}
+      onPointerMove={(e) => {
+        if (!start) return;
+        const r = rectFrom(e);
+        if (r.width < 3 && r.height < 3) return;
+        setDragged(r);
+        props.onSelectionChange?.(r, keysIn(r));
+      }}
+      onPointerUp={(e) => {
+        if (!start) return;
+        const r = rectFrom(e);
+        start = null;
+        setDragged(null);
+        if (r.width >= 3 || r.height >= 3) props.onSelectionEnd?.(r, keysIn(r));
+      }}
+    >
+      {props.children}
+      <Show when={rect()}>
+        {(r) => (
+          <div
+            class={["pm-rubberband", line() && "pm-rubberband--line"]}
+            aria-hidden="true"
+            style={bandStyle(r())}
+          />
+        )}
+      </Show>
+    </div>
+  );
+}

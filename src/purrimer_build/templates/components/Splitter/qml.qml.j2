@@ -1,0 +1,45 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Templates as T
+
+// QSplitter: SplitView with a hairline handle whose grip shows on hover and turns accent while dragging.
+// Give panes SplitView.preferredWidth (or preferredHeight) and SplitView.minimumWidth, as with SplitView.
+T.SplitView {
+    id: control
+    property int minSize: {{ c.spec.props.minSize.default }}
+    property int handleWidth: {{ c.spec.props.handleWidth.default }}
+    property string handleLabel: "{{ c.spec.props.handleLabel.default }}"
+    readonly property bool horizontal: orientation === Qt.Horizontal
+
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
+    implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset, implicitContentHeight + topPadding + bottomPadding)
+
+    handle: Item {
+        id: handle
+        implicitWidth: control.horizontal ? control.handleWidth : control.width
+        implicitHeight: control.horizontal ? control.height : control.handleWidth
+        readonly property bool down: T.SplitHandle.pressed
+        readonly property bool hot: T.SplitHandle.hovered || T.SplitHandle.pressed
+        Accessible.role: Accessible.Separator
+        Accessible.name: control.handleLabel
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: control.horizontal ? {{ "borderWidth-thin" | tok }} : parent.width
+            height: control.horizontal ? parent.height : {{ "borderWidth-thin" | tok }}
+            color: {{ "borderColor-default" | tok }}
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: control.horizontal ? 4 : 24
+            height: control.horizontal ? 24 : 4
+            radius: 2
+            opacity: handle.hot ? 1 : 0
+            color: handle.down ? {{ "bgColor-accent-emphasis" | tok }} : {{ "control-borderColor-rest" | tok }}
+            Behavior on opacity { NumberAnimation { duration: {{ "duration-fast" | tok }} } }
+            Behavior on color { ColorAnimation { duration: {{ "duration-fast" | tok }} } }
+        }
+    }
+}

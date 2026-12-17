@@ -1,0 +1,100 @@
+// {{ note }}
+// {{ c.summary }}
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Templates as T
+
+// QScrollArea: children scroll inside a hairline frame behind thin bars, with 16px padding. Policies are
+// "asNeeded", "alwaysOn" or "alwaysOff"; widgetResizable gives the content the area's width.
+Item {
+    id: root
+    property string label
+    property string horizontalScrollBarPolicy: "{{ c.spec.props.horizontalScrollBarPolicy.default }}"
+    property string verticalScrollBarPolicy: "{{ c.spec.props.verticalScrollBarPolicy.default }}"
+    property bool widgetResizable: true
+    property bool frame: true
+    default property alias content: contentBox.data
+    readonly property real padding: {{ "stack-padding-normal" | tok }}
+
+    function policy(name: string): int {
+        return name === "alwaysOn" ? T.ScrollBar.AlwaysOn : name === "alwaysOff" ? T.ScrollBar.AlwaysOff : T.ScrollBar.AsNeeded;
+    }
+
+    implicitWidth: 240
+    implicitHeight: 160
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Pane
+    Accessible.name: label
+    Keys.onPressed: event => {
+        const step = 40;
+        if (event.key === Qt.Key_Down) flick.contentY = Math.min(flick.contentY + step, Math.max(0, flick.contentHeight - flick.height));
+        else if (event.key === Qt.Key_Up) flick.contentY = Math.max(flick.contentY - step, 0);
+        else if (event.key === Qt.Key_PageDown) flick.contentY = Math.min(flick.contentY + flick.height, Math.max(0, flick.contentHeight - flick.height));
+        else if (event.key === Qt.Key_PageUp) flick.contentY = Math.max(flick.contentY - flick.height, 0);
+        else return;
+        event.accepted = true;
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.frame
+        color: {{ "bgColor-default" | tok }}
+        border.width: {{ "borderWidth-thin" | tok }}
+        border.color: {{ "borderColor-default" | tok }}
+        radius: {{ "borderRadius-large" | tok }}
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.margins: root.frame ? {{ "borderWidth-thin" | tok }} : 0
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        contentWidth: root.widgetResizable ? width : contentBox.childrenRect.width + 2 * root.padding
+        contentHeight: contentBox.childrenRect.height + 2 * root.padding
+
+        Item {
+            id: contentBox
+            x: root.padding
+            y: root.padding
+            width: root.widgetResizable ? flick.width - 2 * root.padding : childrenRect.width
+            height: childrenRect.height
+        }
+
+        T.ScrollBar.vertical: T.ScrollBar {
+            id: vbar
+            policy: root.policy(root.verticalScrollBarPolicy)
+            padding: 2
+            implicitWidth: 10
+            contentItem: Rectangle {
+                implicitWidth: 6
+                implicitHeight: 32
+                radius: 3
+                color: vbar.pressed || vbar.hovered ? {{ "fgColor-muted" | tok }} : {{ "control-borderColor-rest" | tok }}
+                opacity: vbar.policy === T.ScrollBar.AlwaysOn || vbar.size < 1 ? 1 : 0
+            }
+        }
+        T.ScrollBar.horizontal: T.ScrollBar {
+            id: hbar
+            policy: root.policy(root.horizontalScrollBarPolicy)
+            padding: 2
+            implicitHeight: 10
+            contentItem: Rectangle {
+                implicitWidth: 32
+                implicitHeight: 6
+                radius: 3
+                color: hbar.pressed || hbar.hovered ? {{ "fgColor-muted" | tok }} : {{ "control-borderColor-rest" | tok }}
+                opacity: hbar.policy === T.ScrollBar.AlwaysOn || hbar.size < 1 ? 1 : 0
+            }
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.activeFocus
+        color: "transparent"
+        radius: {{ "borderRadius-large" | tok }}
+        border.width: {{ "borderWidth-thick" | tok }}
+        border.color: {{ "focus-outlineColor" | tok }}
+    }
+}

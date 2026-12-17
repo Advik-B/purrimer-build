@@ -1,0 +1,157 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+
+namespace {{ ns }};
+
+// QToolBox: put pm:ToolBoxPage items in (Header, IconName, Count, Content). SelectedIndex is the open page;
+// exactly one is open (the first by default). Up and Down move between tabs.
+public class ToolBox : SelectingItemsControl
+{
+    static ToolBox()
+    {
+        SelectionModeProperty.OverrideDefaultValue<ToolBox>(SelectionMode.Single | SelectionMode.AlwaysSelected);
+    }
+
+    protected override Type StyleKeyOverride => typeof(ToolBox);
+
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
+        NeedsContainer<ToolBoxPage>(item, out recycleKey);
+
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new ToolBoxPage();
+
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        if (container is ToolBoxPage page)
+        {
+            page.IsFirst = index == 0;
+            if (item is not ToolBoxPage)
+                page.Header ??= item;
+        }
+    }
+
+    internal void Open(ToolBoxPage page)
+    {
+        var index = IndexFromContainer(page);
+        if (index >= 0)
+            SelectedIndex = index;
+    }
+
+    internal void Step(ToolBoxPage from, int delta)
+    {
+        var start = IndexFromContainer(from);
+        for (var k = 1; k <= ItemCount; k++)
+        {
+            var i = ((start + delta * k) % ItemCount + ItemCount) % ItemCount;
+            if (ContainerFromIndex(i) is ToolBoxPage page && page.IsEnabled)
+            {
+                page.FocusTab();
+                return;
+            }
+        }
+    }
+}
+
+// One tab and the page that opens under it.
+public class ToolBoxPage : HeaderedContentControl
+{
+    public static readonly StyledProperty<bool> IsSelectedProperty =
+        SelectingItemsControl.IsSelectedProperty.AddOwner<ToolBoxPage>();
+
+    public static readonly StyledProperty<string?> IconNameProperty =
+        AvaloniaProperty.Register<ToolBoxPage, string?>(nameof(IconName));
+
+    public static readonly StyledProperty<string?> CountProperty =
+        AvaloniaProperty.Register<ToolBoxPage, string?>(nameof(Count));
+
+    public static readonly StyledProperty<bool> IsFirstProperty =
+        AvaloniaProperty.Register<ToolBoxPage, bool>(nameof(IsFirst));
+
+    public bool IsSelected
+    {
+        get => GetValue(IsSelectedProperty);
+        set => SetValue(IsSelectedProperty, value);
+    }
+
+    public string? IconName
+    {
+        get => GetValue(IconNameProperty);
+        set => SetValue(IconNameProperty, value);
+    }
+
+    public string? Count
+    {
+        get => GetValue(CountProperty);
+        set => SetValue(CountProperty, value);
+    }
+
+    public bool IsFirst
+    {
+        get => GetValue(IsFirstProperty);
+        set => SetValue(IsFirstProperty, value);
+    }
+
+    private Button? _tab;
+
+    protected override Type StyleKeyOverride => typeof(ToolBoxPage);
+
+    public ToolBoxPage()
+    {
+        UpdatePseudoClasses();
+    }
+
+    private ToolBox? Box => this.FindLogicalAncestorOfType<ToolBox>();
+
+    internal void FocusTab() => _tab?.Focus(NavigationMethod.Directional);
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        if (_tab is not null)
+        {
+            _tab.Click -= OnTabClick;
+            _tab.KeyDown -= OnTabKeyDown;
+        }
+        _tab = e.NameScope.Find<Button>("PART_Tab");
+        if (_tab is not null)
+        {
+            _tab.Click += OnTabClick;
+            _tab.KeyDown += OnTabKeyDown;
+            AutomationProperties.SetName(_tab, Header?.ToString());
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsSelectedProperty || change.Property == IsFirstProperty)
+            UpdatePseudoClasses();
+        if (change.Property == HeaderProperty && _tab is not null)
+            AutomationProperties.SetName(_tab, Header?.ToString());
+    }
+
+    private void UpdatePseudoClasses()
+    {
+        PseudoClasses.Set(":open", IsSelected);
+        PseudoClasses.Set(":first", IsFirst);
+    }
+
+    private void OnTabClick(object? sender, RoutedEventArgs e) => Box?.Open(this);
+
+    private void OnTabKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Down or Key.Up)
+        {
+            Box?.Step(this, e.Key == Key.Down ? 1 : -1);
+            e.Handled = true;
+        }
+    }
+}

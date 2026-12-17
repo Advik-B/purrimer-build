@@ -1,0 +1,203 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { IconButton } from "icon-button.slint";
+import { IconButtonSize, IconButtonVariant } from "../enums.slint";
+
+// One document tab. icon is a PurrimerIcons path.
+export struct TabBarTab {
+    label: string,
+    icon: string,
+    closable: bool,
+    modified: bool,
+    disabled: bool,
+}
+
+// QTabBar for documents. Slint arrays cannot be spliced from here, so closing and moving only ask: handle
+// close-requested(index) and moved(from, to) by changing `tabs`. Children are the page area under the bar
+// (QTabWidget in document mode): show the page for current-index there, and set has-panel.
+export component TabBar inherits Rectangle {
+    in property <string> label;
+    in property <[TabBarTab]> tabs;
+    in-out property <int> current-index;
+    in property <bool> tabs-closable;
+    in property <bool> movable;
+    in property <bool> add-button;
+    in property <string> add-label: "{{ c.spec.props.addLabel.default }}";
+    in property <bool> has-panel;
+    callback current-changed(int);
+    callback close-requested(int);
+    callback moved(int, int);
+    callback add-requested();
+
+    function select(i: int) {
+        if (i != root.current-index) {
+            root.current-index = i;
+            root.current-changed(i);
+        }
+    }
+
+    background: has-panel ? {{ "bgColor-default" | tok }} : transparent;
+    border-radius: has-panel ? {{ "borderRadius-large" | tok }} : 0px;
+    border-width: has-panel ? {{ "borderWidth-thin" | tok }} : 0px;
+    border-color: {{ "borderColor-default" | tok }};
+    drop-shadow-offset-y: has-panel ? {{ "shadow-resting-small" | tok }}.offset-y : 0px;
+    drop-shadow-blur: has-panel ? {{ "shadow-resting-small" | tok }}.blur : 0px;
+    drop-shadow-color: has-panel ? {{ "shadow-resting-small" | tok }}.color : transparent;
+    clip: has-panel;
+
+    VerticalLayout {
+        padding: root.has-panel ? {{ "borderWidth-thin" | tok }} : 0px;
+        Rectangle {
+            height: 38px;
+            background: {{ "bgColor-muted" | tok }};
+            Rectangle {
+                y: parent.height - self.height;
+                height: {{ "borderWidth-thin" | tok }};
+                background: {{ "borderColor-default" | tok }};
+            }
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 6px;
+                padding-top: 6px;
+                spacing: 2px;
+                alignment: start;
+                for doc[i] in root.tabs: Rectangle {
+                    property <bool> current: i == root.current-index;
+                    property <bool> closes: doc.closable || root.tabs-closable;
+                    max-width: 220px;
+                    border-top-left-radius: {{ "borderRadius-medium" | tok }};
+                    border-top-right-radius: {{ "borderRadius-medium" | tok }};
+                    background: current ? {{ "bgColor-default" | tok }} : touch.has-hover && !doc.disabled ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+                    border-width: current ? {{ "borderWidth-thin" | tok }} : 0px;
+                    border-color: {{ "borderColor-default" | tok }};
+                    accessible-role: tab;
+                    accessible-label: doc.label;
+                    accessible-item-selected: current;
+                    accessible-action-default => { root.select(i); }
+
+                    touch := TouchArea {
+                        enabled: !doc.disabled;
+                        mouse-cursor: pointer;
+                        pointer-event(event) => {
+                            if (event.kind == PointerEventKind.up && event.button == PointerEventButton.middle && closes) {
+                                root.close-requested(i);
+                            }
+                        }
+                        clicked => {
+                            root.select(i);
+                            keys.focus();
+                        }
+                    }
+                    // Covers the strip's bottom line so the current tab joins the panel.
+                    if current: Rectangle {
+                        x: {{ "borderWidth-thin" | tok }};
+                        y: parent.height - {{ "borderWidth-thin" | tok }};
+                        width: parent.width - 2 * {{ "borderWidth-thin" | tok }};
+                        height: {{ "borderWidth-thin" | tok }};
+                        background: {{ "bgColor-default" | tok }};
+                    }
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: closes ? 6px : 12px;
+                        spacing: 6px;
+                        if doc.icon != "": VerticalLayout {
+                            alignment: center;
+                            Icon {
+                                path: doc.icon;
+                                color: doc.disabled ? {{ "fgColor-disabled" | tok }} : current ? {{ "fgColor-accent" | tok }} : {{ "fgColor-muted" | tok }};
+                            }
+                        }
+                        Text {
+                            text: doc.label;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            font-family: {{ "text-body-medium" | tok }}.font-family;
+                            font-size: 14px;
+                            font-weight: 600;
+                            color: doc.disabled ? {{ "fgColor-disabled" | tok }} : current ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+                        }
+                        if doc.modified: VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 6px;
+                                height: 6px;
+                                border-radius: 3px;
+                                background: {{ "fgColor-attention" | tok }};
+                                accessible-role: image;
+                                accessible-label: "Unsaved changes";
+                            }
+                        }
+                        if closes: VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 20px;
+                                height: 20px;
+                                border-radius: {{ "borderRadius-small" | tok }};
+                                background: close-touch.has-hover ? {{ "control-transparent-bgColor-hover" | tok }} : transparent;
+                                accessible-role: button;
+                                accessible-label: "Close " + doc.label;
+                                accessible-action-default => { root.close-requested(i); }
+                                Icon {
+                                    path: PurrimerIcons.x-16;
+                                    size: 12px;
+                                    color: close-touch.has-hover ? {{ "fgColor-default" | tok }} : {{ "fgColor-muted" | tok }};
+                                }
+                                close-touch := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.close-requested(i); }
+                                }
+                            }
+                        }
+                    }
+                    keys := FocusScope {
+                        key-pressed(event) => {
+                            if ((event.text == Key.LeftArrow || event.text == Key.RightArrow) && event.modifiers.control && event.modifiers.shift && root.movable) {
+                                root.moved(i, i + (event.text == Key.RightArrow ? 1 : -1));
+                            } else if ((event.text == Key.Delete || (event.text == "w" && event.modifiers.control)) && closes) {
+                                root.close-requested(i);
+                            } else if (event.text == Key.RightArrow) {
+                                root.select(mod(i + 1, root.tabs.length));
+                            } else if (event.text == Key.LeftArrow) {
+                                root.select(mod(i - 1 + root.tabs.length, root.tabs.length));
+                            } else if (event.text == Key.Home) {
+                                root.select(0);
+                            } else if (event.text == Key.End) {
+                                root.select(root.tabs.length - 1);
+                            } else {
+                                return reject;
+                            }
+                            accept
+                        }
+                    }
+                    if keys.has-focus: Rectangle {
+                        x: 2px;
+                        y: 2px;
+                        width: parent.width - 4px;
+                        height: parent.height - 4px;
+                        border-radius: {{ "borderRadius-small" | tok }};
+                        border-width: 2px;
+                        border-color: {{ "focus-outlineColor" | tok }};
+                    }
+                }
+                if root.add-button: VerticalLayout {
+                    alignment: center;
+                    padding-bottom: 4px;
+                    IconButton {
+                        icon: PurrimerIcons.plus-16;
+                        label: root.add-label;
+                        variant: IconButtonVariant.invisible;
+                        size: IconButtonSize.small;
+                        clicked => { root.add-requested(); }
+                    }
+                }
+            }
+        }
+        VerticalLayout {
+            padding: root.has-panel ? {{ "stack-padding-normal" | tok }} : 0px;
+            @children
+        }
+    }
+}

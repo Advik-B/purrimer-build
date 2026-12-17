@@ -1,0 +1,110 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QEvent, QRectF, Qt
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QSplitter, QSplitterHandle, QWidget
+
+from ..enums import {{ enums_of(c) | join(", ") }}
+from ..theme import theme
+
+
+class _Handle(QSplitterHandle):
+    """A hairline with a grip pill that shows on hover and focus and turns accent while dragging."""
+
+    def __init__(self, orientation: Qt.Orientation, parent: QSplitter) -> None:
+        super().__init__(orientation, parent)
+        self._hover = False
+        self._pressed = False
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        theme.changed.connect(self.update)
+
+    def event(self, event) -> bool:
+        kind = event.type()
+        if kind in (QEvent.Type.HoverEnter, QEvent.Type.HoverLeave):
+            self._hover = kind == QEvent.Type.HoverEnter
+            self.update()
+        elif kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease):
+            self._pressed = kind == QEvent.Type.MouseButtonPress
+            self.update()
+        return super().event(event)
+
+    def keyPressEvent(self, event) -> None:
+        splitter = self.splitter()
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        less, more = (Qt.Key.Key_Left, Qt.Key.Key_Right) if horizontal else (Qt.Key.Key_Up, Qt.Key.Key_Down)
+        if event.key() not in (less, more):
+            return super().keyPressEvent(event)
+        index = splitter.indexOf(self)
+        sizes = splitter.sizes()
+        total = sum(sizes)
+        by = round(total * (0.1 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 0.02))
+        by = by if event.key() == more else -by
+        least = splitter.property("minSize") or 0
+        a, b = sizes[index - 1] + by, sizes[index] - by
+        if a >= least and b >= least:
+            sizes[index - 1], sizes[index] = a, b
+            splitter.setSizes(sizes)
+            splitter.splitterMoved.emit(splitter.handle(index).pos().x() if horizontal else splitter.handle(index).pos().y(), index)
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        rect = QRectF(self.rect())
+        painter.setBrush(theme.color({{ "borderColor-default" | tok }}))
+        if horizontal:
+            painter.drawRect(QRectF(rect.center().x() - 0.5, 0, 1, rect.height()))
+        else:
+            painter.drawRect(QRectF(0, rect.center().y() - 0.5, rect.width(), 1))
+        if self._hover or self._pressed or self.hasFocus():
+            token = {{ "bgColor-accent-emphasis" | tok }} if self._pressed else {{ "control-borderColor-rest" | tok }}
+            painter.setBrush(theme.color(token))
+            grip = QRectF(0, 0, 4, 24) if horizontal else QRectF(0, 0, 24, 4)
+            grip.moveCenter(rect.center())
+            painter.drawRoundedRect(grip, 2, 2)
+        if self.hasFocus():
+            pen = painter.pen()
+            pen.setStyle(Qt.PenStyle.SolidLine)
+            pen.setWidth(2)
+            pen.setColor(theme.color({{ "focus-outlineColor" | tok }}))
+            painter.setPen(pen)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRect(rect.adjusted(1, 1, -1, -1))
+
+
+class Splitter(QSplitter):
+    """QSplitter with Purrimer handles. Panes keep min_size px so none can vanish; QSplitter does the rest."""
+
+    def __init__(self, orientation: {{ etype(c, "orientation") }} = {{ edefault(c, "orientation") }}, min_size: int = {{ c.spec.props.minSize.default }},
+                 handle_width: int = {{ c.spec.props.handleWidth.default }}, handle_label: str = "{{ c.spec.props.handleLabel.default }}",
+                 parent: QWidget | None = None) -> None:
+        super().__init__(Qt.Orientation.Vertical if orientation == {{ ev(c, "orientation", "vertical") }} else Qt.Orientation.Horizontal, parent)
+        self._label = handle_label
+        self.setProperty("minSize", min_size)
+        self.setHandleWidth(handle_width)
+        self.setChildrenCollapsible(False)
+        self.setOpaqueResize(True)
+
+    def addWidget(self, widget: QWidget) -> None:
+        widget.setMinimumSize(
+            self.property("minSize") if self.orientation() == Qt.Orientation.Horizontal else widget.minimumWidth(),
+            self.property("minSize") if self.orientation() == Qt.Orientation.Vertical else widget.minimumHeight(),
+        )
+        super().addWidget(widget)
+
+    def setWeights(self, weights: list[float]) -> None:
+        """Sizes as weights, like the web targets; call once the splitter has its size."""
+        total = sum(weights) or 1
+        length = self.width() if self.orientation() == Qt.Orientation.Horizontal else self.height()
+        self.setSizes([round(length * w / total) for w in weights])
+
+    def createHandle(self) -> QSplitterHandle:
+        handle = _Handle(self.orientation(), self)
+        handle.setAccessibleName(self._label)
+        return handle

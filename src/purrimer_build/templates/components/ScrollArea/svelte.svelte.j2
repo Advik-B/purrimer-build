@@ -1,0 +1,38 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { {{ enums_of(c) | join(", ") }} } from "../enums";
+
+  let {
+    label,
+    horizontalScrollBarPolicy = {{ edefault(c, "horizontalScrollBarPolicy") }},
+    verticalScrollBarPolicy = {{ edefault(c, "verticalScrollBarPolicy") }},
+    widgetResizable = true,
+    frame = true,
+    height,
+    maxHeight,
+    width,
+    children,
+  }: {
+    label: string;
+    horizontalScrollBarPolicy?: {{ etype(c, "horizontalScrollBarPolicy") }};
+    verticalScrollBarPolicy?: {{ etype(c, "verticalScrollBarPolicy") }};
+    widgetResizable?: boolean;
+    frame?: boolean;
+    height?: number | string;
+    maxHeight?: number | string;
+    width?: number | string;
+    children?: Snippet;
+  } = $props();
+
+  const overflow = { asNeeded: "auto", alwaysOn: "scroll", alwaysOff: "hidden" } as const;
+  const css = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_tabindex (the region takes focus so keyboard users can scroll it) -->
+<div class={["pm-scrollarea", frame && "pm-scrollarea--frame"]} tabindex="0" role="region" aria-label={label}
+  style:height={css(height)} style:max-height={css(maxHeight)} style:width={css(width)}
+  style:overflow-x={overflow[horizontalScrollBarPolicy]} style:overflow-y={overflow[verticalScrollBarPolicy]}>
+  <div class={["pm-scrollarea__content", !widgetResizable && "pm-scrollarea__content--fixed"]}>{@render children?.()}</div>
+</div>

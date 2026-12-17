@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <UserControl.Styles>
+    <Style Selector="Border.page">
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource PmBgColorMuted}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PmBorderColorDefault}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Width="320" Spacing="12" HorizontalAlignment="Left">
+    <TextBlock Text="Page 2 of 3" FontWeight="SemiBold" />
+    <pm:StackedWidget SelectedIndex="1">
+      <Border Classes="page">
+        <StackPanel><TextBlock Text="General" FontWeight="SemiBold" /><TextBlock Text="Name and language." Foreground="{DynamicResource PmFgColorMuted}" /></StackPanel>
+      </Border>
+      <Border Classes="page">
+        <StackPanel><TextBlock Text="Appearance" FontWeight="SemiBold" /><TextBlock Text="Theme, density and motion." Foreground="{DynamicResource PmFgColorMuted}" /></StackPanel>
+      </Border>
+      <Border Classes="page">
+        <StackPanel><TextBlock Text="Shortcuts" FontWeight="SemiBold" /><TextBlock Text="Keys for every command." Foreground="{DynamicResource PmFgColorMuted}" /></StackPanel>
+      </Border>
+    </pm:StackedWidget>
+  </StackPanel>
+</UserControl>
