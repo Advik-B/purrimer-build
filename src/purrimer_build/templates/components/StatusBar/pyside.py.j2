@@ -1,0 +1,56 @@
+"""{{ note }}
+{{ c.summary }}
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QFrame, QStatusBar, QWidget
+
+from ..theme import theme
+from .size_grip import SizeGrip
+
+
+class StatusBar(QStatusBar):
+    """QStatusBar at 28px with muted text; permanent widgets sit behind a hairline and the grip is Purrimer's.
+
+    showMessage, addWidget and addPermanentWidget work as in Qt."""
+
+    def __init__(self, message: str = "", size_grip: bool = False, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._divided = False
+        self.setSizeGripEnabled(False)
+        self.setMinimumHeight(28)
+        self.setContentsMargins(4, 0, 4, 0)
+        self.setFont(theme.font({{ "text-caption" | tok }}))
+        theme.changed.connect(self._restyle)
+        self._restyle()
+        if message:
+            self.showMessage(message)
+        self._grip = SizeGrip(self) if size_grip else None
+        if self._grip is not None:
+            super().addPermanentWidget(self._grip)
+
+    def _restyle(self) -> None:
+        # Labels added to the bar read as status text: caption size, muted.
+        self.setStyleSheet("QStatusBar, QLabel { color: %s; font-size: 12px; }" % theme.color({{ "fgColor-muted" | tok }}).name())
+
+    def addPermanentWidget(self, widget: QWidget, stretch: int = 0) -> None:
+        if not self._divided:
+            # One hairline in front of the permanent widgets, as on the web targets.
+            line = QFrame(self)
+            line.setFrameShape(QFrame.Shape.VLine)
+            line.setFixedSize(1, 16)
+            line.setStyleSheet("background-color: %s; border: none;" % theme.color({{ "borderColor-default" | tok }}).name())
+            self._insert_permanent(line, 0)
+            self._divided = True
+        self._insert_permanent(widget, stretch)
+
+    def _insert_permanent(self, widget: QWidget, stretch: int) -> None:
+        if self._grip is None:
+            super().addPermanentWidget(widget, stretch)
+        else:
+            self.removeWidget(self._grip)
+            super().addPermanentWidget(widget, stretch)
+            super().addPermanentWidget(self._grip)
+            self._grip.show()

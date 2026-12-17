@@ -1,0 +1,34 @@
+<!-- {{ note }} -->
+<!-- {{ c.summary }} -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pm="clr-namespace:{{ ns }}">
+  <ControlTheme x:Key="{x:Type pm:StatusBar}" TargetType="pm:StatusBar">
+    <Setter Property="Background" Value="{{ "bgColor-muted" | tok }}" />
+    <Setter Property="Foreground" Value="{{ "fgColor-muted" | tok }}" />
+    <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="12,0,4,0" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="pm:StatusBar">
+        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+          <DockPanel>
+            <pm:SizeGrip DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" IsVisible="{TemplateBinding ShowSizeGrip}" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
+                        IsVisible="{TemplateBinding Permanent, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Border Width="{{ "borderWidth-thin" | tok }}" Height="16" Background="{{ "borderColor-default" | tok }}" />
+              <ContentPresenter Content="{TemplateBinding Permanent}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <TextBlock Text="{TemplateBinding Message}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                         LineHeight="16" />
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

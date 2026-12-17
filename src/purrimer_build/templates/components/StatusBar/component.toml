@@ -1,0 +1,15 @@
+name = "StatusBar"
+group = "Containers"
+order = 47
+summary = "The line along the bottom of a window: a message, extra widgets, permanent widgets on the right and an optional size grip."
+requires = ["SizeGrip"]
+
+[props.message]
+type = "string"
+default = ""
+doc = "The current message, announced politely. Keep it to a short fragment, such as \"Saved 2 minutes ago\"."
+
+[props.sizeGrip]
+type = "bool"
+default = false
+doc = "Shows a SizeGrip at the right end."

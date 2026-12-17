@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <Border Width="440" BorderThickness="1" CornerRadius="6" ClipToBounds="True" HorizontalAlignment="Left"
+          VerticalAlignment="Top" BorderBrush="{DynamicResource PmBorderColorDefault}">
+    <pm:StatusBar Message="Saved 2 minutes ago" ShowSizeGrip="True">
+      <TextBlock Text="3 warnings" />
+      <pm:StatusBar.Permanent>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="Ln 12, Col 4" />
+          <TextBlock Text="UTF-8" />
+        </StackPanel>
+      </pm:StatusBar.Permanent>
+    </pm:StatusBar>
+  </Border>
+</UserControl>
