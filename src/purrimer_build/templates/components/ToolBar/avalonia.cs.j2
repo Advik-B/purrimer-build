@@ -1,0 +1,114 @@
+// {{ note }}
+// {{ c.summary }}
+using System;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+
+namespace {{ ns }};
+
+// QToolBar: put pm:ToolButton, pm:ToolBarSeparator and small widgets in as items.
+// ToolButtonStyle and Size apply to every ToolButton that sets none of its own.
+public class ToolBar : ItemsControl
+{
+    public static readonly StyledProperty<Orientation> OrientationProperty =
+        AvaloniaProperty.Register<ToolBar, Orientation>(nameof(Orientation), Orientation.{{ c.spec.props.orientation.default | capitalize }});
+
+    public static readonly StyledProperty<string> ToolButtonStyleProperty =
+        AvaloniaProperty.Register<ToolBar, string>(nameof(ToolButtonStyle), "{{ c.spec.props.toolButtonStyle.default }}");
+
+    public static readonly StyledProperty<string> SizeProperty =
+        AvaloniaProperty.Register<ToolBar, string>(nameof(Size), "{{ c.spec.props.size.default }}");
+
+    public static readonly StyledProperty<bool> IsMovableProperty =
+        AvaloniaProperty.Register<ToolBar, bool>(nameof(IsMovable));
+
+    public static readonly StyledProperty<bool> IsFloatingProperty =
+        AvaloniaProperty.Register<ToolBar, bool>(nameof(IsFloating));
+
+    public Orientation Orientation
+    {
+        get => GetValue(OrientationProperty);
+        set => SetValue(OrientationProperty, value);
+    }
+
+    public string ToolButtonStyle
+    {
+        get => GetValue(ToolButtonStyleProperty);
+        set => SetValue(ToolButtonStyleProperty, value);
+    }
+
+    public string Size
+    {
+        get => GetValue(SizeProperty);
+        set => SetValue(SizeProperty, value);
+    }
+
+    public bool IsMovable
+    {
+        get => GetValue(IsMovableProperty);
+        set => SetValue(IsMovableProperty, value);
+    }
+
+    public bool IsFloating
+    {
+        get => GetValue(IsFloatingProperty);
+        set => SetValue(IsFloatingProperty, value);
+    }
+
+    public ToolBar()
+    {
+        UpdateClasses();
+    }
+
+    protected override Type StyleKeyOverride => typeof(ToolBar);
+
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        if (container is ToolButton button)
+        {
+            if (!button.IsSet(ToolButton.ButtonStyleProperty))
+                button.ButtonStyle = ToolButtonStyle;
+            if (!button.IsSet(ToolButton.SizeProperty))
+                button.Size = Size;
+        }
+        if (container is ToolBarSeparator separator)
+            separator.Orientation = Orientation;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == OrientationProperty || change.Property == IsFloatingProperty)
+            UpdateClasses();
+    }
+
+    private void UpdateClasses()
+    {
+        PseudoClasses.Set(":vertical", Orientation == Orientation.Vertical);
+        PseudoClasses.Set(":floating", IsFloating);
+    }
+}
+
+// A 20px hairline between groups of a ToolBar.
+public class ToolBarSeparator : TemplatedControl
+{
+    public static readonly StyledProperty<Orientation> OrientationProperty =
+        AvaloniaProperty.Register<ToolBarSeparator, Orientation>(nameof(Orientation), Orientation.Horizontal);
+
+    // The toolbar's orientation; the line runs across it.
+    public Orientation Orientation
+    {
+        get => GetValue(OrientationProperty);
+        set => SetValue(OrientationProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == OrientationProperty)
+            PseudoClasses.Set(":vertical", Orientation == Orientation.Vertical);
+    }
+}

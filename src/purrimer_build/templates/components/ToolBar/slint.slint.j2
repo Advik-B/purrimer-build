@@ -1,0 +1,125 @@
+// {{ note }}
+// {{ c.summary }}
+import { Purrimer } from "../purrimer.slint";
+import { PurrimerIcons } from "../icons.slint";
+import { Icon } from "icon.slint";
+import { ToolButton } from "tool-button.slint";
+
+// One toolbar entry: a ToolButton (icon is a PurrimerIcons path; an empty button-style uses the toolbar's),
+// or a separator, or a spacer that pushes what follows to the far end.
+export struct ToolBarItem {
+    label: string,
+    icon: string,
+    button-style: string,
+    checkable: bool,
+    checked: bool,
+    has-menu: bool,
+    disabled: bool,
+    separator: bool,
+    spacer: bool,
+}
+
+component ToolBarSlot inherits HorizontalLayout {
+    in property <ToolBarItem> item;
+    in property <string> button-style;
+    in property <string> size;
+    in property <bool> vertical;
+    callback clicked();
+    callback toggled(bool);
+
+    horizontal-stretch: item.spacer ? 1 : 0;
+    vertical-stretch: item.spacer ? 1 : 0;
+
+    alignment: center;
+    if root.item.separator: VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: root.vertical ? 20px : 9px;
+            height: root.vertical ? 9px : 20px;
+            Rectangle {
+                width: root.vertical ? parent.width : {{ "borderWidth-thin" | tok }};
+                height: root.vertical ? {{ "borderWidth-thin" | tok }} : parent.height;
+                background: {{ "borderColor-default" | tok }};
+            }
+        }
+    }
+    if !root.item.separator && !root.item.spacer: VerticalLayout {
+        alignment: center;
+        ToolButton {
+            label: root.item.label;
+            icon: root.item.icon;
+            button-style: root.item.button-style != "" ? root.item.button-style : root.button-style;
+            checkable: root.item.checkable;
+            checked: root.item.checked;
+            has-menu: root.item.has-menu;
+            enabled: !root.item.disabled;
+            size: root.size;
+            clicked => { root.clicked(); }
+            toggled(on) => { root.toggled(on); }
+        }
+    }
+}
+
+// QToolBar: items are the actions (Slint cannot mix repeated items and arbitrary children, so place other widgets
+// beside the toolbar). orientation: "horizontal" or
+// "vertical". triggered(index) fires when item `index` is clicked, toggled(index, on) when a checkable one flips.
+export component ToolBar inherits Rectangle {
+    in property <string> label;
+    in property <[ToolBarItem]> items;
+    in property <string> tool-button-style: "{{ c.spec.props.toolButtonStyle.default }}";
+    in property <string> orientation: "{{ c.spec.props.orientation.default }}";
+    in property <bool> movable;
+    in property <bool> floating;
+    in property <string> size: "{{ c.spec.props.size.default }}";
+    callback triggered(int);
+    callback toggled(int, bool);
+
+    property <bool> vertical: orientation == "vertical";
+
+    background: floating ? {{ "overlay-bgColor" | tok }} : {{ "bgColor-default" | tok }};
+    border-radius: floating ? {{ "borderRadius-large" | tok }} : 0px;
+    border-width: floating ? {{ "borderWidth-thin" | tok }} : 0px;
+    border-color: {{ "borderColor-default" | tok }};
+    drop-shadow-offset-y: floating ? {{ "shadow-floating-small" | tok }}.offset-y : 0px;
+    drop-shadow-blur: floating ? {{ "shadow-floating-small" | tok }}.blur : 0px;
+    drop-shadow-color: floating ? {{ "shadow-floating-small" | tok }}.color : transparent;
+    accessible-role: none;
+    accessible-label: label;
+
+    VerticalLayout {
+        if !root.vertical: HorizontalLayout {
+            padding: 4px;
+            spacing: 2px;
+            if root.movable: VerticalLayout {
+                alignment: center;
+                padding-right: 4px;
+                Icon { path: PurrimerIcons.grabber-16; color: {{ "fgColor-muted" | tok }}; }
+            }
+            for item[i] in root.items: ToolBarSlot {
+                item: item;
+                button-style: root.tool-button-style;
+                size: root.size;
+                vertical: false;
+                clicked => { root.triggered(i); }
+                toggled(on) => { root.toggled(i, on); }
+            }
+        }
+        if root.vertical: VerticalLayout {
+            padding: 4px;
+            spacing: 2px;
+            if root.movable: HorizontalLayout {
+                alignment: center;
+                padding-bottom: 4px;
+                Icon { path: PurrimerIcons.grabber-16; color: {{ "fgColor-muted" | tok }}; }
+            }
+            for item[i] in root.items: ToolBarSlot {
+                item: item;
+                button-style: root.tool-button-style;
+                size: root.size;
+                vertical: true;
+                clicked => { root.triggered(i); }
+                toggled(on) => { root.toggled(i, on); }
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:pm="using:Advik.Purrimer.Avalonia">
+  <pm:ToolBar IsMovable="True" IsFloating="True" Margin="4" HorizontalAlignment="Left" VerticalAlignment="Top"
+              AutomationProperties.Name="Formatting">
+    <pm:ToolButton Label="Undo" IconName="undo" />
+    <pm:ToolButton Label="Redo" IconName="redo" />
+    <pm:ToolBarSeparator />
+    <pm:ToolButton Label="Bold" IconName="bold" IsCheckable="True" IsChecked="True" />
+    <pm:ToolButton Label="Italic" IconName="italic" IsCheckable="True" />
+    <pm:ToolButton Label="Code" IconName="code" />
+    <pm:ToolButton Label="Link" IconName="link" />
+    <pm:ToolBarSeparator />
+    <pm:ToolButton Label="Comment" IconName="comment" ButtonStyle="textBesideIcon" />
+  </pm:ToolBar>
+</UserControl>

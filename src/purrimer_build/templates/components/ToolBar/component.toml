@@ -1,0 +1,44 @@
+name = "ToolBar"
+group = "Actions"
+order = 16
+summary = "A strip of ToolButtons, separators and small widgets, docked or floating, with arrow-key focus movement."
+requires = ["ToolButton"]
+slint_exports = ["ToolBar", "ToolBarItem"]
+
+[props.label]
+type = "string"
+default = ""
+doc = "Accessible name of the toolbar."
+
+[props.items]
+type = "list"
+default = []
+doc = "The actions in order: ToolButton props, { separator: true } or { spacer: true }. Widgets go in as children, after the items."
+
+[props.toolButtonStyle]
+type = "enum"
+default = "iconOnly"
+doc = "The buttonStyle of every item that sets none."
+values = ["iconOnly", "textOnly", "textBesideIcon", "textUnderIcon"]
+
+[props.orientation]
+type = "enum"
+default = "horizontal"
+doc = "Direction of the strip."
+values = ["horizontal", "vertical"]
+
+[props.movable]
+type = "bool"
+default = false
+doc = "Shows a grabber at the start."
+
+[props.floating]
+type = "bool"
+default = false
+doc = "Draws the toolbar as an overlay surface: hairline, large radius and a small floating shadow."
+
+[props.size]
+type = "enum"
+default = "medium"
+doc = "Size of the buttons."
+values = ["small", "medium", "large"]
