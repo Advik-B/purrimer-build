@@ -4,6 +4,7 @@ export * from "./tokens";
 export * from "./theme.svelte";
 export { octicons, iconPath } from "./icons";
 export * from "./motion";
+export * from "./enums";
 {% for c in done %}
 export { default as {{ c.name }}{% for e in c.spec.get("web_exports", []) %}, {{ e }}{% endfor %} } from "./components/{{ c.name }}.svelte";
 {% endfor %}
