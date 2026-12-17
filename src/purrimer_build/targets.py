@@ -11,6 +11,8 @@ from .engine import GENERATED_NOTE, Build, checked
 from .model import DARK_THEMES
 from .motion import slint_source
 from .naming import camel, kebab, num, pascal, snake
+from .style import Lang
+from .stylegen import ava_style, ava_value, css_rules, css_value, py_lang, qml_lang, slint_lang, style_globals
 
 ALL_TARGETS = ("css", "svelte", "solid", "qtwidgets", "qtquick", "avalonia", "slint")
 
@@ -41,7 +43,14 @@ def _copy_ttf(build: Build, dest: str) -> None:
 
 def web_env(build: Build):
     t = build.tokens
-    return build.environment(filters={"tok": checked(t, lambda n: f"var(--{n})")})
+    tok = checked(t, lambda n: f"var(--{n})")
+
+    def css_style(c: Component, root: str, parts: dict, axes: dict | None = None, states: dict | None = None) -> str:
+        return css_rules(c, tok, root, parts, axes or {}, states or {})
+
+    return build.environment(
+        filters={"tok": tok}, globals_={"css_style": css_style, **style_globals(Lang(css_value(tok)))}
+    )
 
 
 def components_css(build: Build, env) -> str:
@@ -118,7 +127,8 @@ def build_solid(build: Build) -> None:
 
 def build_qtwidgets(build: Build) -> None:
     t = build.tokens
-    env = build.environment(filters={"tok": checked(t, lambda n: repr(n))})
+    tok = checked(t, lambda n: repr(n))
+    env = build.environment(filters={"tok": tok}, globals_=style_globals(py_lang(tok, build.px)))
     pkg = "qtwidgets/purrimer_qt"
     for theme in t.themes:
         c = {n: t.colors[n][theme].qss() for n in t.colors}
@@ -224,7 +234,10 @@ def build_qtquick(build: Build) -> None:
     def tok(n: str) -> str:
         return "Purrimer." + camel(n)
 
-    env = build.environment(filters={"tok": checked(t, tok)}, globals_={"qml_shadows": _qt_tokens(build)["shadows"]})
+    env = build.environment(
+        filters={"tok": checked(t, tok)},
+        globals_={"qml_shadows": _qt_tokens(build)["shadows"], **style_globals(qml_lang(checked(t, tok)))},
+    )
     mod = "qtquick/Purrimer"
     _copy_ttf(build, f"{mod}/fonts")
     build.render(env, "t/styles/qtquick/Purrimer.qml.j2", f"{mod}/Purrimer.qml", fonts=build.static_fonts)
@@ -263,9 +276,16 @@ def build_avalonia(build: Build, namespace: str, assembly: str) -> None:
             raise KeyError(f"Unknown font family: {key}")
         return "{StaticResource PmFont%s}" % pascal(key)
 
+    fmt = ava_value(checked(t, tok), tokx, build.px)
+
+    def ava(c: Component, props: dict, axes: dict | None = None, states: dict | None = None, indent: str = "    "):
+        return ava_style(c, fmt, props, axes or {}, states or {}, indent)
+
     env = build.environment(
         filters={"tok": checked(t, tok), "tokx": tokx, "font": font},
         globals_={
+            "ava": ava,
+            **style_globals(Lang(fmt)),
             "ns": namespace,
             "assembly": assembly,
             "ava_keys": AVALONIA_KEYS,
@@ -322,7 +342,11 @@ def build_slint(build: Build) -> None:
 
     env = build.environment(
         filters={"tok": checked(t, tok)},
-        globals_={"slint_easing": slint_easing, "enum_names": {th: kebab(t.theme_labels[th]) for th in t.themes}},
+        globals_={
+            "slint_easing": slint_easing,
+            "enum_names": {th: kebab(t.theme_labels[th]) for th in t.themes},
+            **style_globals(slint_lang(checked(t, tok))),
+        },
     )
     _copy_ttf(build, "slint/fonts")
     build.render(env, "t/styles/slint/purrimer.slint.j2", "slint/purrimer.slint", fonts=build.static_fonts)
