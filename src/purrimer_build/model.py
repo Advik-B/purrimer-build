@@ -13,6 +13,21 @@ DARK_THEMES = frozenset({"noir", "dark"})
 # Base size for em values on native targets (text-body-medium).
 EM_BASE_PX = 14.0
 
+# The native targets ship static instances cut from the variable fonts. These families have a Reserved Font Name
+# under the SIL OFL, which a modified font may not keep, so their instances go out under a Purrimer name instead.
+# The web targets ship the authors' variable fonts unchanged and keep the original names.
+NATIVE_FONT_NAMES = {
+    "Mona Sans": "Purrimer Sans",
+    "Mona Sans Mono": "Purrimer Sans Mono",
+    "Quicksand": "Purrimer Rounded",
+}
+
+
+def native_family(family: str) -> str:
+    """The family name a native toolkit sees for a static instance of ``family``."""
+    return NATIVE_FONT_NAMES.get(family, family)
+
+
 HEX_RE = re.compile(r"^#([0-9a-fA-F]{3,8})$")
 RGB_RE = re.compile(r"^rgba?\(\s*([^)]*)\)$")
 ALIAS_RE = re.compile(r"^\{(.+)\}$")
@@ -326,7 +341,7 @@ class Tokens:
 
         typ = data["type"]
         self.families: dict[str, str] = typ["families"]
-        self.family_names = {k: v.split(",")[0].strip().strip("\"'") for k, v in self.families.items()}
+        self.family_names = {k: native_family(v.split(",")[0].strip().strip("\"'")) for k, v in self.families.items()}
         self.fonts: list[dict] = typ.get("fonts", [])
         self.type_styles: list[TypeStyle] = []
         for group in typ["groups"]:

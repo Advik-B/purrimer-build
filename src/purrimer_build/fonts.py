@@ -8,7 +8,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from .model import Tokens
+from .model import Tokens, native_family
 
 STATIC_WEIGHTS = (400, 500, 600, 700)
 WEIGHT_NAMES = {
@@ -69,10 +69,12 @@ def build_static_fonts(tokens: Tokens, fonts_dir: Path, out_dir: Path) -> list[S
         if not src.exists():
             continue
         probe = TTFont(src)
-        family = entry["family"]
+        family = native_family(entry["family"])
         stem = re.sub(r"[^A-Za-z0-9]", "", family)
         italic = bool(probe["OS/2"].fsSelection & 1)
         if "fvar" not in probe:
+            if family != entry["family"]:
+                _rename(probe, family, 400, italic)
             probe.flavor = None
             name = f"{stem}-Regular.ttf"
             probe.save(ttf_dir / name)

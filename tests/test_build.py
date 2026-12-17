@@ -141,3 +141,19 @@ def test_avalonia_project_uses_the_showcase_avalonia_version(built: Path) -> Non
     assert wanted
     project = (built / "avalonia" / "Advik.Purrimer.Avalonia.csproj").read_text(encoding="utf-8")
     assert f'Include="Avalonia" Version="{wanted.group(1)}"' in project
+
+
+def test_static_fonts_drop_reserved_names(built: Path) -> None:
+    from fontTools.ttLib import TTFont
+
+    ttfs = sorted((built / "fonts" / "ttf").glob("*.ttf"))
+    assert ttfs
+    for path in ttfs:
+        assert "Mona" not in path.name and "Quicksand" not in path.name
+        names = TTFont(path)["name"]
+        for rec in names.names:
+            if rec.nameID in (1, 4, 6, 16):
+                text = rec.toUnicode()
+                assert "Mona" not in text and "Quicksand" not in text, (path.name, rec.nameID, text)
+    qml = (built / "qtquick" / "Purrimer" / "Purrimer.qml").read_text(encoding="utf-8")
+    assert '"Purrimer Rounded"' in qml and '"Quicksand"' not in qml
