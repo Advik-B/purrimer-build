@@ -221,8 +221,8 @@ and Dialog shadows use `RectangularShadow`, so Qt 6.9 or later is required.
 `RequestedThemeVariant = PurrimerThemes.Noir`. The built-in Button, CheckBox, RadioButton, ToggleSwitch, ProgressBar
 and TabControl get Purrimer as their default theme; the other components are `pm:` controls.
 
-**Slint.** Rust projects can add the `advik-purrimer-slint` crate and register it as the `purrimer` library in
-`build.rs`. Import from `slint/purrimer-components.slint` and set `Purrimer.theme = PurrimerTheme.noir` (or `latte`,
+**Slint.** Rust projects can add the `advik` crate with `features = ["purrimer-slint"]` and register
+`advik::purrimer_slint::library()` in `build.rs`. Import from `slint/purrimer-components.slint` and set `Purrimer.theme = PurrimerTheme.noir` (or `latte`,
 `mocha`). Icons are path commands such as `PurrimerIcons.search-16`. Set
 `default-font-family: Purrimer.text-body-medium.font-family` on your `Window` so plain `Text` uses Mona Sans.
 
@@ -290,7 +290,7 @@ Pushing a tag such as `v1.2.3` (or merging a version bump in `pyproject.toml`) r
 | `svelte` | `@advik-b/purrimer-svelte` | (same) |
 | `solid` | `@advik-b/purrimer-solid` | (same) |
 | `qtwidgets` | `advik-purrimer-qtwidgets` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` (trusted publishing) |
-| `slint` | `advik-purrimer-slint` crate, and a zip | crates.io when the `CARGO_REGISTRY_TOKEN` secret is set |
+| `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CARGO_REGISTRY_TOKEN` secret is set |
 | `qtquick` | `advik-purrimer-qtquick-1.2.3.zip` | GitHub release only: Qt has no package registry |
 
 Every file also goes on the GitHub release. A tag with a suffix, such as `v1.2.3-preview.1`, makes a prerelease
