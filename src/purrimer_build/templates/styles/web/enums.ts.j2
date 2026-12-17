@@ -1,0 +1,15 @@
+// {{ note }}
+// One enum per enum prop, as a const object and a union type of the same name:
+// <TextReveal by={TextRevealBy.Letter} /> or by="letter". An empty value is left out: omit the prop instead.
+{% for e in enums.values() %}
+
+{% if e.doc %}
+// {{ e.doc }}
+{% endif %}
+export const {{ e.name }} = {
+{% for member, value in e.members(ts_member) if value != "" %}
+  {{ member }}: {{ value | tojson }},
+{% endfor %}
+} as const;
+export type {{ e.name }} = (typeof {{ e.name }})[keyof typeof {{ e.name }}];
+{% endfor %}

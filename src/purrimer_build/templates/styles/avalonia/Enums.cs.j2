@@ -1,0 +1,15 @@
+// {{ note }}
+// One enum per enum prop. XAML takes the member name: <pm:TextReveal By="Letter" />.
+namespace {{ ns }};
+{% for e in enums.values() %}
+
+{% if e.doc %}
+// {{ e.doc }}
+{% endif %}
+public enum {{ e.name }}
+{
+{% for member, value in e.members(cs_member) %}
+    {{ member }},
+{% endfor %}
+}
+{% endfor %}
