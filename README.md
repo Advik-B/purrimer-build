@@ -16,6 +16,23 @@ templates.
 Every target covers every component in the [gallery](#components) below (`purrimer components` lists them per
 target). The themes are Blanc (default), Noir, Latte and Mocha.
 
+## Install
+
+Every release publishes one package per target. Pick the one for your toolkit:
+
+| Toolkit | Package | Install |
+| --- | --- | --- |
+| Avalonia 12 (C#) | [Advik.Purrimer.Avalonia](https://www.nuget.org/packages/Advik.Purrimer.Avalonia) on NuGet | `dotnet add package Advik.Purrimer.Avalonia` |
+| Slint (Rust) | [advik](https://crates.io/crates/advik) on crates.io, feature `purrimer-slint` | `cargo add advik --build --features purrimer-slint` |
+| Qt Widgets (PySide6) | [advik-ui](https://pypi.org/project/advik-ui/) on PyPI, extra `purrimer-qt` | `pip install "advik-ui[purrimer-qt]"` |
+| Qt Quick (QML) | `advik-purrimer-qtquick-<version>.zip` on [GitHub Releases](https://github.com/Advik-B/purrimer-build/releases/latest) | Download and unzip |
+| Svelte 5 | [@advikwastaken/purrimer-svelte](https://www.npmjs.com/package/@advikwastaken/purrimer-svelte) on npm | `npm install @advikwastaken/purrimer-svelte` |
+| Solid 2 | [@advikwastaken/purrimer-solid](https://www.npmjs.com/package/@advikwastaken/purrimer-solid) on npm | `npm install @advikwastaken/purrimer-solid` |
+| Plain CSS | [@advikwastaken/purrimer-css](https://www.npmjs.com/package/@advikwastaken/purrimer-css) on npm | `npm install @advikwastaken/purrimer-css` |
+
+Slint for C++, JavaScript or Python has no registry package: use `advik-purrimer-slint-<version>.zip` from the same
+release. Every package is also attached to the release as a file.
+
 ## Components
 
 Each component has a page in [docs/components](docs/components/README.md) with its props and a working example for
@@ -137,9 +154,9 @@ every target, screenshotted in Blanc and Noir. The gallery shows the CSS target 
 
 <!-- gallery:end -->
 
-## Install
+## Install the generator
 
-The project uses [uv](https://docs.astral.sh/uv/).
+You only need this to change Purrimer or build the packages yourself. The project uses [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync
