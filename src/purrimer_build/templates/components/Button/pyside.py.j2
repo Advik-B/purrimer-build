@@ -14,7 +14,7 @@ from ..theme import theme
 
 VARIANTS = ("default", "primary", "danger", "invisible")
 SIZES = ("small", "medium", "large")
-GAP = {{ px("control-medium-gap") | int }}
+GAP = {{ sraw(c, "root", "gap") if sraw(c, "root", "gap") is number else px(sraw(c, "root", "gap")) | int }}
 
 
 def _repolish(widget: QWidget) -> None:
@@ -68,15 +68,11 @@ class Button(QPushButton):
 
     def _ink(self):
         variant = self.property("variant") or "default"
-        if not self.isEnabled():
-            token = {{ "fgColor-disabled" | tok }}
-        elif variant == "primary":
-            token = {{ "fgColor-onEmphasis" | tok }}
-        elif variant == "danger":
-            token = {{ "fgColor-onEmphasis" | tok }} if self.isDown() or self.underMouse() else {{ "fgColor-danger" | tok }}
-        else:
-            token = {{ "fgColor-default" | tok }}
-        return theme.color(token)
+        enabled = self.isEnabled()
+        down = self.isDown()
+        hovered = self.underMouse()
+{% set when = {"variant": "variant", "disabled": "not enabled", "active": "down", "hover": "hovered"} %}
+        return theme.color({{ sx(c, "label", "fg", when) }})
 
     def paintEvent(self, event) -> None:
         if not self._icon_count():

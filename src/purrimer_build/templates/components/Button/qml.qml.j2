@@ -12,10 +12,8 @@ T.Button {
     property string leadingIcon
     property string trailingIcon
 
-    readonly property color fillRest: variant === "primary" ? {{ "button-primary-bgColor-rest" | tok }} : variant === "invisible" ? "transparent" : {{ "button-default-bgColor-rest" | tok }}
-    readonly property color fillHover: variant === "primary" ? {{ "button-primary-bgColor-hover" | tok }} : variant === "danger" ? {{ "bgColor-danger-emphasis" | tok }} : variant === "invisible" ? {{ "control-transparent-bgColor-hover" | tok }} : {{ "button-default-bgColor-hover" | tok }}
-    readonly property color fillActive: variant === "primary" ? {{ "button-primary-bgColor-active" | tok }} : variant === "danger" ? {{ "bgColor-danger-emphasis" | tok }} : variant === "invisible" ? {{ "control-transparent-bgColor-selected" | tok }} : {{ "button-default-bgColor-active" | tok }}
-    readonly property color ink: !enabled ? {{ "fgColor-disabled" | tok }} : variant === "primary" || (variant === "danger" && (hovered || down)) ? {{ "fgColor-onEmphasis" | tok }} : variant === "danger" ? {{ "fgColor-danger" | tok }} : {{ "fgColor-default" | tok }}
+{% set when = {"variant": "control.variant", "size": "control.size", "disabled": "!control.enabled", "active": "control.down", "hover": "control.hovered"} %}
+    readonly property color ink: {{ sx(c, "label", "fg", when) }}
 
     // The kind's control timings. In a playful scope it presses to 95% and pops back; sleepy keeps the calm chrome.
     readonly property var motionControls: PmMotion.controls(Purrimer.effectiveKind(control, ""))
@@ -30,12 +28,12 @@ T.Button {
 
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset, implicitContentHeight + topPadding + bottomPadding)
-    leftPadding: size === "small" ? 8 : size === "large" ? 16 : {{ "control-medium-paddingInline-normal" | tok }}
+    leftPadding: {{ sx(c, "root", "padX", when) }}
     rightPadding: leftPadding
-    spacing: {{ "control-medium-gap" | tok }}
+    spacing: {{ sx(c, "root", "gap", when) }}
     font.family: {{ "text-body-medium" | tok }}.family
-    font.pixelSize: size === "small" ? 12 : 14
-    font.weight: Font.DemiBold
+    font.pixelSize: {{ sx(c, "label", "fontSize", when) }}
+    font.weight: {{ sx(c, "label", "fontWeight", when) }}
 
     // The row is centred, so a button wider than its content (a block button) keeps its label in the middle.
     contentItem: Item {
@@ -45,24 +43,24 @@ T.Button {
             id: row
             anchors.centerIn: parent
             spacing: control.spacing
-            Icon { name: control.leadingIcon; color: control.ink; visible: control.leadingIcon !== ""; anchors.verticalCenter: parent.verticalCenter }
+            Icon { name: control.leadingIcon; size: {{ sv(c, "icon", "size") }}; color: control.ink; visible: control.leadingIcon !== ""; anchors.verticalCenter: parent.verticalCenter }
             Text {
                 text: control.text
                 font: control.font
                 color: control.ink
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Icon { name: control.trailingIcon; color: control.ink; visible: control.trailingIcon !== ""; anchors.verticalCenter: parent.verticalCenter }
+            Icon { name: control.trailingIcon; size: {{ sv(c, "icon", "size") }}; color: control.ink; visible: control.trailingIcon !== ""; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 
     background: Rectangle {
         implicitWidth: control.height
-        implicitHeight: control.size === "small" ? {{ "control-small-size" | tok }} : control.size === "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }}
-        radius: {{ "borderRadius-medium" | tok }}
-        color: !control.enabled ? (control.variant === "invisible" ? "transparent" : {{ "bgColor-disabled" | tok }}) : control.down ? control.fillActive : control.hovered ? control.fillHover : control.fillRest
-        border.width: control.variant === "invisible" ? 0 : {{ "borderWidth-thin" | tok }}
-        border.color: !control.enabled ? {{ "bgColor-disabled" | tok }} : control.variant === "primary" || (control.variant === "danger" && (control.hovered || control.down)) ? color : {{ "button-default-borderColor-rest" | tok }}
+        implicitHeight: {{ sx(c, "root", "height", when) }}
+        radius: {{ sx(c, "root", "radius", when) }}
+        color: {{ sx(c, "root", "bg", when) }}
+        border.width: {{ sx(c, "root", "borderWidth", when) }}
+        border.color: {{ sx(c, "root", "border", when) }}
         Behavior on color { ColorAnimation { duration: {{ "duration-fast" | tok }} } }
 
         Rectangle {
@@ -70,8 +68,8 @@ T.Button {
             anchors.margins: -4
             radius: parent.radius + 4
             color: "transparent"
-            border.width: {{ "borderWidth-thick" | tok }}
-            border.color: {{ "focus-outlineColor" | tok }}
+            border.width: {{ sx(c, "focus", "borderWidth") }}
+            border.color: {{ sx(c, "focus", "border") }}
             visible: control.visualFocus
         }
     }

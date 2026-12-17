@@ -23,3 +23,44 @@ doc = "Octicon before the text."
 type = "bool"
 default = false
 doc = "Shows a remove button."
+
+# Styling. Templates only say where each part's properties go; the values live here. See style.py for the rules.
+[parts]
+root = "The filled pill."
+label = "The text."
+icon = "The optional leading Octicon; it takes the label colour."
+remove = "The remove button at the end."
+
+[style.base]
+root = { bg = "bgColor-accent-muted", height = 24, padX = 10, gap = 4, radius = "pill" }
+label = { fg = "fgColor-accent", fontSize = 12, fontWeight = 500, lineHeight = 16 }
+icon = { size = 12 }
+remove = { size = 16, bg = "control-transparent-bgColor-hover" }  # GUESS: bg is the hover fill; parts have no states of their own yet
+
+[style.tone.neutral]
+root = { bg = "bgColor-neutral-muted" }
+label = { fg = "fgColor-default" }
+
+[style.tone.success]
+root = { bg = "bgColor-success-muted" }
+label = { fg = "fgColor-success" }
+
+[style.tone.attention]
+root = { bg = "bgColor-attention-muted" }
+label = { fg = "fgColor-attention" }
+
+[style.tone.severe]
+root = { bg = "bgColor-severe-muted" }
+label = { fg = "fgColor-severe" }
+
+[style.tone.danger]
+root = { bg = "bgColor-danger-muted" }
+label = { fg = "fgColor-danger" }
+
+[style.tone.done]
+root = { bg = "bgColor-done-muted" }
+label = { fg = "fgColor-done" }
+
+[style.tone.info]
+root = { bg = "bgColor-info-muted" }
+label = { fg = "fgColor-info" }

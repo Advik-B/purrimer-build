@@ -2,42 +2,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: {{ "control-medium-gap" | tok }};
-  height: {{ "control-medium-size" | tok }};
-  padding: 0 {{ "control-medium-paddingInline-normal" | tok }};
-  border: {{ "borderWidth-thin" | tok }} solid {{ "button-default-borderColor-rest" | tok }};
-  border-radius: {{ "borderRadius-medium" | tok }};
-  background: {{ "button-default-bgColor-rest" | tok }};
-  color: {{ "fgColor-default" | tok }};
-  box-shadow: {{ "shadow-resting-xsmall" | tok }};
-  font: 600 14px/20px var(--font-sans);
+  padding-block: 0;
+  border-style: solid;
+  font-family: var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   transition: background-color {{ "duration-fast" | tok }} {{ "easing-standard" | tok }}, scale var(--pm-m-press) var(--pm-m-pop);
 }
-.pm-button:hover { background: {{ "button-default-bgColor-hover" | tok }}; }
-.pm-button:active { background: {{ "button-default-bgColor-active" | tok }}; }
-.pm-button:focus-visible { outline: {{ "borderWidth-thick" | tok }} solid {{ "focus-outlineColor" | tok }}; outline-offset: 2px; }
-.pm-button svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
-.pm-button--primary { background: {{ "button-primary-bgColor-rest" | tok }}; border-color: {{ "button-primary-bgColor-rest" | tok }}; color: {{ "fgColor-onEmphasis" | tok }}; }
-.pm-button--primary:hover { background: {{ "button-primary-bgColor-hover" | tok }}; border-color: {{ "button-primary-bgColor-hover" | tok }}; }
-.pm-button--primary:active { background: {{ "button-primary-bgColor-active" | tok }}; border-color: {{ "button-primary-bgColor-active" | tok }}; }
-.pm-button--danger { color: {{ "fgColor-danger" | tok }}; }
-.pm-button--danger:hover, .pm-button--danger:active { background: {{ "bgColor-danger-emphasis" | tok }}; border-color: {{ "bgColor-danger-emphasis" | tok }}; color: {{ "fgColor-onEmphasis" | tok }}; }
-.pm-button--invisible { background: transparent; border-color: transparent; box-shadow: none; }
-.pm-button--invisible:hover { background: {{ "control-transparent-bgColor-hover" | tok }}; }
-.pm-button--invisible:active { background: {{ "control-transparent-bgColor-selected" | tok }}; }
-.pm-button--small { height: {{ "control-small-size" | tok }}; padding: 0 8px; font-size: 12px; }
-.pm-button--large { height: {{ "control-large-size" | tok }}; padding: 0 16px; }
+.pm-button:focus-visible { outline-style: solid; outline-offset: 2px; }
+.pm-button svg { flex: none; fill: currentColor; }
+{{ css_style(c, ".pm-button",
+     parts={"root": "", "label": "", "icon": " svg",
+            "focus": (":focus-visible", {"border": "outline-color", "borderWidth": "outline-width"})},
+     axes={"variant": ".pm-button--{}", "size": ".pm-button--{}"},
+     states={"hover": ":hover", "active": ":active", "disabled": [":disabled", '[aria-disabled="true"]']}) }}
 .pm-button--block { display: flex; width: 100%; }
-.pm-button:disabled, .pm-button[aria-disabled="true"] {
-  background: {{ "bgColor-disabled" | tok }};
-  border-color: {{ "bgColor-disabled" | tok }};
-  color: {{ "fgColor-disabled" | tok }};
-  box-shadow: none;
-  cursor: not-allowed;
-}
+.pm-button:disabled, .pm-button[aria-disabled="true"] { cursor: not-allowed; }
 [data-density="touch"] .pm-button { height: {{ "touch-target-min" | tok }}; font-size: 16px; }
 /* Playful scopes press to 95% and spring back; sleepy keeps the calm chrome (control-press is 1 there). */
 .pm-button:active:not(:disabled) { scale: var(--pm-m-control-press); }

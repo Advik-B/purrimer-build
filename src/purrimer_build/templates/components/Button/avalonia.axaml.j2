@@ -3,18 +3,20 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:pm="clr-namespace:{{ ns }}">
+  {% set ava_ = ava(c,
+       props={"root.bg": "Background", "root.border": "BorderBrush", "root.borderWidth": "BorderThickness",
+              "root.radius": "CornerRadius", "root.height": "Height", "root.padX": "Padding",
+              "root.gap": ("/template/ StackPanel#row", "Spacing"),
+              "label.fg": "Foreground", "label.fontSize": "FontSize", "label.fontWeight": "FontWeight",
+              "icon.size": ("/template/ pm|Icon", "Size"),
+              "focus.border": ("/template/ Border#focusRing", "BorderBrush"),
+              "focus.borderWidth": ("/template/ Border#focusRing", "BorderThickness")},
+       axes={"variant": ".{}", "size": ".{}"},
+       states={"hover": ":pointerover", "active": ":pressed", "disabled": ":disabled"}) %}
   <ControlTheme x:Key="PmButton" TargetType="Button">
-    <Setter Property="Background" Value="{{ "button-default-bgColor-rest" | tok }}" />
-    <Setter Property="BorderBrush" Value="{{ "button-default-borderColor-rest" | tok }}" />
-    <Setter Property="Foreground" Value="{{ "fgColor-default" | tok }}" />
-    <Setter Property="BorderThickness" Value="{{ "borderWidth-thin" | tokx("Thickness") }}" />
-    <Setter Property="CornerRadius" Value="{{ "borderRadius-medium" | tok }}" />
+{{ ava_.setters }}
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FontFamily" Value="{{ "sans" | font }}" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Height" Value="{{ "control-medium-size" | tok }}" />
-    <Setter Property="Padding" Value="{{ px("control-medium-paddingInline-normal") | num }},0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
@@ -22,7 +24,6 @@
         <!-- In a playful scope the button presses to 95% and pops back; sleepy keeps the calm chrome. -->
         <Panel pm:PurrimerControlMotion.Role="press">
           <Border Name="focusRing" Margin="-4" IsVisible="False" IsHitTestVisible="False"
-                  BorderThickness="2" BorderBrush="{{ "focus-outlineColor" | tok }}"
                   CornerRadius="{{ "borderRadius-large" | tok }}" />
           <Border Name="PART_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
@@ -32,7 +33,7 @@
                 <BrushTransition Property="Background" Duration="{{ "duration-fast" | tok }}" />
               </Transitions>
             </Border.Transitions>
-            <StackPanel Orientation="Horizontal" Spacing="{{ "control-medium-gap" | tok }}"
+            <StackPanel Name="row" Orientation="Horizontal"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
               <pm:Icon IconName="{TemplateBinding (pm:ButtonAssist.LeadingIcon)}" VerticalAlignment="Center"
@@ -47,63 +48,9 @@
         </Panel>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^.small">
-      <Setter Property="Height" Value="{{ "control-small-size" | tok }}" />
-      <Setter Property="Padding" Value="8,0" />
-      <Setter Property="FontSize" Value="12" />
-    </Style>
-    <Style Selector="^.large">
-      <Setter Property="Height" Value="{{ "control-large-size" | tok }}" />
-      <Setter Property="Padding" Value="16,0" />
-    </Style>
+{{ ava_.styles }}
     <Style Selector="^.block">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
-    </Style>
-    <Style Selector="^:pointerover">
-      <Setter Property="Background" Value="{{ "button-default-bgColor-hover" | tok }}" />
-    </Style>
-    <Style Selector="^:pressed">
-      <Setter Property="Background" Value="{{ "button-default-bgColor-active" | tok }}" />
-    </Style>
-    <Style Selector="^.primary">
-      <Setter Property="Background" Value="{{ "button-primary-bgColor-rest" | tok }}" />
-      <Setter Property="BorderBrush" Value="{{ "button-primary-bgColor-rest" | tok }}" />
-      <Setter Property="Foreground" Value="{{ "fgColor-onEmphasis" | tok }}" />
-    </Style>
-    <Style Selector="^.primary:pointerover">
-      <Setter Property="Background" Value="{{ "button-primary-bgColor-hover" | tok }}" />
-      <Setter Property="BorderBrush" Value="{{ "button-primary-bgColor-hover" | tok }}" />
-    </Style>
-    <Style Selector="^.primary:pressed">
-      <Setter Property="Background" Value="{{ "button-primary-bgColor-active" | tok }}" />
-      <Setter Property="BorderBrush" Value="{{ "button-primary-bgColor-active" | tok }}" />
-    </Style>
-    <Style Selector="^.danger">
-      <Setter Property="Foreground" Value="{{ "fgColor-danger" | tok }}" />
-    </Style>
-    <Style Selector="^.danger:pointerover, ^.danger:pressed">
-      <Setter Property="Background" Value="{{ "bgColor-danger-emphasis" | tok }}" />
-      <Setter Property="BorderBrush" Value="{{ "bgColor-danger-emphasis" | tok }}" />
-      <Setter Property="Foreground" Value="{{ "fgColor-onEmphasis" | tok }}" />
-    </Style>
-    <Style Selector="^.invisible">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="^.invisible:pointerover">
-      <Setter Property="Background" Value="{{ "control-transparent-bgColor-hover" | tok }}" />
-    </Style>
-    <Style Selector="^.invisible:pressed">
-      <Setter Property="Background" Value="{{ "control-transparent-bgColor-selected" | tok }}" />
-    </Style>
-    <Style Selector="^:disabled">
-      <Setter Property="Background" Value="{{ "bgColor-disabled" | tok }}" />
-      <Setter Property="BorderBrush" Value="{{ "bgColor-disabled" | tok }}" />
-      <Setter Property="Foreground" Value="{{ "fgColor-disabled" | tok }}" />
-    </Style>
-    <Style Selector="^.invisible:disabled">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="^:focus-visible /template/ Border#focusRing">
       <Setter Property="IsVisible" Value="True" />

@@ -23,17 +23,13 @@ export component Button inherits Rectangle {
     out property <bool> has-focus: focus.has-focus;
     property <bool> hovered: touch.has-hover;
     property <bool> down: touch.pressed;
-    property <bool> emphasised: variant == "primary" || (variant == "danger" && (hovered || down));
-    property <brush> ink: !enabled ? {{ "fgColor-disabled" | tok }} : emphasised ? {{ "fgColor-onEmphasis" | tok }} : variant == "danger" ? {{ "fgColor-danger" | tok }} : {{ "fgColor-default" | tok }};
+{% set when = {"variant": "root.variant", "size": "root.size", "disabled": "!root.enabled", "active": "root.down", "hover": "root.hovered"} %}
+    property <brush> ink: {{ sx(c, "label", "fg", when) }};
 
-    border-radius: {{ "borderRadius-medium" | tok }};
-    border-width: variant == "invisible" ? 0px : {{ "borderWidth-thin" | tok }};
-    border-color: !enabled ? {{ "bgColor-disabled" | tok }} : emphasised ? self.background : {{ "button-default-borderColor-rest" | tok }};
-    background: !enabled ? (variant == "invisible" ? transparent : {{ "bgColor-disabled" | tok }})
-        : variant == "primary" ? (down ? {{ "button-primary-bgColor-active" | tok }} : hovered ? {{ "button-primary-bgColor-hover" | tok }} : {{ "button-primary-bgColor-rest" | tok }})
-        : variant == "danger" && (hovered || down) ? {{ "bgColor-danger-emphasis" | tok }}
-        : variant == "invisible" ? (down ? {{ "control-transparent-bgColor-selected" | tok }} : hovered ? {{ "control-transparent-bgColor-hover" | tok }} : transparent)
-        : (down ? {{ "button-default-bgColor-active" | tok }} : hovered ? {{ "button-default-bgColor-hover" | tok }} : {{ "button-default-bgColor-rest" | tok }});
+    border-radius: {{ sx(c, "root", "radius", when) }};
+    border-width: {{ sx(c, "root", "borderWidth", when) }};
+    border-color: {{ sx(c, "root", "border", when) }};
+    background: {{ sx(c, "root", "bg", when) }};
     animate background { duration: {{ "duration-fast" | tok }}; }
 
     // In a playful scope it presses to 95% and pops back; sleepy keeps the calm chrome.
@@ -66,25 +62,25 @@ export component Button inherits Rectangle {
         }
     }
 
-    min-height: size == "small" ? {{ "control-small-size" | tok }} : size == "large" ? {{ "control-large-size" | tok }} : {{ "control-medium-size" | tok }};
+    min-height: {{ sx(c, "root", "height", when) }};
     max-height: self.min-height;
     accessible-label: text;
 
     HorizontalLayout {
-        padding-left: root.size == "small" ? 8px : root.size == "large" ? 16px : {{ "control-medium-paddingInline-normal" | tok }};
+        padding-left: {{ sx(c, "root", "padX", when) }};
         padding-right: self.padding-left;
-        spacing: {{ "control-medium-gap" | tok }};
+        spacing: {{ sx(c, "root", "gap", when) }};
         alignment: center;
-        if root.leading-icon != "": Icon { path: root.leading-icon; color: root.ink; y: (parent.height - self.height) / 2; }
+        if root.leading-icon != "": Icon { path: root.leading-icon; size: {{ sv(c, "icon", "size") }}; color: root.ink; y: (parent.height - self.height) / 2; }
         Text {
             text: root.text;
             color: root.ink;
             font-family: {{ "text-body-medium" | tok }}.font-family;
-            font-size: root.size == "small" ? 12px : 14px;
-            font-weight: 600;
+            font-size: {{ sx(c, "label", "fontSize", when) }};
+            font-weight: {{ sx(c, "label", "fontWeight", when) }};
             vertical-alignment: center;
         }
-        if root.trailing-icon != "": Icon { path: root.trailing-icon; color: root.ink; y: (parent.height - self.height) / 2; }
+        if root.trailing-icon != "": Icon { path: root.trailing-icon; size: {{ sv(c, "icon", "size") }}; color: root.ink; y: (parent.height - self.height) / 2; }
     }
 
         if root.has-focus: Rectangle {
@@ -93,7 +89,7 @@ export component Button inherits Rectangle {
             width: parent.width + 8px;
             height: parent.height + 8px;
             border-radius: parent.border-radius + 4px;
-            border-width: {{ "borderWidth-thick" | tok }};
-            border-color: {{ "focus-outlineColor" | tok }};
+            border-width: {{ sx(c, "focus", "borderWidth") }};
+            border-color: {{ sx(c, "focus", "border") }};
         }
 }
