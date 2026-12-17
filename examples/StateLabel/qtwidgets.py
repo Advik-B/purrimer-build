@@ -1,4 +1,5 @@
 from purrimer_qt.components import StateLabel
+from purrimer_qt.enums import StateLabelSize, StateLabelStatus
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 
@@ -7,9 +8,9 @@ def example() -> QWidget:
     layout = QHBoxLayout(row)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(8)
-    layout.addWidget(StateLabel("Open", "open"))
-    layout.addWidget(StateLabel("Closed", "closed"))
-    layout.addWidget(StateLabel("Merged", "merged"))
-    layout.addWidget(StateLabel("Draft", "draft", size="small"))
+    layout.addWidget(StateLabel("Open", StateLabelStatus.OPEN))
+    layout.addWidget(StateLabel("Closed", StateLabelStatus.CLOSED))
+    layout.addWidget(StateLabel("Merged", StateLabelStatus.MERGED))
+    layout.addWidget(StateLabel("Draft", StateLabelStatus.DRAFT, size=StateLabelSize.SMALL))
     layout.addStretch()
     return row

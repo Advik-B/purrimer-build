@@ -1,4 +1,5 @@
 from purrimer_qt.components import Skeleton
+from purrimer_qt.enums import SkeletonEffect, SkeletonVariant
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 
@@ -9,8 +10,8 @@ def example() -> QWidget:
     layout.setSpacing(16)
     row = QHBoxLayout()
     row.setSpacing(12)
-    row.addWidget(Skeleton("circle"))
+    row.addWidget(Skeleton(SkeletonVariant.CIRCLE))
     row.addWidget(Skeleton(lines=2), 1)
     layout.addLayout(row)
-    layout.addWidget(Skeleton("block", effect="snore"))
+    layout.addWidget(Skeleton(SkeletonVariant.BLOCK, effect=SkeletonEffect.SNORE))
     return column

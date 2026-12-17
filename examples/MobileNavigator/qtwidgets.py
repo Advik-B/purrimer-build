@@ -1,5 +1,6 @@
 from purrimer_qt.components import AppBar, ListItem, MobileNavigator, MobileScreen
 from purrimer_qt.components.mobile_navigator import NavTab
+from purrimer_qt.enums import MobileScreenSurface
 from PySide6.QtWidgets import QLabel, QWidget
 
 THREADS = [
@@ -30,7 +31,7 @@ def thread(nav: MobileNavigator, params: object) -> QWidget:
 
 
 def settings(_nav: MobileNavigator, _params: object) -> QWidget:
-    screen = MobileScreen(app_bar=AppBar("Settings", large=True), surface="inset")
+    screen = MobileScreen(app_bar=AppBar("Settings", large=True), surface=MobileScreenSurface.INSET)
     screen.body.addWidget(ListItem("Notifications", icon="bell", trailing="On", chevron=True))
     return screen
 
