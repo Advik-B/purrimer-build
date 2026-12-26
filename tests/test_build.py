@@ -42,15 +42,20 @@ def test_component_files_for_every_target(built: Path, name: str) -> None:
     assert (built / "slint" / "components" / f"{kebab(name)}.slint").is_file()
 
 
+def _generated(built: Path) -> list[Path]:
+    # design-system/ is copied as it is, not generated here.
+    return [p for p in built.rglob("*") if p.is_file() and built / "design-system" not in p.parents]
+
+
 def test_generated_files_carry_the_note(built: Path) -> None:
-    for path in built.rglob("*"):
+    for path in _generated(built):
         if path.suffix in {".css", ".ts", ".tsx", ".svelte", ".py", ".qml", ".js", ".axaml", ".cs", ".slint", ".qss"}:
             assert GENERATED_NOTE in path.read_text(encoding="utf-8"), path
 
 
 def test_no_template_syntax_leaks(built: Path) -> None:
-    for path in built.rglob("*"):
-        if path.is_file() and path.suffix not in {".ttf", ".woff2", ".svg"}:
+    for path in _generated(built):
+        if path.suffix not in {".ttf", ".woff2", ".svg"}:
             text = path.read_text(encoding="utf-8")
             assert "{%" not in text and "{##" not in text, path
 

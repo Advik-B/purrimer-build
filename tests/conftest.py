@@ -15,6 +15,7 @@ FONTS = ROOT / "tokens" / "fonts"
 def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """One full build of every target, shared by the output tests."""
     out = tmp_path_factory.mktemp("dist")
-    code = main(["build", "--tokens", str(TOKENS), "--fonts", str(FONTS), "--out", str(out), "--clean"])
+    args = ["build", "--tokens", str(TOKENS), "--fonts", str(FONTS), "--out", str(out), "--clean"]
+    code = main([*args, "--docs", str(ROOT / "docs" / "components"), "--design-system", str(ROOT / "design-system")])
     assert code == 0
     return out
