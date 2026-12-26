@@ -6,6 +6,8 @@ Page-level navigation between sibling views, with an underline on the current on
 
 Navigation · [All components](README.md)
 
+[Design guidelines](../../design-system/components/UnderlineNav/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

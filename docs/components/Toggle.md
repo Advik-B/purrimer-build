@@ -6,6 +6,8 @@ A switch for a setting that applies at once.
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Toggle/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

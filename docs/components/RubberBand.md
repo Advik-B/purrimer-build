@@ -6,6 +6,8 @@ The selection rectangle you drag across items: an accent hairline over a 14% acc
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/RubberBand/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

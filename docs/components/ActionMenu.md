@@ -6,6 +6,8 @@ A button that opens a menu of actions; open, the button and the menu are one sha
 
 Actions · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ActionMenu/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

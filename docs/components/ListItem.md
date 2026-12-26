@@ -6,6 +6,8 @@ One row of a mobile list: icon tile, headline, supporting text and trailing text
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ListItem/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

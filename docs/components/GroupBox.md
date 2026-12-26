@@ -6,6 +6,8 @@ A titled group of controls that can be switched off as a whole.
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/GroupBox/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

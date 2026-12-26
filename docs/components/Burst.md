@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 A merged pull request wrapped in a playful Burst: confetti when it fires. Screenshots show the card at rest.
 
+[Design guidelines](../../design-system/components/Burst/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

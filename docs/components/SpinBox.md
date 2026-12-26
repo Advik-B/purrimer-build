@@ -6,6 +6,8 @@ A number field with stepper buttons, a range, and optional prefix, suffix and de
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/SpinBox/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

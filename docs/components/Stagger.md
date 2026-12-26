@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 Chips pounce in one after another, a stagger step apart. Screenshots show them at rest.
 
+[Design guidelines](../../design-system/components/Stagger/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

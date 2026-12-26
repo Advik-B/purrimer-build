@@ -6,6 +6,8 @@ A stack of phone screens: pushes slide in from the edge, tabs crossfade, and a s
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/MobileNavigator/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

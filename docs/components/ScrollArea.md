@@ -6,6 +6,8 @@ A focusable, framed region that scrolls its content behind thin scroll bars, wit
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ScrollArea/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

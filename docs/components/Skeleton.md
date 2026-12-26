@@ -6,6 +6,8 @@ Placeholder shapes that hold the layout while content loads, with a slow sunbeam
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Skeleton/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

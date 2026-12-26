@@ -6,6 +6,8 @@ An outlined pill naming a state or category.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Label/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

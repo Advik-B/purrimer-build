@@ -6,6 +6,8 @@ One phone screen: AppBar on top, a scrolling body that drives the bar, an option
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/MobileScreen/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

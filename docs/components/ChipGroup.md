@@ -6,6 +6,8 @@ A row of filter chips that narrow what a screen shows; one or several can be on.
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ChipGroup/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

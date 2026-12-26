@@ -6,6 +6,8 @@ A vertical history of events on an item: commits, reviews, state changes.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Timeline/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -6,6 +6,8 @@ A strip of ToolButtons, separators and small widgets, docked or floating, with a
 
 Actions · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ToolBar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

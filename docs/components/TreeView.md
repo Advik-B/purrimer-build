@@ -6,6 +6,8 @@ A hierarchical list with optional columns: 28px rows, turning chevrons, a muted 
 
 Item views · [All components](README.md)
 
+[Design guidelines](../../design-system/components/TreeView/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

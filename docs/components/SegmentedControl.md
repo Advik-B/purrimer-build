@@ -6,6 +6,8 @@ Two to five segments that switch a view; the selected one lifts.
 
 Navigation · [All components](README.md)
 
+[Design guidelines](../../design-system/components/SegmentedControl/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -6,6 +6,8 @@ A raised surface with a hairline, a soft lift and optional title.
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Card/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

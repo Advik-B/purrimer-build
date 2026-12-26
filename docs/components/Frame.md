@@ -6,6 +6,8 @@ A plain container with a hairline or fill, or a dividing line.
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Frame/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

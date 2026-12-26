@@ -6,6 +6,8 @@ Browses a hierarchy as side-by-side columns, Finder style: the path keeps a sele
 
 Item views · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ColumnView/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

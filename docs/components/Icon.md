@@ -6,6 +6,8 @@ An Octicon drawn in the current text colour, at 16 or 24px.
 
 Graphics · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Icon/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

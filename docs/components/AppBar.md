@@ -6,6 +6,8 @@ The bar at the top of a mobile screen: back, title and up to two actions.
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/AppBar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

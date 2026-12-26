@@ -6,6 +6,8 @@ A box that is checked, unchecked or indeterminate, with its label.
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Checkbox/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

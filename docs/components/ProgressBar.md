@@ -6,6 +6,8 @@ A track that fills to show progress, or sweeps while it is unknown.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ProgressBar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

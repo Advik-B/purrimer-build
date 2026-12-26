@@ -6,6 +6,8 @@ A filled pastel tag for soft categories, optionally removable.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Chip/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

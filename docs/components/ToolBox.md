@@ -6,6 +6,8 @@ A column of 40px tabs where exactly one page is open; the open tab turns its che
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ToolBox/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

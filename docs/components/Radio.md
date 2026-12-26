@@ -6,6 +6,8 @@ One choice of a group; give every radio of a group the same name.
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Radio/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

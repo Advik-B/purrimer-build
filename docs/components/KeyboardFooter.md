@@ -6,6 +6,8 @@ A footer for a screen's primary action that sits at the bottom of a MobileScreen
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/KeyboardFooter/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

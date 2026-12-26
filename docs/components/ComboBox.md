@@ -6,6 +6,8 @@ An editable field with a filtered list of suggestions; the open list joins the f
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ComboBox/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

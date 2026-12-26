@@ -6,6 +6,8 @@ A seven-segment readout for clocks, counters and instrument panels.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/LCDNumber/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -6,6 +6,8 @@ A widget for one figure: a label, the number, an optional change and an optional
 
 Widgets · [All components](README.md)
 
+[Design guidelines](../../design-system/components/StatWidget/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

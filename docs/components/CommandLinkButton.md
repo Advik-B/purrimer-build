@@ -6,6 +6,8 @@ A large button with an accent title and a one-line description, for choosing a p
 
 Actions · [All components](README.md)
 
+[Design guidelines](../../design-system/components/CommandLinkButton/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

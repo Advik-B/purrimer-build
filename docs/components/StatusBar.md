@@ -6,6 +6,8 @@ The line along the bottom of a window: a message, extra widgets, permanent widge
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/StatusBar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

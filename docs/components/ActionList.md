@@ -6,6 +6,8 @@ A vertical list of interactive rows for navigation, selection and menus.
 
 Actions · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ActionList/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

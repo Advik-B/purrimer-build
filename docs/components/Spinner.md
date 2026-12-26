@@ -6,6 +6,8 @@ A rotating arc for waits under about ten seconds.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Spinner/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

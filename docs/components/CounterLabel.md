@@ -6,6 +6,8 @@ A small rounded count beside a label, tab or button.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/CounterLabel/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

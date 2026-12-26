@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 An empty-state title revealed word by word, and an identifier that untangles. Screenshots show them settled.
 
+[Design guidelines](../../design-system/components/TextReveal/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

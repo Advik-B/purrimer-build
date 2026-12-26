@@ -6,6 +6,8 @@ Document tabs on a muted strip that can close, move and be added; the current ta
 
 Navigation · [All components](README.md)
 
+[Design guidelines](../../design-system/components/TabBar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

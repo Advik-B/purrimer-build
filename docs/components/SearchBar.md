@@ -6,6 +6,8 @@ A rounded search field with a leading icon and a clear button.
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/SearchBar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

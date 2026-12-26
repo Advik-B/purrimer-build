@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 A playful moment, with a sleepy scope inside it: the closest scope wins.
 
+[Design guidelines](../../design-system/components/MotionScope/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

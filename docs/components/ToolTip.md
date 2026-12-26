@@ -6,6 +6,8 @@ A short label on hover and focus; with whatsThis, a click-to-open explanation.
 
 Overlays · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ToolTip/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

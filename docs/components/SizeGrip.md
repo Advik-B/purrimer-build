@@ -6,6 +6,8 @@ The dotted corner that resizes a window or panel by dragging or with the arrow k
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/SizeGrip/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

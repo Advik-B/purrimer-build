@@ -6,6 +6,8 @@ A person's picture, or their initials on a tinted circle.
 
 People · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Avatar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

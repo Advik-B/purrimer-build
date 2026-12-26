@@ -6,6 +6,8 @@ Resizable panes with draggable handles that show a grip on hover and turn accent
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Splitter/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

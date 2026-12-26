@@ -6,6 +6,8 @@ A selectable list or icon grid of 32px rows; selected rows go accent-muted, with
 
 Item views · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ListView/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

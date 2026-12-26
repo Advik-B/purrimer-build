@@ -6,6 +6,8 @@ A standalone scroll bar for content you scroll yourself, with step arrows and a 
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ScrollBar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -6,6 +6,8 @@ Slides side by side on scroll snap, with a page marker that follows the scroll o
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Carousel/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

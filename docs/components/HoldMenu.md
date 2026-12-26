@@ -6,6 +6,8 @@ Press and hold a button to open more options around it, slide onto one and relea
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/HoldMenu/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

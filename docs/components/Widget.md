@@ -6,6 +6,8 @@ The home-screen widget surface every Purrimer widget sits on, in the three platf
 
 Widgets · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Widget/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |
