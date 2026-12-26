@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import __version__
 from .components import LAYERS, discover, with_dependencies
+from .docs import write_docs
 from .engine import Build, package_templates
 from .fonts import build_static_fonts, copy_web_fonts
 from .model import Tokens
@@ -56,6 +57,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         before = len(build.written)
         run_target(build, target, options)
         print(f"{target}: {len(build.written) - before} files")
+    print(f"docs: {write_docs(out, targets, args.docs, args.design_system)} files")
     print(f"{len(comps)} components, {len(build.written)} files in {out}")
     return 0
 
@@ -124,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build", help="Render styles and components.")
     b.add_argument("--tokens", type=Path, default=Path("tokens/tokens.json"))
     b.add_argument("--fonts", type=Path, default=Path("tokens/fonts"))
+    b.add_argument("--docs", type=Path, default=Path("docs/components"), help="Component pages to ship.")
+    b.add_argument("--design-system", type=Path, default=Path("design-system"), help="Design system files to ship.")
     b.add_argument("--out", type=Path, default=Path("dist"))
     b.add_argument("--targets", default="all", help=f"'all' or a comma-separated list of: {', '.join(ALL_TARGETS)}")
     b.add_argument("--only", default="", help="Comma-separated component names to build.")

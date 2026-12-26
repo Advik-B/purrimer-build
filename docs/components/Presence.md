@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 A saved draft that stays until its exit has played; with collapse the rows below slide up after it.
 
+[Design guidelines](../../design-system/components/Presence/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

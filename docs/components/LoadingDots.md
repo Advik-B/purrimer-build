@@ -6,6 +6,8 @@ Three dots for short inline waits, or three drifting bubbles while waiting on a 
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/LoadingDots/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 An open section and a closed one. Closed content takes no height and cannot be tabbed into.
 
+[Design guidelines](../../design-system/components/Collapse/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

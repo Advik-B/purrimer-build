@@ -1,0 +1,43 @@
+<!-- @dsCard group="Forms" height=600 width=860 subtitle="QDateTimeEdit" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DateTimeEdit</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function phone(title, body, opts) {
+    opts = opts || {};
+    return h("div", null, h("p", { className: "cap" }, opts.caption || "On a phone"),
+      h(P.MobileFrame, { height: opts.height || 600, "aria-label": opts.caption || "On a phone" },
+        h(P.MobileScreen, { surface: opts.surface || "inset", appBar: h(P.AppBar, { title: title }), footer: opts.footer }, body)));
+  }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  function pad() { return h.apply(null, ["div", { className: "pad" }].concat([].slice.call(arguments))); }
+  function render(el) { ReactDOM.createRoot(document.getElementById("root")).render(el); }
+  var desk = h("div", { className: "col", style: { maxWidth: 320 } },
+    h(P.DateTimeEdit, { label: "Due date", format: "dmy", defaultValue: new Date(2026, 10, 27) }),
+    h(P.DateTimeEdit, { label: "Reminder", mode: "time", defaultValue: new Date(2026, 10, 27, 9, 30) }));
+  var mob = pad(
+    h("p", { className: "hint" }, "Tap a field: wheels for each part tick as they turn and harder at the ends. The day wheel shortens for short months. Done keeps it; the scrim or a drag down leaves it as it was."),
+    h(P.DateTimeEdit, { label: "Due date", format: "dmy", defaultValue: new Date(2026, 10, 27) }),
+    h(P.DateTimeEdit, { label: "Reminder", mode: "time", minuteStep: 5, defaultValue: new Date(2026, 10, 27, 9, 30) }),
+    h(P.DateTimeEdit, { label: "Starts", mode: "datetime", format: "ymd", defaultValue: new Date(2026, 11, 1, 18, 0) })
+  );
+  render(split(desk, phone("Task", mob, { height: 540 })));
+</script>
+</body>
+</html>

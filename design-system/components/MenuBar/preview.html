@@ -1,0 +1,29 @@
+<!-- @dsCard group="Navigation" height=320 subtitle="QMenuBar" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>MenuBar</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { style: { minHeight: 280 } },
+      h(P.Frame, { shape: "box", padding: 0 },
+        h(P.MenuBar, { defaultOpenIndex: 0, menus: [
+          { label: "&File", items: [{ label: "New window", shortcut: "Ctrl+Shift+N" }, { label: "Open…", icon: "file-directory", shortcut: "Ctrl+O" }, { label: "Open recent", items: [{ label: "purrimer" }, { label: "thorn" }] }, { divider: true }, { label: "Save", shortcut: "Ctrl+S" }, { label: "Quit", shortcut: "Ctrl+Q" }] },
+          { label: "&Edit", items: [{ label: "Undo", icon: "undo", shortcut: "Ctrl+Z" }, { label: "Redo", icon: "redo", shortcut: "Ctrl+Shift+Z" }] },
+          { label: "&View", items: [{ label: "Sidebar", checkable: true, checked: true }, { label: "Status bar", checkable: true, checked: true }] },
+          { label: "&Help", items: [{ label: "About Purrimer" }] }
+        ] })));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

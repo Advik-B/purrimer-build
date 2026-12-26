@@ -6,6 +6,8 @@ A modal surface over a scrim, with a title, body and right-aligned buttons.
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Dialog/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

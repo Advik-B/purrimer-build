@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 Copy becomes Copied: the old label hops up and out while the new one rises in. Screenshots show the label at rest.
 
+[Design guidelines](../../design-system/components/Swap/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

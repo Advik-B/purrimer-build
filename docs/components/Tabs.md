@@ -6,6 +6,8 @@ Document tabs whose current tab joins the panel under it.
 
 Navigation · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Tabs/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

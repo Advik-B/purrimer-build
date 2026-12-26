@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 A greeting typed with a blinking caret that stays (caret always). Screenshots show the whole line.
 
+[Design guidelines](../../design-system/components/Typewriter/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

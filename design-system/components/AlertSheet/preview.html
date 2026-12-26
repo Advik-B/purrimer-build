@@ -1,0 +1,52 @@
+<!-- @dsCard group="Mobile" height=640 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AlertSheet</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function phone(title, body, opts) {
+    opts = opts || {};
+    return h("div", null, h("p", { className: "cap" }, opts.caption || "On a phone"),
+      h(P.MobileFrame, { height: opts.height || 600, "aria-label": opts.caption || "On a phone" },
+        h(P.MobileScreen, { surface: opts.surface || "inset", appBar: h(P.AppBar, { title: title }), overlays: opts.overlays }, body)));
+  }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  function pad() { return h.apply(null, ["div", { className: "pad" }].concat([].slice.call(arguments))); }
+  function render(el) { ReactDOM.createRoot(document.getElementById("root")).render(el); }
+  function Demo() {
+    var which = useState("message");
+    var pct = useState(35);
+    function close() { which[1](null); }
+    var sheets = {
+      message: h(P.MessageBox, { icon: "question", title: "Delete this note?", text: "You can restore it from the bin for 30 days.", buttons: [{ name: "delete", label: "Delete", role: "destructive" }, "cancel"], escapeButton: "cancel", onButton: close }),
+      input: h(P.InputDialog, { title: "New folder", label: "Name", placeholder: "Recipes", onAccept: close, onReject: close }),
+      progress: h(P.ProgressDialog, { title: "Uploading photos", labelText: "12 of 34", value: pct[0], onCancel: close }),
+      error: h(P.ErrorMessage, { message: "The server did not answer. Check your connection and try again.", onClose: close })
+    };
+    return phone("Alerts", pad(
+      h("p", { className: "hint" }, "MessageBox, InputDialog, ProgressDialog and ErrorMessage all become alert sheets on a phone. A sheet with a field rises above the keyboard."),
+      h(P.Button, { onClick: function () { which[1]("message"); } }, "Message"),
+      h(P.Button, { onClick: function () { which[1]("input"); } }, "Input"),
+      h(P.Button, { onClick: function () { which[1]("progress"); pct[1](35); setTimeout(function () { pct[1](70); }, 900); } }, "Progress"),
+      h(P.Button, { onClick: function () { which[1]("error"); } }, "Error")
+    ), { height: 600, overlays: which[0] ? sheets[which[0]] : null });
+  }
+  render(h(Demo));
+</script>
+</body>
+</html>

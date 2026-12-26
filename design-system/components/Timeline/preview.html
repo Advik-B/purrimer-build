@@ -1,0 +1,27 @@
+<!-- @dsCard group="Status" height=290 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Timeline</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { style: { maxWidth: "520px" } }, h(P.Timeline, { items: [
+    { icon: "git-commit", condensed: true, content: h("span", null, h("strong", null, "advik"), " added 2 commits") },
+    { icon: "eye", content: h("span", null, h("strong", null, "mira"), " approved these changes") },
+    { icon: "tag", condensed: true, content: h("span", null, h("strong", null, "advik"), " added the ", h(P.Chip, { tone: "accent" }, "Design system"), " label") },
+    { break: true },
+    { icon: "git-merge", tone: "done", content: h("span", null, h("strong", null, "advik"), " merged this into main") }
+  ] })));
+</script>
+</body>
+</html>

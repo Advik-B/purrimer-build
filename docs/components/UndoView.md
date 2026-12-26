@@ -6,6 +6,8 @@ An undo stack's history as a list: click a step to jump to it; undone steps go m
 
 Item views · [All components](README.md)
 
+[Design guidelines](../../design-system/components/UndoView/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

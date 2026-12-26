@@ -1,0 +1,116 @@
+<!-- @dsCard group="Mobile" height=760 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>MobileNavigator</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 0 var(--mobile-gutter) var(--base-size-16); display: flex; flex-direction: column; gap: var(--base-size-12); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--base-size-4); padding: 0 var(--base-size-4); }
+  .tile { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--borderRadius-medium); cursor: pointer; }
+  .tile:focus-visible { outline: var(--borderWidth-thick) solid var(--focus-outlineColor); outline-offset: 2px; }
+  .hero { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; margin: var(--base-size-8) var(--mobile-gutter); border-radius: var(--borderRadius-xlarge); }
+  .t0 { background: var(--bgColor-accent-muted); color: var(--fgColor-accent); }
+  .t1 { background: var(--bgColor-info-muted); color: var(--fgColor-info); }
+  .t2 { background: var(--bgColor-success-muted); color: var(--fgColor-success); }
+  .t3 { background: var(--bgColor-attention-muted); color: var(--fgColor-attention); }
+  .t4 { background: var(--bgColor-done-muted); color: var(--fgColor-done); }
+  .t5 { background: var(--bgColor-severe-muted); color: var(--fgColor-severe); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  var people = [
+    { name: "Mia", text: "The review is ready whenever you are.", time: "9:12" },
+    { name: "Jonas", text: "Pushed the fix for the sheet drag.", time: "8:40" },
+    { name: "Priya", text: "Can we move standup to 10?", time: "Yesterday" }
+  ];
+
+  function Inbox(props) {
+    var nav = props.nav;
+    return h(P.MobileScreen, { appBar: h(P.AppBar, { title: "Inbox", size: "large" }) },
+      h("div", { className: "pad" }, h("p", { className: "hint" }, "Tap a message. Go back with the back button, a swipe from the left edge, or Alt+Left.")),
+      h(P.ListSection, { variant: "plain", "aria-label": "Messages" },
+        people.map(function (p) {
+          return h(P.ListItem, { key: p.name, headline: p.name, supporting: p.text, trailingText: p.time, leading: h(P.Avatar, { name: p.name, size: 40 }), onClick: function () { nav.push("thread", p); } });
+        })
+      )
+    );
+  }
+
+  function Thread(props) {
+    var nav = props.nav, p = props.params;
+    return h(P.MobileScreen, { appBar: h(P.AppBar, { title: p.name, onBack: function () { nav.pop(); } }) },
+      h("div", { className: "pad", style: { paddingTop: "16px" } },
+        h("p", { className: "text-mobile-body", style: { margin: 0 } }, p.text),
+        h(P.Button, { onClick: function () { nav.push("person", p); } }, "About " + p.name)
+      )
+    );
+  }
+
+  function Person(props) {
+    var nav = props.nav, p = props.params;
+    return h(P.MobileScreen, { surface: "inset", appBar: h(P.AppBar, { title: p.name, onBack: function () { nav.pop(); } }) },
+      h(P.ListSection, { header: "Contact" },
+        h(P.ListItem, { headline: "Message", leading: "comment" }),
+        h(P.ListItem, { headline: "Mute", leading: "bell", trailing: h(P.Toggle, { "aria-label": "Mute", hideStatus: true }) })
+      ),
+      h("div", { className: "pad", style: { paddingTop: "16px" } }, h(P.Button, { onClick: function () { nav.popToRoot(); } }, "Back to Inbox"))
+    );
+  }
+
+  function Photos(props) {
+    var nav = props.nav;
+    return h(P.MobileScreen, { appBar: h(P.AppBar, { title: "Photos", size: "large" }) },
+      h("div", { className: "pad" }, h("p", { className: "hint" }, "Tap a tile: it travels to the next screen.")),
+      h("div", { className: "grid" },
+        [0, 1, 2, 3, 4, 5].map(function (i) {
+          return h("button", { key: i, type: "button", className: "tile t" + i, "data-shared": "photo-" + i, "aria-label": "Photo " + (i + 1), onClick: function () { nav.push("photo", { i: i }, { shared: true }); } }, h(P.Icon, { name: "image", size: 24 }));
+        })
+      )
+    );
+  }
+
+  function Photo(props) {
+    var nav = props.nav, i = props.params.i;
+    return h(P.MobileScreen, { appBar: h(P.AppBar, { title: "Photo " + (i + 1), onBack: function () { nav.pop({ shared: true }); } }) },
+      h("div", { className: "hero t" + i, "data-shared": "photo-" + i }, h(P.Icon, { name: "image", size: 48 })),
+      h("div", { className: "pad" }, h("p", { className: "hint" }, "Back returns the tile to its place in the grid."))
+    );
+  }
+
+  function You(props) {
+    return h(P.MobileScreen, { surface: "inset", appBar: h(P.AppBar, { title: "You", size: "large" }) },
+      h(P.ListSection, { header: "Account" },
+        h(P.ListItem, { headline: "Profile", leading: "person", onClick: function () { props.nav.push("person", { name: "Advik" }); } }),
+        h(P.ListItem, { headline: "Notifications", leading: "bell", onClick: function () {} })
+      )
+    );
+  }
+
+  var screens = { inbox: Inbox, thread: Thread, person: Person, photos: Photos, photo: Photo, you: You };
+  var tabs = [
+    { key: "inbox", label: "Inbox", icon: "bell", badge: 3 },
+    { key: "photos", label: "Photos", icon: "image" },
+    { key: "you", label: "You", icon: "person" }
+  ];
+
+  function Phone(props) {
+    var frame = h(P.MobileFrame, { height: 680, "aria-label": props.caption }, h(P.MobileNavigator, { screens: screens, tabs: tabs }));
+    return h("div", null,
+      h("p", { className: "cap" }, props.caption),
+      props.kind === "playful" ? h(P.MotionScope, { kind: "playful" }, frame) : frame
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "row" },
+    h(Phone, { caption: "Sleepy (default)" }),
+    h(Phone, { caption: "Playful", kind: "playful" })
+  ));
+</script>
+</body>
+</html>

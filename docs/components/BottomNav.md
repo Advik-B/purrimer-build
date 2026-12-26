@@ -6,6 +6,8 @@ Three to five destinations at the bottom of the screen, marked by a bar on top t
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/BottomNav/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

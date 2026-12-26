@@ -1,0 +1,29 @@
+<!-- @dsCard group="Containers" height=190 subtitle="QFrame" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Frame</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "col" },
+      h("div", { className: "grid" },
+        h(P.Frame, { shape: "box" }, "Box"),
+        h(P.Frame, { shape: "styledPanel", shadow: "raised" }, "Styled panel, raised"),
+        h(P.Frame, { shape: "panel" }, "Panel"),
+        h(P.Frame, { shape: "styledPanel", shadow: "sunken" }, "Sunken")),
+      h("div", { className: "row" }, h("span", null, "Left"), h(P.Frame, { shape: "vLine" }), h("span", null, "Right")),
+      h(P.Frame, { shape: "hLine" }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

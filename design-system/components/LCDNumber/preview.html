@@ -1,0 +1,32 @@
+<!-- @dsCard group="Status" height=140 subtitle="QLCDNumber" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>LCDNumber</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Clock() {
+    var s = useState(new Date());
+    useEffect(function () { var t = setInterval(function () { s[1](new Date()); }, 1000); return function () { clearInterval(t); }; }, []);
+    function p(n) { return String(n).padStart(2, "0"); }
+    return h(P.LCDNumber, { value: p(s[0].getHours()) + ":" + p(s[0].getMinutes()) + ":" + p(s[0].getSeconds()), digitCount: 6, height: 56, "aria-label": "Time" });
+  }
+  function Demo() {
+    return h("div", { className: "row", style: { gap: 16 } },
+      h(Clock),
+      h(P.LCDNumber, { value: 3.14, digitCount: 4, "aria-label": "Pi" }),
+      h(P.LCDNumber, { value: 255, mode: "hex", digitCount: 4, segmentStyle: "outline", "aria-label": "Hex" }),
+      h(P.LCDNumber, { value: -42, digitCount: 4, segmentStyle: "flat", "aria-label": "Offset" }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ A titled group of list rows, inset in a rounded box or plain.
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ListSection/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

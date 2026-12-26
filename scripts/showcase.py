@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from purrimer_build.cli import component_roots  # noqa: E402
 from purrimer_build.cli import main as purrimer  # noqa: E402
 from purrimer_build.components import Component, discover  # noqa: E402
+from purrimer_build.docs import EXAMPLE_TITLES  # noqa: E402
 
 EXAMPLES = ROOT / "examples"
 SHOWCASE = ROOT / "showcase"
@@ -38,6 +39,7 @@ WEB = SHOWCASE / "web"
 ASSET_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 SCREENSHOTS = ROOT / "docs" / "screenshots"
 DOCS = ROOT / "docs" / "components"
+DESIGN_SYSTEM = ROOT / "design-system"
 README = ROOT / "README.md"
 
 TARGETS = ("css", "classless", "svelte", "solid", "qtwidgets", "qtquick", "avalonia", "slint")
@@ -49,17 +51,18 @@ THEME_LABELS = {"blanc": "Blanc", "noir": "Noir", "light": "Latte", "dark": "Moc
 SCALE = 2
 PADDING = 16
 
-# Example file, code-fence language and heading for each target.
-FILES = {
-    "css": ("css.html", "html", "CSS"),
-    "classless": ("classless.html", "html", "CSS, classless"),
-    "svelte": ("svelte.svelte", "svelte", "Svelte"),
-    "solid": ("solid.tsx", "tsx", "Solid"),
-    "qtwidgets": ("qtwidgets.py", "python", "Qt Widgets (PySide6)"),
-    "qtquick": ("qtquick.qml", "qml", "Qt Quick"),
-    "avalonia": ("avalonia.axaml", "xml", "Avalonia"),
-    "slint": ("slint.slint", "slint", "Slint"),
+# Example file and code-fence language for each target.
+EXAMPLE_FILES = {
+    "css": ("css.html", "html"),
+    "classless": ("classless.html", "html"),
+    "svelte": ("svelte.svelte", "svelte"),
+    "solid": ("solid.tsx", "tsx"),
+    "qtwidgets": ("qtwidgets.py", "python"),
+    "qtquick": ("qtquick.qml", "qml"),
+    "avalonia": ("avalonia.axaml", "xml"),
+    "slint": ("slint.slint", "slint"),
 }
+FILES = {target: (*spec, EXAMPLE_TITLES[target]) for target, spec in EXAMPLE_FILES.items()}
 
 
 @dataclass
@@ -377,6 +380,9 @@ def component_page(e: Example) -> str:
     lines = [GENERATED, "", f"# {comp.name}", "", comp.summary, "", f"{comp.group} · [All components](README.md)", ""]
     if e.caption:
         lines += [e.caption, ""]
+    guide = f"components/{comp.name}/README.md"
+    if (DESIGN_SYSTEM / guide).is_file():
+        lines += [f"[Design guidelines](../../design-system/{guide})", ""]
     if comp.props:
         lines += ["## Props", "", *prop_rows(comp), ""]
         lines += [

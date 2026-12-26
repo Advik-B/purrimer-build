@@ -6,6 +6,8 @@ A short message on an inverse surface above the bottom bar, with one optional ac
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Snackbar/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

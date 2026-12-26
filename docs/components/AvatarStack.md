@@ -6,6 +6,8 @@ Overlapping avatars for the people on an item; the stack spreads out on hover an
 
 People · [All components](README.md)
 
+[Design guidelines](../../design-system/components/AvatarStack/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

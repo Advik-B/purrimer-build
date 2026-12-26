@@ -1,0 +1,39 @@
+<!-- @dsCard group="Dialogs" height=560 subtitle="QFileDialog" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FileDialog</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var d = function (y, m, dd) { return new Date(y, m, dd); };
+    var files = [
+      { name: "Documents", type: "dir", children: [
+        { name: "thesis.pdf", type: "file", size: 2400000, modified: d(2026, 9, 21) },
+        { name: "budget.xlsx", type: "file", size: 48000, modified: d(2026, 9, 2) },
+        { name: "Receipts", type: "dir", children: [] }
+      ] },
+      { name: "Pictures", type: "dir", modified: d(2026, 9, 27), children: [
+        { name: "cat-on-windowsill.jpg", type: "file", size: 3100000, modified: d(2026, 9, 27) },
+        { name: "palette.png", type: "file", size: 220000, modified: d(2026, 9, 19) },
+        { name: "sketch.svg", type: "file", size: 18000, modified: d(2026, 8, 30) },
+        { name: "notes.txt", type: "file", size: 900, modified: d(2026, 8, 1) }
+      ] },
+      { name: "Projects", type: "dir", children: [{ name: "purrimer", type: "dir", children: [] }, { name: "thorn", type: "dir", children: [] }] },
+      { name: "todo.md", type: "file", size: 1200, modified: d(2026, 9, 29) }
+    ];
+    return h("div", { className: "pm-backdrop", style: { borderRadius: "var(--borderRadius-large)", minHeight: 520, padding: 16 } },
+      h(P.FileDialog, { inline: true, fileMode: "openMultiple", files: files, directory: "Pictures", nameFilters: ["Images (*.png *.jpg *.svg)", "All files (*)"] }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

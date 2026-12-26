@@ -1,0 +1,46 @@
+<!-- @dsCard group="Dialogs" height=700 width=1100 subtitle="QWizard" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Wizard</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  function pages(name, setName) {
+    return [
+      { title: "Template", subtitle: "Start from something that already purrs.", content: h("div", { className: "col" }, h(P.Radio, { name: "tpl", label: "Empty project", defaultChecked: true }), h(P.Radio, { name: "tpl", label: "Desktop app" })) },
+      { title: "Name and place", subtitle: "You can rename it later.", isComplete: name.trim().length > 0, content: h("div", { className: "col" }, h(P.TextField, { label: "Project name", placeholder: "sleepy-cat", value: name, onChange: function (e) { setName(e.target.value); } }), h(P.Checkbox, { label: "Create a Git repository", defaultChecked: true })) },
+      { title: "Summary", subtitle: "Everything looks ready.", content: h("p", null, "We'll create the project and open it.") }
+    ];
+  }
+  function Desk() {
+    var name = useState("");
+    return h("div", { className: "pm-backdrop", style: { borderRadius: "var(--borderRadius-large)", minHeight: 400, padding: 16 } },
+      h(P.Wizard, { inline: true, density: "default", title: "New project", defaultIndex: 1, onCancel: function () {}, onHelp: function () {}, pages: pages(name[0], name[1]) }));
+  }
+  function Mobile() {
+    var name = useState("");
+    return h("div", null, h("p", { className: "cap" }, "On a phone"),
+      h(P.MobileFrame, { height: 640, "aria-label": "On a phone" },
+        h(P.Wizard, { inline: true, title: "New project", onCancel: function () {}, onHelp: function () {}, onFinish: function () {}, pages: pages(name[0], name[1]) })));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), h(Desk)), h(Mobile)));
+</script>
+</body>
+</html>

@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 Three cards that rise, pounce and bask in turn, each one stagger step after the last. Screenshots show them at rest.
 
+[Design guidelines](../../design-system/components/Motion/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

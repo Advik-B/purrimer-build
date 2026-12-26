@@ -6,6 +6,8 @@ A short decision in a bottom sheet: a title with a status icon, a message and st
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/AlertSheet/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

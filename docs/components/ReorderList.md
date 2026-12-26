@@ -6,6 +6,8 @@ A list people put in their own order by holding a row, or pressing its handle, a
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ReorderList/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -6,6 +6,8 @@ A widget for a short list: the next few tasks, events or messages.
 
 Widgets · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ListWidget/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -1,0 +1,25 @@
+<!-- @dsCard group="Actions" height=200 subtitle="QCommandLinkButton" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>CommandLinkButton</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "col", style: { maxWidth: 440 } },
+      h(P.CommandLinkButton, { title: "Restore from backup", description: "Bring back the last snapshot we took, 2 hours ago." }),
+      h(P.CommandLinkButton, { title: "Start fresh", description: "Keep your settings and clear everything else.", icon: "sync" }),
+      h(P.CommandLinkButton, { title: "Import from a file", description: "Not available while offline.", disabled: true }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

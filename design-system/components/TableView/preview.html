@@ -1,0 +1,38 @@
+<!-- @dsCard group="Item views" height=320 subtitle="QTableView,QTableWidget" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TableView</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var rows = [
+      { name: "SpinBox", status: "Ported", size: 9.4, updated: new Date(2026, 9, 29) },
+      { name: "Dial", status: "Ported", size: 6.1, updated: new Date(2026, 9, 28) },
+      { name: "TableView", status: "Ported", size: 14.8, updated: new Date(2026, 9, 29) },
+      { name: "OpenGLWidget", status: "Out of scope", size: 0, updated: new Date(2026, 9, 20) },
+      { name: "ColorDialog", status: "Ported", size: 11.2, updated: new Date(2026, 9, 27) }
+    ];
+    return h(P.TableView, {
+      "aria-label": "Widgets", rows: rows, sortingEnabled: true, editable: true, alternatingRowColors: true, verticalHeader: true, height: 260,
+      defaultSort: { key: "name", order: "asc" }, defaultSelectedRows: [2],
+      columns: [
+        { key: "name", label: "Widget" },
+        { key: "status", label: "Status", width: 150, render: function (r, i, v) { return h(P.Label, { variant: v === "Ported" ? "success" : "default" }, v); } },
+        { key: "size", label: "Size (KB)", width: 110, align: "right" },
+        { key: "updated", label: "Updated", width: 130 }
+      ]
+    });
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ An info button that opens a short explanation in a bottom sheet, where a desktop
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/InfoButton/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

@@ -1,0 +1,47 @@
+<!-- @dsCard group="Mobile" height=700 width=430 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>BottomSheet</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function App() {
+    var a = useState(true), b = useState(false);
+    return h(P.MobileFrame, { height: 640, "aria-label": "Bottom sheets on a phone" },
+      h(P.MobileScreen, { appBar: h(P.AppBar, { title: "Squircle tabs", onBack: function () {} }) },
+        h("div", { className: "col pad" },
+          h(P.Button, { onClick: function () { a[1](true); } }, "Show options"),
+          h(P.Button, { variant: "danger", onClick: function () { b[1](true); } }, "Delete branch")
+        ),
+        h(P.BottomSheet, { open: a[0], onClose: function () { a[1](false); }, title: "Branch options" },
+          h(P.ActionList, { "aria-label": "Branch options", onSelect: function () { a[1](false); }, items: [
+            { label: "Copy branch name", leadingVisual: "copy" },
+            { label: "Compare with main", leadingVisual: "git-pull-request" },
+            { label: "Open in browser", leadingVisual: "link" },
+            { divider: true },
+            { label: "Delete branch", leadingVisual: "trash", variant: "danger" }
+          ] })
+        ),
+        h(P.BottomSheet, { open: b[0], onClose: function () { b[1](false); }, title: "Delete this branch?", description: "The pull request stays open. You can restore the branch from its page.", actions: [
+          h(P.Button, { key: "c", onClick: function () { b[1](false); } }, "Cancel"),
+          h(P.Button, { key: "d", variant: "danger", onClick: function () { b[1](false); } }, "Delete branch")
+        ] })
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>

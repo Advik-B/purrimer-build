@@ -1,0 +1,45 @@
+<!-- @dsCard group="Mobile" height=760 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ListItem</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function App() {
+    var last = useState("Swipe a review left to archive it, or right to mark it read.");
+    function did(text) { return function () { last[1](text); }; }
+    return h("div", { className: "screen", style: { paddingTop: "8px" } },
+    h(P.ListSection, { variant: "plain", header: "Swipe", footer: last[0] },
+      h(P.ListItem, { leading: "git-pull-request", leadingTone: "success", headline: "Soften control radii", supporting: "Mia asked for your review", onClick: did("Opened Soften control radii."),
+        swipeStart: { icon: "check", label: "Mark read", tone: "accent", onSwipe: did("Marked Soften control radii as read.") },
+        swipeEnd: { icon: "archive", label: "Archive", tone: "attention", onSwipe: did("Archived Soften control radii.") } }),
+      h(P.ListItem, { leading: "git-pull-request", leadingTone: "success", headline: "Add touch density", supporting: "Ravi asked for your review", onClick: did("Opened Add touch density."),
+        swipeEnd: { icon: "trash", label: "Delete", tone: "danger", onSwipe: did("Deleted Add touch density.") } })
+    ),
+    h(P.ListSection, { variant: "plain", "aria-label": "List item examples" },
+      h(P.ListItem, { headline: "Plain row" }),
+      h(P.ListItem, { headline: "Tappable row", onClick: function () {} }),
+      h(P.ListItem, { leading: "repo", leadingTone: "accent", headline: "purrimer/web", supporting: "Design system for Purrimer apps", trailingText: "Public", onClick: function () {} }),
+      h(P.ListItem, { leading: h(P.Avatar, { name: "Mia", size: 40 }), overline: "Review requested", headline: "Mia", supporting: "Could you look at the radii before Friday?", trailingText: "9:12", onClick: function () {} }),
+      h(P.ListItem, { leading: "bell", leadingTone: "attention", headline: "Sounds", trailing: h(P.Toggle, { "aria-label": "Sounds", defaultChecked: true, hideStatus: true }) }),
+      h(P.ListItem, { leading: "check", leadingTone: "success", headline: "Selected row", selected: true, chevron: false, onClick: function () {} }),
+      h(P.ListItem, { leading: "stop",headline: "Managed by your organisation", disabled: true, onClick: function () {} }),
+      h(P.ListItem, { headline: "Sign out", destructive: true, chevron: false, onClick: function () {} })
+    ));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ A labelled text input with an optional caption and validation message.
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/TextField/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

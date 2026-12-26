@@ -8,6 +8,8 @@ Motion · [All components](README.md)
 
 A total that counts up and a balance whose digits roll like an odometer. Screenshots show the final values.
 
+[Design guidelines](../../design-system/components/CountUp/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

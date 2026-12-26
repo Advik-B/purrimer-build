@@ -1,2 +1,5 @@
 *.png binary
 *.woff2 binary
+# Byte for byte from the design system; scripts/sync_design_system.py compares hashes.
+design-system/** -text linguist-documentation
+*.ttf binary

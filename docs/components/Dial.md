@@ -6,6 +6,8 @@ A rotary control for tools that imitate hardware, with an accent value arc.
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Dial/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

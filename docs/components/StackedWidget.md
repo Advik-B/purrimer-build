@@ -6,6 +6,8 @@ Shows one of several pages at a time, crossfading between them.
 
 Containers · [All components](README.md)
 
+[Design guidelines](../../design-system/components/StackedWidget/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

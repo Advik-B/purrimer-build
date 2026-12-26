@@ -6,6 +6,8 @@ A compact toolbar button that raises on hover, can stay checked, and can show a 
 
 Actions · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ToolButton/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

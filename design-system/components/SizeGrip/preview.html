@@ -1,0 +1,28 @@
+<!-- @dsCard group="Windows" height=200 subtitle="QSizeGrip" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>SizeGrip</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var s = useState({ w: 260, h: 120 });
+    var base = useRef(s[0]);
+    return h("div", { style: { minHeight: 160 } },
+      h("div", { className: "pm-frame pm-frame-styledPanel", style: { position: "relative", width: s[0].w, height: s[0].h, boxSizing: "border-box" } },
+        h("span", { className: "pm-muted" }, Math.round(s[0].w) + " × " + Math.round(s[0].h)),
+        h("div", { style: { position: "absolute", right: 4, bottom: 4 } },
+          h(P.SizeGrip, { "aria-label": "Resize panel", onResizeStart: function () { base.current = s[0]; }, onResize: function (dx, dy) { s[1]({ w: Math.max(160, base.current.w + dx), h: Math.max(80, base.current.h + dy) }); } }))));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

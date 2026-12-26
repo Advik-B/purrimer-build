@@ -6,6 +6,8 @@ A photo on a dark stage that people pinch or double-tap to zoom, drag to look ar
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ImageViewer/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

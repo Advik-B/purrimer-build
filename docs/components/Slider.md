@@ -6,6 +6,8 @@ Picks a value, or a low and high pair, from a range by dragging a squircle thumb
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Slider/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

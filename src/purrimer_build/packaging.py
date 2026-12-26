@@ -15,6 +15,7 @@ from pathlib import Path
 
 import jinja2
 
+from .docs import REPOSITORY
 from .engine import package_templates
 
 # Package names carry the owner, so the bare name "Purrimer" stays free on every registry.
@@ -25,8 +26,7 @@ PYPI = "advik-ui"
 # crates.io: one crate named after the owner; each Purrimer target is a feature, e.g. features = ["purrimer-slint"].
 CRATE = "advik"
 
-PACKAGED_TARGETS = ("css", "svelte", "solid", "qtwidgets", "qtquick", "slint")
-REPOSITORY = "https://github.com/Advik-B/purrimer-build"
+PACKAGED_TARGETS = ("css", "svelte", "solid", "qtwidgets", "qtquick", "slint", "design-system")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 
 # Peer ranges. Keep in step with showcase/web/package.json and the PySide6 pin in pyproject.toml.
@@ -52,6 +52,7 @@ def packages(scope: str = NPM_SCOPE) -> list[Package]:
         Package("qtquick", "archive", f"{PREFIX}-qtquick", "archive/purrimer-qtquick"),
         Package("slint", "crate", CRATE, f"crate/{CRATE}"),
         Package("slint", "archive", f"{PREFIX}-slint", "archive/purrimer-slint"),
+        Package("design-system", "archive", f"{PREFIX}-design-system", "archive/purrimer-design-system"),
     ]
 
 
@@ -102,6 +103,8 @@ def build_package(dist: Path, out: Path, pkg: Package, version: str, context: di
     _copy(_notice(), root / "NOTICE.md")
     _copy(_license(), root / "LICENSE")
     ctx = {**context, "pkg": pkg, "version": version}
+    if pkg.kind != "pypi" and pkg.target != "design-system":
+        _copy(dist / "docs" / pkg.target, root / "docs")
 
     if pkg.kind == "npm":
         # The stylesheets point at ../fonts/woff2/, so the fonts sit next to the target folder as in dist/.
@@ -122,6 +125,9 @@ def build_package(dist: Path, out: Path, pkg: Package, version: str, context: di
         # One distribution, one import package per Qt target; extras only pull in PySide6.
         _copy(dist / "qtwidgets" / "purrimer_qt", root / "purrimer_qt")
         _copy(dist / "qtquick" / "Purrimer", root / "purrimer_quick" / "qml" / "Purrimer")
+        # The docs sit inside the import packages, or the wheel would leave them out.
+        _copy(dist / "docs" / "qtwidgets", root / "purrimer_qt" / "docs")
+        _copy(dist / "docs" / "qtquick", root / "purrimer_quick" / "docs")
         _render(env, "pypi/purrimer_quick.py.j2", root / "purrimer_quick" / "__init__.py", **ctx)
         _render(env, "pypi/pyproject.toml.j2", root / "pyproject.toml", **ctx)
         _render(env, "pypi/README.md.j2", root / "README.md", **ctx)

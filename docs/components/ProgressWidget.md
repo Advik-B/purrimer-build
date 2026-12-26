@@ -6,6 +6,8 @@ A widget for how far along something is: a ring or a bar with a label.
 
 Widgets · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ProgressWidget/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

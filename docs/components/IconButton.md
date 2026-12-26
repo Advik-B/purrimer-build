@@ -6,6 +6,8 @@ A square button holding one Octicon; its label is the accessible name.
 
 Actions · [All components](README.md)
 
+[Design guidelines](../../design-system/components/IconButton/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

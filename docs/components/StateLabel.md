@@ -6,6 +6,8 @@ A solid pill that states where an issue or pull request stands, with an Octicon 
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/StateLabel/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

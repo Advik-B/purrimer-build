@@ -1,0 +1,104 @@
+<!-- @dsCard group="Sound" height=1610 page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sound cues</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; margin-bottom: 16px; }
+  .bar-title { flex: 1 1 320px; }
+  .bar-title h2 { font-family: var(--font-heading); font-size: 20px; line-height: 32px; font-weight: 600; margin: 0; }
+  .bar-title p { margin: 0; color: var(--fgColor-muted); max-width: 640px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; }
+  .box { border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); background: var(--bgColor-default); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+  th { text-align: start; font-weight: 600; color: var(--fgColor-muted); font-size: 12px; line-height: 16px; padding: 10px 16px; background: var(--bgColor-muted); }
+  td { padding: 8px 16px; border-top: var(--borderWidth-thin) solid var(--borderColor-muted); vertical-align: middle; }
+  .group th { border-top: var(--borderWidth-thin) solid var(--borderColor-muted); font-family: var(--font-heading); font-size: 16px; line-height: 24px; color: var(--fgColor-default); background: none; padding-top: 16px; }
+  code { font-family: var(--font-mono); font-size: 13px; line-height: 20px; background: var(--bgColor-neutral-muted); padding: 0 6px; border-radius: var(--borderRadius-small); white-space: nowrap; }
+  .when, .silent { color: var(--fgColor-muted); }
+  .hear { width: 150px; }
+  .silent { padding-left: 12px; }
+  .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; padding: 16px; margin-top: 16px; }
+  .try h3 { grid-column: 1 / -1; font-family: var(--font-heading); font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
+  .stack { display: grid; gap: 12px; align-content: start; }
+  @media (max-width: 640px) { .when { display: none; } .hear { width: auto; } td, th { padding-inline: 10px; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useRef = React.useRef;
+  var GROUPS = [
+    ["Switches and choices", [
+      ["toggle-on", "A switch crosses to on"], ["toggle-off", "A switch crosses to off"], ["check", "A choice is made"],
+      ["uncheck", "A choice is cleared"], ["segment", "The selection moves; pitch climbs with position"]]],
+    ["Ticks and thresholds", [
+      ["detent", "One step along a range"], ["end", "The first or last step"],
+      ["armed", "A drag passes the point where letting go commits"], ["hold", "A hold menu opens"]]],
+    ["Moving things", [
+      ["pickup", "A row lifts"], ["drop", "A row settles"], ["commit", "Something slides out"]]],
+    ["Small acts", [
+      ["copy", "Copy turns to Copied"], ["remove", "A chip or row is removed"], ["undo", "Undo is pressed"], ["land", "A changed total finishes counting"]]],
+    ["Outcomes", [
+      ["success", "A save, a merge, progress at 100%"], ["celebrate", "A milestone"], ["error", "An invalid field or a critical Banner"],
+      ["warning", "A conflict or an expiring session"], ["notify", "Something arrived while you were elsewhere"]]]
+  ];
+  var PAIRS = [["Blanc and Noir", "blanc"], ["Latte and Mocha", "light"]];
+  var STEPPED = { segment: 4, detent: 6 };
+
+  function App() {
+    var sound = P.useSound(), s = sound[0], set = sound[1];
+    var kind = useState("sleepy"), chosen = useState(["a"]), pull = useState(0), error = useState(false);
+    var anchors = useRef({});
+    var timers = useRef([]);
+    function hear(cue, theme) {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      for (var i = 0; i < (STEPPED[cue] || 1); i++) {
+        timers.current.push(setTimeout(function (step) { P.sound.play(cue, { el: anchors.current[theme], step: step }); }, i * 150, i));
+      }
+    }
+    return h(P.MotionScope, { kind: kind[0], contents: false },
+      PAIRS.map(function (p) { return h("span", { key: p[1], hidden: true, "data-theme": p[1], ref: function (el) { anchors.current[p[1]] = el; } }); }),
+      h("div", { className: "bar" },
+        h("div", { className: "bar-title" }, h("h2", null, "Sound cues"),
+          h("p", null, "Each theme pair has its own sound design. Silent is a choice: in Blanc and Noir you can already see it happen.")),
+        h("div", { className: "controls" },
+          h(P.SegmentedControl, { "aria-label": "Motion kind", items: ["Sleepy", "Playful"], selectedIndex: kind[0] === "playful" ? 1 : 0, onChange: function (i) { kind[1](i ? "playful" : "sleepy"); } }),
+          h("span", { className: "switch" }, "Sounds", h(P.Toggle, { "aria-label": "Sounds", hideStatus: true, checked: s.enabled, onChange: function (on) { set({ enabled: on }); } })),
+          h("span", { className: "switch" }, "Typing sounds", h(P.Toggle, { "aria-label": "Typing sounds", hideStatus: true, checked: s.typing, onChange: function (on) { set({ typing: on }); } })))),
+      h("div", { className: "box" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", { scope: "col" }, "Cue"), h("th", { scope: "col", className: "when" }, "When"),
+          PAIRS.map(function (p) { return h("th", { key: p[1], scope: "col", className: "hear" }, p[0]); }))),
+        GROUPS.map(function (g) {
+          return h("tbody", { key: g[0] },
+            h("tr", { className: "group" }, h("th", { colSpan: 4, scope: "rowgroup" }, g[0])),
+            g[1].map(function (c) {
+              return h("tr", { key: c[0] },
+                h("td", null, h("code", null, c[0])),
+                h("td", { className: "when" }, c[1]),
+                PAIRS.map(function (p) {
+                  return h("td", { key: p[1], className: "hear" }, !P.sound.has(c[0], p[1]) ? h("span", { className: "silent" }, "Silent")
+                    : h(P.Button, { size: "small", variant: "invisible", leadingVisual: "play", disabled: !s.enabled, "aria-label": "Play " + c[0] + " in " + p[0], onClick: function () { hear(c[0], p[1]); } }, "Play"));
+                }));
+            }));
+        }))),
+      h("div", { className: "box try" },
+        h("h3", null, "The components play them for you"),
+        h("div", { className: "stack" },
+          h(P.Checkbox, { label: "Comments", defaultChecked: true }),
+          h(P.Checkbox, { label: "Mentions" }),
+          h(P.SegmentedControl, { "aria-label": "Range", items: ["Day", "Week", "Month", "Year"], defaultSelectedIndex: 1 })),
+        h("div", { className: "stack" },
+          h(P.Slider, { label: "Purr strength", density: "touch", min: 0, max: 10, defaultValue: 4 }),
+          h(P.ProgressBar, { value: pull[0], tone: pull[0] === 100 ? "success" : "accent", "aria-label": "Upload" }),
+          h("div", null, h(P.Button, { onClick: function () { pull[1](0); setTimeout(function () { pull[1](55); }, 200); setTimeout(function () { pull[1](100); }, 900); } }, "Upload"))),
+        h("div", { className: "stack" },
+          h(P.TextField, { label: "Handle", defaultValue: "sleepy cat", onChange: function () { error[1](false); }, validationStatus: error[0] ? "error" : undefined, validationMessage: error[0] ? "Use letters, numbers and hyphens." : undefined }),
+          h("div", null, h(P.Button, { variant: "primary", onClick: function () { error[1](true); } }, "Save handle")))));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>

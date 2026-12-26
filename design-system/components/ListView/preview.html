@@ -1,0 +1,35 @@
+<!-- @dsCard group="Item views" height=300 subtitle="QListView,QListWidget" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ListView</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "grid", style: { alignItems: "start" } },
+      h(P.ListView, { "aria-label": "Repositories", selectionMode: "extended", defaultSelected: [1], height: 240, items: [
+        { label: "purrimer", icon: "repo", description: "Design system" },
+        { label: "continuum", icon: "repo", description: "Minecraft server in Rust" },
+        { label: "thorn", icon: "repo", description: "A small language" },
+        { label: "winbutler", icon: "repo", description: "Disk cleaner", disabled: true },
+        { label: "mochi", icon: "repo", description: "Media compressor" }
+      ] }),
+      h(P.ListView, { "aria-label": "Features", alternatingRowColors: true, selectionMode: "none", items: [
+        { label: "Spell check", checkable: true, checked: true }, { label: "Auto save", checkable: true, checked: true }, { label: "Telemetry", checkable: true }, { label: "Beta updates", checkable: true }
+      ] }),
+      h(P.ListView, { "aria-label": "Assets", viewMode: "icon", height: 240, defaultSelected: [0], items: [
+        { label: "cover.png", icon: "file-media" }, { label: "fonts", icon: "file-directory-fill" }, { label: "bundle.js", icon: "file-code" }, { label: "notes.md", icon: "file" }, { label: "export.zip", icon: "file-zip" }
+      ] }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

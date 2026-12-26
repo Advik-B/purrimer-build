@@ -1,0 +1,30 @@
+<!-- @dsCard group="Containers" height=230 subtitle="QGroupBox" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>GroupBox</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "grid", style: { alignItems: "start" } },
+      h(P.GroupBox, { title: "Notifications" },
+        h(P.Checkbox, { label: "Pull request reviews", defaultChecked: true }),
+        h(P.Checkbox, { label: "Mentions", defaultChecked: true }),
+        h(P.Checkbox, { label: "Releases" })),
+      h(P.GroupBox, { title: "Use a proxy", checkable: true, defaultChecked: false },
+        h(P.TextField, { label: "Host", placeholder: "proxy.example.com", size: "small" }),
+        h(P.SpinBox, { label: "Port", defaultValue: 8080, min: 1, max: 65535, size: "small" })),
+      h(P.GroupBox, { title: "Flat", flat: true }, h(P.Radio, { name: "g", label: "Daily", defaultChecked: true }), h(P.Radio, { name: "g", label: "Weekly" })));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

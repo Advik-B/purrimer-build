@@ -1,0 +1,26 @@
+<!-- @dsCard group="Navigation" height=90 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>UnderlineNav</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(P.UnderlineNav, { "aria-label": "Repository", items: [
+    { label: "Code", icon: "code", current: true },
+    { label: "Issues", icon: "issue-opened", count: 12 },
+    { label: "Pull requests", icon: "git-pull-request", count: 3 },
+    { label: "Settings", icon: "gear" }
+  ] }));
+</script>
+</body>
+</html>

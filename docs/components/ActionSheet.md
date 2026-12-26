@@ -6,6 +6,8 @@ A menu in a bottom sheet: 48px rows with icon tiles, submenus one level in, and 
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ActionSheet/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

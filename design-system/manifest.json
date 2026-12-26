@@ -1,0 +1,756 @@
+{
+  "manifestVersion": 3,
+  "name": "Purrimer",
+  "namespace": "Purrimer",
+  "files": [
+    "animations.md",
+    "components/ActionList/README.md",
+    "components/ActionMenu/README.md",
+    "components/ActionSheet/README.md",
+    "components/ActionsWidget/README.md",
+    "components/AlertSheet/README.md",
+    "components/AppBar/README.md",
+    "components/Avatar/README.md",
+    "components/AvatarStack/README.md",
+    "components/Banner/README.md",
+    "components/BottomNav/README.md",
+    "components/BottomSheet/README.md",
+    "components/Burst/README.md",
+    "components/Button/README.md",
+    "components/CalendarWidget/README.md",
+    "components/Card/README.md",
+    "components/Carousel/README.md",
+    "components/Checkbox/README.md",
+    "components/Chip/README.md",
+    "components/ChipGroup/README.md",
+    "components/CodeEditor/README.md",
+    "components/Collapse/README.md",
+    "components/ColorDialog/README.md",
+    "components/ColumnView/README.md",
+    "components/ComboBox/README.md",
+    "components/CommandLinkButton/README.md",
+    "components/CountUp/README.md",
+    "components/CounterLabel/README.md",
+    "components/DateTimeEdit/README.md",
+    "components/Dial/README.md",
+    "components/Dialog/README.md",
+    "components/DialogButtonBox/README.md",
+    "components/DockWidget/README.md",
+    "components/ErrorMessage/README.md",
+    "components/FAB/README.md",
+    "components/FileDialog/README.md",
+    "components/FontComboBox/README.md",
+    "components/FontDialog/README.md",
+    "components/Frame/README.md",
+    "components/GroupBox/README.md",
+    "components/HoldMenu/README.md",
+    "components/Icon/README.md",
+    "components/IconButton/README.md",
+    "components/ImageViewer/README.md",
+    "components/InfoButton/README.md",
+    "components/InputDialog/README.md",
+    "components/KeySequenceEdit/README.md",
+    "components/KeyboardFooter/README.md",
+    "components/LCDNumber/README.md",
+    "components/Label/README.md",
+    "components/ListItem/README.md",
+    "components/ListSection/README.md",
+    "components/ListView/README.md",
+    "components/ListWidget/README.md",
+    "components/LoadingDots/README.md",
+    "components/MainWindow/README.md",
+    "components/MdiArea/README.md",
+    "components/Menu/README.md",
+    "components/MenuBar/README.md",
+    "components/MessageBox/README.md",
+    "components/MobileFrame/README.md",
+    "components/MobileNavigator/README.md",
+    "components/MobileScreen/README.md",
+    "components/Motion/README.md",
+    "components/MotionScope/README.md",
+    "components/Presence/README.md",
+    "components/ProgressBar/README.md",
+    "components/ProgressDialog/README.md",
+    "components/ProgressWidget/README.md",
+    "components/Radio/README.md",
+    "components/ReorderList/README.md",
+    "components/RubberBand/README.md",
+    "components/ScrollArea/README.md",
+    "components/ScrollBar/README.md",
+    "components/SearchBar/README.md",
+    "components/SegmentedControl/README.md",
+    "components/Select/README.md",
+    "components/SizeGrip/README.md",
+    "components/Skeleton/README.md",
+    "components/Slider/README.md",
+    "components/Snackbar/README.md",
+    "components/SpinBox/README.md",
+    "components/Spinner/README.md",
+    "components/SplashScreen/README.md",
+    "components/Splitter/README.md",
+    "components/StackedWidget/README.md",
+    "components/Stagger/README.md",
+    "components/StatWidget/README.md",
+    "components/StateLabel/README.md",
+    "components/StatusBar/README.md",
+    "components/Swap/README.md",
+    "components/TabBar/README.md",
+    "components/TableView/README.md",
+    "components/Tabs/README.md",
+    "components/TextField/README.md",
+    "components/TextReveal/README.md",
+    "components/Textarea/README.md",
+    "components/Timeline/README.md",
+    "components/Toggle/README.md",
+    "components/ToolBar/README.md",
+    "components/ToolBox/README.md",
+    "components/ToolButton/README.md",
+    "components/ToolTip/README.md",
+    "components/TreeView/README.md",
+    "components/Typewriter/README.md",
+    "components/UnderlineNav/README.md",
+    "components/UndoView/README.md",
+    "components/WheelPicker/README.md",
+    "components/Widget/README.md",
+    "components/Wizard/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "exports/avalonia/Purrimer.axaml.txt",
+    "exports/avalonia/PurrimerThemes.cs.txt",
+    "exports/build_exports.py.txt",
+    "exports/css/purrimer.css",
+    "exports/qtquick/Purrimer.qml.txt",
+    "exports/qtquick/qmldir.txt",
+    "exports/qtwidgets/icons/check-blanc.svg",
+    "exports/qtwidgets/icons/check-dark.svg",
+    "exports/qtwidgets/icons/check-light.svg",
+    "exports/qtwidgets/icons/check-noir.svg",
+    "exports/qtwidgets/icons/chevron-down-blanc-disabled.svg",
+    "exports/qtwidgets/icons/chevron-down-blanc.svg",
+    "exports/qtwidgets/icons/chevron-down-dark-disabled.svg",
+    "exports/qtwidgets/icons/chevron-down-dark.svg",
+    "exports/qtwidgets/icons/chevron-down-light-disabled.svg",
+    "exports/qtwidgets/icons/chevron-down-light.svg",
+    "exports/qtwidgets/icons/chevron-down-noir-disabled.svg",
+    "exports/qtwidgets/icons/chevron-down-noir.svg",
+    "exports/qtwidgets/icons/chevron-up-blanc.svg",
+    "exports/qtwidgets/icons/chevron-up-dark.svg",
+    "exports/qtwidgets/icons/chevron-up-light.svg",
+    "exports/qtwidgets/icons/chevron-up-noir.svg",
+    "exports/qtwidgets/icons/dash-blanc.svg",
+    "exports/qtwidgets/icons/dash-dark.svg",
+    "exports/qtwidgets/icons/dash-light.svg",
+    "exports/qtwidgets/icons/dash-noir.svg",
+    "exports/qtwidgets/icons/dot-fill-blanc.svg",
+    "exports/qtwidgets/icons/dot-fill-dark.svg",
+    "exports/qtwidgets/icons/dot-fill-light.svg",
+    "exports/qtwidgets/icons/dot-fill-noir.svg",
+    "exports/qtwidgets/purrimer-blanc.qss.txt",
+    "exports/qtwidgets/purrimer-dark.qss.txt",
+    "exports/qtwidgets/purrimer-light.qss.txt",
+    "exports/qtwidgets/purrimer-noir.qss.txt",
+    "exports/qtwidgets/purrimer.qrc.txt",
+    "exports/qtwidgets/qt_tokens.json",
+    "exports/slint/purrimer.slint.txt",
+    "exports/solid/purrimer.css",
+    "exports/solid/theme.ts",
+    "exports/solid/tokens.ts",
+    "exports/svelte/purrimer.css",
+    "exports/svelte/theme.svelte.ts",
+    "exports/svelte/tokens.ts",
+    "fonts/JetBrainsMono-VF.woff2",
+    "fonts/MonaSans-VF.woff2",
+    "fonts/MonaSansMono-VF.woff2",
+    "fonts/PlaywriteGBS-VF.woff2",
+    "fonts/Quicksand-VF.woff2",
+    "mobile.md",
+    "platforms.md",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Primer's button in four variants (default, primary, invisible, danger) and three sizes, softened to borderRadius-medium."
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "A square Button that holds one Octicon and no visible label."
+    },
+    {
+      "name": "Icon",
+      "group": "Foundations",
+      "summary": "Inline Octicons at 16px, Primer's own icon set, filled with currentColor."
+    },
+    {
+      "name": "ActionList",
+      "group": "Actions",
+      "summary": "A vertical list of interactive rows: navigation, selection and menu items, the backbone of Primer's NavList, ActionMenu and SelectPanel."
+    },
+    {
+      "name": "ActionMenu",
+      "group": "Actions",
+      "summary": "A Button that opens an overlay holding an ActionList: Primer's menu."
+    },
+    {
+      "name": "UnderlineNav",
+      "group": "Navigation",
+      "summary": "Page-level navigation between sibling views (a repository's Code, Issues, Pull requests), with a mauve underline on the current item."
+    },
+    {
+      "name": "SegmentedControl",
+      "group": "Navigation",
+      "summary": "Switches one value of the current view (preview vs code, list vs board), Primer's segmented control on a 10px track."
+    },
+    {
+      "name": "Tabs",
+      "group": "Navigation",
+      "summary": "Document tabs that switch panels: a muted strip whose current tab joins its panel, the same look as TabBar inside MainWindow."
+    },
+    {
+      "name": "TextField",
+      "group": "Forms",
+      "summary": "A labelled text input with an optional caption and validation message: Primer's FormControl and TextInput as one component."
+    },
+    {
+      "name": "Textarea",
+      "group": "Forms",
+      "summary": "A multi-line input with the same label, caption and validation rules as TextField."
+    },
+    {
+      "name": "Select",
+      "group": "Forms",
+      "summary": "A custom single-choice listbox styled to match TextField, whose open state is the same one-piece shape as an open ActionMenu."
+    },
+    {
+      "name": "Checkbox",
+      "group": "Forms",
+      "summary": "A 16px checkbox with a label and optional caption."
+    },
+    {
+      "name": "Radio",
+      "group": "Forms",
+      "summary": "A 16px radio button for choosing exactly one option from a short list."
+    },
+    {
+      "name": "Toggle",
+      "group": "Forms",
+      "summary": "An on/off switch that applies immediately: Primer's ToggleSwitch, a rounded-rectangle track with a sliding handle."
+    },
+    {
+      "name": "Label",
+      "group": "Status",
+      "summary": "Primer's outlined label: a small pill with a hairline border for metadata and issue labels."
+    },
+    {
+      "name": "Chip",
+      "group": "Status",
+      "summary": "A filled pastel tag from Sleepy Cat, for categories and soft status that people scan for."
+    },
+    {
+      "name": "CounterLabel",
+      "group": "Status",
+      "summary": "A small rounded count beside a label, tab or button."
+    },
+    {
+      "name": "StateLabel",
+      "group": "Status",
+      "summary": "A solid pill that states where an issue or pull request stands, always with an Octicon and a word."
+    },
+    {
+      "name": "Banner",
+      "group": "Status",
+      "summary": "A full-width message about the page or a section: info, warning, critical, success or upsell."
+    },
+    {
+      "name": "Timeline",
+      "group": "Status",
+      "summary": "A vertical history of events on an item: commits, reviews, state changes."
+    },
+    {
+      "name": "Avatar",
+      "group": "People",
+      "summary": "A person's or organisation's picture, with an initials fallback in a soft role tint."
+    },
+    {
+      "name": "AvatarStack",
+      "group": "People",
+      "summary": "A compact group of overlapping Avatars for the people on an item, Primer's stack: the first avatar on top, the rest tucked behind it."
+    },
+    {
+      "name": "Card",
+      "group": "Containers",
+      "summary": "Primer's Box with Sleepy Cat's softness: a bordered, lifted container with an optional header and divided rows."
+    },
+    {
+      "name": "Dialog",
+      "group": "Overlays",
+      "summary": "A modal surface for focused tasks and confirmations, built on Primer's overlay dialog: header, body and footer."
+    },
+    {
+      "name": "Motion",
+      "group": "Motion",
+      "summary": "Plays one catalog animation on its element, in the motion kind of its scope: sleepy by default, playful inside a playful MotionScope."
+    },
+    {
+      "name": "MotionScope",
+      "group": "Motion",
+      "summary": "Sets the motion kind for everything inside it: sleepy, the default, or playful for a moment that deserves it."
+    },
+    {
+      "name": "Presence",
+      "group": "Motion",
+      "summary": "Keeps a child mounted until its exit animation has finished, so things can leave as gently as they arrived."
+    },
+    {
+      "name": "Stagger",
+      "group": "Motion",
+      "summary": "Plays the same entrance on each child, one after another, by the kind's stagger token (90ms sleepy, 45ms playful)."
+    },
+    {
+      "name": "Swap",
+      "group": "Motion",
+      "summary": "Crossfades from one child to the next when swapKey changes: Copy becomes Copied, Follow becomes Following, a count becomes the next count."
+    },
+    {
+      "name": "Collapse",
+      "group": "Motion",
+      "summary": "Opens and closes content to and from its natural height, on the kind's move curve."
+    },
+    {
+      "name": "Spinner",
+      "group": "Motion",
+      "summary": "A rotating arc that says \"working on it\" for waits under about ten seconds: Primer's spinner, chasing its tail."
+    },
+    {
+      "name": "LoadingDots",
+      "group": "Motion",
+      "summary": "Three small dots for short, inline waits; or three drifting bubbles while waiting on a person."
+    },
+    {
+      "name": "Skeleton",
+      "group": "Motion",
+      "summary": "Placeholder shapes that hold the layout while content loads, with a slow sunbeam or a sleepy breath."
+    },
+    {
+      "name": "ProgressBar",
+      "group": "Motion",
+      "summary": "Shows how far along a task is, or that it is moving when the end is unknown."
+    },
+    {
+      "name": "CountUp",
+      "group": "Motion",
+      "summary": "Animates a number to its value: ticking up, or rolling each digit like an odometer."
+    },
+    {
+      "name": "Typewriter",
+      "group": "Motion",
+      "summary": "Types text one character at a time, with a mauve caret."
+    },
+    {
+      "name": "TextReveal",
+      "group": "Motion",
+      "summary": "Reveals a line word by word or letter by letter with any entrance, or untangles it from scrambled letters."
+    },
+    {
+      "name": "Burst",
+      "group": "Motion",
+      "summary": "Celebration particles from the centre of whatever it wraps: confetti when playful, drifting motes when sleepy."
+    },
+    {
+      "name": "CodeEditor",
+      "group": "Forms",
+      "summary": "A code editor and viewer with syntax highlighting, line numbers and a current-line band: Qt's QPlainTextEdit set up as in Qt's Code Editor example."
+    },
+    {
+      "name": "SpinBox",
+      "group": "Forms",
+      "summary": "A number field with stepper buttons: Qt's QSpinBox, and QDoubleSpinBox when decimals is set."
+    },
+    {
+      "name": "DateTimeEdit",
+      "group": "Forms",
+      "summary": "A sectioned date and time field: Qt's QDateTimeEdit, with mode=\"date\" for QDateEdit and mode=\"time\" for QTimeEdit."
+    },
+    {
+      "name": "Slider",
+      "group": "Forms",
+      "summary": "Picks a value from a continuous range by dragging: Qt's QSlider."
+    },
+    {
+      "name": "Dial",
+      "group": "Forms",
+      "summary": "A rotary control: Qt's QDial."
+    },
+    {
+      "name": "ScrollBar",
+      "group": "Forms",
+      "summary": "A standalone scroll bar for content you scroll yourself: Qt's QScrollBar."
+    },
+    {
+      "name": "KeySequenceEdit",
+      "group": "Forms",
+      "summary": "Records a keyboard shortcut: Qt's QKeySequenceEdit."
+    },
+    {
+      "name": "ComboBox",
+      "group": "Forms",
+      "summary": "An editable combo box with completion: Qt's QComboBox with setEditable(true) and its QCompleter."
+    },
+    {
+      "name": "FontComboBox",
+      "group": "Forms",
+      "summary": "A Select of font families, each drawn in its own face: Qt's QFontComboBox."
+    },
+    {
+      "name": "CalendarWidget",
+      "group": "Forms",
+      "summary": "A month grid for picking a day: Qt's QCalendarWidget."
+    },
+    {
+      "name": "LCDNumber",
+      "group": "Status",
+      "summary": "A seven-segment readout: Qt's QLCDNumber."
+    },
+    {
+      "name": "ToolButton",
+      "group": "Actions",
+      "summary": "A compact button for toolbars, with an optional menu: Qt's QToolButton."
+    },
+    {
+      "name": "CommandLinkButton",
+      "group": "Actions",
+      "summary": "A large button with a title and a description, for choosing a path: Qt's QCommandLinkButton (the Windows wizard style)."
+    },
+    {
+      "name": "DialogButtonBox",
+      "group": "Actions",
+      "summary": "Lays out a dialog's buttons by role: Qt's QDialogButtonBox."
+    },
+    {
+      "name": "Menu",
+      "group": "Overlays",
+      "summary": "A popup menu with shortcuts, checkable items and submenus: Qt's QMenu."
+    },
+    {
+      "name": "MenuBar",
+      "group": "Navigation",
+      "summary": "The row of menus at the top of an app window: Qt's QMenuBar."
+    },
+    {
+      "name": "ToolBar",
+      "group": "Navigation",
+      "summary": "A strip of ToolButtons and small widgets: Qt's QToolBar."
+    },
+    {
+      "name": "StatusBar",
+      "group": "Windows",
+      "summary": "The line along the bottom of a window: Qt's QStatusBar."
+    },
+    {
+      "name": "SizeGrip",
+      "group": "Windows",
+      "summary": "The dotted corner that resizes a window or panel: Qt's QSizeGrip."
+    },
+    {
+      "name": "DockWidget",
+      "group": "Windows",
+      "summary": "A titled panel that docks to a window's edge or floats: Qt's QDockWidget."
+    },
+    {
+      "name": "MainWindow",
+      "group": "Windows",
+      "summary": "An application shell: Qt's QMainWindow, with its menu bar, toolbars, dock areas, central widget and status bar."
+    },
+    {
+      "name": "MdiArea",
+      "group": "Windows",
+      "summary": "A desktop of movable sub-windows, or tabs: Qt's QMdiArea with QMdiSubWindow."
+    },
+    {
+      "name": "Frame",
+      "group": "Containers",
+      "summary": "A plain container with a border or fill, or a dividing line: Qt's QFrame."
+    },
+    {
+      "name": "GroupBox",
+      "group": "Containers",
+      "summary": "A titled group of controls: Qt's QGroupBox."
+    },
+    {
+      "name": "ToolBox",
+      "group": "Containers",
+      "summary": "A column of tabs where exactly one page is open: Qt's QToolBox."
+    },
+    {
+      "name": "StackedWidget",
+      "group": "Containers",
+      "summary": "Shows one of several pages at a time: Qt's QStackedWidget."
+    },
+    {
+      "name": "ScrollArea",
+      "group": "Containers",
+      "summary": "A scrolling, framed region: Qt's QScrollArea."
+    },
+    {
+      "name": "Splitter",
+      "group": "Containers",
+      "summary": "Resizable panes with draggable handles: Qt's QSplitter."
+    },
+    {
+      "name": "TabBar",
+      "group": "Navigation",
+      "summary": "Document tabs that can close, move and be added: Qt's QTabBar, and QTabWidget in document mode when tabs carry content."
+    },
+    {
+      "name": "ListView",
+      "group": "Item views",
+      "summary": "A selectable list or icon grid: Qt's QListView and QListWidget."
+    },
+    {
+      "name": "TreeView",
+      "group": "Item views",
+      "summary": "A hierarchical list, optionally with columns: Qt's QTreeView and QTreeWidget."
+    },
+    {
+      "name": "TableView",
+      "group": "Item views",
+      "summary": "A sortable, selectable, optionally editable grid: Qt's QTableView and QTableWidget."
+    },
+    {
+      "name": "ColumnView",
+      "group": "Item views",
+      "summary": "Browses a hierarchy as side-by-side columns: Qt's QColumnView (Finder's column view)."
+    },
+    {
+      "name": "UndoView",
+      "group": "Item views",
+      "summary": "The history of an undo stack, clickable to jump back or forward: Qt's QUndoView."
+    },
+    {
+      "name": "ToolTip",
+      "group": "Overlays",
+      "summary": "A short label that appears on hover and focus: Qt's QToolTip."
+    },
+    {
+      "name": "RubberBand",
+      "group": "Windows",
+      "summary": "The selection rectangle you drag across items: Qt's QRubberBand, with the drag-select area that draws it."
+    },
+    {
+      "name": "MessageBox",
+      "group": "Overlays",
+      "summary": "A small modal that asks a question or reports a problem: Qt's QMessageBox."
+    },
+    {
+      "name": "InputDialog",
+      "group": "Dialogs",
+      "summary": "Asks for a single value: Qt's QInputDialog."
+    },
+    {
+      "name": "ProgressDialog",
+      "group": "Dialogs",
+      "summary": "Shows progress of a long task, with a way to cancel: Qt's QProgressDialog."
+    },
+    {
+      "name": "ErrorMessage",
+      "group": "Dialogs",
+      "summary": "Shows queued error or debug messages, each of which people can silence: Qt's QErrorMessage."
+    },
+    {
+      "name": "ColorDialog",
+      "group": "Dialogs",
+      "summary": "Picks a colour: Qt's QColorDialog."
+    },
+    {
+      "name": "FontDialog",
+      "group": "Dialogs",
+      "summary": "Picks a font family, style, size and effects: Qt's QFontDialog."
+    },
+    {
+      "name": "FileDialog",
+      "group": "Dialogs",
+      "summary": "Opens or saves files in a tree you provide: Qt's QFileDialog."
+    },
+    {
+      "name": "Wizard",
+      "group": "Dialogs",
+      "summary": "Walks people through a task in steps: Qt's QWizard in modern style, with a step list."
+    },
+    {
+      "name": "SplashScreen",
+      "group": "Windows",
+      "summary": "The card shown while an app starts: Qt's QSplashScreen."
+    },
+    {
+      "name": "MobileFrame",
+      "group": "Mobile",
+      "summary": "A phone-sized viewport (390 by 844 with a status bar and home indicator) for mockups and previews of mobile screens."
+    },
+    {
+      "name": "MobileScreen",
+      "group": "Mobile",
+      "summary": "The layout of one mobile screen: AppBar on top, a scrolling body, an optional FAB, BottomNav at the bottom and a slot for overlays."
+    },
+    {
+      "name": "AppBar",
+      "group": "Mobile",
+      "summary": "The top bar of a mobile screen: a back or menu button, the screen title and up to two icon actions."
+    },
+    {
+      "name": "BottomNav",
+      "group": "Mobile",
+      "summary": "The bottom navigation bar: three to five top-level destinations, shown as Octicons, with the current one marked by a short mauve bar."
+    },
+    {
+      "name": "BottomSheet",
+      "group": "Mobile",
+      "summary": "A sheet that slides up from the bottom of the screen: the mobile home for menus, choices, short forms and confirmations."
+    },
+    {
+      "name": "Snackbar",
+      "group": "Mobile",
+      "summary": "A short message at the bottom of the screen that confirms what just happened, with one optional action."
+    },
+    {
+      "name": "ListSection",
+      "group": "Mobile",
+      "summary": "A group of ListItems with an optional header and footer: the building block of every mobile list screen."
+    },
+    {
+      "name": "ListItem",
+      "group": "Mobile",
+      "summary": "One row of a mobile list: an optional leading icon tile or avatar, a headline, supporting text and a trailing value, control or chevron."
+    },
+    {
+      "name": "FAB",
+      "group": "Mobile",
+      "summary": "The floating action button: one squircle button for the main thing people create on a screen."
+    },
+    {
+      "name": "HoldMenu",
+      "group": "Mobile",
+      "summary": "Press and hold a button to open more options around it, slide onto one and release to choose it; a plain tap still does the button's own job."
+    },
+    {
+      "name": "SearchBar",
+      "group": "Mobile",
+      "summary": "A full-width search field for the top of a mobile screen, with a clear button and a Cancel action."
+    },
+    {
+      "name": "ChipGroup",
+      "group": "Mobile",
+      "summary": "A row of filter chips that narrow what a screen shows; one or several can be on."
+    },
+    {
+      "name": "Widget",
+      "group": "Widgets",
+      "summary": "The home-screen widget surface that every Purrimer widget sits on, in the three platform sizes."
+    },
+    {
+      "name": "StatWidget",
+      "group": "Widgets",
+      "summary": "A widget for one figure: a label, the number, an optional change and an optional sparkline."
+    },
+    {
+      "name": "ListWidget",
+      "group": "Widgets",
+      "summary": "A widget for a short list: the next few tasks, events or messages."
+    },
+    {
+      "name": "ProgressWidget",
+      "group": "Widgets",
+      "summary": "A widget for how far along something is: a ring or a bar with a label."
+    },
+    {
+      "name": "ActionsWidget",
+      "group": "Widgets",
+      "summary": "A widget of shortcuts: up to four squircle tiles (eight in large) that each open one action in the app."
+    },
+    {
+      "name": "MobileNavigator",
+      "group": "Mobile",
+      "summary": "A stack of screens for a phone app: pushed screens slide in from the edge, tabs crossfade, a swipe from the left edge goes back, and marked elements travel bet…"
+    },
+    {
+      "name": "WheelPicker",
+      "group": "Mobile",
+      "summary": "Scroll-snap wheels for picking from an ordered set on a phone: one column for a list, several for the parts of a time or date."
+    },
+    {
+      "name": "KeyboardFooter",
+      "group": "Mobile",
+      "summary": "A footer for a screen's primary action that sits at the bottom of a MobileScreen and rides above the on-screen keyboard."
+    },
+    {
+      "name": "AlertSheet",
+      "group": "Mobile",
+      "summary": "A short decision in a bottom sheet: a title with an optional status icon, a message, and full-width buttons with the accepting one last."
+    },
+    {
+      "name": "ActionSheet",
+      "group": "Mobile",
+      "summary": "A menu in a bottom sheet: 48px rows with icon tiles and descriptions, submenus one level in, and a Cancel button within thumb reach."
+    },
+    {
+      "name": "InfoButton",
+      "group": "Mobile",
+      "summary": "An info button that opens a short explanation in a bottom sheet: what a phone uses where the desktop would use a tooltip."
+    },
+    {
+      "name": "ReorderList",
+      "group": "Mobile",
+      "summary": "A list people put in their own order by holding a row, or pressing its handle, and dragging it to a new place."
+    },
+    {
+      "name": "Carousel",
+      "group": "Mobile",
+      "summary": "Slides side by side on scroll snap, with a page marker that follows the scroll one to one."
+    },
+    {
+      "name": "ImageViewer",
+      "group": "Mobile",
+      "summary": "A photo on a dark stage that people pinch or double-tap to zoom, drag to look around, and drag down to close."
+    },
+    {
+      "name": "MotionAttention",
+      "group": "Motion",
+      "page": true
+    },
+    {
+      "name": "MotionChoreography",
+      "group": "Motion",
+      "page": true
+    },
+    {
+      "name": "MotionEntrances",
+      "group": "Motion",
+      "page": true
+    },
+    {
+      "name": "MotionLoops",
+      "group": "Motion",
+      "page": true
+    },
+    {
+      "name": "MotionScenes",
+      "group": "Motion",
+      "page": true
+    }
+  ],
+  "assetGroups": []
+}

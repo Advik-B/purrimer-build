@@ -1,0 +1,40 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-10-27T19:50:20Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": [
+      "project/animations.md",
+      "project/mobile.md",
+      "project/platforms.md"
+    ]
+  },
+  "groups": [],
+  "lastChange": {
+    "at": "2026-12-26T18:51:30Z",
+    "by": "Advik",
+    "note": "README and Platform exports: every change here also gets synced and pushed to the purrimer-build repository",
+    "via": "Claude"
+  },
+  "layout": "files",
+  "libraries": [
+    {
+      "global": "React",
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "global": "ReactDOM",
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "namespace": "Purrimer",
+  "sections": {},
+  "title": "Purrimer"
+}

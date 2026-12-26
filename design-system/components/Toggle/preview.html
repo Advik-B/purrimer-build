@@ -1,0 +1,47 @@
+<!-- @dsCard group="Forms" height=520 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Toggle</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  function phone(title, body, height) {
+    return h("div", null, h("p", { className: "cap" }, "On a phone"),
+      h(P.MobileFrame, { height: height || 600, "aria-label": "On a phone" },
+        h(P.MobileScreen, { surface: "inset", appBar: h(P.AppBar, { title: title }) }, body)));
+  }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  var desk = col(
+    row(h("span", { style: { width: "180px" } }, "Sounds"), h(P.Toggle, { "aria-label": "Sounds" })),
+    row(h("span", { style: { width: "180px" } }, "Email notifications"), h(P.Toggle, { "aria-label": "Email notifications", defaultChecked: true })),
+    row(h("span", { style: { width: "180px" } }, "Compact mode"), h(P.Toggle, { "aria-label": "Compact mode", size: "small", defaultChecked: true })),
+    row(h("span", { style: { width: "180px", color: "var(--fgColor-disabled)" } }, "Managed by your org"), h(P.Toggle, { "aria-label": "Managed by your organisation", disabled: true }))
+  );
+  var mob = h("div", null,
+    h(P.ListSection, { header: "Notifications", footer: "Tap a switch, or drag its knob across. It ticks when it changes sides." },
+      h(P.ListItem, { headline: "Sounds", leading: "bell", trailing: h(P.Toggle, { "aria-label": "Sounds", hideStatus: true }) }),
+      h(P.ListItem, { headline: "Email", leading: "comment", trailing: h(P.Toggle, { "aria-label": "Email", hideStatus: true, defaultChecked: true }) }),
+      h(P.ListItem, { headline: "Managed by your org", leading: "people", trailing: h(P.Toggle, { "aria-label": "Managed by your organisation", hideStatus: true, disabled: true }) })
+    ),
+    h("div", { className: "pad" }, h(P.Toggle, { "aria-label": "Dark mode", defaultChecked: true }))
+  );
+  ReactDOM.createRoot(document.getElementById("root")).render(split(desk, phone("Settings", mob, 440)));
+</script>
+</body>
+</html>

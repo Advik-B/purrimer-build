@@ -1,0 +1,50 @@
+<!-- @dsCard group="Status" height=620 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Banner</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  function phone(body, height) {
+    return h("div", null, h("p", { className: "cap" }, "On a phone"),
+      h(P.MobileFrame, { height: height || 560, "aria-label": "On a phone" },
+        h(P.MobileScreen, { appBar: h(P.AppBar, { title: "Repository" }) }, body)));
+  }
+  var desk = col(
+    h(P.Banner, { variant: "info", onDismiss: null }, "Your fork is 3 commits behind main."),
+    h(P.Banner, { variant: "warning", title: "Storage almost full" }, "You've used 92% of your Actions storage. Old artifacts expire in 7 days."),
+    h(P.Banner, { variant: "critical" }, "We couldn't reach the server. Your changes are saved locally; try again in a minute."),
+    h(P.Banner, { variant: "success" }, "Branch protected. Pushes to main now need a review."),
+    h(P.Banner, { variant: "upsell", title: "Try Purrimer Pro", actions: h(P.Button, { variant: "primary", size: "small" }, "Start trial") }, "Longer history, quieter notifications.")
+  );
+  function Mobile() {
+    var a = useState(true), b = useState(true);
+    return h("div", { className: "pad" },
+      a[0] ? h(P.Banner, { variant: "info", onDismiss: function () { a[1](false); } }, "Your fork is 3 commits behind main.") : null,
+      b[0] ? h(P.Banner, { variant: "warning", title: "Storage almost full", onDismiss: function () { b[1](false); } }, "You've used 92% of your Actions storage.") : null,
+      h(P.Banner, { variant: "critical" }, "We couldn't reach the server. Your changes are saved locally."),
+      h("p", { className: "hint" }, "Swipe a banner with a close button sideways to dismiss it. Past 30% of its width the mark fills and the phone ticks; let go earlier and it springs back."),
+      !a[0] || !b[0] ? h(P.Button, { onClick: function () { a[1](true); b[1](true); } }, "Show the banners again") : null
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(split(desk, phone(h(Mobile))));
+</script>
+</body>
+</html>

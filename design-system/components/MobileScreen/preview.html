@@ -1,0 +1,59 @@
+<!-- @dsCard group="Mobile" height=900 width=430 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>MobileScreen</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function App() {
+    var tab = useState(3);
+    return h(P.MobileFrame, { "aria-label": "Settings screen on a phone" },
+      h(P.MobileScreen, {
+        surface: "inset",
+        onRefresh: function () { return new Promise(function (r) { setTimeout(r, 1200); }); },
+        appBar: h(P.AppBar, { title: "Settings", size: "large", bordered: false }),
+        bottomNav: h(P.BottomNav, { value: tab[0], onChange: tab[1], items: [
+          { label: "Home", icon: "home" },
+          { label: "Reviews", icon: "git-pull-request" },
+          { label: "Inbox", icon: "bell" },
+          { label: "You", icon: "person" }
+        ] })
+      },
+        h(P.ListSection, { header: "Account" },
+          h(P.ListItem, { leading: h(P.Avatar, { name: "Advik", size: 40 }), headline: "Advik", supporting: "advik@purrimer.dev", onClick: function () {} }),
+          h(P.ListItem, { leading: "people", leadingTone: "info", headline: "Teams", trailingText: "3", onClick: function () {} })
+        ),
+        h(P.ListSection, { header: "Notifications", footer: "We only send a sound for reviews that wait on you." },
+          h(P.ListItem, { leading: "bell", leadingTone: "accent", headline: "Push notifications", trailing: h(P.Toggle, { "aria-label": "Push notifications", defaultChecked: true, hideStatus: true }) }),
+          h(P.ListItem, { leading: "moon", leadingTone: "done", headline: "Quiet hours", supporting: "22:00 to 07:00", trailing: h(P.Toggle, { "aria-label": "Quiet hours", hideStatus: true }) })
+        ),
+        h(P.ListSection, { header: "Appearance" },
+          h(P.ListItem, { leading: "paintbrush", leadingTone: "severe", headline: "Theme", trailingText: "Noir", onClick: function () {} }),
+          h(P.ListItem, { leading: "typography", headline: "Text size", trailingText: "Default", onClick: function () {} })
+        ),
+        h(P.ListSection, { header: "About" },
+          h(P.ListItem, { leading: "info", leadingTone: "info", headline: "Version", trailingText: "2.4.0" }),
+          h(P.ListItem, { leading: "star", leadingTone: "attention", headline: "Rate Purrimer", onClick: function () {} })
+        ),
+        h(P.ListSection, null,
+          h(P.ListItem, { headline: "Sign out", destructive: true, chevron: false, onClick: function () {} })
+        )
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>

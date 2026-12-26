@@ -6,6 +6,8 @@ A field that opens a list of options; the open list joins the field.
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Select/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

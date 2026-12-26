@@ -1,0 +1,2 @@
+module Purrimer
+singleton Purrimer 1.0 Purrimer.qml

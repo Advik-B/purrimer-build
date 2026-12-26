@@ -6,6 +6,8 @@ A sheet that rises from the bottom over a scrim; drag it down, tap the scrim or 
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/BottomSheet/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

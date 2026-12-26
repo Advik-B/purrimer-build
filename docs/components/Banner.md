@@ -6,6 +6,8 @@ A message across a region with an icon, title, text and optional dismiss.
 
 Status · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Banner/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

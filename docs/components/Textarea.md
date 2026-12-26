@@ -6,6 +6,8 @@ A multi-line input with the same label, caption and validation rules as TextFiel
 
 Forms · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Textarea/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

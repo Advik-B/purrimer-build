@@ -1,0 +1,57 @@
+<!-- @dsCard group="Mobile" height=720 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>HoldMenu</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  var options = [
+    { icon: "pencil", label: "Text note" },
+    { icon: "image", label: "Photo note" },
+    { icon: "checklist", label: "Checklist" },
+    { icon: "link", label: "Saved link" }
+  ];
+  function Phone(props) {
+    var snack = useState(false), msg = useState("");
+    function notify(text) { msg[1](text); snack[1](false); setTimeout(function () { snack[1](true); }, 0); }
+    return h("div", null,
+      h("p", { className: "cap" }, props.caption),
+      h(P.MobileFrame, { height: 640, "aria-label": props.caption },
+        h(P.MobileScreen, {
+          appBar: h(P.AppBar, { title: "Notes", actions: [
+            h(P.HoldMenu, { key: "more", direction: "down", tapOpens: true, layout: "stack", "aria-label": "Sort notes", onSelect: function (it) { notify("Sorted by " + it.label.toLowerCase() + "."); }, items: [
+              { icon: "clock", label: "Newest" },
+              { icon: "history", label: "Oldest" },
+              { icon: "typography", label: "Title" }
+            ] }, h(P.IconButton, { variant: "invisible", "aria-label": "Sort notes", icon: h(P.Icon, { name: "sort-desc", size: 24 }) }))
+          ] }),
+          fab: h(P.FAB, { icon: "plus", label: "New note", actionsLayout: props.layout, actions: options, onClick: function () { notify("New text note."); }, onAction: function (it) { notify("New " + it.label.toLowerCase() + "."); } }),
+          overlays: h(P.Snackbar, { open: snack[0], onClose: function () { snack[1](false); }, message: msg[0], duration: 2500 })
+        },
+          h("div", { className: "pad col" },
+            h("p", { className: "text-mobile-body", style: { margin: 0 } }, "Tap + for a text note."),
+            h("p", { className: "pm-muted", style: { margin: 0 } }, "Press and hold +, slide to another kind of note and let go. The sort button opens its menu on a tap or a hold.")
+          )
+        )
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "row", style: { gap: "24px" } },
+    h(Phone, { layout: "stack", caption: "Stack, the default" }),
+    h(Phone, { layout: "arc", caption: "Arc (layout=\"arc\"), for a few icons that read alone" })
+  ));
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ A sortable, selectable, optionally editable grid: 32px rows, muted rules, a stic
 
 Item views · [All components](README.md)
 
+[Design guidelines](../../design-system/components/TableView/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

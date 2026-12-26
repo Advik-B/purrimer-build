@@ -6,6 +6,8 @@ A widget of shortcuts: up to four squircle tiles, eight in large, that each open
 
 Widgets · [All components](README.md)
 
+[Design guidelines](../../design-system/components/ActionsWidget/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

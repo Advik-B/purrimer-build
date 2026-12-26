@@ -1,0 +1,583 @@
+/* Purrimer — generated from tokens.json */
+:root, [data-theme="blanc"] {
+  --bgColor-default: #fcfcfc; /* Page canvas and the fill of cards, boxes, inputs and menus. Lavender-warm, never pure grey. fgColor-default reads 7.8:1 on it in Latte, 11.3:1 in Mocha. */
+  --bgColor-muted: #f3f3f3; /* Box headers, table header rows, sidebars, the SegmentedControl track and hover fills on rows. One step off bgColor-default. */
+  --bgColor-inset: #efefef; /* Recessed regions: the area behind a Dialog body, code blocks, the page behind a centred column. */
+  --bgColor-emphasis: #1c1c1c; /* Inverse surfaces: tooltips and the dark counter. Pair with fgColor-onEmphasis. */
+  --bgColor-disabled: #f0f0f0; /* Fill of disabled inputs and buttons. Pair with fgColor-disabled. */
+  --bgColor-neutral-muted: #ebebeb; /* Secondary CounterLabel, the neutral Chip, avatar fallback fill. */
+  --bgColor-neutral-emphasis: #5c5c5c; /* Primary CounterLabel and the closed-neutral StateLabel. Pair with fgColor-onEmphasis. */
+  --bgColor-accent-muted: #ebebeb; /* Mauve wash: the selected ActionList item, the accent Chip, the info-free brand Banner (upsell). fgColor-accent on it reads 5.4:1 (Latte). */
+  --bgColor-accent-emphasis: #161616; /* Solid mauve: the selected SegmentedControl indicator in dark, the toggle track when on, checked checkbox and radio, the ActionList active bar. */
+  --bgColor-success-muted: #e8efe9; /* Success Banner and Chip fill. Pair with fgColor-success. */
+  --bgColor-success-emphasis: #2e6b3b; /* Open StateLabel and solid success marks. Pair with fgColor-onEmphasis. */
+  --bgColor-attention-muted: #f3eedf; /* Warning Banner and Chip fill. Pair with fgColor-attention. */
+  --bgColor-attention-emphasis: #755610; /* Solid attention marks. Pair with fgColor-onEmphasis. */
+  --bgColor-severe-muted: #f4ebe4; /* Severe Chip fill (peach). Pair with fgColor-severe. */
+  --bgColor-severe-emphasis: #8a471d; /* Solid severe marks (peach). Pair with fgColor-onEmphasis. */
+  --bgColor-danger-muted: #f6e6e8; /* Critical Banner, danger Chip and the hover fill of a danger button. Pair with fgColor-danger. */
+  --bgColor-danger-emphasis: #a3283a; /* Closed StateLabel, solid danger button on hover, error marks. Pair with fgColor-onEmphasis. */
+  --bgColor-done-muted: #f1e7ef; /* Done Chip fill (plum pink). Pair with fgColor-done. */
+  --bgColor-done-emphasis: #6e3a64; /* Merged or done StateLabel. Pair with fgColor-onEmphasis. */
+  --bgColor-info-muted: #e4edef; /* Info Banner and Chip fill (sapphire). Pair with fgColor-info. */
+  --bgColor-info-emphasis: #2a5f6e; /* Solid info marks. Pair with fgColor-onEmphasis. */
+  --fgColor-default: #1c1c1c; /* Body text, headings and control labels on bgColor-default, bgColor-muted, bgColor-inset and bgColor-neutral-muted (at least 6.5:1 in both themes). */
+  --fgColor-muted: #5c5c5c; /* Secondary text, captions, metadata and neutral icons on bgColor-default, bgColor-muted and bgColor-inset (at least 5.5:1 in Latte, 6.7:1 in Mocha). */
+  --fgColor-onEmphasis: #ffffff; /* Text and icons on every *-emphasis fill, the primary button and bgColor-emphasis. White in Latte, crust in Mocha because Mocha's fills are pastel. */
+  --fgColor-disabled: #8f8f8f; /* Disabled labels and placeholder-like hints. Exempt from contrast; never use it for content that must be read. */
+  --fgColor-accent: #111111; /* Mauve text: links, the selected UnderlineNav item label, accent Chip and Label text. Darker than bgColor-accent-emphasis so it reads 6.2:1 on bgColor-default in Latte. */
+  --fgColor-success: #2e6b3b; /* Success text and icons on bgColor-default, bgColor-muted and bgColor-success-muted. */
+  --fgColor-attention: #755610; /* Warning text and icons on bgColor-default and bgColor-attention-muted. */
+  --fgColor-severe: #8a471d; /* Severe (peach) text and icons on bgColor-default and bgColor-severe-muted. */
+  --fgColor-danger: #a3283a; /* Error text, validation messages, danger button label and icons on bgColor-default, bgColor-danger-muted and button-default-bgColor-rest. */
+  --fgColor-done: #6e3a64; /* Done (plum pink) text and icons on bgColor-default and bgColor-done-muted. */
+  --fgColor-info: #2a5f6e; /* Info (sapphire) text and icons on bgColor-default and bgColor-info-muted. */
+  --fgColor-link: #111111; /* Inline links. Same mauve as fgColor-accent; hover underlines, never changes hue. */
+  --borderColor-default: #dcdcdc; /* The 1px hairline: boxes, cards, dialogs, menus, table rows, button borders. Decorative, so it sits under 3:1 by design; never the only cue for a control boundary (inputs use control-borderColor-rest). */
+  --borderColor-muted: #e9e9e9; /* Dividers inside a box: list rows, Timeline gaps, header underlines. */
+  --borderColor-emphasis: #8a8a8a; /* A hairline that must be seen: the selected UnderlineNav underline track, separators that carry meaning. At least 3:1 on bgColor-default. */
+  --borderColor-accent-emphasis: #161616; /* Accent outlines: the accent Label border, selected card outline. */
+  --borderColor-success-emphasis: #2e6b3b; /* Success Label border and Banner icon ring. */
+  --borderColor-attention-emphasis: #755610; /* Attention Label border. */
+  --borderColor-danger-emphasis: #a3283a; /* Invalid input border and danger Label border. */
+  --borderColor-done-emphasis: #6e3a64; /* Done Label border. */
+  --borderColor-info-emphasis: #2a5f6e; /* Info Label border. */
+  --focus-outlineColor: #111111; /* The focus ring: a 2px solid outline at 2px offset on every focusable element. Mauve, at least 3:1 on every surface. */
+  --button-default-bgColor-rest: #f7f7f7; /* Default (secondary) Button fill. */
+  --button-default-bgColor-hover: #ededed; /* Default Button hover fill; also IconButton hover. */
+  --button-default-bgColor-active: #e3e3e3; /* Default Button pressed fill. */
+  --button-default-borderColor-rest: #8a8a8a; /* Default Button border. */
+  --button-primary-bgColor-rest: #161616; /* Primary Button fill: one per view. Label is fgColor-onEmphasis (5.4:1 Latte, 9.2:1 Mocha). */
+  --button-primary-bgColor-hover: #333333; /* Primary Button hover fill. */
+  --button-primary-bgColor-active: #4a4a4a; /* Primary Button pressed fill. */
+  --control-bgColor-rest: #fcfcfc; /* Fill of TextInput, Textarea and Select. */
+  --control-borderColor-rest: #8a8a8a; /* Border of TextInput, Textarea, Select, Checkbox and Radio at rest: at least 3:1 so the control boundary is visible. */
+  --control-transparent-bgColor-hover: #eeeeee; /* Hover fill for invisible buttons, ActionList items and UnderlineNav items. */
+  --control-transparent-bgColor-selected: #e6e6e6; /* Selected fill for ActionList and NavList items without an accent. */
+  --controlTrack-bgColor-rest: #e3e3e3; /* Toggle track when off and the SegmentedControl track. */
+  --controlKnob-bgColor-rest: #ffffff; /* Toggle handle and the selected SegmentedControl button. */
+  --overlay-bgColor: #fcfcfc; /* Fill of Dialog, ActionMenu and other floating overlays. */
+  --overlay-backdrop-bgColor: rgba(17, 17, 17, 0.32); /* Scrim behind a modal Dialog: soft, never opaque. */
+  --media-stage-bgColor: #000000; /* The stage behind a full-screen photo (ImageViewer). Always dark, in every theme: true black in Blanc and Noir so OLED screens switch off around the picture, Mocha crust in Latte and Mocha. */
+  --media-stage-fgColor: #ededed; /* Captions, the zoom level and icons on media-stage-bgColor (17.9:1 in Blanc and Noir, 13:1 in Latte and Mocha). */
+  --media-stage-fgColor-muted: #a3a3a3; /* Secondary text on the stage, such as a photo's date or counter (at least 8.3:1). */
+  --media-stage-control-bgColor: rgba(28, 28, 28, 0.82); /* The fill of the round buttons that float over a photo (Close, zoom). Translucent so the picture shows faintly through. */
+  --media-stage-control-borderColor: #6b6b6b; /* The outline of stage buttons, so they stay findable over black and over the photo (at least 3.8:1 on media-stage-bgColor). */
+  --media-stage-control-bgColor-armed: #ededed; /* A stage button whose action will run on release, such as Close while a photo is dragged past its dismiss point. */
+  --media-stage-control-fgColor-armed: #000000; /* The icon on media-stage-control-bgColor-armed (at least 13:1). */
+  --media-stage-focus-outlineColor: #ffffff; /* The focus ring on the stage and its buttons (at least 7.8:1 on every stage surface). */
+  --media-stage-bar-bgColor: rgba(0, 0, 0, 0.6); /* The flat bar under the caption and zoom buttons, so they read over a bright photo. Flat, never a gradient. */
+  --background: var(--bgColor-default); /* The page ground, an alias of bgColor-default. The design system page paints component previews on this token; use bgColor-default in your own code. */
+  --shadow-inset: inset 0 1px 0 rgba(0, 0, 0, 0.04); /* Inputs, Textarea and Select at rest (Primer's inset). */
+  --shadow-resting-xsmall: 0 1px 0 rgba(0, 0, 0, 0.05); /* Default and primary buttons, the selected SegmentedControl button. */
+  --shadow-resting-small: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(0, 0, 0, 0.05); /* Cards and boxes: the soft lift under the hairline. */
+  --shadow-resting-medium: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06); /* Card hover and featured cards. */
+  --shadow-floating-small: 0 8px 24px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08); /* ActionMenu overlays, Select menus, tooltips. */
+  --shadow-floating-large: 0 18px 48px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08); /* Dialog. */
+}
+[data-theme="noir"] {
+  --bgColor-default: #111111;
+  --bgColor-muted: #171717;
+  --bgColor-inset: #0b0b0b;
+  --bgColor-emphasis: #d4d4d4;
+  --bgColor-disabled: #1c1c1c;
+  --bgColor-neutral-muted: #262626;
+  --bgColor-neutral-emphasis: #a3a3a3;
+  --bgColor-accent-muted: #262626;
+  --bgColor-accent-emphasis: #f2f2f2;
+  --bgColor-success-muted: #1b261d;
+  --bgColor-success-emphasis: #8fc49a;
+  --bgColor-attention-muted: #29251a;
+  --bgColor-attention-emphasis: #d9c08a;
+  --bgColor-severe-muted: #2b211a;
+  --bgColor-severe-emphasis: #e0a77f;
+  --bgColor-danger-muted: #2d1b1e;
+  --bgColor-danger-emphasis: #e8909c;
+  --bgColor-done-muted: #281d26;
+  --bgColor-done-emphasis: #d4a6cc;
+  --bgColor-info-muted: #182427;
+  --bgColor-info-emphasis: #8cc0cf;
+  --fgColor-default: #ededed;
+  --fgColor-muted: #a3a3a3;
+  --fgColor-onEmphasis: #111111;
+  --fgColor-disabled: #5e5e5e;
+  --fgColor-accent: #ffffff;
+  --fgColor-success: #8fc49a;
+  --fgColor-attention: #d9c08a;
+  --fgColor-severe: #e0a77f;
+  --fgColor-danger: #e8909c;
+  --fgColor-done: #d4a6cc;
+  --fgColor-info: #8cc0cf;
+  --fgColor-link: #ffffff;
+  --borderColor-default: #2e2e2e;
+  --borderColor-muted: #222222;
+  --borderColor-emphasis: #6b6b6b;
+  --borderColor-accent-emphasis: #f2f2f2;
+  --borderColor-success-emphasis: #8fc49a;
+  --borderColor-attention-emphasis: #d9c08a;
+  --borderColor-danger-emphasis: #e8909c;
+  --borderColor-done-emphasis: #d4a6cc;
+  --borderColor-info-emphasis: #8cc0cf;
+  --focus-outlineColor: #ffffff;
+  --button-default-bgColor-rest: #1c1c1c;
+  --button-default-bgColor-hover: #262626;
+  --button-default-bgColor-active: #2e2e2e;
+  --button-default-borderColor-rest: #6b6b6b;
+  --button-primary-bgColor-rest: #f2f2f2;
+  --button-primary-bgColor-hover: #d4d4d4;
+  --button-primary-bgColor-active: #bdbdbd;
+  --control-bgColor-rest: #111111;
+  --control-borderColor-rest: #6b6b6b;
+  --control-transparent-bgColor-hover: #1f1f1f;
+  --control-transparent-bgColor-selected: #262626;
+  --controlTrack-bgColor-rest: #2e2e2e;
+  --controlKnob-bgColor-rest: #ededed;
+  --overlay-bgColor: #171717;
+  --overlay-backdrop-bgColor: rgba(0, 0, 0, 0.65);
+  --media-stage-bgColor: #000000;
+  --media-stage-fgColor: #ededed;
+  --media-stage-fgColor-muted: #a3a3a3;
+  --media-stage-control-bgColor: rgba(28, 28, 28, 0.82);
+  --media-stage-control-borderColor: #6b6b6b;
+  --media-stage-control-bgColor-armed: #ededed;
+  --media-stage-control-fgColor-armed: #000000;
+  --media-stage-focus-outlineColor: #ffffff;
+  --media-stage-bar-bgColor: rgba(0, 0, 0, 0.6);
+  --background: var(--bgColor-default);
+  --shadow-inset: inset 0 1px 0 rgba(0, 0, 0, 0.40);
+  --shadow-resting-xsmall: 0 1px 0 rgba(0, 0, 0, 0.40);
+  --shadow-resting-small: 0 1px 3px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(0, 0, 0, 0.40);
+  --shadow-resting-medium: 0 3px 8px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-floating-small: 0 8px 24px rgba(0, 0, 0, 0.70), 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-floating-large: 0 18px 48px rgba(0, 0, 0, 0.75), 0 4px 12px rgba(0, 0, 0, 0.50);
+}
+[data-theme="light"] {
+  --bgColor-default: #fdfcff;
+  --bgColor-muted: #f5f3fa;
+  --bgColor-inset: #eff1f5;
+  --bgColor-emphasis: #4c4f69;
+  --bgColor-disabled: #eeecf4;
+  --bgColor-neutral-muted: #e9e7f1;
+  --bgColor-neutral-emphasis: #6c6f85;
+  --bgColor-accent-muted: #f1e8fd;
+  --bgColor-accent-emphasis: #8839ef;
+  --bgColor-success-muted: #e4f3df;
+  --bgColor-success-emphasis: #2e7b1f;
+  --bgColor-attention-muted: #fbf0d9;
+  --bgColor-attention-emphasis: #9a5c0c;
+  --bgColor-severe-muted: #ffeadb;
+  --bgColor-severe-emphasis: #c14d06;
+  --bgColor-danger-muted: #fce6eb;
+  --bgColor-danger-emphasis: #d20f39;
+  --bgColor-done-muted: #fbe6f3;
+  --bgColor-done-emphasis: #a8327f;
+  --bgColor-info-muted: #e0f2f6;
+  --bgColor-info-emphasis: #14798b;
+  --fgColor-default: #4c4f69;
+  --fgColor-muted: #5c5f77;
+  --fgColor-onEmphasis: #ffffff;
+  --fgColor-disabled: #8c8fa1;
+  --fgColor-accent: #7a2ee0;
+  --fgColor-success: #2a701c;
+  --fgColor-attention: #87500a;
+  --fgColor-severe: #ac4405;
+  --fgColor-danger: #c30d35;
+  --fgColor-done: #9a2d74;
+  --fgColor-info: #106b7b;
+  --fgColor-link: #7a2ee0;
+  --borderColor-default: #dcd8e8;
+  --borderColor-muted: #e8e5f0;
+  --borderColor-emphasis: #85819f;
+  --borderColor-accent-emphasis: #8839ef;
+  --borderColor-success-emphasis: #2e7b1f;
+  --borderColor-attention-emphasis: #9a5c0c;
+  --borderColor-danger-emphasis: #d20f39;
+  --borderColor-done-emphasis: #a8327f;
+  --borderColor-info-emphasis: #14798b;
+  --focus-outlineColor: #8839ef;
+  --button-default-bgColor-rest: #f7f5fc;
+  --button-default-bgColor-hover: #efecf7;
+  --button-default-bgColor-active: #e7e3f2;
+  --button-default-borderColor-rest: #dcd8e8;
+  --button-primary-bgColor-rest: #8839ef;
+  --button-primary-bgColor-hover: #7a2ee0;
+  --button-primary-bgColor-active: #6c25cc;
+  --control-bgColor-rest: #fdfcff;
+  --control-borderColor-rest: #85819f;
+  --control-transparent-bgColor-hover: #efecf7;
+  --control-transparent-bgColor-selected: #e7e3f2;
+  --controlTrack-bgColor-rest: #e4e1ee;
+  --controlKnob-bgColor-rest: #ffffff;
+  --overlay-bgColor: #fdfcff;
+  --overlay-backdrop-bgColor: rgba(76, 79, 105, 0.32);
+  --media-stage-bgColor: #11111b;
+  --media-stage-fgColor: #cdd6f4;
+  --media-stage-fgColor-muted: #a6adc8;
+  --media-stage-control-bgColor: rgba(36, 36, 58, 0.82);
+  --media-stage-control-borderColor: #6c7086;
+  --media-stage-control-bgColor-armed: #cdd6f4;
+  --media-stage-control-fgColor-armed: #11111b;
+  --media-stage-focus-outlineColor: #cba6f7;
+  --media-stage-bar-bgColor: rgba(17, 17, 27, 0.6);
+  --background: var(--bgColor-default);
+  --shadow-inset: inset 0 1px 0 rgba(76, 79, 105, 0.04);
+  --shadow-resting-xsmall: 0 1px 0 rgba(76, 79, 105, 0.05);
+  --shadow-resting-small: 0 1px 3px rgba(136, 57, 239, 0.07), 0 1px 0 rgba(76, 79, 105, 0.05);
+  --shadow-resting-medium: 0 3px 8px rgba(136, 57, 239, 0.09), 0 1px 2px rgba(76, 79, 105, 0.06);
+  --shadow-floating-small: 0 8px 24px rgba(136, 57, 239, 0.12), 0 2px 6px rgba(76, 79, 105, 0.08);
+  --shadow-floating-large: 0 18px 48px rgba(136, 57, 239, 0.16), 0 4px 12px rgba(76, 79, 105, 0.08);
+}
+[data-theme="dark"] {
+  --bgColor-default: #1e1e2e;
+  --bgColor-muted: #24243a;
+  --bgColor-inset: #181825;
+  --bgColor-emphasis: #bac2de;
+  --bgColor-disabled: #2a2b3c;
+  --bgColor-neutral-muted: #2e2f42;
+  --bgColor-neutral-emphasis: #9399b2;
+  --bgColor-accent-muted: #33294a;
+  --bgColor-accent-emphasis: #cba6f7;
+  --bgColor-success-muted: #263a2b;
+  --bgColor-success-emphasis: #a6e3a1;
+  --bgColor-attention-muted: #3b3427;
+  --bgColor-attention-emphasis: #f9e2af;
+  --bgColor-severe-muted: #3f2d24;
+  --bgColor-severe-emphasis: #fab387;
+  --bgColor-danger-muted: #3f2531;
+  --bgColor-danger-emphasis: #f38ba8;
+  --bgColor-done-muted: #3d2a3b;
+  --bgColor-done-emphasis: #f5c2e7;
+  --bgColor-info-muted: #20363f;
+  --bgColor-info-emphasis: #74c7ec;
+  --fgColor-default: #cdd6f4;
+  --fgColor-muted: #a6adc8;
+  --fgColor-onEmphasis: #11111b;
+  --fgColor-disabled: #6c7086;
+  --fgColor-accent: #cba6f7;
+  --fgColor-success: #a6e3a1;
+  --fgColor-attention: #f9e2af;
+  --fgColor-severe: #fab387;
+  --fgColor-danger: #f38ba8;
+  --fgColor-done: #f5c2e7;
+  --fgColor-info: #74c7ec;
+  --fgColor-link: #cba6f7;
+  --borderColor-default: #3a3b50;
+  --borderColor-muted: #2c2d40;
+  --borderColor-emphasis: #7f849c;
+  --borderColor-accent-emphasis: #cba6f7;
+  --borderColor-success-emphasis: #a6e3a1;
+  --borderColor-attention-emphasis: #f9e2af;
+  --borderColor-danger-emphasis: #f38ba8;
+  --borderColor-done-emphasis: #f5c2e7;
+  --borderColor-info-emphasis: #74c7ec;
+  --focus-outlineColor: #cba6f7;
+  --button-default-bgColor-rest: #2a2b3c;
+  --button-default-bgColor-hover: #313244;
+  --button-default-bgColor-active: #3a3b50;
+  --button-default-borderColor-rest: #3f4057;
+  --button-primary-bgColor-rest: #cba6f7;
+  --button-primary-bgColor-hover: #d6b8f9;
+  --button-primary-bgColor-active: #e0c9fb;
+  --control-bgColor-rest: #1e1e2e;
+  --control-borderColor-rest: #7f849c;
+  --control-transparent-bgColor-hover: #2a2b3c;
+  --control-transparent-bgColor-selected: #313244;
+  --controlTrack-bgColor-rest: #313244;
+  --controlKnob-bgColor-rest: #cdd6f4;
+  --overlay-bgColor: #24243a;
+  --overlay-backdrop-bgColor: rgba(17, 17, 27, 0.60);
+  --media-stage-bgColor: #11111b;
+  --media-stage-fgColor: #cdd6f4;
+  --media-stage-fgColor-muted: #a6adc8;
+  --media-stage-control-bgColor: rgba(36, 36, 58, 0.82);
+  --media-stage-control-borderColor: #6c7086;
+  --media-stage-control-bgColor-armed: #cdd6f4;
+  --media-stage-control-fgColor-armed: #11111b;
+  --media-stage-focus-outlineColor: #cba6f7;
+  --media-stage-bar-bgColor: rgba(17, 17, 27, 0.6);
+  --background: var(--bgColor-default);
+  --shadow-inset: inset 0 1px 0 rgba(0, 0, 0, 0.24);
+  --shadow-resting-xsmall: 0 1px 0 rgba(0, 0, 0, 0.30);
+  --shadow-resting-small: 0 1px 3px rgba(0, 0, 0, 0.40), 0 1px 0 rgba(0, 0, 0, 0.30);
+  --shadow-resting-medium: 0 3px 8px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-floating-small: 0 8px 24px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-floating-large: 0 18px 48px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+:root {
+  --base-size-2: 2px; /* Hairline gaps: Counter inner offset, focus outline offset. */
+  --base-size-4: 4px; /* Base step of the 4px grid; icon-to-text gap in small controls, SegmentedControl track padding. */
+  --base-size-8: 8px; /* Gap between a control's icon and label; condensed stack gap. */
+  --base-size-12: 12px; /* Inline padding of medium buttons and inputs; ActionList item padding. */
+  --base-size-16: 16px; /* Box padding and the normal stack gap. */
+  --base-size-20: 20px; /* Banner padding block, Dialog header padding. */
+  --base-size-24: 24px; /* Spacious stack gap and card padding on roomy layouts. */
+  --base-size-32: 32px; /* Gap between page sections. */
+  --base-size-40: 40px; /* Large section spacing. */
+  --base-size-48: 48px; /* Page header vertical rhythm. */
+  --base-size-64: 64px; /* Empty-state (Blankslate) padding. */
+  --base-size-96: 96px; /* Marketing hero breathing room. */
+  --stack-gap-condensed: 8px; /* Gap between tightly related items: chips in a row, buttons in a group. */
+  --stack-gap-normal: 16px; /* Default gap between sibling elements. */
+  --stack-gap-spacious: 24px; /* Gap between groups of content. */
+  --stack-padding-condensed: 8px; /* Padding of dense boxes and menus. */
+  --stack-padding-normal: 16px; /* Default padding inside boxes and cards. */
+  --stack-padding-spacious: 24px; /* Padding of hero cards and Dialog bodies on wide screens. */
+  --control-medium-paddingInline-normal: 12px; /* Horizontal padding of medium buttons and inputs (Primer value). */
+  --control-medium-paddingBlock: 6px; /* Vertical padding of medium buttons (Primer value). */
+  --control-medium-gap: 8px; /* Gap between icon and label inside a medium control (Primer value). */
+  --mobile-gutter: 16px; /* Screen edge margin on phones: content, inset ListSections, SearchBar, ChipGroup and Snackbar sit this far from the edge. */
+  --mobile-section-gap: 24px; /* Gap between ListSections on a mobile list screen. */
+  --widget-padding: 16px; /* Inner padding of every home-screen widget. */
+  --borderRadius-small: 6px; /* Checkboxes, inline code, the selected SegmentedControl button inside its track, square avatars at 24px and under, tooltips. Primer uses 3px. */
+  --borderRadius-medium: 10px; /* Buttons, inputs, Select, Textarea, ActionList items, the SegmentedControl track, the Toggle track (its handle nests 2px inside at 8px). Primer uses 6px; Purrimer softens it to 10px. */
+  --borderRadius-large: 16px; /* Boxes and cards, Banner, ActionMenu overlay, Dialog. Primer uses 12px. */
+  --borderRadius-xlarge: 24px; /* Featured and hero cards only. */
+  --borderRadius-full: 9999px; /* Labels, Chips, StateLabel, CounterLabel, people's avatars. */
+  --control-xsmall-size: 24px; /* Extra-small controls: compact IconButtons inside rows. */
+  --control-small-size: 28px; /* Small Button, small SegmentedControl, small TextInput. */
+  --control-medium-size: 32px; /* The default control height: Button, TextInput, Select, SegmentedControl, ActionList item. */
+  --control-large-size: 40px; /* Large Button and TextInput; UnderlineNav items sit in a 48px bar. */
+  --control-xlarge-size: 48px; /* Extra-large touch targets and the UnderlineNav bar height. */
+  --touch-target-min: 44px; /* The smallest hit area for anything tappable, in both directions. Under data-density="touch" control-medium-size takes this value. */
+  --mobile-appBar-height: 56px; /* AppBar row height on phones. */
+  --mobile-bottomNav-height: 56px; /* BottomNav height, with or without labels, before the bottom safe-area inset is added. */
+  --mobile-fab-size: 56px; /* FAB width and height (the small FAB uses touch-target-min). */
+  --mobile-row-height: 48px; /* Minimum height of a one-line ListItem. */
+  --mobile-row-height-twoLine: 64px; /* Minimum height of a ListItem with supporting text. */
+  --mobile-sheet-maxWidth: 640px; /* BottomSheet maximum width; wider screens centre the sheet. */
+  --mobile-edge-width: 20px; /* Width of the leading-edge strip where a MobileNavigator swipe back starts. */
+  --widget-small-size: 158px; /* Small widget width and height, and the height of a medium widget (iOS small; Android 2x2). */
+  --widget-medium-width: 338px; /* Width of medium and large widgets (iOS medium and large; Android 4x2 and 4x4). */
+  --widget-large-height: 354px; /* Height of a large widget. */
+  --borderWidth-thin: 1px; /* Every hairline border. */
+  --borderWidth-thick: 2px; /* Focus outline width and the selected UnderlineNav underline. */
+  --duration-fast: 120ms; /* Chrome, both kinds: hover and press fills, colour and border changes on every control. */
+  --duration-base: 200ms; /* Chrome, both kinds: overlays and menus opening, the Toggle handle, Checkbox marks. */
+  --duration-slow: 360ms; /* Chrome, both kinds: Dialogs and page-level transitions when no motion kind is chosen. */
+  --duration-sleepy-short: 400ms; /* Sleepy entrances of small things: Chips, Labels, icons, counters, check marks. */
+  --duration-sleepy-medium: 600ms; /* The default sleepy entrance: cards, Banners, list rows, toasts, Dialogs. */
+  --duration-sleepy-long: 900ms; /* Sleepy page reveals, hero moments, large layout changes and count-ups. */
+  --duration-sleepy-exit: 320ms; /* Every sleepy exit. Things leave faster than they arrive. */
+  --duration-sleepy-attention: 1200ms; /* One cycle of a sleepy attention motion: ear-twitch, tail-swish, slow-blink, hiss. */
+  --duration-sleepy-loop: 4000ms; /* One breath of a sleepy ambient loop: breathe, daydream, firefly, skeleton snore. */
+  --duration-sleepy-loop-long: 6000ms; /* Slow sleepy loops that travel: meander, hammock, moth, turn-around. */
+  --duration-sleepy-stagger: 90ms; /* Delay between siblings in a sleepy Stagger, letter or word reveal. */
+  --duration-playful-short: 380ms; /* Playful entrances of small things; long enough for the spring to settle. */
+  --duration-playful-medium: 560ms; /* The default playful entrance: success cards, empty states, celebration Dialogs. */
+  --duration-playful-long: 800ms; /* Playful hero entrances, bouncy landings, count-ups that overshoot. */
+  --duration-playful-exit: 240ms; /* Every playful exit, with a small anticipation before leaving. */
+  --duration-playful-attention: 640ms; /* One cycle of a playful attention motion; playful repeats it twice. */
+  --duration-playful-loop: 1400ms; /* One beat of a playful ambient loop: breathe, daydream, paw-steps. */
+  --duration-playful-loop-long: 2600ms; /* Playful loops that travel: meander, hammock, moth, yarn-roll. */
+  --duration-playful-stagger: 45ms; /* Delay between siblings in a playful Stagger, letter or word reveal. */
+  --duration-playful-press: 180ms; /* Playful press and check micro-interactions on Button, Checkbox, Radio and Toggle. */
+  --duration-hold: 400ms; /* How long a finger must rest on a HoldMenu trigger before its options open. Shorter feels jumpy; longer feels broken. */
+  --duration-sleepy-screen: 360ms; /* MobileNavigator push and pop under sleepy motion, on easing-sleepy-enter. A finished or abandoned edge swipe takes the part of it that is left. */
+  --duration-playful-screen: 300ms; /* MobileNavigator push and pop under playful motion, on easing-playful-snap. Screens never overshoot, so playful is quicker rather than springier. */
+  --duration-screen-fade: 200ms; /* The crossfade between MobileNavigator tabs, both kinds, on easing-standard. */
+  --duration-reduced: 200ms; /* The fade that replaces movement for sleepy motion under prefers-reduced-motion. */
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1); /* Chrome, both kinds: hover, press, colour changes, the Toggle handle when no kind is set. */
+  --easing-linear: linear; /* Constant motion only: Spinner rotation, sunbeam shimmer, indeterminate progress, View Transition crossfades. */
+  --easing-sleepy-enter: cubic-bezier(0.22, 1, 0.36, 1); /* Sleepy entrances: a long, soft deceleration that drifts into place with no overshoot. */
+  --easing-sleepy-exit: cubic-bezier(0.55, 0, 0.75, 0.2); /* Sleepy exits: a lazy acceleration away, no anticipation. */
+  --easing-sleepy-move: cubic-bezier(0.65, 0, 0.35, 1); /* Sleepy position changes that start and end at rest: reorder, collapse, tab panels, sheets. */
+  --easing-sleepy-drift: cubic-bezier(0.45, 0, 0.55, 1); /* Sleepy loops and attention motions: a sine-like breath in and out. */
+  --easing-playful-spring: linear(0, 0.009 1.5%, 0.036 3%, 0.136 6.2%, 0.264 9.2%, 0.679 18%, 0.882 23.2%, 1.016 28.2%, 1.096 33.5%, 1.124 38%, 1.122 43%, 1.02 62.3%, 0.989 72.5%, 1); /* Playful entrances and moves: a spring that overshoots about 12% and settles. The default playful curve. */
+  --easing-playful-bounce: linear(0, 0.039 2%, 0.158 4.2%, 0.33 6.5%, 0.827 12.2%, 1.053 15.5%, 1.193 18.5%, 1.266 21.8%, 1.274 24%, 1.251 26.5%, 0.997 38.2%, 0.951 41.5%, 0.927 45%, 0.931 50%, 1 61.5%, 1.019 67.8%, 1); /* Bigger playful moments: pounce, land, celebration Dialogs. Overshoots about 27% and wobbles twice. */
+  --easing-playful-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* Small playful pops that must finish quickly: Checkbox and Radio marks, counter bumps, Chips. */
+  --easing-playful-exit: cubic-bezier(0.36, 0, 0.66, -0.56); /* Playful exits: winds back slightly, then leaves. The anticipation of a cat about to jump. */
+  --easing-playful-fall: cubic-bezier(0.5, 0, 0.9, 0.5); /* Playful falls under gravity: the drop before land squashes on contact, confetti coming down. */
+  --easing-playful-snap: cubic-bezier(0.2, 0, 0, 1); /* Playful loops and attention motions: a quick snap into each keyframe. */
+  --font-sans: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-heading: "Quicksand", "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Mona Sans Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --font-accent: "Playwrite GB S", "Quicksand", cursive;
+  --font-numeric: "JetBrains Mono", "Mona Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-text-display: 600 40px/56px var(--font-heading); /* Marketing heroes and empty-state headlines only. Quicksand 600, never 700. */
+  --text-text-title-large: 600 32px/48px var(--font-heading); /* Page title (PageHeader). One per page. */
+  --text-text-title-medium: 600 20px/32px var(--font-heading); /* Section and Dialog titles. */
+  --text-text-title-small: 600 16px/24px var(--font-heading); /* Box headers, card titles, Banner titles. */
+  --text-text-body-large: 400 16px/24px var(--font-sans); /* Long-form reading and lead paragraphs. */
+  --text-text-body-medium: 400 14px/20px var(--font-sans); /* The default UI text: list rows, inputs, buttons (at 600), menus. */
+  --text-text-body-small: 400 12px/20px var(--font-sans); /* Metadata, captions, Label and Counter text (at 600). */
+  --text-text-caption: 400 12px/16px var(--font-sans); /* Form captions and hints under a field, in fgColor-muted. */
+  --text-text-code-block: 400 13px/20px var(--font-mono); /* Code blocks on bgColor-inset. */
+  --text-text-code-inline: 400 0.9285em/1.4 var(--font-mono); /* Inline code on bgColor-neutral-muted, borderRadius-small. */
+  --text-text-script: 400 18px/28px var(--font-accent); /* A single handwritten greeting or one word in a hero. Never body copy, labels or anything under 16px. */
+  --text-text-stat-large: 500 40px/48px var(--font-numeric); /* Hero figures: the one headline number on a dashboard or landing section. CountUp sets its digits in this family. */
+  --text-text-stat: 500 32px/40px var(--font-numeric); /* Stat tiles and KPI rows, usually under a text-body-small muted label. */
+  --text-text-stat-small: 500 20px/28px var(--font-numeric); /* Inline figures in cards and table summaries. */
+  --text-text-mobile-largeTitle: 600 28px/36px var(--font-heading); /* The large AppBar title on a top-level mobile screen. One per screen; replaces text-title-large on phones. */
+  --text-text-mobile-title: 600 18px/24px var(--font-heading); /* AppBar and BottomSheet titles on phones. */
+  --text-text-mobile-body: 400 16px/24px var(--font-sans); /* The default text on phones: ListItem headlines, inputs, body copy. 16px also stops iOS zooming into a focused field. */
+  --text-text-mobile-supporting: 400 14px/20px var(--font-sans); /* Supporting text in ListItems, section headers and footers, Snackbar messages. */
+  --text-text-mobile-navLabel: 600 12px/16px var(--font-sans); /* BottomNav labels (when shown) and widget headers only. The smallest text on a phone. */
+}
+.text-display {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  line-height: 56px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.text-title-large {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  line-height: 48px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.text-title-medium {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.text-title-small {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.text-body-large {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-body-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-body-small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-code-block {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.9285em;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-script {
+  font-family: var(--font-accent);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-stat-large {
+  font-family: var(--font-numeric);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.text-stat {
+  font-family: var(--font-numeric);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.text-stat-small {
+  font-family: var(--font-numeric);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.text-mobile-largeTitle {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.text-mobile-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.text-mobile-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-mobile-supporting {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-mobile-navLabel {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Mona Sans";
+  src: url("fonts/MonaSans-VF.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mona Sans Mono";
+  src: url("fonts/MonaSansMono-VF.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Quicksand";
+  src: url("fonts/Quicksand-VF.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playwrite GB S";
+  src: url("fonts/PlaywriteGBS-VF.woff2") format("woff2");
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-VF.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}

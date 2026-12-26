@@ -6,6 +6,8 @@ A labelled button for actions, in default, primary, danger and invisible variant
 
 Actions · [All components](README.md)
 
+[Design guidelines](../../design-system/components/Button/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

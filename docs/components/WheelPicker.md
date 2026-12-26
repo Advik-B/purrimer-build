@@ -6,6 +6,8 @@ Scroll-snap wheels for picking from an ordered set on a phone: one column for a 
 
 Mobile · [All components](README.md)
 
+[Design guidelines](../../design-system/components/WheelPicker/README.md)
+
 ## Props
 
 | Prop | Type | Default | Values | Description |

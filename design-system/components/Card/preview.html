@@ -1,0 +1,27 @@
+<!-- @dsCard group="Containers" height=300 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Card</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "grid" },
+    h(P.Card, { title: "Pull requests", headerVisual: "git-pull-request", headerActions: h(P.Button, { size: "small" }, "View all"), rows: [
+      row(h(P.Icon, { name: "git-pull-request" }), h("span", { style: { flex: 1 } }, "Soften control radii"), h(P.StateLabel, { status: "pullOpen", size: "small" }, "Open")),
+      row(h(P.Icon, { name: "git-merge" }), h("span", { style: { flex: 1 } }, "Add Mocha theme"), h(P.StateLabel, { status: "merged", size: "small" }, "Merged"))
+    ] }),
+    h(P.Card, { interactive: true }, h("span", { className: "pm-card-script" }, "welcome back"), h("h3", { className: "pm-card-title" }, "Your bed is still warm"), h("p", { className: "pm-muted" }, "We saved your spot in the review. Pick up where you left off."), row(h(P.Button, { variant: "primary", size: "small" }, "Resume review")))
+  ));
+</script>
+</body>
+</html>
