@@ -1,0 +1,49 @@
+<!-- @dsCard group="Forms" height=720 subtitle="QPlainTextEdit (Code Editor example)" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>CodeEditor</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var rust = [
+      "use std::time::Duration;",
+      "",
+      "/// A cat that naps until something interesting happens.",
+      "#[derive(Debug, Clone)]",
+      "pub struct Cat {",
+      "    name: String,",
+      "    naps: u32,",
+      "}",
+      "",
+      "impl Cat {",
+      "    pub fn new(name: &str) -> Self {",
+      "        Self { name: name.to_string(), naps: 0 }",
+      "    }",
+      "",
+      "    pub fn nap(&mut self, length: Duration) {",
+      "        self.naps += 1;",
+      "        println!(\"{} napped for {:?}\", self.name, length);",
+      "    }",
+      "}"
+    ].join("\n");
+    var ts = "export async function loadTheme(id: string): Promise<Theme> {\n  const res = await fetch(`/themes/${id}.json`); // Latte, Mocha, Blanc or Noir\n  if (!res.ok) throw new Error(\"Theme not found: \" + id);\n  return (await res.json()) as Theme;\n}";
+    var diff = "@@ -12,7 +12,7 @@\n .pm-tabbar-tab-current {\n-  margin-bottom: -1px;\n+  box-shadow: none;\n   background: var(--bgColor-default);\n }";
+    return h("div", { className: "col" },
+      h(P.CodeEditor, { filename: "src/cat.rs", language: "rust", defaultValue: rust, highlightLines: [15, 16], "aria-label": "cat.rs" }),
+      h("div", { className: "grid", style: { gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" } },
+        h(P.CodeEditor, { filename: "theme.ts", language: "ts", readOnly: true, wrap: true, defaultValue: ts }),
+        h(P.CodeEditor, { filename: "tabbar.css.diff", language: "diff", readOnly: true, lineNumbers: false, defaultValue: diff })));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

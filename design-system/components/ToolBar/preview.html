@@ -1,0 +1,32 @@
+<!-- @dsCard group="Navigation" height=170 subtitle="QToolBar" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ToolBar</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "col" },
+      h(P.Frame, { shape: "box", padding: 0 },
+        h(P.ToolBar, { "aria-label": "Formatting", movable: true, items: [
+          { icon: "undo", label: "Undo" }, { icon: "redo", label: "Redo" }, { separator: true },
+          { icon: "bold", label: "Bold", checkable: true, defaultChecked: true }, { icon: "italic", label: "Italic", checkable: true },
+          { separator: true },
+          { widget: h(P.Select, { "aria-label": "Text style", options: ["Paragraph", "Heading 1", "Heading 2"], key: "s" }), key: "style" },
+          { spacer: true },
+          { icon: "upload", label: "Publish", buttonStyle: "textBesideIcon" }
+        ] })),
+      h(P.ToolBar, { "aria-label": "Tools", floating: true, toolButtonStyle: "textUnderIcon", style: { alignSelf: "flex-start" }, items: [{ icon: "paintbrush", label: "Brush", checkable: true, defaultChecked: true }, { icon: "typography", label: "Text", checkable: true }, { icon: "image", label: "Image" }] }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

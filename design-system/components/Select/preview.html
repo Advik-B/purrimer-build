@@ -1,0 +1,57 @@
+<!-- @dsCard group="Forms" height=780 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Select</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function phone(title, body, opts) {
+    opts = opts || {};
+    return h("div", null, h("p", { className: "cap" }, opts.caption || "On a phone"),
+      h(P.MobileFrame, { height: opts.height || 600, "aria-label": opts.caption || "On a phone" },
+        h(P.MobileScreen, { surface: opts.surface || "inset", appBar: h(P.AppBar, { title: title }), footer: opts.footer }, body)));
+  }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  function pad() { return h.apply(null, ["div", { className: "pad" }].concat([].slice.call(arguments))); }
+  function render(el) { ReactDOM.createRoot(document.getElementById("root")).render(el); }
+  var countries = ["Austria", "Belgium", "Denmark", "Finland", "France", "Germany", "India", "Ireland", "Italy", "Japan", "Netherlands", "Norway", "Portugal", "Spain", "Sweden"];
+  var desk = h("div", { className: "col", style: { maxWidth: 320 } },
+    h(P.Select, { label: "Country", options: countries, placeholder: "Choose a country" }),
+    h(P.Select, { label: "Visibility", options: ["Public", "Private", "Internal"], defaultValue: "Private" }));
+  var sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+  var quantities = ["1", "2", "3", "4", "5", "6", "8", "10", "12"];
+  function body(picker) {
+    if (picker === "wheel") return pad(
+      h("p", { className: "hint" }, "Tap the field: a wheel ticks at each row; Done keeps the choice."),
+      h(P.Select, { label: "Size", options: sizes, defaultValue: "M", picker: "wheel" }),
+      h(P.Select, { label: "Quantity", options: quantities, defaultValue: "1", picker: "wheel" })
+    );
+    return pad(
+      h("p", { className: "hint" }, "Tap the field: a sheet lists the options, with a search field once there are more than ten. A tap chooses and closes."),
+      h(P.Select, { label: "Country", options: countries, placeholder: "Choose a country" }),
+      h(P.Select, { label: "Visibility", options: ["Public", "Private", "Internal"], defaultValue: "Private" })
+    );
+  }
+  render(h("div", { className: "col", style: { gap: 24 } },
+    h("div", { className: "side", style: { maxWidth: 360 } }, h("p", { className: "cap" }, "Desktop"), desk),
+    h("div", { className: "row", style: { alignItems: "flex-start", gap: 24 } },
+      phone("Account", body("sheet"), { caption: "The default: a list in a sheet", height: 520 }),
+      phone("Order", body("wheel"), { caption: "Opt-in, for ordered values: picker=\"wheel\"", height: 520 }))
+  ));
+</script>
+</body>
+</html>

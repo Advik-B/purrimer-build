@@ -1,0 +1,30 @@
+<!-- @dsCard group="Windows" height=430 subtitle="QMdiArea,QMdiSubWindow" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>MdiArea</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var mode = useState(0);
+    var wins = [
+      { id: "a", title: "notes.md", icon: "file", content: "Drag the title bar. Double-click it to maximise.", x: 20, y: 16 },
+      { id: "b", title: "palette.json", icon: "file-code", content: h("code", null, "{ \"mauve\": \"#8839ef\" }"), x: 140, y: 70 },
+      { id: "c", title: "Preview", icon: "image", content: "The corner grip resizes.", x: 300, y: 120, width: 240, height: 150 }
+    ];
+    return h("div", { className: "col" },
+      h(P.SegmentedControl, { "aria-label": "View mode", size: "small", items: ["Sub-windows", "Tabbed"], selectedIndex: mode[0], onChange: mode[1] }),
+      h(P.MdiArea, { key: mode[0], windows: wins, height: 320, controls: mode[0] === 0, viewMode: mode[0] === 0 ? "subWindows" : "tabbed" }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

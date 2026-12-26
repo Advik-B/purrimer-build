@@ -1,0 +1,27 @@
+<!-- @dsCard group="Forms" height=150 subtitle="QDial" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dial</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var s = useState(35);
+    return h("div", { className: "row", style: { gap: 28 } },
+      h(P.Dial, { label: "Gain", value: s[0], onChange: s[1], notchesVisible: true }),
+      h(P.Dial, { label: "Hue", defaultValue: 50, wrapping: true, size: 72 }),
+      h(P.Dial, { label: "Pan", defaultValue: 20, size: 48, disabled: true }),
+      h(P.LCDNumber, { value: s[0], digitCount: 3, height: 44, "aria-label": "Gain" }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!-- @dsCard group="Widgets" height=470 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Widget</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "home" },
+    h(P.Widget, { size: "small", title: "Next up", icon: "calendar", href: "#" },
+      h("span", { className: "text-title-small", style: { marginTop: "auto" } }, "Design review"),
+      h("span", { className: "pm-muted" }, "14:30 \u00b7 Room 2")),
+    h(P.Widget, { size: "small", tone: "tinted", title: "Streak", icon: "star", href: "#" },
+      h("span", { className: "text-script", style: { marginTop: "auto" } }, "nine days"),
+      h("span", { className: "pm-muted" }, "Keep it going tonight.")),
+    h(P.Widget, { size: "medium", title: "Purrimer", icon: "repo", headerTrailing: "Updated 9:41", href: "#" },
+      h("span", { className: "text-title-small", style: { marginTop: "auto" } }, "3 reviews wait on you"),
+      h("span", { className: "pm-muted" }, "The oldest has waited two hours."))
+  ));
+</script>
+</body>
+</html>

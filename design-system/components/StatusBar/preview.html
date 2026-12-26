@@ -1,0 +1,25 @@
+<!-- @dsCard group="Windows" height=130 subtitle="QStatusBar,QSizeGrip" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StatusBar</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "col" },
+      h(P.Frame, { shape: "box", padding: 0, style: { overflow: "hidden" } },
+        h(P.StatusBar, { message: "Saved 2 minutes ago", sizeGrip: true, permanent: [h("span", { key: 1 }, "Ln 12, Col 4"), h("span", { key: 2 }, "UTF-8"), h(P.Label, { key: 3, size: "small", variant: "success" }, "Rust")] },
+          h(P.Spinner, { size: 14, label: "Indexing" }), "Indexing")));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

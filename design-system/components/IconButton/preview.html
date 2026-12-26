@@ -1,0 +1,28 @@
+<!-- @dsCard group="Actions" height=84 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>IconButton</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  ReactDOM.createRoot(document.getElementById("root")).render(row(
+    h(P.IconButton, { icon: "kebab-horizontal", "aria-label": "More options" }),
+    h(P.IconButton, { icon: "copy", "aria-label": "Copy" }),
+    h(P.IconButton, { icon: "x", variant: "invisible", "aria-label": "Close" }),
+    h(P.IconButton, { icon: "trash", variant: "danger", "aria-label": "Delete" }),
+    h(P.IconButton, { icon: "gear", size: "small", "aria-label": "Settings" }),
+    h(P.IconButton, { icon: "plus", variant: "primary", size: "large", "aria-label": "Add" })
+  ));
+</script>
+</body>
+</html>

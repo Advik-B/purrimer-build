@@ -1,0 +1,39 @@
+<!-- @dsCard group="Mobile" height=270 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>BottomNav</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function Nav(props) {
+    var v = useState(1);
+    return h("div", null,
+      h("p", { className: "cap" }, props.caption),
+      h("div", { className: "screen" }, h(P.BottomNav, { showLabels: props.showLabels, value: v[0], onChange: v[1], "aria-label": props.caption, items: [
+        { label: "Home", icon: "home" },
+        { label: "Reviews", icon: "git-pull-request", badge: 3 },
+        { label: "Inbox", icon: "bell", badge: true },
+        { label: "Saved", icon: "star" },
+        { label: "You", icon: "person" }
+      ] }))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "col", style: { gap: "24px" } },
+    h(Nav, { caption: "Default: icons only" }),
+    h(Nav, { showLabels: true, caption: "showLabels" })
+  ));
+</script>
+</body>
+</html>

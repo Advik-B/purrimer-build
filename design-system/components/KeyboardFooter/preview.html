@@ -1,0 +1,40 @@
+<!-- @dsCard group="Mobile" height=560 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>KeyboardFooter</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function phone(title, body, opts) {
+    opts = opts || {};
+    return h("div", null, h("p", { className: "cap" }, opts.caption || "On a phone"),
+      h(P.MobileFrame, { height: opts.height || 600, "aria-label": opts.caption || "On a phone" },
+        h(P.MobileScreen, { surface: opts.surface || "inset", appBar: h(P.AppBar, { title: title }), footer: opts.footer }, body)));
+  }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  function pad() { return h.apply(null, ["div", { className: "pad" }].concat([].slice.call(arguments))); }
+  function render(el) { ReactDOM.createRoot(document.getElementById("root")).render(el); }
+  var mob = h("div", { className: "pad" },
+    h("p", { className: "hint" }, "On a phone the footer tracks visualViewport: when the keyboard opens, it rises to sit on top of it, and the body gains the same room at the bottom so the focused field can scroll into view."),
+    h(P.TextField, { label: "Title", placeholder: "What needs doing?", enterKeyHint: "next" }),
+    h(P.Textarea, { label: "Notes", rows: 3 })
+  );
+  render(h("div", { className: "row", style: { alignItems: "flex-start", gap: 24 } },
+    phone("New task", mob, { surface: "default", height: 520, footer: h(P.KeyboardFooter, null, h(P.Button, { variant: "primary" }, "Add task")) })));
+</script>
+</body>
+</html>

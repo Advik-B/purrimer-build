@@ -1,0 +1,29 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/purrimer">
+    <file>icons/check-blanc.svg</file>
+    <file>icons/dash-blanc.svg</file>
+    <file>icons/dot-fill-blanc.svg</file>
+    <file>icons/chevron-down-blanc.svg</file>
+    <file>icons/chevron-up-blanc.svg</file>
+    <file>icons/chevron-down-blanc-disabled.svg</file>
+    <file>icons/check-noir.svg</file>
+    <file>icons/dash-noir.svg</file>
+    <file>icons/dot-fill-noir.svg</file>
+    <file>icons/chevron-down-noir.svg</file>
+    <file>icons/chevron-up-noir.svg</file>
+    <file>icons/chevron-down-noir-disabled.svg</file>
+    <file>icons/check-light.svg</file>
+    <file>icons/dash-light.svg</file>
+    <file>icons/dot-fill-light.svg</file>
+    <file>icons/chevron-down-light.svg</file>
+    <file>icons/chevron-up-light.svg</file>
+    <file>icons/chevron-down-light-disabled.svg</file>
+    <file>icons/check-dark.svg</file>
+    <file>icons/dash-dark.svg</file>
+    <file>icons/dot-fill-dark.svg</file>
+    <file>icons/chevron-down-dark.svg</file>
+    <file>icons/chevron-up-dark.svg</file>
+    <file>icons/chevron-down-dark-disabled.svg</file>
+  </qresource>
+</RCC>

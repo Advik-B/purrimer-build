@@ -1,0 +1,27 @@
+<!-- @dsCard group="Widgets" height=470 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StatWidget</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "home" },
+    h(P.StatWidget, { title: "Reviews", icon: "git-pull-request", label: "Waiting on you", value: "3", caption: "Oldest: 2 hours", href: "#" }),
+    h(P.StatWidget, { tone: "accent", title: "Focus", icon: "clock", label: "Today", value: "4.5", unit: "h", delta: { value: "40 min", trend: "up" }, href: "#" }),
+    h(P.StatWidget, { size: "medium", title: "Build time", icon: "terminal", label: "Median this week", value: "48", unit: "s", delta: { value: "12%", trend: "down", tone: "success" }, sparkline: [72, 68, 70, 61, 58, 55, 52, 50, 49, 48], href: "#" })
+  ));
+</script>
+</body>
+</html>

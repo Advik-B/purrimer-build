@@ -1,0 +1,28 @@
+<!-- @dsCard group="Mobile" height=240 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ChipGroup</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "col", style: { gap: "20px" } },
+    h("div", null, h("p", { className: "cap" }, "Single choice"), h("div", { className: "screen" },
+      h(P.ChipGroup, { "aria-label": "Show", options: [{ value: "all", label: "All" }, { value: "unread", label: "Unread", count: 12 }, { value: "mentions", label: "Mentions", count: 2 }, { value: "done", label: "Done" }] }))),
+    h("div", null, h("p", { className: "cap" }, "Several at once"), h("div", { className: "screen" },
+      h(P.ChipGroup, { multiple: true, wrap: true, defaultValue: ["open", "mine"], "aria-label": "Filters", options: [{ value: "open", label: "Open" }, { value: "mine", label: "Assigned to you" }, { value: "draft", label: "Drafts", icon: "git-pull-request-draft" }, { value: "stale", label: "Stale", disabled: true }] })))
+  ));
+</script>
+</body>
+</html>

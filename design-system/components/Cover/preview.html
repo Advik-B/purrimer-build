@@ -1,0 +1,63 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Purrimer</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bgColor-default); color: var(--fgColor-default); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .mauve { fill: var(--bgColor-accent-emphasis); }
+  .plum { fill: var(--bgColor-done-emphasis); }
+  .sapphire { fill: var(--bgColor-info-emphasis); }
+  .ink { fill: var(--fgColor-default); }
+  .peach { fill: var(--bgColor-severe-emphasis); }
+  .cut { fill: var(--bgColor-default); }
+  .slab { rx: var(--borderRadius-xlarge); }
+  .block { rx: var(--borderRadius-large); }
+  .tile { rx: var(--borderRadius-medium); }
+  .words { position: absolute; left: var(--base-size-24); bottom: var(--base-size-24); max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-heading); font-size: 88px; line-height: 0.95; font-weight: 600; letter-spacing: -0.01em; color: var(--fgColor-default); }
+  .tag { margin: var(--base-size-8) 0 0 4px; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      bgColor-accent-emphasis 192x280 slab (mauve, the brand, largest) bled off the bottom; bgColor-info-emphasis 112x152 and bgColor-done-emphasis 112x176 stacked in the middle column; fgColor-default ink 144x168 bled off the top right; bgColor-severe-emphasis 136x32 pill, the small warm pop
+  arrangement a staggered stack of three columns at base-size-16 gutters, slabs bleeding off the top, bottom and right edges
+  pattern     tiles cut by the radius tokens, some merged two-wide, from "Purrimer follows Primer's inventory" and its 32px control scale: a tray of control-medium-size tiles cut from the mauve slab and plum block in the ground, like buttons and inputs in a dense UI
+  scales      gutters base-size-16 and base-size-8; slab corners borderRadius-xlarge, ink block borderRadius-large, tiles borderRadius-medium at control-medium-size (32) tall, pill radius 16 (half of 32)
+-->
+<rect class="mauve slab" x="24" y="40" width="192" height="280" rx="24"/>
+<rect class="sapphire slab" x="232" y="-24" width="112" height="152" rx="24"/>
+<rect class="plum slab" x="232" y="144" width="112" height="176" rx="24"/>
+<rect class="ink block" x="360" y="-24" width="144" height="168" rx="16"/>
+<rect class="peach" x="360" y="160" width="136" height="32" rx="16"/>
+<rect class="cut tile" x="48" y="64" width="72" height="32" rx="10"/>
+<rect class="cut tile" x="128" y="64" width="32" height="32" rx="10"/>
+<rect class="cut tile" x="48" y="104" width="32" height="32" rx="10"/>
+<rect class="cut tile" x="88" y="104" width="112" height="32" rx="10"/>
+<rect class="cut tile" x="48" y="144" width="152" height="32" rx="10"/>
+<rect class="cut tile" x="48" y="184" width="32" height="32" rx="10"/>
+<rect class="cut tile" x="88" y="184" width="32" height="32" rx="10"/>
+<rect class="cut tile" x="128" y="184" width="72" height="32" rx="10"/>
+<rect class="cut tile" x="48" y="224" width="112" height="32" rx="10"/>
+<rect class="cut tile" x="248" y="168" width="80" height="32" rx="10"/>
+<rect class="cut tile" x="248" y="208" width="32" height="32" rx="10"/>
+<rect class="cut tile" x="288" y="208" width="40" height="32" rx="10"/>
+<rect class="cut tile" x="376" y="96" width="72" height="32" rx="10"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Purrimer</h1>
+<p class="tag">Primer's structure, Sleepy Cat's softness.</p>
+</div>
+</div>
+</body>
+</html>

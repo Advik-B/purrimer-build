@@ -1,0 +1,24 @@
+<!-- @dsCard group="Dialogs" height=280 subtitle="QInputDialog" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>InputDialog</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "pm-backdrop", style: { borderRadius: "var(--borderRadius-large)", minHeight: 240, display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap", padding: 16 } },
+      h(P.InputDialog, { inline: true, title: "Rename branch", label: "New name", defaultValue: "feature/sleepy-radii", onReject: function () {} }),
+      h(P.InputDialog, { inline: true, title: "Font size", label: "Points", inputMode: "int", defaultValue: 14, min: 8, max: 72 }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

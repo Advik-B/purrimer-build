@@ -1,0 +1,72 @@
+<!-- @dsCard group="Mobile" height=900 width=430 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>MobileFrame</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function App() {
+    var sheet = useState(false), snack = useState(false), msg = useState("Review started. We saved your place.");
+    function notify(text) { msg[1](text); snack[1](false); setTimeout(function () { snack[1](true); }, 0); }
+    function openReview() { notify("Review started. We saved your place."); }
+    function archived() { notify("Archived."); }
+    return h(P.MobileFrame, { "aria-label": "Reviews screen on a phone" },
+      h(P.MobileScreen, {
+        appBar: h(P.AppBar, { title: "Reviews", subtitle: "purrimer/web", actions: [
+          { icon: "search", label: "Search" },
+          { icon: "kebab-horizontal", label: "More options", onClick: function () { sheet[1](true); } }
+        ] }),
+        bottomNav: h(P.BottomNav, { defaultValue: 1, items: [
+          { label: "Home", icon: "home" },
+          { label: "Reviews", icon: "git-pull-request", badge: 3 },
+          { label: "Inbox", icon: "bell", badge: true },
+          { label: "You", icon: "person" }
+        ] }),
+        fab: h(P.FAB, { icon: "plus", label: "New review", onClick: function () { notify("New review started."); }, onAction: function (it) { notify(it.label + "."); }, actions: [
+          { icon: "git-pull-request", label: "Review a pull request" },
+          { icon: "issue-opened", label: "Open an issue" },
+          { icon: "comment", label: "Start a discussion" }
+        ] }),
+        overlays: [
+          h(P.BottomSheet, { key: "s", open: sheet[0], onClose: function () { sheet[1](false); }, title: "Review options" },
+            h(P.ActionList, { "aria-label": "Review options", onSelect: function () { sheet[1](false); }, items: [
+              { label: "Mark all as read", leadingVisual: "check" },
+              { label: "Sort by oldest", leadingVisual: "sort-asc" },
+              { label: "Review settings", leadingVisual: "gear" }
+            ] })),
+          h(P.Snackbar, { key: "n", open: snack[0], onClose: function () { snack[1](false); }, message: msg[0], action: { label: "Undo" } })
+        ]
+      },
+        h(P.ChipGroup, { "aria-label": "Filter reviews", defaultValue: "open", options: [
+          { value: "open", label: "Open", count: 3 },
+          { value: "mine", label: "Assigned to you" },
+          { value: "draft", label: "Drafts" }
+        ] }),
+        h(P.ListSection, { variant: "plain", header: "Waiting on you" },
+          h(P.ListItem, { leading: "git-pull-request", leadingTone: "success", swipeEnd: { icon: "archive", label: "Archive", tone: "attention", onSwipe: archived }, headline: "Soften control radii", supporting: "Mia asked for your review \u00b7 2h", onClick: openReview }),
+          h(P.ListItem, { leading: "git-pull-request", leadingTone: "success", swipeEnd: { icon: "archive", label: "Archive", tone: "attention", onSwipe: archived }, headline: "Add touch density", supporting: "Ravi asked for your review \u00b7 5h", onClick: openReview }),
+          h(P.ListItem, { leading: "git-pull-request-draft", headline: "Mocha widget tones", supporting: "Draft \u00b7 yesterday", onClick: openReview })
+        ),
+        h(P.ListSection, { variant: "plain", header: "Earlier" },
+          h(P.ListItem, { leading: "git-merge", leadingTone: "done", headline: "Squircle tabs", supporting: "Merged by you \u00b7 Monday", onClick: openReview }),
+          h(P.ListItem, { leading: "git-merge", leadingTone: "done", headline: "Noir shadows", supporting: "Merged by Mia \u00b7 last week", onClick: openReview })
+        )
+      )
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>

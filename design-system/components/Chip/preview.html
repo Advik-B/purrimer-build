@@ -1,0 +1,24 @@
+<!-- @dsCard group="Status" height=100 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Chip</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  ReactDOM.createRoot(document.getElementById("root")).render(col(
+    row(h(P.Chip, null, "Documentation"), h(P.Chip, { tone: "accent" }, "Design system"), h(P.Chip, { tone: "done" }, "Good first issue"), h(P.Chip, { tone: "severe" }, "Performance"), h(P.Chip, { tone: "info" }, "Question")),
+    row(h(P.Chip, { tone: "success", leadingVisual: "check-circle" }, "Passing"), h(P.Chip, { tone: "attention", leadingVisual: "clock" }, "Pending"), h(P.Chip, { tone: "danger", leadingVisual: "x-circle" }, "Failing"), h(P.Chip, { tone: "info", leadingVisual: "info" }, "Scheduled"))
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!-- @dsCard group="Mobile" height=820 width=460 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Carousel</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  // A sample picture painted from the theme's tokens, so previews need no image files.
+  function photo(seed, w, hgt) {
+    var css = getComputedStyle(document.documentElement);
+    function tok(n) { return css.getPropertyValue(n).trim(); }
+    var sets = [
+      ["--bgColor-accent-muted", "--bgColor-accent-emphasis", "--bgColor-success-emphasis"],
+      ["--bgColor-attention-muted", "--bgColor-attention-emphasis", "--bgColor-severe-emphasis"],
+      ["--bgColor-done-muted", "--bgColor-done-emphasis", "--bgColor-accent-emphasis"],
+      ["--bgColor-success-muted", "--bgColor-success-emphasis", "--bgColor-neutral-emphasis"]
+    ];
+    var c = sets[seed % sets.length].map(tok);
+    var cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = hgt;
+    var x = cv.getContext("2d");
+    var sky = x.createLinearGradient(0, 0, 0, hgt);
+    sky.addColorStop(0, c[0]);
+    sky.addColorStop(1, tok("--bgColor-default"));
+    x.fillStyle = sky;
+    x.fillRect(0, 0, w, hgt);
+    x.fillStyle = tok("--bgColor-default");
+    x.beginPath();
+    x.arc(w * (0.25 + 0.15 * (seed % 3)), hgt * 0.3, hgt * 0.12, 0, Math.PI * 2);
+    x.fill();
+    [[c[1], 0.62, 0.18], [c[2], 0.78, 0.12]].forEach(function (layer, i) {
+      x.fillStyle = layer[0];
+      x.beginPath();
+      x.moveTo(0, hgt);
+      for (var px = 0; px <= w; px += 8) x.lineTo(px, hgt * layer[1] - Math.sin(px / w * Math.PI * (2 + i + seed % 2)) * hgt * layer[2]);
+      x.lineTo(w, hgt);
+      x.closePath();
+      x.fill();
+    });
+    return cv.toDataURL("image/png");
+  }
+  function slide(i, title, sub) {
+    return h("figure", { style: { margin: 0, display: "flex", flexDirection: "column", gap: 8 } },
+      h("img", { src: photo(i, 640, 400), alt: "", style: { display: "block", width: "100%", aspectRatio: "16 / 10", objectFit: "cover", borderRadius: "var(--borderRadius-large)", border: "var(--borderWidth-thin) solid var(--borderColor-default)" } }),
+      h("figcaption", null, h("div", { style: { fontSize: 16, lineHeight: "24px", fontWeight: 600 } }, title), h("div", { className: "hint" }, sub)));
+  }
+  function Demo() {
+    var idx = useState(0);
+    return h(P.MobileScreen, { appBar: h(P.AppBar, { title: "Discover" }) },
+      h("div", { style: { display: "flex", flexDirection: "column", gap: 24, padding: "16px 0" } },
+        h(P.Carousel, { "aria-label": "Featured", peek: true, index: idx[0], onChange: idx[1] },
+          slide(0, "Quiet mornings", "A slower start to the week"),
+          slide(1, "Warm lamps", "Six cosy reading corners"),
+          slide(2, "Window seats", "Where the cat sleeps"),
+          slide(3, "Long walks", "Paths with no hills")),
+        h("p", { className: "hint", style: { padding: "0 16px" } }, "Swipe the slides, or use the arrows. The marker follows your finger and the phone ticks as each slide lands. Showing " + (idx[0] + 1) + " of 4."),
+        h("div", { style: { padding: "0 16px" } },
+          h(P.Carousel, { "aria-label": "Photos" },
+            h("img", { src: photo(2, 720, 480), alt: "Hills at dusk", style: { display: "block", width: "100%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: "var(--borderRadius-large)" } }),
+            h("img", { src: photo(3, 720, 480), alt: "A green valley", style: { display: "block", width: "100%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: "var(--borderRadius-large)" } }),
+            h("img", { src: photo(1, 720, 480), alt: "An orange sunset", style: { display: "block", width: "100%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: "var(--borderRadius-large)" } })))));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", null, h("p", { className: "cap" }, "On a phone"), h(P.MobileFrame, { height: 760, "aria-label": "On a phone" }, h(Demo))));
+</script>
+</body>
+</html>

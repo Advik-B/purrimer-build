@@ -1,0 +1,48 @@
+<!-- @dsCard group="Motion" height=380 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Stagger</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .head .muted { flex: 1; }
+  .muted { color: var(--fgColor-muted); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .col { position: relative; padding: 28px 16px 16px; background: var(--bgColor-inset); border-radius: var(--borderRadius-large); }
+  .col-label { position: absolute; top: 8px; left: 16px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .col-body { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-medium); }
+  .title { font-family: var(--font-heading); font-size: 20px; line-height: 32px; font-weight: 600; margin: 0; }
+  .stat { font-family: var(--font-heading); font-size: 32px; line-height: 48px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Compare(props) {
+    var s = useState(0);
+    return h("div", null,
+      h("div", { className: "head" }, h("span", { className: "muted" }, props.hint), props.noReplay ? null : h(P.Button, { size: "small", onClick: function () { s[1](s[0] + 1); } }, props.action || "Replay")),
+      h("div", { className: "cols" }, ["sleepy", "playful"].map(function (k) {
+        return h("div", { key: k, className: "col" },
+          h("span", { className: "col-label" }, k === "sleepy" ? "Sleepy" : "Playful"),
+          h(P.MotionScope, { kind: k }, h("div", { key: s[0], className: "col-body" }, h(props.render, { kind: k, n: s[0] }))));
+      })));
+  }
+  function mount(el) { ReactDOM.createRoot(document.getElementById("root")).render(el); }
+
+
+  function Demo() {
+    return h(React.Fragment, null,
+      h(P.Stagger, { name: "row", as: "div", itemAs: "div", className: "col-body", style: { gap: 6 } },
+        ["main", "release/2.4", "feature/naps", "docs/motion"].map(function (b) { return h("div", { key: b, className: "item" }, h(P.Icon, { name: "git-commit" }), b); })),
+      h(P.Stagger, { name: "pounce", itemAs: "span", className: "row", start: 4 },
+        ["Mona Lisa", "Hubot", "Octo Cat", "Sam Rivera", "Ada Byte"].map(function (n) { return h(P.Avatar, { key: n, name: n, size: 28 }); })));
+  }
+  mount(h(Compare, { hint: "row for list rows, pounce for avatars. 90ms apart when sleepy, 45ms when playful.", render: Demo }));
+
+</script>
+</body>
+</html>

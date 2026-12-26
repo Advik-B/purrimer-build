@@ -1,0 +1,26 @@
+<!-- @dsCard group="Windows" height=260 subtitle="QDockWidget" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DockWidget</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "grid", style: { alignItems: "start" } },
+      h(P.Frame, { shape: "box", padding: 0, style: { height: 200, overflow: "hidden" } },
+        h(P.DockWidget, { title: "Explorer", icon: "file-directory" }, h(P.ListView, { frame: false, "aria-label": "Files", items: [{ label: "main.rs", icon: "file-code" }, { label: "lib.rs", icon: "file-code" }, { label: "Cargo.toml", icon: "file" }] }))),
+      h(P.DockWidget, { title: "Properties", icon: "gear", defaultFloating: true },
+        h("div", { className: "col", style: { padding: 4 } }, h(P.SpinBox, { label: "Width", defaultValue: 320, max: 4000, size: "small", suffix: " px" }), h(P.Checkbox, { label: "Visible", defaultChecked: true }))));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

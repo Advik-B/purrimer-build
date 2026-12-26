@@ -1,0 +1,26 @@
+<!-- @dsCard group="Forms" height=164 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Radio</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("fieldset", { className: "pm-fieldset" },
+    h("legend", null, "Merge method"),
+    h(P.Radio, { label: "Create a merge commit", name: "m", defaultChecked: true, caption: "All commits are added to the base branch." }),
+    h(P.Radio, { label: "Squash and merge", name: "m" }),
+    h(P.Radio, { label: "Rebase and merge", name: "m" })
+  ));
+</script>
+</body>
+</html>

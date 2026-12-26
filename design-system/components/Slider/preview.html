@@ -1,0 +1,53 @@
+<!-- @dsCard group="Forms" height=660 width=860 subtitle="QSlider" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Slider</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  function phone(title, body, height) {
+    return h("div", null, h("p", { className: "cap" }, "On a phone"),
+      h(P.MobileFrame, { height: height || 600, "aria-label": "On a phone" },
+        h(P.MobileScreen, { surface: "inset", appBar: h(P.AppBar, { title: title }) }, body)));
+  }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  function Desk() {
+    var s = useState(40);
+    return h("div", { className: "row", style: { alignItems: "flex-start", gap: 32 } },
+      h("div", { className: "col", style: { flex: 1, minWidth: 200 } },
+        h(P.Slider, { label: "Volume", value: s[0], onChange: s[1], min: 0, max: 100 }),
+        h("span", { className: "pm-muted" }, s[0] + "%"),
+        h(P.Slider, { label: "Quality", defaultValue: 3, min: 1, max: 5, pageStep: 1, tickPosition: "below", tickInterval: 1 }),
+        h(P.Slider, { label: "Locked", defaultValue: 70, disabled: true })),
+      h(P.Slider, { "aria-label": "Brightness", orientation: "vertical", defaultValue: 60, tickPosition: "both", tickInterval: 20, length: 150 }));
+  }
+  var sizes = [{ value: 0, label: "Small" }, { value: 1, label: "Default" }, { value: 2, label: "Large" }, { value: 3, label: "Larger" }];
+  function Mob() {
+    return h("div", { className: "pad" },
+      h("p", { className: "hint" }, "Press a thumb: it grows and shows its value. Rating and Text size tick at each detent, and every slider ticks harder at its ends."),
+      h(P.Slider, { label: "Brightness", defaultValue: 60, valueText: function (v) { return v + "%"; } }),
+      h(P.Slider, { label: "Text size", marks: sizes, step: 1, defaultValue: 1 }),
+      h(P.Slider, { label: "Price", range: true, min: 0, max: 500, step: 10, defaultValue: [80, 320], valueText: function (v) { return v + " \u20ac"; } }),
+      h(P.Slider, { label: "Rating", min: 1, max: 5, step: 1, defaultValue: 4, caption: "Arrow keys step; Home and End jump to the ends." })
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(split(h(Desk), phone("Display", h(Mob))));
+</script>
+</body>
+</html>

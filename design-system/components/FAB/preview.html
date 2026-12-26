@@ -1,0 +1,29 @@
+<!-- @dsCard group="Mobile" height=170 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FAB</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .screen { position: relative; width: 390px; max-width: 100%; overflow: hidden; background: var(--bgColor-default); border: var(--borderWidth-thin) solid var(--borderColor-default); border-radius: var(--borderRadius-large); box-shadow: var(--shadow-resting-small); }
+  .screen-inset { background: var(--bgColor-inset); padding: 16px 0 0; }
+  .home { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; padding: 22px; background: var(--bgColor-inset); border-radius: var(--borderRadius-xlarge); }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { className: "row", style: { alignItems: "center", gap: "24px" } },
+    h(P.FAB, { icon: "plus", label: "New review" }),
+    h(P.FAB, { icon: "pencil", label: "Compose", extended: true }),
+    h(P.FAB, { icon: "plus", label: "Add item", variant: "default" }),
+    h(P.FAB, { icon: "plus", label: "Add item", size: "small" }),
+    h(P.FAB, { icon: "plus", label: "New review", disabled: true })
+  ));
+</script>
+</body>
+</html>

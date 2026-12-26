@@ -1,0 +1,31 @@
+<!-- @dsCard group="Actions" height=330 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ActionList</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  ReactDOM.createRoot(document.getElementById("root")).render(h("div", { style: { maxWidth: "320px", border: "1px solid var(--borderColor-default)", borderRadius: "var(--borderRadius-large)", boxShadow: "var(--shadow-resting-small)" } },
+    h(P.ActionList, { "aria-label": "Repository", items: [
+      { group: "Repository" },
+      { label: "Code", leadingVisual: "code", current: true },
+      { label: "Issues", leadingVisual: "issue-opened", trailingVisual: h(P.CounterLabel, null, 12) },
+      { label: "Pull requests", leadingVisual: "git-pull-request", description: "3 waiting for your review" },
+      { divider: true },
+      { label: "Settings", leadingVisual: "gear" },
+      { label: "Delete repository", leadingVisual: "trash", variant: "danger" }
+    ] })
+  ));
+</script>
+</body>
+</html>

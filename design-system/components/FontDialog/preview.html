@@ -1,0 +1,23 @@
+<!-- @dsCard group="Dialogs" height=560 subtitle="QFontDialog" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FontDialog</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "pm-backdrop", style: { borderRadius: "var(--borderRadius-large)", minHeight: 520, padding: 16 } },
+      h(P.FontDialog, { inline: true, defaultValue: { family: "Quicksand", style: "Semibold", size: 20 }, sampleText: "Sleepy cats nap" }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

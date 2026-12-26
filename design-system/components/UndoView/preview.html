@@ -1,0 +1,29 @@
+<!-- @dsCard group="Item views" height=270 subtitle="QUndoView" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>UndoView</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var s = useState(3);
+    return h("div", { className: "row", style: { alignItems: "flex-start" } },
+      h("div", { style: { width: 280 } }, h(P.UndoView, { commands: ["Add rectangle", "Move rectangle", "Change fill", "Add label", "Rename layer"], index: s[0], onIndexChanged: s[1], cleanIndex: 2 })),
+      h("div", { className: "col" },
+        h("div", { className: "row" },
+          h(P.Button, { size: "small", leadingVisual: "undo", disabled: s[0] === 0, onClick: function () { s[1](s[0] - 1); } }, "Undo"),
+          h(P.Button, { size: "small", leadingVisual: "redo", disabled: s[0] === 5, onClick: function () { s[1](s[0] + 1); } }, "Redo")),
+        h("span", { className: "pm-muted" }, s[0] + " of 5 steps applied")));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

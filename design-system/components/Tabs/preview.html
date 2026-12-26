@@ -1,0 +1,51 @@
+<!-- @dsCard group="Navigation" height=600 width=860 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tabs</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+  .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cap { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--fgColor-muted); }
+  .pad { padding: var(--base-size-16) var(--mobile-gutter); display: flex; flex-direction: column; gap: var(--base-size-24); }
+  .hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--fgColor-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState;
+  function row() { return h.apply(null, ["div", { className: "row" }].concat([].slice.call(arguments))); }
+  function col() { return h.apply(null, ["div", { className: "col" }].concat([].slice.call(arguments))); }
+  function phone(title, body, height) {
+    return h("div", null, h("p", { className: "cap" }, "On a phone"),
+      h(P.MobileFrame, { height: height || 600, "aria-label": "On a phone" },
+        h(P.MobileScreen, { surface: "inset", appBar: h(P.AppBar, { title: title }) }, body)));
+  }
+  function split(desk, mob) {
+    return h("div", { className: "split" }, h("div", { className: "side" }, h("p", { className: "cap" }, "Desktop"), desk), mob);
+  }
+  var desk = h(P.Tabs, { "aria-label": "Activity", tabs: [
+    { label: "Overview", content: h("p", { className: "pm-muted" }, "Three quiet new things since your last visit.") },
+    { label: "Commits", content: h("p", { className: "pm-muted" }, "12 commits on main this week.") },
+    { label: "Releases", content: h("p", { className: "pm-muted" }, "v2.4.0 shipped on Tuesday.") }
+  ] });
+  function list(rows) {
+    return h(P.ListSection, { variant: "plain", "aria-label": "Items" }, rows.map(function (r) { return h(P.ListItem, { key: r[0], headline: r[0], supporting: r[1], onClick: function () {} }); }));
+  }
+  var mob = h("div", null,
+    h(P.Tabs, { "aria-label": "Activity", tabs: [
+      { label: "Overview", content: list([["Three new things", "Since your last visit"], ["Mia reviewed", "2 hours ago"]]) },
+      { label: "Commits", count: 12, content: list([["Fix the sheet drag", "Jonas, 8:40"], ["Tune the slider ticks", "You, yesterday"]]) },
+      { label: "Releases", content: list([["v2.4.0", "Shipped on Tuesday"]]) }
+    ] }),
+    h("div", { className: "pad" }, h("p", { className: "hint" }, "Swipe the panel or tap a tab: the bar follows the scroll and the phone ticks as the next tab takes over. Six tabs scroll their strip:")),
+    h(P.Tabs, { "aria-label": "Months", tabs: ["January", "February", "March", "April", "May", "June"].map(function (m) { return { label: m, content: h("div", { className: "pad" }, h("p", { className: "hint" }, m + " has no events yet.")) }; }) })
+  );
+  ReactDOM.createRoot(document.getElementById("root")).render(split(desk, h("div", null, h("p", { className: "cap" }, "On a phone"),
+    h(P.MobileFrame, { height: 560, "aria-label": "On a phone" }, h(P.MobileScreen, { appBar: h(P.AppBar, { title: "Activity" }) }, mob)))));
+</script>
+</body>
+</html>

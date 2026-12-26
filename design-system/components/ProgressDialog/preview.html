@@ -1,0 +1,26 @@
+<!-- @dsCard group="Dialogs" height=260 subtitle="QProgressDialog" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ProgressDialog</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var s = useState(0);
+    useEffect(function () { var t = setInterval(function () { s[1](function (v) { return v >= 7 ? 0 : v + 1; }); }, 900); return function () { clearInterval(t); }; }, []);
+    return h("div", { className: "pm-backdrop", style: { borderRadius: "var(--borderRadius-large)", minHeight: 220, display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap", padding: 16 } },
+      h(P.ProgressDialog, { inline: true, title: "Uploading", labelText: "Uploading " + (s[0] + 1) + " of 8 files", value: s[0], maximum: 8, autoClose: false }),
+      h(P.ProgressDialog, { inline: true, title: "Indexing", labelText: "Reading the repository…", maximum: 0 }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

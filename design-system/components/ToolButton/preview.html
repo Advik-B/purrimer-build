@@ -1,0 +1,34 @@
+<!-- @dsCard group="Actions" height=290 subtitle="QToolButton" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ToolButton</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    return h("div", { className: "col", style: { minHeight: 250 } },
+      h("div", { className: "row" },
+        h(P.ToolButton, { icon: "bold", label: "Bold", checkable: true, defaultChecked: true }),
+        h(P.ToolButton, { icon: "italic", label: "Italic", checkable: true }),
+        h(P.ToolButton, { icon: "undo", label: "Undo", buttonStyle: "textBesideIcon" }),
+        h(P.ToolButton, { icon: "download", label: "Export", buttonStyle: "textUnderIcon" }),
+        h(P.ToolButton, { icon: "sync", label: "Sync", autoRaise: false }),
+        h(P.ToolButton, { arrow: "left", label: "Back" })),
+      h("div", { className: "row" },
+        h(P.ToolButton, { icon: "play", label: "Run", buttonStyle: "textBesideIcon", autoRaise: false, defaultOpen: true, popupMode: "menuButton", menu: [{ label: "Run", icon: "play", shortcut: "F5" }, { label: "Run tests", icon: "checklist", shortcut: "Ctrl+T" }, { divider: true }, { label: "Edit configurations…", icon: "gear" }] }),
+        h("span", { style: { width: 180 } }),
+        h(P.ToolButton, { icon: "filter", label: "Filter", buttonStyle: "textBesideIcon", popupMode: "instant", menu: [{ label: "Open", checkable: true, checked: true }, { label: "Closed", checkable: true }] }),
+        h(P.ToolButton, { icon: "history", label: "History", popupMode: "delayed", menu: [{ label: "Yesterday" }, { label: "Last week" }] })));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Item views" height=320 subtitle="QTreeView,QTreeWidget" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TreeView</title>
+<style>
+  body { margin: 0; padding: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Purrimer, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  function Demo() {
+    var tree = [
+      { id: "src", label: "src", icon: function (o) { return o ? "file-directory-open-fill" : "file-directory-fill"; }, columns: ["", "Folder"], children: [
+        { id: "main", label: "main.rs", icon: "file-code", columns: ["4 KB", "Rust"] },
+        { id: "ui", label: "ui", icon: function (o) { return o ? "file-directory-open-fill" : "file-directory-fill"; }, columns: ["", "Folder"], children: [
+          { id: "spin", label: "spinbox.rs", icon: "file-code", columns: ["9 KB", "Rust"] },
+          { id: "dial", label: "dial.rs", icon: "file-code", columns: ["6 KB", "Rust"] }
+        ] }
+      ] },
+      { id: "assets", label: "assets", icon: "file-directory-fill", columns: ["", "Folder"], children: [{ id: "logo", label: "logo.svg", icon: "file-media", columns: ["2 KB", "SVG"] }] },
+      { id: "cargo", label: "Cargo.toml", icon: "file", columns: ["1 KB", "TOML"] }
+    ];
+    return h("div", { className: "grid", style: { alignItems: "start" } },
+      h(P.TreeView, { "aria-label": "Project", nodes: tree, defaultExpanded: ["src", "ui"], defaultSelected: "spin", height: 260, columns: [{ label: "Name" }, { label: "Size", width: 70, align: "right" }, { label: "Kind", width: 80 }] }),
+      h(P.TreeView, { "aria-label": "Outline", nodes: [{ label: "Content fundamentals", children: [{ label: "Voice" }, { label: "Tone" }] }, { label: "Visual foundations", children: [{ label: "Color" }, { label: "Type" }] }, { label: "Iconography" }], defaultExpanded: ["0"] }));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>
