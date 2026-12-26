@@ -34,6 +34,10 @@ Every release publishes one package per target. Pick the one for your toolkit:
 Slint for C++, JavaScript or Python has no registry package: use `advik-purrimer-slint-<version>.zip` from the same
 release. Every package is also attached to the release as a file.
 
+Each package carries its docs in a `docs/` folder: the component pages with that toolkit's examples, and the
+[design guidelines](#design-system). The whole design system, with its previews and React bundle, is
+`advik-purrimer-design-system-<version>.zip` on the same release.
+
 ## Usage
 
 Each example below shows a Chip and a primary Button that switches the theme. The props of every component, with an
@@ -432,6 +436,37 @@ every target, screenshotted in Blanc and Noir. The gallery shows the CSS target 
 
 <!-- gallery:end -->
 
+## Design system
+
+[design-system/](design-system/README.md) is a copy of the Purrimer design system on claude.ai, which is the source of
+truth for the tokens and the guidelines.
+
+| File | What it covers |
+| --- | --- |
+| [README.md](design-system/README.md) | Voice, colour, type, spacing, states, icons and the component list |
+| [animations.md](design-system/animations.md) | Sleepy and playful motion, and the animation catalog |
+| [mobile.md](design-system/mobile.md) | Phone layouts, touch, gestures and home-screen widgets |
+| [sound.md](design-system/sound.md) | When components make a sound, and how to turn it off |
+| [platforms.md](design-system/platforms.md) | Token names and limits on each native toolkit |
+| `components/<Name>/` | Guidelines and a live preview for each component |
+| `api/` | [Every token](design-system/api/tokens.md), [every icon](design-system/api/icons.md) and the React props |
+| `components/bundle.js`, `bundle.css`, `index.d.ts` | The React implementation that the previews use |
+
+Do not edit these files here: change the design system, then sync. `exports/fonts/ttf/` is left out because those fonts
+keep names that their licences reserve, see [NOTICE.md](NOTICE.md).
+
+### Sync from the design system
+
+1. Save the result of the artifact tool `list_files` to a file, `listing.json` here.
+2. Run `uv run scripts/sync_design_system.py status listing.json`. It prints the files to download.
+3. Download them with `read_file` into one folder. The file names do not matter.
+4. Run `uv run scripts/sync_design_system.py apply listing.json FOLDER`. It updates `design-system/` and `tokens/`, and
+   bumps the patch version.
+5. Run `uv run scripts/showcase.py docs` and `uv run pytest`.
+
+A merge into master then releases the new version, because the packages ship these docs. `scripts/sync_tokens.py` takes
+only the tokens and fonts.
+
 ## Install the generator
 
 You only need this to change Purrimer or build the packages yourself. The project uses [uv](https://docs.astral.sh/uv/).
@@ -455,6 +490,8 @@ uv run purrimer build --only Button,Card --targets qtquick
 | --- | --- | --- |
 | `--tokens` | `tokens/tokens.json` | Token file exported from the Purrimer design system |
 | `--fonts` | `tokens/fonts` | Variable WOFF2 fonts named in the token file |
+| `--docs` | `docs/components` | Component pages to put in the packages |
+| `--design-system` | `design-system` | Design system files to put in the packages |
 | `--out` | `dist` | Output folder |
 | `--targets` | `all` | Comma-separated targets |
 | `--only` | | Comma-separated component names |
@@ -462,10 +499,9 @@ uv run purrimer build --only Button,Card --targets qtquick
 | `--avalonia-namespace` | `Advik.Purrimer.Avalonia` | C# namespace of the generated Avalonia classes |
 | `--avalonia-assembly` | `Advik.Purrimer.Avalonia` | Assembly name in `avares://` URIs |
 
-`purrimer components` prints which targets each component supports. The source of truth for tokens is the design
-system. To take in a new export, run `uv run scripts/sync_tokens.py DIR` on a folder that holds its `tokens.json`
-(and optionally `exports/fonts/woff2/`): it copies what changed into `tokens/` and bumps the patch version. When
-that lands on master, the Release workflow tags the version and attaches a zip per target to a GitHub Release.
+`purrimer components` prints which targets each component supports. A build also writes `docs/<target>/` and a copy of
+`design-system/` to the output folder. It skips a docs folder that does not exist, so you can build from your own
+tokens without them.
 
 ## Using the build output
 
@@ -610,6 +646,7 @@ Pushing a tag such as `v1.2.3` (or merging a version bump in `pyproject.toml`) r
 | `qtwidgets` | `advik-ui[purrimer-qt]` (imports as `purrimer_qt`) | PyPI when the `PYPI_PUBLISH` variable is `true` |
 | `slint` | `advik` crate, feature `purrimer-slint`, and a zip | crates.io when the `CRATES_PUBLISH` variable is `true` |
 | `qtquick` | `advik-ui[purrimer-quick]` (imports as `purrimer_quick`), and `advik-purrimer-qtquick-1.2.3.zip` | PyPI as above; the zip is on the GitHub release for C++ |
+| `design-system` | `advik-purrimer-design-system-1.2.3.zip` | GitHub release only |
 
 All four registries use trusted publishing, so the repository stores no registry tokens. Add a trusted publisher
 for `release.yml` on each registry: NuGet.org (your profile, Trusted Publishing), npmjs.com (each package's
